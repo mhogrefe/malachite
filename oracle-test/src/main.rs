@@ -14681,6 +14681,17 @@ fn test_against_flint(build: bool) {
         "ecpp_disc_table",
         300,
     );
+    // The fixed-point class polynomial numerics of the ECPP prover: pi, the complex exponential,
+    // and eta, j, and the Weber invariant at CM points, against FLINT's ball arithmetic.
+    for (demo_name, flint_mode) in [
+        ("demo_ecpp_fixed_pi", "ecpp_fixed_pi"),
+        ("demo_ecpp_complex_exp", "ecpp_complex_exp"),
+        ("demo_ecpp_eta", "ecpp_eta"),
+        ("demo_ecpp_j", "ecpp_j"),
+        ("demo_ecpp_weber_value", "ecpp_weber_value"),
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
+    }
     check_demo_against_flint_no_special(
         &oracle,
         "../malachite-nz",

@@ -9690,6 +9690,30 @@ pub fn exhaustive_ecpp_disc_cost_gen() -> It<(
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_disc_cost_inputs())
 }
 
+// -- ecpp_cm_point --
+
+pub fn exhaustive_ecpp_cm_point_gen() -> It<(i64, i64, i64, u64)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_cm_point_inputs())
+}
+
+// -- ecpp_weber_value --
+
+pub fn exhaustive_ecpp_weber_value_gen() -> It<(i64, i64, i64, u64)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_weber_value_inputs())
+}
+
+// -- ecpp_complex_exp --
+
+pub fn exhaustive_ecpp_complex_exp_gen() -> It<(crate::gaussian_integer::GaussianInteger, u64)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_complex_exp_inputs())
+}
+
+// -- ecpp_fixed_pi --
+
+pub fn exhaustive_ecpp_fixed_pi_gen() -> It<u64> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_fixed_pi_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

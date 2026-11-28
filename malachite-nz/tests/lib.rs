@@ -812,14 +812,20 @@ pub mod natural {
     }
     pub mod factorization {
         pub mod ecpp {
+            pub mod complex_exp;
             pub mod cornacchia;
             pub mod disc_cost;
             pub mod disc_table;
             pub mod disc_use_tower;
+            pub mod eta;
+            pub mod fixed;
+            pub mod fixed_pi;
             pub mod from_string;
+            pub mod j_invariant;
             pub mod point;
             pub mod to_string;
             pub mod verify;
+            pub mod weber_value;
         }
         pub mod is_lucas_probable_prime;
         pub mod is_power;

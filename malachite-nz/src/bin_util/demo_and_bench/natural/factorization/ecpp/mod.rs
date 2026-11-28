@@ -9,19 +9,29 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    complex_exp::register(runner);
     cornacchia::register(runner);
     disc_cost::register(runner);
     disc_table::register(runner);
     disc_use_tower::register(runner);
+    eta::register(runner);
+    fixed_pi::register(runner);
     from_string::register(runner);
+    j_invariant::register(runner);
     to_string::register(runner);
     verify::register(runner);
+    weber_value::register(runner);
 }
 
+mod complex_exp;
 mod cornacchia;
 mod disc_cost;
 mod disc_table;
 mod disc_use_tower;
+mod eta;
+mod fixed_pi;
 mod from_string;
+mod j_invariant;
 mod to_string;
 mod verify;
+mod weber_value;

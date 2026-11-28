@@ -17944,6 +17944,38 @@ pub fn special_random_ecpp_disc_cost_gen(
     )
 }
 
+pub fn special_random_ecpp_cm_point_gen(_config: &GenConfig) -> It<(i64, i64, i64, u64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_cm_point_inputs(EXAMPLE_SEED, true),
+    )
+}
+
+pub fn special_random_ecpp_weber_value_gen(_config: &GenConfig) -> It<(i64, i64, i64, u64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_weber_value_inputs(
+            EXAMPLE_SEED,
+            true,
+        ),
+    )
+}
+
+pub fn special_random_ecpp_complex_exp_gen(
+    _config: &GenConfig,
+) -> It<(crate::gaussian_integer::GaussianInteger, u64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_complex_exp_inputs(
+            EXAMPLE_SEED,
+            true,
+        ),
+    )
+}
+
+pub fn special_random_ecpp_fixed_pi_gen(_config: &GenConfig) -> It<u64> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_fixed_pi_inputs(EXAMPLE_SEED, true),
+    )
+}
+
 pub fn special_random_ecpp_step_gen(
     _config: &GenConfig,
 ) -> It<crate::natural::factorization::ecpp::EcppStep> {

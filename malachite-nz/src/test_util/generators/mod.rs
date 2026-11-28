@@ -8318,6 +8318,53 @@ pub fn ecpp_disc_cost_gen() -> Generator<(
     )
 }
 
+// -- ecpp_cm_point --
+
+// Inputs (a, b, d, p) for eta and j at the CM point (-b + sqrt(d)) / (2a) of a positive definite
+// form (a, b, c), reduced or not, of discriminant d = b^2 - 4ac, at precision p.
+pub fn ecpp_cm_point_gen() -> Generator<(i64, i64, i64, u64)> {
+    Generator::new(
+        &exhaustive_ecpp_cm_point_gen,
+        &random_ecpp_cm_point_gen,
+        &special_random_ecpp_cm_point_gen,
+    )
+}
+
+// -- ecpp_weber_value --
+
+// Inputs (a, b, d, p) for the Weber value: primitive forms of discriminants d with 4 | d and 4 not
+// dividing d / 4, at precision p.
+pub fn ecpp_weber_value_gen() -> Generator<(i64, i64, i64, u64)> {
+    Generator::new(
+        &exhaustive_ecpp_weber_value_gen,
+        &random_ecpp_weber_value_gen,
+        &special_random_ecpp_weber_value_gen,
+    )
+}
+
+// -- ecpp_complex_exp --
+
+// Inputs (z, p) for the fixed-point complex exponential: z at precision p, with |Re z| < 2^10 and
+// |Im z| < 2^11.
+pub fn ecpp_complex_exp_gen() -> Generator<(crate::gaussian_integer::GaussianInteger, u64)> {
+    Generator::new(
+        &exhaustive_ecpp_complex_exp_gen,
+        &random_ecpp_complex_exp_gen,
+        &special_random_ecpp_complex_exp_gen,
+    )
+}
+
+// -- ecpp_fixed_pi --
+
+// Precisions for fixed-point pi.
+pub fn ecpp_fixed_pi_gen() -> Generator<u64> {
+    Generator::new(
+        &exhaustive_ecpp_fixed_pi_gen,
+        &random_ecpp_fixed_pi_gen,
+        &special_random_ecpp_fixed_pi_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

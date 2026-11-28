@@ -1,0 +1,160 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// Uses code adopted from the FLINT Library.
+//
+//      Copyright © 2014 Fredrik Johansson
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+// The Dedekind eta function at CM points tau = (-b + sqrt(d)) / (2a), the roots in the upper half
+// plane of the positive definite forms (a, b, c) of discriminant d = b^2 - 4ac < 0. Every point at
+// which the ECPP prover evaluates eta or j is of this kind, so the reduction to the fundamental
+// domain is done exactly, on the form, rather than numerically on tau.
+
+use crate::gaussian_integer::GaussianInteger;
+use crate::integer::Integer;
+use crate::natural::factorization::ecpp::fixed::{
+    complex_div, complex_mul, complex_one, complex_pow, complex_set_prec, complex_sqrt, real_sqrt,
+};
+use crate::natural::factorization::ecpp::fixed_exp::{cm_exp, exp_pi_i_rational};
+use malachite_base::num::arithmetic::traits::{AbsAssign, DivRound, Parity};
+use malachite_base::num::conversion::traits::ExactFrom;
+use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::num::number_theory::traits::JacobiSymbol;
+use malachite_base::rounding_modes::RoundingMode::*;
+
+const GUARD_BITS: u64 = 32;
+
+// An element [[m0, m1], [m2, m3]] of SL_2(Z), acting on tau as (m0 tau + m1) / (m2 tau + m3).
+pub type Sl2z = [i64; 4];
+
+// Reduces the positive definite form (a, b, c), returning the reduced form, |b| <= a <= c with b >=
+// 0 when |b| = a or a = c, and the matrix g with tau' = g tau for the roots tau, tau' of the two
+// forms. The matrix is normalized as in FLINT's psl2z: c > 0, or c = 0 and d > 0.
+pub fn reduce_form(mut a: i64, mut b: i64, mut c: i64) -> (i64, i64, i64, Sl2z) {
+    let mut g: Sl2z = [1, 0, 0, 1];
+    loop {
+        // tau + k has the form (a, b - 2ak, ...); choose k with b - 2ak in (-a, a]
+        let k = (b - a).div_round(a << 1, Ceiling).0;
+        if k != 0 {
+            let d = b * b - ((a * c) << 2);
+            b -= (a * k) << 1;
+            c = (b * b - d) / (a << 2);
+            g = [g[0] + k * g[2], g[1] + k * g[3], g[2], g[3]];
+        }
+        if a > c || (a == c && b < 0) {
+            // -1 / tau has the form (c, -b, a)
+            (a, b, c) = (c, -b, a);
+            g = [-g[2], -g[3], g[0], g[1]];
+        } else {
+            break;
+        }
+    }
+    if (g[2], g[3]) < (0, 0) {
+        g = [-g[0], -g[1], -g[2], -g[3]];
+    }
+    (a, b, c, g)
+}
+
+// The Jacobi symbol (a / b), with (a / 1) = 1 and (a / -b) = (a / b), for odd b.
+fn kronecker_1(a: i64, mut b: i64) -> i8 {
+    b.abs_assign();
+    if b == 1 { 1 } else { a.jacobi_symbol(b) }
+}
+
+// The integer r in [0, 24) with eta(g tau) = exp(pi i r / 12) sqrt(c tau + d) eta(tau) for g = [[a,
+// b], [c, d]] in normal form.
+//
+// This is equivalent to `acb_modular_epsilon_arg` from `acb_modular/epsilon_arg.c`, FLINT
+// 3.7.0-dev.
+pub fn epsilon_arg(g: &Sl2z) -> u32 {
+    let [a, b, c, d] = *g;
+    if c == 0 {
+        return u32::exact_from(b.rem_euclid(24));
+    }
+    let aa = a.rem_euclid(24);
+    let bb = b.rem_euclid(24);
+    let cc = c.rem_euclid(24);
+    let dd = d.rem_euclid(24);
+    let (u, mut r) = if cc.odd() {
+        (
+            kronecker_1(a, c),
+            aa * bb + ((aa * cc) << 1) - 3 * cc + cc * dd * (1 - aa * aa),
+        )
+    } else {
+        (
+            kronecker_1(c, a),
+            aa * bb - aa * cc + 3 * aa - 3 + cc * dd * (1 - aa * aa),
+        )
+    };
+    if u == -1 {
+        r += 12;
+    }
+    u32::exact_from(r.rem_euclid(24))
+}
+
+// sum_{n in Z} (-1)^n q^(n (3n - 1) / 2) at precision p, for |q| small (at most exp(-pi sqrt(3))
+// for tau in the fundamental domain): 1 - q - q^2 + q^5 + q^7 - ... The exponents n (3n - 1) / 2
+// and n (3n + 1) / 2 are stepped through with the powers q^(3n + 1) and q^n.
+pub fn eta_sum(q: &GaussianInteger, p: u64) -> GaussianInteger {
+    let mut sum = complex_one(p);
+    let q3 = complex_mul(&complex_mul(q, q, p), q, p);
+    // q^(n (3n - 1) / 2), q^n, and q^(3n + 1), for n = 1
+    let mut a = q.clone();
+    let mut qn = q.clone();
+    let mut step = complex_mul(&q3, q, p);
+    let mut n = 1u64;
+    while a != 0u32 {
+        let t = &a + complex_mul(&a, &qn, p);
+        if n.odd() {
+            sum -= t;
+        } else {
+            sum += t;
+        }
+        a = complex_mul(&a, &step, p);
+        step = complex_mul(&step, &q3, p);
+        qn = complex_mul(&qn, q, p);
+        n += 1;
+    }
+    sum
+}
+
+// c tau + d at precision p, for tau = (-b + sqrt(d)) / (2a).
+fn transform_denominator(a: i64, b: i64, d: i64, gc: i64, gd: i64, p: u64) -> GaussianInteger {
+    let two_a = Integer::from(a << 1);
+    let sqrt_d = real_sqrt(&(Integer::from(d.unsigned_abs()) << p), p);
+    GaussianInteger {
+        real: (Integer::from(-gc * b) << p).div_round(&two_a, Nearest).0 + (Integer::from(gd) << p),
+        imaginary: (Integer::from(gc) * sqrt_d).div_round(two_a, Nearest).0,
+    }
+}
+
+// eta(tau) at precision p, for tau = (-b + sqrt(d)) / (2a), where (a, b, (b^2 - d) / (4a)) is a
+// positive definite form: with tau' = g tau in the fundamental domain, eta(tau) = eta(tau') exp(-pi
+// i epsilon(g) / 12) (c tau + d)^(-1/2), and eta(tau') = q^(1/24) sum_n (-1)^n q^(n (3n - 1) / 2),
+// q = exp(2 pi i tau').
+//
+// This is equivalent to `acb_modular_eta` from `acb_modular/eta.c`, FLINT 3.7.0-dev, at such
+// points.
+pub fn eta(a: i64, b: i64, d: i64, p: u64) -> GaussianInteger {
+    assert!(a > 0 && d < 0);
+    let c = (b * b - d) / (a << 2);
+    assert_eq!(b * b - ((a * c) << 2), d);
+    let (ar, br, _, g) = reduce_form(a, b, c);
+    // (c tau + d)^(-1/2) may be as large as about sqrt(a)
+    let w = p + GUARD_BITS + Integer::from(a).significant_bits();
+    let q24 = cm_exp(ar, br, d, 1, 24, w);
+    let q = complex_pow(&q24, 24, w);
+    let mut eta = complex_mul(&eta_sum(&q, w), &q24, w);
+    let eps = i64::from(epsilon_arg(&g));
+    eta = complex_mul(&eta, &exp_pi_i_rational(-eps, 12, w), w);
+    if g[2] != 0 {
+        let s = complex_sqrt(&transform_denominator(a, b, d, g[2], g[3], w), w);
+        eta = complex_div(&eta, &s, w);
+    }
+    complex_set_prec(&eta, w, p)
+}

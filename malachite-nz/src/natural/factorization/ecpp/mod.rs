@@ -114,8 +114,33 @@ crate_test_mod! {
     /// public only under `test_build`.
     disc_use_tower
 }
+crate_test_mod! {
+    /// The Dedekind eta function at CM points, for the ECPP prover. Internal machinery, public only
+    /// under `test_build`.
+    eta
+}
+crate_test_mod! {
+    /// Fixed-point complex arithmetic for the class polynomial numerics of the ECPP prover.
+    /// Internal machinery, public only under `test_build`.
+    fixed
+}
+crate_test_mod! {
+    /// The fixed-point complex exponential, for the ECPP prover. Internal machinery, public only
+    /// under `test_build`.
+    fixed_exp
+}
+crate_test_mod! {
+    /// Pi in fixed point, for the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    fixed_pi
+}
 /// Reading an [`EcppCertificate`] from a string, in either of its formats.
 pub mod from_string;
+crate_test_mod! {
+    /// The j-invariant at CM points, for the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    j_invariant
+}
 crate_test_mod! {
     /// Elliptic curve point arithmetic modulo a number that might not be prime. Internal machinery
     /// for [`EcppStep::verify`], public only under `test_build`.
@@ -125,3 +150,8 @@ crate_test_mod! {
 pub mod to_string;
 /// Checking an [`EcppCertificate`] or an [`EcppStep`].
 pub mod verify;
+crate_test_mod! {
+    /// Weber class invariants at the classes of a discriminant, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    weber_value
+}

@@ -11,6 +11,7 @@
 // primes of 65 to 512 bits (and one that Azurite produced, for 2^64 + 961), in the Pari format, one
 // "n: certificate" per line, and a few in the Flint format, which keeps D.
 
+use crate::gaussian_integer::GaussianInteger;
 use crate::integer::Integer;
 use crate::natural::Natural;
 use crate::natural::factorization::ecpp::disc::EcppDisc;
@@ -22,7 +23,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{
-    AddMul, Parity, PowerOf2, Square, WrappingMulAssign,
+    AddMul, FloorSqrt, Parity, PowerOf2, Square, UnsignedAbs, WrappingMulAssign,
 };
 use malachite_base::num::basic::traits::{NegativeOne, One, Two, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, RoundingFrom, WrappingFrom};
@@ -32,7 +33,7 @@ use malachite_base::num::modular::traits::{
     DivisibleByPowerOf2, Mod, ModAdd, ModInverse, ModMul, ModPowerOf2, ModSqrt, ModSquare, ModSub,
 };
 use malachite_base::num::number_theory::traits::{CoprimeWith, Gcd};
-use malachite_base::num::random::random_primitive_ints;
+use malachite_base::num::random::{RandomPrimitiveInts, random_primitive_ints};
 use malachite_base::random::Seed;
 use malachite_base::rounding_modes::RoundingMode::*;
 
@@ -779,4 +780,135 @@ pub fn is_fundamental_discriminant_naive(abs_d: u64) -> bool {
         }
         _ => false,
     }
+}
+
+// -- Class polynomial numerics --
+
+// Inputs (a, b, d, p) for the functions at the CM point tau = (-b + sqrt(d)) / (2a) of a positive
+// definite form (a, b, c) of discriminant d = b^2 - 4ac, at precision p.
+type CmPointInput = (i64, i64, i64, u64);
+
+// The precisions that the exhaustive inputs cycle through.
+const EXHAUSTIVE_PRECS: [u64; 4] = [1, 16, 64, 200];
+
+// Positive definite forms (a, b, c), reduced or not, by increasing a + |b| + c, as (a, b, d).
+fn exhaustive_forms() -> impl Iterator<Item = (i64, i64, i64)> {
+    (2i64..).flat_map(|s| {
+        (1..s).flat_map(move |a| {
+            (0..s - a).flat_map(move |abs_b| {
+                let c = s - a - abs_b;
+                let bs: Vec<i64> = if abs_b == 0 {
+                    Vec::from([0])
+                } else {
+                    Vec::from([abs_b, -abs_b])
+                };
+                bs.into_iter().filter_map(move |b| {
+                    (((a * c) << 2) > b * b).then_some((a, b, b * b - ((a * c) << 2)))
+                })
+            })
+        })
+    })
+}
+
+// A random positive definite form (a, b, c), as (a, b, d), with a < 2^a_bits and c < 2^c_bits.
+fn random_form(rs: &mut RandomPrimitiveInts<u64>, a_bits: u64, c_bits: u64) -> (i64, i64, i64) {
+    let a = i64::exact_from(1 + rs.next().unwrap() % u64::power_of_2(a_bits));
+    let c = i64::exact_from(1 + rs.next().unwrap() % u64::power_of_2(c_bits));
+    // |b| < 2 sqrt(ac)
+    let b_max = i64::exact_from((((a * c) << 2) - 1).unsigned_abs().floor_sqrt());
+    let b = i64::exact_from(rs.next().unwrap() % ((b_max.unsigned_abs() << 1) + 1)) - b_max;
+    (a, b, b * b - ((a * c) << 2))
+}
+
+pub fn exhaustive_cm_point_inputs() -> impl Iterator<Item = CmPointInput> {
+    exhaustive_forms().flat_map(|(a, b, d)| EXHAUSTIVE_PRECS.into_iter().map(move |p| (a, b, d, p)))
+}
+
+pub fn random_cm_point_inputs(seed: Seed, special: bool) -> impl Iterator<Item = CmPointInput> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let (a_bits, c_bits, p_max) = if special {
+        (12, 16, 4096)
+    } else {
+        (8, 12, 512)
+    };
+    core::iter::repeat(()).map(move |()| {
+        let (a, b, d) = random_form(&mut rs, a_bits, c_bits);
+        (a, b, d, 1 + rs.next().unwrap() % p_max)
+    })
+}
+
+// Whether the Weber invariant applies to the discriminant d: 4 | d and |d| / 4 = 1, 2, 3, 5, 6, or
+// 7 mod 8.
+fn is_weber_discriminant(d: i64) -> bool {
+    let abs_d = d.unsigned_abs();
+    abs_d.divisible_by_power_of_2(2) && !(abs_d >> 2).divisible_by_power_of_2(2)
+}
+
+fn is_primitive_form(a: i64, b: i64, d: i64) -> bool {
+    let c = (b * b - d) / (a << 2);
+    a.unsigned_abs()
+        .gcd(b.unsigned_abs())
+        .coprime_with(c.unsigned_abs())
+}
+
+// Inputs (a, b, d, p) for the Weber value: primitive forms of the discriminants of
+// `is_weber_discriminant`.
+pub fn exhaustive_weber_value_inputs() -> impl Iterator<Item = CmPointInput> {
+    exhaustive_forms()
+        .filter(|&(a, b, d)| is_weber_discriminant(d) && is_primitive_form(a, b, d))
+        .flat_map(|(a, b, d)| EXHAUSTIVE_PRECS.into_iter().map(move |p| (a, b, d, p)))
+}
+
+pub fn random_weber_value_inputs(seed: Seed, special: bool) -> impl Iterator<Item = CmPointInput> {
+    random_cm_point_inputs(seed, special)
+        .filter(|&(a, b, d, _)| is_weber_discriminant(d) && is_primitive_form(a, b, d))
+}
+
+// Inputs (z, p) for the complex exponential: |Re z| < 2^10, |Im z| < 2^11, at precision p.
+pub fn exhaustive_complex_exp_inputs() -> impl Iterator<Item = (GaussianInteger, u64)> {
+    exhaustive_forms().flat_map(|(a, b, d)| {
+        EXHAUSTIVE_PRECS.into_iter().map(move |p| {
+            let z = GaussianInteger {
+                real: Integer::from(b) << p.saturating_sub(4),
+                imaginary: Integer::from(d + a) << p.saturating_sub(4),
+            };
+            (z, p)
+        })
+    })
+}
+
+pub fn random_complex_exp_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (GaussianInteger, u64)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let p_max = if special { 4096 } else { 512 };
+    core::iter::repeat(()).map(move |()| {
+        let p = 1 + rs.next().unwrap() % p_max;
+        let mut part = |bits: u64| {
+            let x = Integer::from(get_random_natural_with_up_to_bits(&mut rs, bits));
+            if rs.next().unwrap().even() { x } else { -x }
+        };
+        let real = part(p + 10);
+        let imaginary = part(p + 11);
+        (GaussianInteger { real, imaginary }, p)
+    })
+}
+
+// Precisions for pi.
+pub fn exhaustive_fixed_pi_inputs() -> impl Iterator<Item = u64> {
+    0..
+}
+
+pub fn random_fixed_pi_inputs(seed: Seed, special: bool) -> impl Iterator<Item = u64> {
+    let p_max = if special { 100000 } else { 4096 };
+    random_primitive_ints::<u64>(seed).map(move |x| x % p_max)
+}
+
+// The larger of the distances between the real parts and between the imaginary parts of x and y, in
+// units of the last place.
+pub fn complex_ulp_distance(x: &GaussianInteger, y: &GaussianInteger) -> Natural {
+    let re = (&x.real - &y.real).unsigned_abs();
+    let im = (&x.imaginary - &y.imaginary).unsigned_abs();
+    if re >= im { re } else { im }
 }
