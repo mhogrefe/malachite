@@ -59,6 +59,18 @@ fn ln_f64(x: f64) -> f64 {
     libm::log(x)
 }
 
+#[cfg(feature = "std")]
+#[inline]
+fn pow_f64(x: f64, y: f64) -> f64 {
+    x.powf(y)
+}
+
+#[cfg(not(feature = "std"))]
+#[inline]
+fn pow_f64(x: f64, y: f64) -> f64 {
+    libm::pow(x, y)
+}
+
 // Returns k such that p^k | q and p^(k + 1) does not divide q.
 //
 // This is aprcl_p_power_in_q from aprcl/utility.c, FLINT 3.7.0-dev.
@@ -668,9 +680,12 @@ impl Config {
                 let mut w = 0.0;
                 for (p, e) in (q - 1).factor() {
                     let euler_phi = p.pow(u32::from(e - 1)) * (p - 1);
-                    w += f64::from(u32::exact_from(euler_phi)).powf(JACOBI_COST_EXPONENT);
+                    w += pow_f64(f64::from(u32::exact_from(euler_phi)), JACOBI_COST_EXPONENT);
                 }
-                w / ln_f64(f64::from(u32::exact_from(q)).powf(f64::from(u32::exact_from(k))))
+                w / ln_f64(pow_f64(
+                    f64::from(u32::exact_from(q)),
+                    f64::from(u32::exact_from(k)),
+                ))
             })
             .collect();
         loop {

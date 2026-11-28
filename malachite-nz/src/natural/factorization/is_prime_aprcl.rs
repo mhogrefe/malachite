@@ -72,6 +72,18 @@ fn ln_f64(x: f64) -> f64 {
     libm::log(x)
 }
 
+#[cfg(feature = "std")]
+#[inline]
+fn pow_f64(x: f64, y: f64) -> f64 {
+    x.powf(y)
+}
+
+#[cfg(not(feature = "std"))]
+#[inline]
+fn pow_f64(x: f64, y: f64) -> f64 {
+    libm::pow(x, y)
+}
+
 fn mod_small(n: &Natural, m: u64) -> u64 {
     u64::exact_from(&(n % Natural::from(m)))
 }
@@ -746,9 +758,9 @@ impl Config {
                 let mut w = 0.0;
                 for (p, e) in (q - 1).factor() {
                     let euler_phi = p.pow(u32::from(e - 1)) * (p - 1);
-                    w += f64_from_u64(euler_phi).powf(JACOBI_COST_EXPONENT);
+                    w += pow_f64(f64_from_u64(euler_phi), JACOBI_COST_EXPONENT);
                 }
-                w /= ln_f64(f64_from_u64(q).powf(f64_from_u64(k)));
+                w /= ln_f64(pow_f64(f64_from_u64(q), f64_from_u64(k)));
                 if q > MAX_Q {
                     w += 1e6 * (f64_from_u64(q) / f64_from_u64(MAX_Q));
                 }

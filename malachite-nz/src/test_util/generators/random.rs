@@ -15975,6 +15975,42 @@ pub fn random_ecpp_certificate_natural_pair_gen(
 
 // -- EcppStep --
 
+pub fn random_ecpp_cornacchia_gen(
+    _config: &GenConfig,
+) -> It<(crate::natural::Natural, i64, crate::natural::Natural)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_cornacchia_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+pub fn random_ecpp_disc_table_gen(_config: &GenConfig) -> It<(usize, i64, i64, i64, f64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_disc_table_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+pub fn random_ecpp_disc_cost_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural::factorization::ecpp::disc::EcppDisc,
+    bool,
+    Option<[u64; 4]>,
+    i64,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_disc_cost_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
 pub fn random_ecpp_step_gen(
     _config: &GenConfig,
 ) -> It<crate::natural::factorization::ecpp::EcppStep> {

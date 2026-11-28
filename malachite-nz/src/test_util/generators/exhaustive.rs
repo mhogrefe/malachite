@@ -9666,6 +9666,30 @@ pub fn exhaustive_ecpp_certificate_natural_pair_gen() -> It<(
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_ecpp_certificate_pairs())
 }
 
+// -- ecpp cornacchia --
+
+pub fn exhaustive_ecpp_cornacchia_gen()
+-> It<(crate::natural::Natural, i64, crate::natural::Natural)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_cornacchia_inputs())
+}
+
+// -- ecpp disc_table --
+
+pub fn exhaustive_ecpp_disc_table_gen() -> It<(usize, i64, i64, i64, f64)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_disc_table_inputs())
+}
+
+// -- ecpp disc_cost --
+
+pub fn exhaustive_ecpp_disc_cost_gen() -> It<(
+    crate::natural::factorization::ecpp::disc::EcppDisc,
+    bool,
+    Option<[u64; 4]>,
+    i64,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_disc_cost_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

@@ -812,6 +812,10 @@ pub mod natural {
     }
     pub mod factorization {
         pub mod ecpp {
+            pub mod cornacchia;
+            pub mod disc_cost;
+            pub mod disc_table;
+            pub mod disc_use_tower;
             pub mod from_string;
             pub mod point;
             pub mod to_string;

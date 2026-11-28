@@ -89,6 +89,31 @@ pub struct EcppCertificate {
     pub steps: Vec<EcppStep>,
 }
 
+crate_test_mod! {
+    /// Cornacchia's algorithm, which finds the candidate curve orders of a step of the ECPP prover.
+    /// Internal machinery, public only under `test_build`.
+    cornacchia
+}
+crate_test_mod! {
+    /// The discriminants that the ECPP prover tries. Internal machinery, public only under
+    /// `test_build`.
+    disc
+}
+crate_test_mod! {
+    /// The estimated cost of a step of the ECPP prover with a given discriminant. Internal
+    /// machinery, public only under `test_build`.
+    disc_cost
+}
+crate_test_mod! {
+    /// The pool of discriminants that the ECPP prover tries, with their class numbers, sorted by
+    /// estimated cost. Internal machinery, public only under `test_build`.
+    disc_table
+}
+crate_test_mod! {
+    /// Whether the ECPP prover builds a class field tower for a discriminant. Internal machinery,
+    /// public only under `test_build`.
+    disc_use_tower
+}
 /// Reading an [`EcppCertificate`] from a string, in either of its formats.
 pub mod from_string;
 crate_test_mod! {

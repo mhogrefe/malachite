@@ -8277,6 +8277,47 @@ pub fn ecpp_certificate_natural_pair_gen() -> Generator<(
     )
 }
 
+// -- ecpp cornacchia --
+
+// Inputs (n, d, sqrt_d) for Cornacchia's algorithm: odd n, mostly prime, a negative discriminant
+// d coprime to n, and usually a square root of d modulo n.
+pub fn ecpp_cornacchia_gen() -> Generator<(crate::natural::Natural, i64, crate::natural::Natural)> {
+    Generator::new(
+        &exhaustive_ecpp_cornacchia_gen,
+        &random_ecpp_cornacchia_gen,
+        &special_random_ecpp_cornacchia_gen,
+    )
+}
+
+// -- ecpp disc_table --
+
+// Inputs (k, dmax, hmax, omax, costmax) for the ECPP discriminant table on the first k odd
+// primes.
+pub fn ecpp_disc_table_gen() -> Generator<(usize, i64, i64, i64, f64)> {
+    Generator::new(
+        &exhaustive_ecpp_disc_table_gen,
+        &random_ecpp_disc_table_gen,
+        &special_random_ecpp_disc_table_gen,
+    )
+}
+
+// -- ecpp disc_cost --
+
+// Inputs (d, veven, nmodp, bits) for the ECPP discriminant cost estimate: a discriminant of a
+// pool, the parity of v, optional residues of n modulo 5, 7, 11, and 13, and a bit size.
+pub fn ecpp_disc_cost_gen() -> Generator<(
+    crate::natural::factorization::ecpp::disc::EcppDisc,
+    bool,
+    Option<[u64; 4]>,
+    i64,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_disc_cost_gen,
+        &random_ecpp_disc_cost_gen,
+        &special_random_ecpp_disc_cost_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

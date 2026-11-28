@@ -13,20 +13,28 @@
 
 use crate::integer::Integer;
 use crate::natural::Natural;
+use crate::natural::factorization::ecpp::disc::EcppDisc;
+use crate::natural::factorization::ecpp::disc_table::disc_table;
 use crate::natural::factorization::ecpp::point::EcppPoint;
 use crate::natural::factorization::ecpp::{EcppCertificate, EcppStep};
+use crate::natural::random::{get_random_natural_with_bits, get_random_natural_with_up_to_bits};
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use core::str::FromStr;
-use malachite_base::num::arithmetic::traits::{Parity, PowerOf2};
+use malachite_base::num::arithmetic::traits::{
+    AddMul, Parity, PowerOf2, Square, WrappingMulAssign,
+};
 use malachite_base::num::basic::traits::{NegativeOne, One, Two, Zero};
-use malachite_base::num::conversion::traits::ExactFrom;
+use malachite_base::num::conversion::traits::{ExactFrom, RoundingFrom, WrappingFrom};
+use malachite_base::num::factorization::traits::{IsPrime, Primes};
 use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
 use malachite_base::num::modular::traits::{
-    ModAdd, ModInverse, ModMul, ModPowerOf2, ModSquare, ModSub,
+    DivisibleByPowerOf2, Mod, ModAdd, ModInverse, ModMul, ModPowerOf2, ModSqrt, ModSquare, ModSub,
 };
+use malachite_base::num::number_theory::traits::{CoprimeWith, Gcd};
 use malachite_base::num::random::random_primitive_ints;
 use malachite_base::random::Seed;
+use malachite_base::rounding_modes::RoundingMode::*;
 
 pub const ECPP_CERTIFICATES_PARI: &str = include_str!("ecpp_certificates.txt");
 pub const ECPP_CERTIFICATES_FLINT: &str = include_str!("ecpp_certificates_flint.txt");
@@ -473,4 +481,302 @@ pub fn naf_digits_naive(k: &Natural) -> Vec<i8> {
         k >>= 1u32;
     }
     naf
+}
+
+// -- Cornacchia --
+
+// d mod n, for negative d.
+fn neg_mod(abs_d: u64, n: &Natural) -> Natural {
+    let r = Natural::from(abs_d).mod_op(n);
+    if r == 0u32 { r } else { n - r }
+}
+
+// Whether -abs_d is a discriminant: congruent to 0 or 1 mod 4.
+fn is_discriminant(abs_d: u64) -> bool {
+    let r = abs_d.mod_power_of_2(2);
+    abs_d >= 3 && (r == 0 || r == 3)
+}
+
+// Inputs `(n, d, sqrt_d)` for Cornacchia: for each odd n >= 3, each discriminant -4n < d < 0
+// coprime to n, and each square root of d modulo n.
+pub fn exhaustive_cornacchia_inputs() -> impl Iterator<Item = (Natural, i64, Natural)> {
+    (1u64..).flat_map(|k| {
+        let n = (k << 1) + 1;
+        let mut out = Vec::new();
+        for abs_d in 3..n << 2 {
+            if !is_discriminant(abs_d) || !abs_d.coprime_with(n) {
+                continue;
+            }
+            let d_mod_n = (n - abs_d % n) % n;
+            for s in 0..n {
+                if s * s % n == d_mod_n {
+                    out.push((Natural::from(n), -i64::exact_from(abs_d), Natural::from(s)));
+                }
+            }
+        }
+        out
+    })
+}
+
+// Random inputs `(n, d, sqrt_d)` for Cornacchia. Half of them are built from a solution: n = (t^2 +
+// |d| v^2) / 4 with sqrt_d = t / v mod n, so that Cornacchia should succeed when n is prime. The
+// others take a random odd n, usually advanced to a prime, a random discriminant coprime to n, and
+// a square root of d modulo n if there is one, or a random residue otherwise. With `special`, n
+// has up to 300 bits rather than up to 130.
+pub fn random_cornacchia_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, i64, Natural)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 300 } else { 130 };
+    core::iter::repeat(()).filter_map(move |()| {
+        let abs_d = match rs.next().unwrap() % 4 {
+            0 => 3,
+            1 => 4,
+            _ => 3 + rs.next().unwrap() % 2000,
+        };
+        if !is_discriminant(abs_d) {
+            return None;
+        }
+        let bits = 2 + rs.next().unwrap() % (max_bits - 1);
+        let (n, sqrt_d) = if rs.next().unwrap().even() {
+            let t = get_random_natural_with_up_to_bits(&mut rs, bits);
+            let v = get_random_natural_with_up_to_bits(&mut rs, bits >> 1) + Natural::ONE;
+            let four_n = (&t).square().add_mul(Natural::from(abs_d), (&v).square());
+            if !(&four_n).divisible_by_power_of_2(2) {
+                return None;
+            }
+            let n = four_n >> 2u32;
+            if n < 3u32 || n.even() {
+                return None;
+            }
+            let v_inverse = (&v).mod_op(&n).mod_inverse(&n)?;
+            let sqrt_d = t.mod_op(&n).mod_mul(v_inverse, &n);
+            (n, sqrt_d)
+        } else {
+            let mut n = get_random_natural_with_bits(&mut rs, bits);
+            n.set_bit(0);
+            if n < 3u32 {
+                return None;
+            }
+            if !rs.next().unwrap().is_multiple_of(4) {
+                while !n.is_prime() {
+                    n += Natural::TWO;
+                }
+            }
+            if !(&n).coprime_with(Natural::from(abs_d)) {
+                return None;
+            }
+            let sqrt_d = match neg_mod(abs_d, &n).mod_sqrt(&n) {
+                Some(s) => s,
+                None if n.is_prime() => return None,
+                None => get_random_natural_with_up_to_bits(&mut rs, bits).mod_op(&n),
+            };
+            (n, sqrt_d)
+        };
+        if !(&n).coprime_with(Natural::from(abs_d)) {
+            return None;
+        }
+        Some((n, -i64::exact_from(abs_d), sqrt_d))
+    })
+}
+
+// -- Discriminant pool --
+
+// The first k odd primes.
+pub fn first_odd_primes(k: usize) -> Vec<u64> {
+    u64::primes().skip(1).take(k).collect()
+}
+
+// Inputs `(k, dmax, hmax, omax, costmax)` for the discriminant table, built on the first k odd
+// primes: small bounds, each with a few prime sets and limits.
+pub fn exhaustive_disc_table_inputs() -> impl Iterator<Item = (usize, i64, i64, i64, f64)> {
+    (3i64..).flat_map(|dmax| {
+        let mut out = Vec::new();
+        for k in [0, 1, 2, 5, 30] {
+            for (hmax, omax, costmax) in [(400, 16, 20.0), (4, 1, 3.0), (400, 1000, f64::INFINITY)]
+            {
+                out.push((k, dmax, hmax, omax, costmax));
+            }
+        }
+        out
+    })
+}
+
+// Random inputs `(k, dmax, hmax, omax, costmax)` for the discriminant table: up to 40 primes,
+// dmax up to 20000 (or, with `special`, up to 2^18), and random limits.
+pub fn random_disc_table_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (usize, i64, i64, i64, f64)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_d = if special { 1 << 18 } else { 20000 };
+    core::iter::repeat(()).map(move |()| {
+        let mut r = || rs.next().unwrap();
+        let k = usize::exact_from(r() % 41);
+        let dmax = i64::exact_from(3 + r() % max_d);
+        let hmax = i64::exact_from(1 + r() % 500);
+        let omax = i64::exact_from(1 + r() % 20);
+        let costmax = match r() % 4 {
+            0 => 20.0,
+            1 => f64::INFINITY,
+            _ => f64::rounding_from(r() % 4000, Nearest).0 / 100.0,
+        };
+        (k, dmax, hmax, omax, costmax)
+    })
+}
+
+// Every discriminant with |D| <= 20000 that is smooth over the first 30 odd primes and has class
+// number at most 2000, with no limit on its odd part or cost.
+fn disc_pool() -> Vec<EcppDisc> {
+    disc_table(&first_odd_primes(30), 20000, 2000, i64::MAX, f64::INFINITY)
+}
+
+// Inputs `(d, veven, nmodp, bits)` for the cost estimate: each discriminant of the pool, with v
+// even and odd, without the residues of n, at a few sizes.
+type DiscCostInput = (EcppDisc, bool, Option<[u64; 4]>, i64);
+
+pub fn exhaustive_disc_cost_inputs() -> impl Iterator<Item = DiscCostInput> {
+    disc_pool().into_iter().flat_map(|d| {
+        let mut out = Vec::new();
+        for veven in [true, false] {
+            for bits in [4000, 100, 1500, 10000] {
+                out.push((d, veven, None, bits));
+            }
+        }
+        out
+    })
+}
+
+// Random inputs `(d, veven, nmodp, bits)` for the cost estimate: a random discriminant of the
+// pool, random v parity, residues of n modulo 5, 7, 11, and 13 (or, a quarter of the time, none),
+// and up to 10000 bits; with `special`, the residues are 1 or -1 half of the time.
+pub fn random_disc_cost_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (EcppDisc, bool, Option<[u64; 4]>, i64)> {
+    let pool = disc_pool();
+    let mut rs = random_primitive_ints::<u64>(seed);
+    core::iter::repeat(()).map(move |()| {
+        let mut r = || rs.next().unwrap();
+        let d = pool[usize::exact_from(r() % pool.len() as u64)];
+        let veven = r().even();
+        let nmodp = if r().divisible_by_power_of_2(2) {
+            None
+        } else {
+            let mut residues = [0; 4];
+            for (x, p) in residues.iter_mut().zip([5, 7, 11, 13]) {
+                *x = if special && r().even() {
+                    if r().even() { 1 } else { p - 1 }
+                } else {
+                    r() % p
+                };
+            }
+            Some(residues)
+        };
+        let bits = i64::exact_from(r() % 10001);
+        (d, veven, nmodp, bits)
+    })
+}
+
+// One discriminant as text: (D, h, g, o, q0, [prime indices], cost as the bits of the f64).
+pub fn disc_string(d: &EcppDisc) -> String {
+    let fac: Vec<String> = d.fac[..d.nfac].iter().map(ToString::to_string).collect();
+    alloc::format!(
+        "({}, {}, {}, {}, {}, [{}], {:#x})",
+        d.d,
+        d.h,
+        d.g,
+        d.o,
+        d.q0,
+        fac.join(", "),
+        d.cost.to_bits()
+    )
+}
+
+// A summary of a discriminant table, short enough to print: its length, an FNV-1a hash of the
+// fields of all its entries (D, h, g, o, q0, nfac, the prime indices, and the bits of the cost, as
+// little-endian 64-bit words), and its first 3 entries.
+pub fn disc_table_summary(table: &[EcppDisc]) -> String {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    let mut absorb = |x: u64| {
+        for b in x.to_le_bytes() {
+            hash ^= u64::from(b);
+            hash.wrapping_mul_assign(0x100000001b3);
+        }
+    };
+    for d in table {
+        for x in [d.d, d.h, d.g, d.o, d.q0] {
+            absorb(u64::wrapping_from(x));
+        }
+        absorb(u64::exact_from(d.nfac));
+        for &f in &d.fac[..d.nfac] {
+            absorb(u64::from(f));
+        }
+        absorb(d.cost.to_bits());
+    }
+    let first: Vec<String> = table.iter().take(3).map(disc_string).collect();
+    alloc::format!("{} {:#018x} [{}]", table.len(), hash, first.join(", "))
+}
+
+// Whether 4n = t^2 + |d| v^2 has a solution in nonnegative integers, by trying every v.
+pub const fn cornacchia_solvable_naive(n: u64, abs_d: u64) -> bool {
+    let four_n = n << 2;
+    let mut v = 0;
+    while abs_d * v * v <= four_n {
+        let r = four_n - abs_d * v * v;
+        let t = r.isqrt();
+        if t * t == r {
+            return true;
+        }
+        v += 1;
+    }
+    false
+}
+
+// The class number of the discriminant -abs_d: the number of reduced primitive forms (a, b, c) with
+// b^2 - 4ac = -abs_d, |b| <= a <= c, and b >= 0 when |b| = a or a = c, counted one by one.
+pub fn class_number_naive(abs_d: u64) -> u64 {
+    let mut h = 0;
+    let mut a = 1;
+    while 3 * a * a <= abs_d {
+        for b in -i64::exact_from(a)..=i64::exact_from(a) {
+            let b2 = b.unsigned_abs() * b.unsigned_abs();
+            if !(b2 + abs_d).is_multiple_of(a << 2) {
+                continue;
+            }
+            let c = (b2 + abs_d) / (a << 2);
+            if c < a || ((b.unsigned_abs() == a || a == c) && b < 0) {
+                continue;
+            }
+            if a.gcd(b.unsigned_abs()).coprime_with(c) {
+                h += 1;
+            }
+        }
+        a += 1;
+    }
+    h
+}
+
+// Whether -abs_d is a fundamental discriminant: abs_d = 3 mod 4 and squarefree, or abs_d = 4m with
+// m = 1 or 2 mod 4 and squarefree.
+pub fn is_fundamental_discriminant_naive(abs_d: u64) -> bool {
+    let squarefree = |m: u64| {
+        let mut p = 2;
+        while p * p <= m {
+            if m.is_multiple_of(p * p) {
+                return false;
+            }
+            p += 1;
+        }
+        true
+    };
+    match abs_d % 4 {
+        3 => squarefree(abs_d),
+        0 => {
+            let m = abs_d >> 2;
+            (m % 4 == 1 || m % 4 == 2) && squarefree(m)
+        }
+        _ => false,
+    }
 }

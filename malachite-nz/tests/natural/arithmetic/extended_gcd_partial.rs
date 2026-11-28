@@ -13,6 +13,7 @@ use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 use malachite_nz::natural::number_theory::gcd::extended_gcd_partial::extended_gcd_partial;
 use malachite_nz::test_util::generators::natural_triple_gen_var_10;
+use malachite_nz::test_util::natural::number_theory::extended_gcd_partial::*;
 use std::str::FromStr;
 
 #[test]
@@ -33,9 +34,16 @@ fn test_extended_gcd_partial() {
     // - a zero r1: no iterations
     test("13", "0", "2", ("0", "-1", "13", "0"));
     // - a small full run, three word-batched rounds (hand-computed)
+    // - offset == 0
+    // - y_neg == neg
+    // - y_neg != neg
+    // - limbs_sub_limb_in_place(out_hi, borrow)
+    // - i != 0
     test("13", "8", "2", ("-2", "3", "3", "2"));
     // - a tiny r1 makes the first word quotient too large for the termination test, so no word step
     //   commits and a single big Euclidean step runs instead (hand-computed)
+    // - xs.get(i) is None
+    // - i == 0
     test("13", "1", "0", ("-1", "13", "1", "0"));
     // - a bound of zero runs the remainder sequence to the end
     test("13", "8", "0", ("-5", "13", "1", "0"));
@@ -47,6 +55,9 @@ fn test_extended_gcd_partial() {
         ("3484224932", "-5294924503", "23045262", "411531"),
     );
     // - multi-limb remainders with a multi-limb bound: the Lehmer approximation rounds
+    // - offset != 0
+    // - xs.get(i + 1) is None
+    // - xs.get(i + 1) is Some
     test(
         "98765432123456789012345678990",
         "12345678987654321012345678901",
@@ -76,6 +87,11 @@ fn test_extended_gcd_partial() {
 fn extended_gcd_partial_properties() {
     natural_triple_gen_var_10().test_properties(|(r1, r2, l)| {
         let (co2, co1, r2_out, r1_out) = extended_gcd_partial(r2.clone(), r1.clone(), &l);
+        // the limb-level matrix step agrees with plain `Integer` arithmetic
+        assert_eq!(
+            extended_gcd_partial_simple(r2.clone(), r1.clone(), &l),
+            (co2.clone(), co1.clone(), r2_out.clone(), r1_out.clone())
+        );
         // the sequence stops at or below the bound, or at zero
         assert!(r1_out == 0u32 || r1_out <= l);
         // remainders never grow

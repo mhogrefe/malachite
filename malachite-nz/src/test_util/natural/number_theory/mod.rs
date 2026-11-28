@@ -8,6 +8,7 @@
 
 pub mod bernoulli_number_denominator;
 pub mod binomial_coefficient;
+pub mod extended_gcd_partial;
 pub mod factorial;
 pub mod falling_factorial;
 pub mod fibonacci;

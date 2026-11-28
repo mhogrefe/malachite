@@ -14665,6 +14665,22 @@ fn test_against_flint(build: bool) {
         "demo_ecpp_certificate_from_str",
         "ecpp_cert_set_str",
     );
+    // The number theory of the ECPP prover: Cornacchia's algorithm on prime and composite n, and the
+    // discriminant pool, its cost estimates, and the choice of a class field tower.
+    for (demo_name, flint_mode) in [
+        ("demo_ecpp_cornacchia", "ecpp_cornacchia"),
+        ("demo_ecpp_disc_cost_n", "ecpp_disc_cost_n"),
+        ("demo_ecpp_disc_use_tower", "ecpp_disc_use_tower"),
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
+    }
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_disc_table",
+        "ecpp_disc_table",
+        300,
+    );
     check_demo_against_flint_no_special(
         &oracle,
         "../malachite-nz",
