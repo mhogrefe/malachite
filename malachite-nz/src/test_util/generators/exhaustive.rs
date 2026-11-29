@@ -9720,6 +9720,17 @@ pub fn exhaustive_ecpp_hilbert_class_poly_gen() -> It<i64> {
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_hilbert_class_poly_inputs())
 }
 
+// -- ecpp_class_poly_genus --
+
+pub fn exhaustive_ecpp_class_poly_genus_gen() -> It<(
+    i64,
+    alloc::vec::Vec<i64>,
+    alloc::vec::Vec<crate::natural::Natural>,
+    crate::natural::Natural,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_genus_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

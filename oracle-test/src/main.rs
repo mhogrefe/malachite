@@ -14700,6 +14700,14 @@ fn test_against_flint(build: bool) {
         "ecpp_hilbert_class_poly",
         300,
     );
+    // The factor of the Hilbert class polynomial over the genus field, modulo a prime.
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_class_poly_genus",
+        "ecpp_class_poly_genus",
+        300,
+    );
     check_demo_against_flint_no_special(
         &oracle,
         "../malachite-nz",

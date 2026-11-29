@@ -8377,6 +8377,24 @@ pub fn ecpp_hilbert_class_poly_gen() -> Generator<i64> {
     )
 }
 
+// -- ecpp_class_poly_genus --
+
+// Inputs (d, pstar, sqrts, n) for the genus factor of the Hilbert class polynomial: a
+// discriminant with at least 2 genus characters, its p_i^* (and q0), a prime n with all genus
+// characters 1, and square roots of the p_i^* modulo n.
+pub fn ecpp_class_poly_genus_gen() -> Generator<(
+    i64,
+    alloc::vec::Vec<i64>,
+    alloc::vec::Vec<crate::natural::Natural>,
+    crate::natural::Natural,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_class_poly_genus_gen,
+        &random_ecpp_class_poly_genus_gen,
+        &special_random_ecpp_class_poly_genus_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

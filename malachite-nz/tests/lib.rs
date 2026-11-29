@@ -821,6 +821,7 @@ pub mod natural {
             pub mod fixed;
             pub mod fixed_pi;
             pub mod from_string;
+            pub mod genus_poly;
             pub mod hilbert_class_poly;
             pub mod j_invariant;
             pub mod point;

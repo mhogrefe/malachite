@@ -69,20 +69,24 @@ pub fn class_group_forms(d: i64) -> Vec<(i64, i64, i64)> {
     forms
 }
 
-// The working precision: FLINT's estimate of the height of the polynomial (the bits of its largest
-// coefficient), log2(e) pi sqrt(|d|) sum 1 / a, counting paired forms twice, from p. 7 of Enge's
-// "The complexity of class polynomial computation via floating point approximations", plus guard
-// bits for the absolute precision of fixed point.
+// FLINT's estimate of the height (the bits of the largest coefficient) of the product of the
+// factors of the forms, log2(e) pi sqrt(|d|) sum 1 / a, counting paired forms twice, from p. 7 of
+// Enge's "The complexity of class polynomial computation via floating point approximations".
 // FLINT writes pi as 3.141593 here; the same constant keeps the estimate the same as FLINT's.
 #[allow(clippy::approx_constant)]
-fn initial_precision(d: i64, forms: &[(i64, i64, i64)]) -> u64 {
+pub(crate) fn height_estimate(d: i64, forms: &[(i64, i64, i64)]) -> f64 {
     let mut lgh = 0.0;
     for &(a, b, _) in forms {
         let a = f64::rounding_from(a, Nearest).0;
         lgh += if b < 0 { 2.0 / a } else { 1.0 / a };
     }
-    lgh *= 3.141593 * Sqrt::sqrt(f64::rounding_from(-d, Nearest).0);
-    let flint_prec = u64::rounding_from(lgh * 1.442696 * 1.005 + 20.0, Floor).0;
+    lgh * (3.141593 * Sqrt::sqrt(f64::rounding_from(-d, Nearest).0)) * 1.442696
+}
+
+// The working precision: FLINT's, from the height estimate, plus guard bits for the absolute
+// precision of fixed point.
+fn initial_precision(d: i64, forms: &[(i64, i64, i64)]) -> u64 {
+    let flint_prec = u64::rounding_from(height_estimate(d, forms) * 1.005 + 20.0, Floor).0;
     flint_prec + GUARD_BITS + u64::exact_from(forms.len()).significant_bits()
 }
 
@@ -98,7 +102,7 @@ fn poly_shr_round(f: IntegerPolynomial, p: u64) -> IntegerPolynomial {
 
 // The product of the linear and quadratic factors of the forms lo <= i < hi, as a polynomial of
 // fixed-point coefficients at precision p.
-fn product_tree(
+pub(crate) fn product_tree(
     forms: &[(i64, i64, i64)],
     d: i64,
     lo: usize,

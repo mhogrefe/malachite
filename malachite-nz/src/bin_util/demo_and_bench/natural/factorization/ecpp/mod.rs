@@ -16,6 +16,7 @@ pub(crate) fn register(runner: &mut Runner) {
     disc_use_tower::register(runner);
     eta::register(runner);
     fixed_pi::register(runner);
+    genus_poly::register(runner);
     from_string::register(runner);
     hilbert_class_poly::register(runner);
     j_invariant::register(runner);
@@ -32,6 +33,7 @@ mod disc_use_tower;
 mod eta;
 mod fixed_pi;
 mod from_string;
+mod genus_poly;
 mod hilbert_class_poly;
 mod j_invariant;
 mod to_string;

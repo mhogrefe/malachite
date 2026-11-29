@@ -16052,6 +16052,19 @@ pub fn random_ecpp_hilbert_class_poly_gen(_config: &GenConfig) -> It<i64> {
     )
 }
 
+pub fn random_ecpp_class_poly_genus_gen(
+    _config: &GenConfig,
+) -> It<(
+    i64,
+    alloc::vec::Vec<i64>,
+    alloc::vec::Vec<crate::natural::Natural>,
+    crate::natural::Natural,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_genus_inputs(EXAMPLE_SEED, false),
+    )
+}
+
 pub fn random_ecpp_step_gen(
     _config: &GenConfig,
 ) -> It<crate::natural::factorization::ecpp::EcppStep> {

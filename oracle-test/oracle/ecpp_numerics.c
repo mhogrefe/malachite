@@ -29,8 +29,16 @@
       acb_modular_hilbert_class_poly: the degree (-1 for the zero polynomial) and an FNV-1a hash of
       the decimal strings of the coefficients, in ascending order, each followed by a comma, as
       Malachite's test_util integer_polynomial_summary writes them. This mode compares exactly.
+    - ecpp_class_poly_genus: `ecpp_class_poly_genus(D, [p_1^*, ...], [sqrt_1, ...], n) = None` or
+      `= [c_0, ..., c_o]` against ecpp_class_poly_genus modulo the prime n, compared exactly.
+      ecpp_class_poly_genus passes 2^{g+1} and the products of the |p_i^*| to fmpz_mod_inv without
+      reducing them modulo n, which gives wrong inverses (or crashes) when they are not below n; the
+      prover's n are far larger than |D|, but for n <= max(|D|, 2^{g+1}) the line is checked
+      instead by the defining properties: F is monic of degree h / 2^{g-1} and divides the Hilbert
+      class polynomial (acb_modular_hilbert_class_poly) modulo n. See
+      pending-bug-reports/flint-ecpp-class-poly-genus-unreduced-inverse.md.
 
-    All six modes are strict: a nonempty line of any other shape is an error, and so is an input in
+    All seven modes are strict: a nonempty line of any other shape is an error, and so is an input in
     which no line was checked.
 */
 
@@ -45,6 +53,10 @@
 #include <flint/acb.h>
 #include <flint/acb_modular.h>
 #include <flint/fmpz_poly.h>
+#include <flint/fmpz_vec.h>
+#include <flint/fmpz_mod.h>
+#include <flint/fmpz_mod_poly.h>
+#include <flint/ecpp.h>
 #include <stdint.h>
 
 #include "oracle.h"
@@ -543,6 +555,214 @@ check_ecpp_hilbert_class_poly_line(char * line, int line_number)
     return 0;
 }
 
+/* Reads "[x, y, ...]" (possibly empty) of up to max slongs; returns the count, or -1. */
+static slong
+read_slong_list(slong * xs, slong max, const char ** p)
+{
+    slong k = 0;
+    if (!expect(p, "["))
+    {
+        return -1;
+    }
+    if (expect(p, "]"))
+    {
+        return 0;
+    }
+    for (;;)
+    {
+        if (k == max || !read_slong_at(xs + k, p))
+        {
+            return -1;
+        }
+        k++;
+        if (expect(p, "]"))
+        {
+            return k;
+        }
+        if (!expect(p, ", "))
+        {
+            return -1;
+        }
+    }
+}
+
+/* Reads "[x, y, ...]" (possibly empty) of up to max fmpzs; returns the count, or -1. */
+static slong
+read_fmpz_list(fmpz * xs, slong max, const char ** p)
+{
+    slong k = 0;
+    if (!expect(p, "["))
+    {
+        return -1;
+    }
+    if (expect(p, "]"))
+    {
+        return 0;
+    }
+    for (;;)
+    {
+        if (k == max || !read_fmpz_at(xs + k, p))
+        {
+            return -1;
+        }
+        k++;
+        if (expect(p, "]"))
+        {
+            return k;
+        }
+        if (!expect(p, ", "))
+        {
+            return -1;
+        }
+    }
+}
+
+#define GENUS_MAX 16
+#define GENUS_COEFFS_MAX 4096
+
+static int
+check_ecpp_class_poly_genus_line(char * line, int line_number)
+{
+    chomp(line);
+    if (line[0] == '\0')
+    {
+        return 0;
+    }
+    const char * p = line;
+    slong d, pstar[GENUS_MAX];
+    fmpz sqrts[GENUS_MAX];
+    fmpz * coeffs = _fmpz_vec_init(GENUS_COEFFS_MAX);
+    fmpz_t n;
+    fmpz_init(n);
+    for (slong i = 0; i < GENUS_MAX; i++)
+    {
+        fmpz_init(sqrts + i);
+    }
+    slong g = -1, gs = -1, ncoeffs = -1;
+    int expect_none = 0;
+    int ok = expect(&p, "ecpp_class_poly_genus(") && read_slong_at(&d, &p) && expect(&p, ", ");
+    if (ok)
+    {
+        g = read_slong_list(pstar, GENUS_MAX, &p);
+        ok = g >= 0 && expect(&p, ", ");
+    }
+    if (ok)
+    {
+        gs = read_fmpz_list(sqrts, GENUS_MAX, &p);
+        ok = gs == g && expect(&p, ", ") && read_fmpz_at(n, &p) && expect(&p, ") = ");
+    }
+    if (ok)
+    {
+        if (strcmp(p, "None") == 0)
+        {
+            expect_none = 1;
+        }
+        else
+        {
+            ncoeffs = read_fmpz_list(coeffs, GENUS_COEFFS_MAX, &p);
+            ok = ncoeffs >= 0 && *p == '\0';
+        }
+    }
+    int result = 0;
+    if (!ok || fmpz_cmp_ui(n, 2) <= 0)
+    {
+        result = fail_line("ecpp_class_poly_genus", line_number, "unrecognized line", line);
+    }
+    else
+    {
+        fmpz_mod_ctx_t ctx;
+        fmpz_mod_poly_t f;
+        fmpz_mod_ctx_init(ctx, n);
+        fmpz_mod_poly_init(f, ctx);
+        numerics_checked += 1;
+        int good;
+        int found = 0;
+        int small_n = fmpz_cmp_ui(n, FLINT_MAX((ulong) FLINT_ABS(d), UWORD(1) << (g + 1))) <= 0;
+        if (small_n)
+        {
+            /* the defining properties instead of FLINT's function (see above) */
+            fmpz_poly_t h;
+            fmpz_mod_poly_t hm, r;
+            fmpz_poly_init(h);
+            fmpz_mod_poly_init(hm, ctx);
+            fmpz_mod_poly_init(r, ctx);
+            acb_modular_hilbert_class_poly(h, d);
+            fmpz_mod_poly_set_fmpz_poly(hm, h, ctx);
+            good = !expect_none && ncoeffs >= 1 && fmpz_is_one(coeffs + ncoeffs - 1)
+                && (ncoeffs - 1) << (g - 1) == fmpz_poly_degree(h);
+            for (slong i = 0; i < ncoeffs && good; i++)
+            {
+                good = fmpz_sgn(coeffs + i) >= 0 && fmpz_cmp(coeffs + i, n) < 0;
+                if (good)
+                {
+                    fmpz_mod_poly_set_coeff_fmpz(f, i, coeffs + i, ctx);
+                }
+            }
+            if (good)
+            {
+                fmpz_mod_poly_rem(r, hm, f, ctx);
+                good = fmpz_mod_poly_is_zero(r, ctx);
+            }
+            if (!good)
+            {
+                flint_printf("error in ecpp_class_poly_genus test, line %d: F is not a monic factor"
+                    " of degree h / 2^(g - 1) of H_D modulo n\n  %s\n", line_number, line);
+                result = 1;
+            }
+            fmpz_poly_clear(h);
+            fmpz_mod_poly_clear(hm, ctx);
+            fmpz_mod_poly_clear(r, ctx);
+        }
+        else
+        {
+            found = ecpp_class_poly_genus(f, d, pstar, g, sqrts, ctx);
+            if (!found)
+            {
+                good = expect_none;
+            }
+            else if (expect_none || fmpz_mod_poly_length(f, ctx) != ncoeffs)
+            {
+                good = 0;
+            }
+            else
+            {
+                good = 1;
+                fmpz_t c;
+                fmpz_init(c);
+                for (slong i = 0; i < ncoeffs && good; i++)
+                {
+                    fmpz_mod_poly_get_coeff_fmpz(c, f, i, ctx);
+                    good = fmpz_equal(c, coeffs + i);
+                }
+                fmpz_clear(c);
+            }
+            if (!good)
+            {
+                flint_printf("error in ecpp_class_poly_genus test, line %d. FLINT: ", line_number);
+                if (found)
+                {
+                    fmpz_mod_poly_print(f, ctx);
+                }
+                else
+                {
+                    flint_printf("None");
+                }
+                flint_printf("\n  %s\n", line);
+                result = 1;
+            }
+        }
+        fmpz_mod_poly_clear(f, ctx);
+        fmpz_mod_ctx_clear(ctx);
+    }
+    for (slong i = 0; i < GENUS_MAX; i++)
+    {
+        fmpz_clear(sqrts + i);
+    }
+    _fmpz_vec_clear(coeffs, GENUS_COEFFS_MAX);
+    fmpz_clear(n);
+    return result;
+}
+
 #define NUMERICS_RUNNER(name, checker) \
     int \
     run_##name(const char * arg) \
@@ -567,3 +787,4 @@ NUMERICS_RUNNER(ecpp_eta, check_ecpp_eta_line)
 NUMERICS_RUNNER(ecpp_j, check_ecpp_j_line)
 NUMERICS_RUNNER(ecpp_weber_value, check_ecpp_weber_value_line)
 NUMERICS_RUNNER(ecpp_hilbert_class_poly, check_ecpp_hilbert_class_poly_line)
+NUMERICS_RUNNER(ecpp_class_poly_genus, check_ecpp_class_poly_genus_line)

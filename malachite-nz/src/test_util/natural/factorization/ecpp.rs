@@ -937,3 +937,81 @@ pub fn random_hilbert_class_poly_inputs(seed: Seed, special: bool) -> impl Itera
     let max = if special { 50000 } else { 20000 };
     random_primitive_ints::<u64>(seed).map(move |x| -i64::exact_from(1 + x % max))
 }
+
+// Inputs (d, pstar, sqrts, n) for the genus factor: a discriminant of the pool with g >= 2 genus
+// characters, its p_i^* (and q0), a prime n with all genus characters 1, and square roots of the
+// p_i^* modulo n; the root for q0 is 2 sqrt(q0 / 4), as in the prover.
+type GenusInput = (i64, Vec<i64>, Vec<Natural>, Natural);
+
+fn genus_input(d: &EcppDisc, primes: &[u64], n: &Natural) -> Option<GenusInput> {
+    use malachite_base::num::number_theory::traits::KroneckerSymbol;
+    let mut pstar = Vec::new();
+    for &i in &d.fac[..d.nfac] {
+        let p = i64::exact_from(primes[usize::from(i)]);
+        pstar.push(if p.mod_power_of_2(2) == 1 { p } else { -p });
+    }
+    if d.q0 != 1 {
+        pstar.push(d.q0);
+    }
+    let n_int = Integer::from(n);
+    let residue = |x: i64| Natural::exact_from(Integer::from(x).mod_op(&n_int));
+    if pstar.len() < 2
+        || pstar
+            .iter()
+            .any(|&ps| Integer::from(ps).kronecker_symbol(&n_int) != 1)
+    {
+        return None;
+    }
+    let mut sqrts = Vec::new();
+    for &ps in &pstar {
+        let s = if ps.unsigned_abs() == 4 || ps.unsigned_abs() == 8 {
+            residue(ps >> 2)
+                .mod_sqrt(n)?
+                .mod_add(residue(ps >> 2).mod_sqrt(n)?, n)
+        } else {
+            residue(ps).mod_sqrt(n)?
+        };
+        sqrts.push(s);
+    }
+    Some((d.d, pstar, sqrts, n.clone()))
+}
+
+fn genus_pool() -> Vec<EcppDisc> {
+    disc_pool().into_iter().filter(|d| d.g >= 2).collect()
+}
+
+pub fn exhaustive_genus_inputs() -> impl Iterator<Item = GenusInput> {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let primes = first_odd_primes(30);
+    genus_pool().into_iter().filter_map(move |d| {
+        // the first prime above 2^64 with all genus characters 1
+        let mut n = Natural::power_of_2(64) + Natural::ONE;
+        for _ in 0..10000 {
+            if n.is_probable_prime()
+                && let Some(input) = genus_input(&d, &primes, &n)
+            {
+                return Some(input);
+            }
+            n += Natural::TWO;
+        }
+        None
+    })
+}
+
+pub fn random_genus_inputs(seed: Seed, special: bool) -> impl Iterator<Item = GenusInput> {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let primes = first_odd_primes(30);
+    let pool = genus_pool();
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let (min_bits, max_bits) = if special { (3, 400) } else { (64, 200) };
+    core::iter::repeat(()).filter_map(move |()| {
+        let d = &pool[usize::exact_from(rs.next().unwrap() % u64::exact_from(pool.len()))];
+        let bits = min_bits + rs.next().unwrap() % (max_bits - min_bits + 1);
+        let mut n = get_random_natural_with_bits(&mut rs, bits);
+        n.set_bit(0);
+        if n < 5u32 || !n.is_probable_prime() {
+            return None;
+        }
+        genus_input(d, &primes, &n)
+    })
+}
