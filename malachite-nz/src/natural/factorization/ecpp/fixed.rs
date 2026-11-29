@@ -20,9 +20,10 @@
 use crate::gaussian_integer::GaussianInteger;
 use crate::integer::Integer;
 use malachite_base::num::arithmetic::traits::{
-    AbsSquared, Conjugate, DivRound, FloorSqrt, NegAssign, Parity, ShrRound, Square, UnsignedAbs,
+    AbsSquared, Conjugate, DivRound, FloorSqrt, NegAssign, Parity, PowerOf2, ShrRound, Square,
+    UnsignedAbs,
 };
-use malachite_base::num::basic::traits::{One, Zero};
+use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::*;
 
@@ -50,19 +51,13 @@ pub fn complex_set_prec(z: &GaussianInteger, from: u64, to: u64) -> GaussianInte
     }
 }
 
-// The integer n at precision p.
-#[inline]
-pub fn complex_from_integer(n: &Integer, p: u64) -> GaussianInteger {
-    GaussianInteger {
-        real: n << p,
-        imaginary: Integer::ZERO,
-    }
-}
-
 // 1 at precision p.
 #[inline]
 pub fn complex_one(p: u64) -> GaussianInteger {
-    complex_from_integer(&Integer::ONE, p)
+    GaussianInteger {
+        real: Integer::power_of_2(p),
+        imaginary: Integer::ZERO,
+    }
 }
 
 // x y at precision p.

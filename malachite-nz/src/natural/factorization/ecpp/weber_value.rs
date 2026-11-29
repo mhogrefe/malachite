@@ -12,14 +12,14 @@
 
 use crate::gaussian_integer::GaussianInteger;
 use crate::integer::Integer;
-use crate::natural::factorization::ecpp::eta::{eta, reduce_form};
+use crate::natural::factorization::ecpp::eta::{eta_with_pi_cache, form_c, reduce_form};
 use crate::natural::factorization::ecpp::fixed::{
     complex_div, complex_mul, complex_mul_real, complex_set_prec, complex_shr_round,
     complex_square, real_sqrt,
 };
-use crate::natural::factorization::ecpp::fixed_exp::exp_pi_i_rational;
-use malachite_base::fail_on_untested_path;
-use malachite_base::num::arithmetic::traits::{FloorSqrt, NegAssign};
+use crate::natural::factorization::ecpp::fixed_exp::{cm_height_bits, exp_pi_i_rational};
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
+use malachite_base::num::arithmetic::traits::NegAssign;
 use malachite_base::num::basic::traits::Two;
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::modular::traits::{DivisibleBy, ModInverse};
@@ -37,7 +37,7 @@ const GUARD_BITS: u64 = 48;
 // This is equivalent to `_nsystem_entry` from `ecpp/tower.c`, FLINT 3.7.0-dev.
 pub fn nsystem_entry(a: &mut i64, b: &mut i64, n: i64, b0: i64, d: i64) {
     let n_u = n.unsigned_abs();
-    let c = (*b * *b - d) / (*a << 2);
+    let c = form_c(*a, *b, d);
     // Q(x, y) coprime to N, |x|, |y| small: try (1, 0), (0, 1), then a grid
     let mut ap: i64 = 0;
     let mut x: i64 = 1;
@@ -80,12 +80,9 @@ pub fn nsystem_entry(a: &mut i64, b: &mut i64, n: i64, b0: i64, d: i64) {
     // translate: k = (b0 - b') / 2 * a'^{-1} mod N
     // b0 - b' is even, so the shift is exact
     let k = ((b0 - bp) >> 1).rem_euclid(n);
-    let mut g = (ap.unsigned_abs() % n_u).mod_inverse(n_u).unwrap();
-    if ap < 0 && g != 0 {
-        // Q is positive definite, so Q(x, y) > 0 for (x, y) != (0, 0)
-        fail_on_untested_path("nsystem_entry, Q(x, y) < 0");
-        g = n_u - g;
-    }
+    // Q is positive definite, so a' = Q(x, y) > 0 (FLINT also handles a' < 0)
+    debug_assert!(ap > 0);
+    let g = (ap.unsigned_abs() % n_u).mod_inverse(n_u).unwrap();
     let k = i64::exact_from(u128::from(k.unsigned_abs()) * u128::from(g) % u128::from(n_u));
     *a = ap;
     *b = bp + ((ap * k) << 1);
@@ -94,37 +91,53 @@ pub fn nsystem_entry(a: &mut i64, b: &mut i64, n: i64, b0: i64, d: i64) {
 // Guard bits for the Weber value at a point equivalent to the root of the reduced form (a, b, c):
 // log2 of 1 / |eta(tau)|, which divides, and of the growth of the powers taken, which is less than
 // log2(e) pi Im(tau) = log2(e) pi sqrt(|D|) / (2a).
+#[inline]
 fn weber_guard_bits(a: i64, d: i64) -> u64 {
-    let sqrt_d = d.unsigned_abs().floor_sqrt() + 1;
-    // log2(e) pi < 4.533
-    4533 * sqrt_d / (2000 * a.unsigned_abs()) + GUARD_BITS
+    cm_height_bits(a, d, 1, 2) + GUARD_BITS
 }
 
-// The Weber class invariant g at the class of the form (a, b) of discriminant D, at precision p.
+// The Weber class invariant g at the class of the form (a, b) of discriminant D, at precision p. D
+// must be one to which the invariant applies (FLINT's `_weber_ok`: 4 | D and |D| / 4 not divisible
+// by 4), and the form primitive; otherwise the value is not a class invariant.
+//
+// The result is within about one unit in the last place. The cost is that of three evaluations of
+// eta at precision about p + 2.27 sqrt(|D|) / a for the reduced form.
 //
 // This is equivalent to `_weber_value` from `ecpp/tower.c`, FLINT 3.7.0-dev.
+#[inline]
 pub fn weber_value(a0: i64, b0: i64, d: i64, p: u64) -> GaussianInteger {
+    weber_value_with_pi_cache(a0, b0, d, p, &mut PiCache::default())
+}
+
+// `weber_value`, with pi from `pi`.
+pub fn weber_value_with_pi_cache(
+    a0: i64,
+    b0: i64,
+    d: i64,
+    p: u64,
+    pi: &mut PiCache,
+) -> GaussianInteger {
     let mut a = a0;
     let mut b = b0;
     let m = d.unsigned_abs() >> 2;
     nsystem_entry(&mut a, &mut b, 48, 0, d);
-    let a_red = reduce_form(a, b, (b * b - d) / (a << 2)).0;
+    let a_red = reduce_form(a, b, form_c(a, b, d)).0;
     let w = p + weber_guard_bits(a_red, d);
     let s2 = real_sqrt(&(Integer::TWO << w), w);
-    let e2 = eta(a, b, d, w);
+    let e2 = eta_with_pi_cache(a, b, d, w, pi);
     let m_8 = m % 8;
     let mut g;
     if m_8 == 2 || m_8 == 6 {
         // f1 = eta(tau / 2) / eta(tau)
-        let e1 = eta(a << 2, b << 1, d << 2, w);
+        let e1 = eta_with_pi_cache(a << 2, b << 1, d << 2, w, pi);
         g = complex_square(&complex_div(&e1, &e2, w), w);
         g = complex_shr_round(&complex_mul_real(&g, &s2, w), 1);
     } else {
         // f = zeta_48^{-1} eta((tau + 1) / 2) / eta(tau)
-        let e1 = eta(a << 2, (b - (a << 1)) << 1, d << 2, w);
+        let e1 = eta_with_pi_cache(a << 2, (b - (a << 1)) << 1, d << 2, w, pi);
         g = complex_div(&e1, &e2, w);
         // zeta_48^{-1} = exp(-2 pi i / 48)
-        g = complex_mul(&g, &exp_pi_i_rational(-1, 24, w), w);
+        g = complex_mul(&g, &exp_pi_i_rational(-1, 24, w, pi), w);
         match m_8 {
             5 => {
                 g = complex_square(&complex_square(&g, w), w);

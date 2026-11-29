@@ -53,7 +53,10 @@ fn binary_split(a: u64, b: u64) -> (Integer, Integer, Integer) {
 }
 
 // pi at precision p, from the Chudnovsky series pi = 426880 sqrt(10005) / sum_k (-1)^k (6k)! (A + B
-// k) / ((3k)! (k!)^3 640320^(3k)), summed by binary splitting.
+// k) / ((3k)! (k!)^3 640320^(3k)), summed by binary splitting, with 32 guard bits. The result is
+// the nearest value, except with probability about 2^-31, when it is one unit off.
+//
+// The cost is O(M(p) log^2 p).
 pub fn fixed_pi(p: u64) -> Integer {
     let w = p + GUARD_BITS;
     let terms = w / CHUDNOVSKY_BITS_PER_TERM + 2;
@@ -61,4 +64,30 @@ pub fn fixed_pi(p: u64) -> Integer {
     let sqrt_10005 = real_sqrt(&(CHUDNOVSKY_SQRT_ARG << w), w);
     let pi_w = (CHUDNOVSKY_FACTOR * sqrt_10005 * q).div_round(t, Nearest).0;
     real_shr_round(&pi_w, GUARD_BITS)
+}
+
+// Pi at the largest precision requested so far, so that a computation that needs pi at several
+// precisions computes it once. A request beyond the stored precision recomputes pi with some slack,
+// so that slightly larger later requests are served too.
+#[derive(Clone, Debug, Default)]
+pub struct PiCache {
+    pi: Option<(Integer, u64)>,
+}
+
+impl PiCache {
+    const SLACK_BITS: u64 = 64;
+
+    // pi at precision p.
+    pub fn get(&mut self, p: u64) -> Integer {
+        match &self.pi {
+            Some((pi, prec)) if *prec >= p => real_shr_round(pi, prec - p),
+            _ => {
+                let prec = p + Self::SLACK_BITS;
+                let pi = fixed_pi(prec);
+                let result = real_shr_round(&pi, Self::SLACK_BITS);
+                self.pi = Some((pi, prec));
+                result
+            }
+        }
+    }
 }

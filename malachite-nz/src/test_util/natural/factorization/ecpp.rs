@@ -845,7 +845,7 @@ fn is_weber_discriminant(d: i64) -> bool {
 }
 
 fn is_primitive_form(a: i64, b: i64, d: i64) -> bool {
-    let c = (b * b - d) / (a << 2);
+    let c = crate::natural::factorization::ecpp::eta::form_c(a, b, d);
     a.unsigned_abs()
         .gcd(b.unsigned_abs())
         .coprime_with(c.unsigned_abs())

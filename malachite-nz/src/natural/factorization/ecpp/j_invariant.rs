@@ -7,11 +7,12 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::gaussian_integer::GaussianInteger;
-use crate::natural::factorization::ecpp::eta::{eta_sum, reduce_form};
+use crate::natural::factorization::ecpp::eta::{eta_sum, form_c, reduce_form};
 use crate::natural::factorization::ecpp::fixed::{
     complex_div, complex_mul, complex_pow, complex_set_prec, complex_square,
 };
 use crate::natural::factorization::ecpp::fixed_exp::{cm_exp, cm_exp_bits};
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
 
 const GUARD_BITS: u64 = 32;
 
@@ -24,19 +25,35 @@ const GUARD_BITS: u64 = 32;
 // domain |q| < 0.005 and r is close to 1, so only the factor 1 / q, which is computed directly, is
 // large, and the rest needs log2 |1 / q| guard bits.
 //
+// The result is within about one unit in the last place. The cost is O(sqrt(w) M(w)), where w = p +
+// log2 |1 / q| + 32, for the two exponentials (q and 1 / q) and the series; log2 |1 / q| is about
+// 4.53 sqrt(|d|) / a for the reduced form.
+//
+// Panics if a <= 0, d >= 0, or (b^2 - d) / (4a) is not an integer.
+//
 // FLINT's `acb_modular_j` computes j from theta constants instead; the values agree.
+#[inline]
 pub fn j_invariant(a: i64, b: i64, d: i64, p: u64) -> GaussianInteger {
+    j_invariant_with_pi_cache(a, b, d, p, &mut PiCache::default())
+}
+
+// `j_invariant`, with pi from `pi`.
+pub fn j_invariant_with_pi_cache(
+    a: i64,
+    b: i64,
+    d: i64,
+    p: u64,
+    pi: &mut PiCache,
+) -> GaussianInteger {
     assert!(a > 0 && d < 0);
-    let c = (b * b - d) / (a << 2);
-    assert_eq!(b * b - ((a * c) << 2), d);
-    let (a, b, _, _) = reduce_form(a, b, c);
+    let (a, b, _, _) = reduce_form(a, b, form_c(a, b, d));
     let w = p + cm_exp_bits(a, d, -1, 1) + GUARD_BITS;
-    let q = cm_exp(a, b, d, 1, 1, w);
+    let q = cm_exp(a, b, d, 1, 1, w, pi);
     let r = complex_div(&eta_sum(&q, w), &eta_sum(&complex_square(&q, w), w), w);
     let r24 = complex_pow(&r, 24, w);
     let u = &r24 + (&q << 8u32);
     let v = complex_div(&complex_pow(&u, 3, w), &complex_square(&r24, w), w);
     let w_inv_q = p + GUARD_BITS;
-    let inv_q = cm_exp(a, b, d, -1, 1, w_inv_q);
+    let inv_q = cm_exp(a, b, d, -1, 1, w_inv_q, pi);
     complex_set_prec(&complex_mul(&v, &inv_q, w), w_inv_q, p)
 }

@@ -12,7 +12,7 @@ use crate::natural::factorization::ecpp::fixed::{
     complex_div_integer, complex_mul, complex_one, complex_set_prec, complex_square, real_mul,
     real_sqrt,
 };
-use crate::natural::factorization::ecpp::fixed_pi::fixed_pi;
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
 use malachite_base::num::arithmetic::traits::{DivRound, FloorSqrt};
 use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::conversion::traits::{ExactFrom, SaturatingFrom};
@@ -22,8 +22,13 @@ use malachite_base::rounding_modes::RoundingMode::*;
 const GUARD_BITS: u64 = 24;
 
 // exp(z) at precision p, for z at precision p. The argument is halved s times, the Taylor series
-// summed, and the result squared s times, with s about sqrt(p); the working precision covers the
-// size of the result, the error amplification of the squarings, and the rounding of the terms.
+// summed, and the result squared s times, with s about log2 |z| + sqrt(p) / 2; the working
+// precision w covers the size of the result, the error amplification of the squarings, and the
+// rounding of the terms, and the result is within about one unit in the last place.
+//
+// The cost is O((sqrt(w) + log |z|) M(w)), where w = p + log2 |exp(z)| + s + 24.
+//
+// Panics if Re z >= 2^64.
 pub fn complex_exp(z: &GaussianInteger, p: u64) -> GaussianInteger {
     // log2 |exp(z)| = Re z log2(e) < 3/2 (floor(Re z) + 1)
     let e = if z.real > 0u32 {
@@ -60,8 +65,8 @@ pub fn complex_exp(z: &GaussianInteger, p: u64) -> GaussianInteger {
     complex_set_prec(&sum, w, p)
 }
 
-// exp(pi i num / den) at precision p, for den > 0.
-pub fn exp_pi_i_rational(num: i64, den: u64, p: u64) -> GaussianInteger {
+// exp(pi i num / den) at precision p, for 0 < den <= i64::MAX, with pi from `pi`.
+pub fn exp_pi_i_rational(num: i64, den: u64, p: u64, pi: &mut PiCache) -> GaussianInteger {
     let den_i = i64::exact_from(den);
     // num in (-den, den]
     let mut num = num.rem_euclid(den_i << 1);
@@ -69,7 +74,7 @@ pub fn exp_pi_i_rational(num: i64, den: u64, p: u64) -> GaussianInteger {
         num -= den_i << 1;
     }
     let w = p + 8;
-    let theta = (fixed_pi(w) * Integer::from(num))
+    let theta = (pi.get(w) * Integer::from(num))
         .div_round(Integer::from(den), Nearest)
         .0;
     let z = complex_exp(
@@ -82,26 +87,43 @@ pub fn exp_pi_i_rational(num: i64, den: u64, p: u64) -> GaussianInteger {
     complex_set_prec(&z, w, p)
 }
 
+// floor(4.533 (floor(sqrt(|d|)) + 1) num / (a den)), which is within 1 of an upper bound for
+// log2(e) pi sqrt(|d|) num / (a den), the log2 of |exp(-2 pi i k tau)| for k = num / den and tau =
+// (-b + sqrt(d)) / (2a). (log2(e) pi < 4.533.)
+pub fn cm_height_bits(a: i64, d: i64, num: u64, den: u64) -> u64 {
+    let sqrt_d = u128::from(d.unsigned_abs().floor_sqrt()) + 1;
+    let n = 4533 * sqrt_d * u128::from(num);
+    let q = 1000 * u128::from(a.unsigned_abs()) * u128::from(den);
+    u64::exact_from(n / q)
+}
+
 // An upper bound for log2 |exp(2 pi i k tau)|, k = num / den, for tau = (-b + sqrt(d)) / (2a):
 // log2(e) pi sqrt(|d|) (-k) / a when k < 0, and 0 otherwise.
 pub fn cm_exp_bits(a: i64, d: i64, num: i64, den: u64) -> u64 {
     if num >= 0 {
-        return 0;
+        0
+    } else {
+        cm_height_bits(a, d, num.unsigned_abs(), den) + 1
     }
-    let sqrt_d = u128::from(d.unsigned_abs().floor_sqrt()) + 1;
-    // log2(e) pi < 4.533
-    let n = 4533 * sqrt_d * u128::from(num.unsigned_abs());
-    let q = 1000 * u128::from(a.unsigned_abs()) * u128::from(den);
-    u64::exact_from(n / q) + 1
 }
 
 // exp(2 pi i k tau) at precision p, for k = num / den, den > 0, and tau = (-b + sqrt(d)) / (2a),
 // a > 0, d < 0: exp(pi k (-sqrt(|d|) - b i) / a). For k = 1 this is q, for k = 1/24 the q^(1/24)
-// of the eta function, and for k = -1 the 1/q of the j function.
-pub fn cm_exp(a: i64, b: i64, d: i64, num: i64, den: u64, p: u64) -> GaussianInteger {
+// of the eta function, and for k = -1 the 1/q of the j function. Pi comes from `pi`.
+//
+// The cost is that of `complex_exp` at precision p + log2 |exp(2 pi i k tau)| + 16.
+pub fn cm_exp(
+    a: i64,
+    b: i64,
+    d: i64,
+    num: i64,
+    den: u64,
+    p: u64,
+    pi: &mut PiCache,
+) -> GaussianInteger {
     // the error in the argument is multiplied by the size of the result
     let w = p + cm_exp_bits(a, d, num, den) + 16;
-    let pi = fixed_pi(w);
+    let pi = pi.get(w);
     let sqrt_d = real_sqrt(&(Integer::from(d.unsigned_abs()) << w), w);
     let scale = Integer::from(a) * Integer::from(den);
     let real = (-real_mul(&pi, &sqrt_d, w) * Integer::from(num))

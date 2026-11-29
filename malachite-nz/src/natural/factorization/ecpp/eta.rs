@@ -18,9 +18,11 @@
 use crate::gaussian_integer::GaussianInteger;
 use crate::integer::Integer;
 use crate::natural::factorization::ecpp::fixed::{
-    complex_div, complex_mul, complex_one, complex_pow, complex_set_prec, complex_sqrt, real_sqrt,
+    complex_div, complex_mul, complex_one, complex_pow, complex_set_prec, complex_sqrt,
+    complex_square, real_sqrt,
 };
 use crate::natural::factorization::ecpp::fixed_exp::{cm_exp, exp_pi_i_rational};
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
 use malachite_base::num::arithmetic::traits::{AbsAssign, DivRound, Parity};
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::logic::traits::SignificantBits;
@@ -29,12 +31,23 @@ use malachite_base::rounding_modes::RoundingMode::*;
 
 const GUARD_BITS: u64 = 32;
 
+// The c of the form (a, b, c) of discriminant d = b^2 - 4ac. Panics if there is no such form.
+pub fn form_c(a: i64, b: i64, d: i64) -> i64 {
+    let c = (b * b - d) / (a << 2);
+    assert_eq!(b * b - ((a * c) << 2), d);
+    c
+}
+
 // An element [[m0, m1], [m2, m3]] of SL_2(Z), acting on tau as (m0 tau + m1) / (m2 tau + m3).
 pub type Sl2z = [i64; 4];
 
 // Reduces the positive definite form (a, b, c), returning the reduced form, |b| <= a <= c with b >=
 // 0 when |b| = a or a = c, and the matrix g with tau' = g tau for the roots tau, tau' of the two
 // forms. The matrix is normalized as in FLINT's psl2z: c > 0, or c = 0 and d > 0.
+//
+// The arithmetic is in i64, which the callers keep from overflowing: c never grows during the
+// reduction, and b ends in (-a, a], so a, |b|, and c below 2^28 suffice for every function here
+// (the prover's discriminants are below 2^25 in absolute value). Panics if a <= 0.
 pub fn reduce_form(mut a: i64, mut b: i64, mut c: i64) -> (i64, i64, i64, Sl2z) {
     let mut g: Sl2z = [1, 0, 0, 1];
     loop {
@@ -43,7 +56,7 @@ pub fn reduce_form(mut a: i64, mut b: i64, mut c: i64) -> (i64, i64, i64, Sl2z) 
         if k != 0 {
             let d = b * b - ((a * c) << 2);
             b -= (a * k) << 1;
-            c = (b * b - d) / (a << 2);
+            c = form_c(a, b, d);
             g = [g[0] + k * g[2], g[1] + k * g[3], g[2], g[3]];
         }
         if a > c || (a == c && b < 0) {
@@ -102,7 +115,7 @@ pub fn epsilon_arg(g: &Sl2z) -> u32 {
 // and n (3n + 1) / 2 are stepped through with the powers q^(3n + 1) and q^n.
 pub fn eta_sum(q: &GaussianInteger, p: u64) -> GaussianInteger {
     let mut sum = complex_one(p);
-    let q3 = complex_mul(&complex_mul(q, q, p), q, p);
+    let q3 = complex_mul(&complex_square(q, p), q, p);
     // q^(n (3n - 1) / 2), q^n, and q^(3n + 1), for n = 1
     let mut a = q.clone();
     let mut qn = q.clone();
@@ -138,20 +151,29 @@ fn transform_denominator(a: i64, b: i64, d: i64, gc: i64, gd: i64, p: u64) -> Ga
 // i epsilon(g) / 12) (c tau + d)^(-1/2), and eta(tau') = q^(1/24) sum_n (-1)^n q^(n (3n - 1) / 2),
 // q = exp(2 pi i tau').
 //
+// The result is within about one unit in the last place. The cost is O(sqrt(w) M(w)), where w = p +
+// log2(a) + 32, for the exponential and the series.
+//
+// Panics if a <= 0, d >= 0, or (b^2 - d) / (4a) is not an integer.
+//
 // This is equivalent to `acb_modular_eta` from `acb_modular/eta.c`, FLINT 3.7.0-dev, at such
 // points.
+#[inline]
 pub fn eta(a: i64, b: i64, d: i64, p: u64) -> GaussianInteger {
+    eta_with_pi_cache(a, b, d, p, &mut PiCache::default())
+}
+
+// `eta`, with pi from `pi`.
+pub fn eta_with_pi_cache(a: i64, b: i64, d: i64, p: u64, pi: &mut PiCache) -> GaussianInteger {
     assert!(a > 0 && d < 0);
-    let c = (b * b - d) / (a << 2);
-    assert_eq!(b * b - ((a * c) << 2), d);
-    let (ar, br, _, g) = reduce_form(a, b, c);
+    let (ar, br, _, g) = reduce_form(a, b, form_c(a, b, d));
     // (c tau + d)^(-1/2) may be as large as about sqrt(a)
     let w = p + GUARD_BITS + Integer::from(a).significant_bits();
-    let q24 = cm_exp(ar, br, d, 1, 24, w);
+    let q24 = cm_exp(ar, br, d, 1, 24, w, pi);
     let q = complex_pow(&q24, 24, w);
     let mut eta = complex_mul(&eta_sum(&q, w), &q24, w);
     let eps = i64::from(epsilon_arg(&g));
-    eta = complex_mul(&eta, &exp_pi_i_rational(-eps, 12, w), w);
+    eta = complex_mul(&eta, &exp_pi_i_rational(-eps, 12, w, pi), w);
     if g[2] != 0 {
         let s = complex_sqrt(&transform_denominator(a, b, d, g[2], g[3], w), w);
         eta = complex_div(&eta, &s, w);

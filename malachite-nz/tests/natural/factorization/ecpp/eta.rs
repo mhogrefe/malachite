@@ -15,6 +15,7 @@ use malachite_nz::natural::factorization::ecpp::fixed::{
     complex_mul, complex_set_prec, complex_sqrt, real_sqrt,
 };
 use malachite_nz::natural::factorization::ecpp::fixed_exp::exp_pi_i_rational;
+use malachite_nz::natural::factorization::ecpp::fixed_pi::PiCache;
 use malachite_nz::test_util::generators::ecpp_cm_point_gen;
 use malachite_nz::test_util::natural::factorization::ecpp::complex_ulp_distance;
 
@@ -196,7 +197,11 @@ fn eta_properties() {
         assert!(complex_ulp_distance(&eta(a, -b, d, p), &(&z).conjugate()) <= 2u32);
         // eta(tau + 1) = exp(pi i / 12) eta(tau); tau + 1 is the root of (a, b - 2a, ...)
         let w = p + 20;
-        let shifted = complex_mul(&eta(a, b, d, w), &exp_pi_i_rational(1, 12, w), w);
+        let shifted = complex_mul(
+            &eta(a, b, d, w),
+            &exp_pi_i_rational(1, 12, w, &mut PiCache::default()),
+            w,
+        );
         assert!(
             complex_ulp_distance(&eta(a, b - 2 * a, d, p), &complex_set_prec(&shifted, w, p))
                 <= 2u32
