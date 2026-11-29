@@ -17976,6 +17976,15 @@ pub fn special_random_ecpp_fixed_pi_gen(_config: &GenConfig) -> It<u64> {
     )
 }
 
+pub fn special_random_ecpp_hilbert_class_poly_gen(_config: &GenConfig) -> It<i64> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_hilbert_class_poly_inputs(
+            EXAMPLE_SEED,
+            true,
+        ),
+    )
+}
+
 pub fn special_random_ecpp_step_gen(
     _config: &GenConfig,
 ) -> It<crate::natural::factorization::ecpp::EcppStep> {

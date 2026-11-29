@@ -32,6 +32,7 @@ fn test_j_invariant() {
     };
     // - the form is reduced
     // - g == 1 in reduce_form
+    // - k does not divide x in signed_power_sum
     test(1, 0, -4, 1, "3456", "0");
     test(1, 0, -4, 16, "113246208", "0");
     test(1, 0, -4, 64, "31875973759370105192448", "0");

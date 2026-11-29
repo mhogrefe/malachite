@@ -912,3 +912,28 @@ pub fn complex_ulp_distance(x: &GaussianInteger, y: &GaussianInteger) -> Natural
     let im = (&x.imaginary - &y.imaginary).unsigned_abs();
     if re >= im { re } else { im }
 }
+
+// A summary of an integer polynomial, short enough to print: its degree (-1 for zero) and an FNV-1a
+// hash of the decimal strings of its coefficients, in ascending order, each followed by a comma.
+pub fn integer_polynomial_summary(p: &crate::integer_polynomial::IntegerPolynomial) -> String {
+    use malachite_base::polynomial::Polynomial;
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for c in p.coefficients_asc() {
+        for b in c.to_string().bytes().chain(core::iter::once(b',')) {
+            hash ^= u64::from(b);
+            hash.wrapping_mul_assign(0x100000001b3);
+        }
+    }
+    let degree = p.degree().map_or(-1, i64::exact_from);
+    alloc::format!("{degree} {hash:#018x}")
+}
+
+// Discriminants, valid or not, for the Hilbert class polynomial: d = 0, -1, -2, ...
+pub fn exhaustive_hilbert_class_poly_inputs() -> impl Iterator<Item = i64> {
+    (0i64..).map(|x| -x)
+}
+
+pub fn random_hilbert_class_poly_inputs(seed: Seed, special: bool) -> impl Iterator<Item = i64> {
+    let max = if special { 50000 } else { 20000 };
+    random_primitive_ints::<u64>(seed).map(move |x| -i64::exact_from(1 + x % max))
+}

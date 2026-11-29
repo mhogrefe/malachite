@@ -43,6 +43,7 @@ static const oracle_mode modes[] = {
     {"ecpp_eta", run_ecpp_eta},
     {"ecpp_j", run_ecpp_j},
     {"ecpp_weber_value", run_ecpp_weber_value},
+    {"ecpp_hilbert_class_poly", run_ecpp_hilbert_class_poly},
     {"fmpz_divisor_in_residue_class_lenstra", run_fmpz_divisor_in_residue_class_lenstra},
     {"fmpz_sqrtmod", run_fmpz_sqrtmod},
     {"n_sqrtmod", run_n_sqrtmod},

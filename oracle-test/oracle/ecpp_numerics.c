@@ -25,8 +25,12 @@
     - ecpp_j: `ecpp_j(a, b, d, p) = (re, im)` against acb_modular_j at the same point.
     - ecpp_weber_value: `ecpp_weber_value(a, b, d, p) = (re, im)` against _weber_value, copied
       below from ecpp/tower.c.
+    - ecpp_hilbert_class_poly: `ecpp_hilbert_class_poly(d) = <degree> 0x<hash>` against
+      acb_modular_hilbert_class_poly: the degree (-1 for the zero polynomial) and an FNV-1a hash of
+      the decimal strings of the coefficients, in ascending order, each followed by a comma, as
+      Malachite's test_util integer_polynomial_summary writes them. This mode compares exactly.
 
-    All five modes are strict: a nonempty line of any other shape is an error, and so is an input in
+    All six modes are strict: a nonempty line of any other shape is an error, and so is an input in
     which no line was checked.
 */
 
@@ -40,6 +44,8 @@
 #include <flint/arb.h>
 #include <flint/acb.h>
 #include <flint/acb_modular.h>
+#include <flint/fmpz_poly.h>
+#include <stdint.h>
 
 #include "oracle.h"
 
@@ -490,6 +496,53 @@ check_ecpp_weber_value_line(char * line, int line_number)
     return check_cm_line(line, line_number, "ecpp_weber_value", 2);
 }
 
+static int
+check_ecpp_hilbert_class_poly_line(char * line, int line_number)
+{
+    chomp(line);
+    if (line[0] == '\0')
+    {
+        return 0;
+    }
+    const char * p = line;
+    slong d;
+    int ok = expect(&p, "ecpp_hilbert_class_poly(") && read_slong_at(&d, &p) && expect(&p, ") = ");
+    if (!ok)
+    {
+        return fail_line("ecpp_hilbert_class_poly", line_number, "unrecognized line", line);
+    }
+    fmpz_poly_t h;
+    fmpz_poly_init(h);
+    acb_modular_hilbert_class_poly(h, d);
+    uint64_t hash = UINT64_C(0xcbf29ce484222325);
+    for (slong i = 0; i < fmpz_poly_length(h); i++)
+    {
+        char * str = fmpz_get_str(NULL, 10, h->coeffs + i);
+        for (char * c = str; ; c++)
+        {
+            unsigned char byte = (*c == '\0') ? ',' : (unsigned char) *c;
+            hash ^= byte;
+            hash *= UINT64_C(0x100000001b3);
+            if (*c == '\0')
+            {
+                break;
+            }
+        }
+        flint_free(str);
+    }
+    char expected[64];
+    flint_sprintf(expected, "%wd 0x%016llx", fmpz_poly_degree(h), (unsigned long long) hash);
+    fmpz_poly_clear(h);
+    numerics_checked += 1;
+    if (strcmp(p, expected) != 0)
+    {
+        flint_printf("error in ecpp_hilbert_class_poly test, line %d. FLINT: %s\n  %s\n",
+            line_number, expected, line);
+        return 1;
+    }
+    return 0;
+}
+
 #define NUMERICS_RUNNER(name, checker) \
     int \
     run_##name(const char * arg) \
@@ -513,3 +566,4 @@ NUMERICS_RUNNER(ecpp_complex_exp, check_ecpp_complex_exp_line)
 NUMERICS_RUNNER(ecpp_eta, check_ecpp_eta_line)
 NUMERICS_RUNNER(ecpp_j, check_ecpp_j_line)
 NUMERICS_RUNNER(ecpp_weber_value, check_ecpp_weber_value_line)
+NUMERICS_RUNNER(ecpp_hilbert_class_poly, check_ecpp_hilbert_class_poly_line)

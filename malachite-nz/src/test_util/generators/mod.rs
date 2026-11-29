@@ -8365,6 +8365,18 @@ pub fn ecpp_fixed_pi_gen() -> Generator<u64> {
     )
 }
 
+// -- ecpp_hilbert_class_poly --
+
+// Discriminants d <= 0, valid or not, for the Hilbert class polynomial: |d| up to 20000
+// (random) or 50000 (special random).
+pub fn ecpp_hilbert_class_poly_gen() -> Generator<i64> {
+    Generator::new(
+        &exhaustive_ecpp_hilbert_class_poly_gen,
+        &random_ecpp_hilbert_class_poly_gen,
+        &special_random_ecpp_hilbert_class_poly_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

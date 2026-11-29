@@ -115,6 +115,7 @@ int run_ecpp_complex_exp(const char * arg);
 int run_ecpp_eta(const char * arg);
 int run_ecpp_j(const char * arg);
 int run_ecpp_weber_value(const char * arg);
+int run_ecpp_hilbert_class_poly(const char * arg);
 int run_fmpz_divisor_in_residue_class_lenstra(const char * arg);
 
 /* sqrtmod.c */

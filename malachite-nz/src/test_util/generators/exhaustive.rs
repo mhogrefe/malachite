@@ -9714,6 +9714,12 @@ pub fn exhaustive_ecpp_fixed_pi_gen() -> It<u64> {
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_fixed_pi_inputs())
 }
 
+// -- ecpp_hilbert_class_poly --
+
+pub fn exhaustive_ecpp_hilbert_class_poly_gen() -> It<i64> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_hilbert_class_poly_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

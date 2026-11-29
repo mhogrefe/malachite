@@ -23,9 +23,13 @@ use crate::natural::factorization::ecpp::fixed::{
 };
 use crate::natural::factorization::ecpp::fixed_exp::{cm_exp, exp_pi_i_rational};
 use crate::natural::factorization::ecpp::fixed_pi::PiCache;
+use alloc::vec;
+use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::{AbsAssign, DivRound, Parity};
+use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::num::modular::traits::DivisibleBy;
 use malachite_base::num::number_theory::traits::JacobiSymbol;
 use malachite_base::rounding_modes::RoundingMode::*;
 
@@ -110,30 +114,132 @@ pub fn epsilon_arg(g: &Sl2z) -> u32 {
     u32::exact_from(r.rem_euclid(24))
 }
 
-// sum_{n in Z} (-1)^n q^(n (3n - 1) / 2) at precision p, for |q| small (at most exp(-pi sqrt(3))
-// for tau in the fundamental domain): 1 - q - q^2 + q^5 + q^7 - ... The exponents n (3n - 1) / 2
-// and n (3n + 1) / 2 are stepped through with the powers q^(3n + 1) and q^n.
-pub fn eta_sum(q: &GaussianInteger, p: u64) -> GaussianInteger {
-    let mut sum = complex_one(p);
-    let q3 = complex_mul(&complex_square(q, p), q, p);
-    // q^(n (3n - 1) / 2), q^n, and q^(3n + 1), for n = 1
-    let mut a = q.clone();
-    let mut qn = q.clone();
-    let mut step = complex_mul(&q3, q, p);
-    let mut n = 1u64;
-    while a != 0u32 {
-        let t = &a + complex_mul(&a, &qn, p);
-        if n.odd() {
-            sum -= t;
-        } else {
-            sum += t;
+// The signs c_e in sum_{n in Z} (-1)^n q^(n (3n - 1) / 2) = sum_e c_e q^e, for e <= max_e: 1 at e =
+// 0, (-1)^n at the pentagonal numbers e = n (3n - 1) / 2 and n (3n + 1) / 2, and 0 elsewhere.
+fn pentagonal_signs(max_e: usize) -> Vec<i8> {
+    let mut signs = vec![0; max_e + 1];
+    signs[0] = 1;
+    let mut n = 1usize;
+    loop {
+        let e1 = (n * (3 * n - 1)) >> 1;
+        if e1 > max_e {
+            break;
         }
-        a = complex_mul(&a, &step, p);
-        step = complex_mul(&step, &q3, p);
-        qn = complex_mul(&qn, q, p);
+        let sign = if n.odd() { -1 } else { 1 };
+        signs[e1] = sign;
+        let e2 = e1 + n;
+        if e2 <= max_e {
+            signs[e2] = sign;
+        }
         n += 1;
     }
-    sum
+    signs
+}
+
+// sum_e signs[e] x^(k e) for e <= max_e, from the table of x^0, ..., x^m, Q = x^m, by Horner's rule
+// in Q over blocks of m consecutive powers of x, where k = 1 or 2 is the step of the exponents in
+// the table: each block is a signed sum of table entries, and each step of Horner's rule is one
+// multiplication.
+fn signed_power_sum(
+    signs: &[i8],
+    table: &[GaussianInteger],
+    k: usize,
+    max_e: usize,
+    p: u64,
+) -> GaussianInteger {
+    let m = table.len() - 1;
+    // the exponents k e of the table, in blocks [m u, m (u + 1))
+    let top = k * max_e;
+    let blocks = top / m + 1;
+    let block = |u: usize| -> GaussianInteger {
+        let mut sum = GaussianInteger::ZERO;
+        for (v, power) in table[..m].iter().enumerate() {
+            let x = m * u + v;
+            if x > top || !x.divisible_by(k) {
+                continue;
+            }
+            match signs[x / k] {
+                1 => sum += power,
+                -1 => sum -= power,
+                _ => {}
+            }
+        }
+        sum
+    };
+    let mut t = block(blocks - 1);
+    for u in (0..blocks - 1).rev() {
+        t = complex_mul(&t, &table[m], p) + block(u);
+    }
+    t
+}
+
+// The largest exponent e needed for the terms q^e of the series to drop below 2^-(p + 2): with |q|
+// < 2^-lambda, lambda = p - b - 1 for the significant bits b of the parts of q, e lambda >= p + 2.
+// For tau in the fundamental domain, lambda is at least about 7.
+fn max_exponent(q: &GaussianInteger, p: u64) -> usize {
+    let b = q
+        .real
+        .significant_bits()
+        .max(q.imaginary.significant_bits());
+    // |q| < 2^(b + 1 - p), since both parts are below 2^(b - p)
+    let lambda = p.saturating_sub(b + 1).max(1);
+    usize::exact_from((p + 2).div_ceil(lambda))
+}
+
+// The table x^0, ..., x^m at precision p.
+fn power_table(x: &GaussianInteger, m: usize, p: u64) -> Vec<GaussianInteger> {
+    let mut table = Vec::with_capacity(m + 1);
+    table.push(complex_one(p));
+    table.push(x.clone());
+    for i in 2..=m {
+        let next = if i.even() {
+            complex_square(&table[i >> 1], p)
+        } else {
+            complex_mul(&table[i - 1], x, p)
+        };
+        table.push(next);
+    }
+    table
+}
+
+// The largest exponent e needed, the signs of the series up to it, and the table of powers q^0,
+// ..., q^m with m = floor(sqrt(k e)), for k series sharing the table (k = 1 for P(q), 2 for P(q)
+// and P(q^2)); None if q = 0.
+fn pentagonal_setup(
+    q: &GaussianInteger,
+    p: u64,
+    k: usize,
+) -> Option<(usize, Vec<i8>, Vec<GaussianInteger>)> {
+    if *q == 0u32 {
+        return None;
+    }
+    let max_e = max_exponent(q, p);
+    let m = (k * max_e).isqrt().max(1);
+    Some((max_e, pentagonal_signs(max_e), power_table(q, m, p)))
+}
+
+// sum_{n in Z} (-1)^n q^(n (3n - 1) / 2) at precision p, for |q| small (at most exp(-pi sqrt(3))
+// for tau in the fundamental domain): 1 - q - q^2 + q^5 + q^7 - ... The coefficients are signs at
+// the sparse pentagonal exponents, so with a table of q^0, ..., q^m, m about sqrt(e) for the
+// largest exponent e needed, the sum takes about 2 sqrt(e) multiplications and otherwise only
+// additions.
+pub fn eta_sum(q: &GaussianInteger, p: u64) -> GaussianInteger {
+    let Some((max_e, signs, table)) = pentagonal_setup(q, p, 1) else {
+        return complex_one(p);
+    };
+    signed_power_sum(&signs, &table, 1, max_e, p)
+}
+
+// The pair (P(q), P(q^2)) of `eta_sum`s, which share the table of powers of q: about 2 sqrt(2e)
+// multiplications for the largest exponent e of q needed.
+pub fn eta_sums_q_and_q_squared(q: &GaussianInteger, p: u64) -> (GaussianInteger, GaussianInteger) {
+    let Some((max_e, signs, table)) = pentagonal_setup(q, p, 2) else {
+        return (complex_one(p), complex_one(p));
+    };
+    (
+        signed_power_sum(&signs, &table, 1, max_e, p),
+        signed_power_sum(&signs, &table, 2, max_e >> 1, p),
+    )
 }
 
 // c tau + d at precision p, for tau = (-b + sqrt(d)) / (2a).
@@ -152,7 +258,8 @@ fn transform_denominator(a: i64, b: i64, d: i64, gc: i64, gd: i64, p: u64) -> Ga
 // q = exp(2 pi i tau').
 //
 // The result is within about one unit in the last place. The cost is O(sqrt(w) M(w)), where w = p +
-// log2(a) + 32, for the exponential and the series.
+// log2(a) + 32: about 2 sqrt(w / 7) multiplications for the series (|q| < 2^-7 in the fundamental
+// domain), and O(w^(1/3)) for the exponential.
 //
 // Panics if a <= 0, d >= 0, or (b^2 - d) / (4a) is not an integer.
 //

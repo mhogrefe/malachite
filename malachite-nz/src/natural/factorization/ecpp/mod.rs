@@ -137,6 +137,11 @@ crate_test_mod! {
 /// Reading an [`EcppCertificate`] from a string, in either of its formats.
 pub mod from_string;
 crate_test_mod! {
+    /// Hilbert class polynomials, for the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    hilbert_class_poly
+}
+crate_test_mod! {
     /// The j-invariant at CM points, for the ECPP prover. Internal machinery, public only under
     /// `test_build`.
     j_invariant

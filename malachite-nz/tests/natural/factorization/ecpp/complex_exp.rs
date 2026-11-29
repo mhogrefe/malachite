@@ -37,6 +37,10 @@ fn test_complex_exp() {
     };
     // - z.real <= 0
     // - s > 0
+    // - a Horner step in exp_taylor
+    // - a full top block in exp_taylor
+    // - an even power in exp_taylor
+    // - an odd power in exp_taylor
     test("0", "-3", 1, "0", "-2");
     // - z.real > 0
     // - s == 0
@@ -104,6 +108,7 @@ fn test_complex_exp() {
         "1497800355406885824777107341190850525384588499798431287867976",
         "-188206308220931941614219233093557672000888373078975622528141",
     );
+    // - a partial top block in exp_taylor
     test(
         "-36183116260148470242218229743737151464533895628007679490598683312875",
         "76248921190380068414968208938728116508971026641747375782378217490585",

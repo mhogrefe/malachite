@@ -14692,6 +14692,14 @@ fn test_against_flint(build: bool) {
     ] {
         check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
     }
+    // Hilbert class polynomials, compared exactly through a summary of their coefficients.
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_hilbert_class_poly",
+        "ecpp_hilbert_class_poly",
+        300,
+    );
     check_demo_against_flint_no_special(
         &oracle,
         "../malachite-nz",

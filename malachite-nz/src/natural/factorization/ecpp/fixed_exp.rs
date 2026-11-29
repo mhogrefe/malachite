@@ -13,20 +13,86 @@ use crate::natural::factorization::ecpp::fixed::{
     real_sqrt,
 };
 use crate::natural::factorization::ecpp::fixed_pi::PiCache;
-use malachite_base::num::arithmetic::traits::{DivRound, FloorSqrt};
-use malachite_base::num::basic::traits::Zero;
+use alloc::vec::Vec;
+use malachite_base::num::arithmetic::traits::{
+    CeilingSqrt, DivRound, FloorRoot, FloorSqrt, Parity,
+};
+use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, SaturatingFrom};
+use malachite_base::num::exponential::traits::FloorLogBase2;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::*;
 
 const GUARD_BITS: u64 = 24;
 
+// z c, for an integer c, exactly.
+fn complex_mul_integer(z: &GaussianInteger, c: &Integer) -> GaussianInteger {
+    GaussianInteger {
+        real: &z.real * c,
+        imaginary: &z.imaginary * c,
+    }
+}
+
+// sum_{k <= n} x^k / k! at precision w, for |x| < 2^-r, where n is large enough for the tail to be
+// below an ulp. The sum is evaluated by rectangular splitting: with x^0, ..., x^m precomputed, m
+// about sqrt(n), the terms are grouped in blocks of m, each block is a sum of the x^i with integer
+// coefficients divided by one integer, and the blocks are combined by Horner's rule in x^m. This
+// takes about 2 sqrt(n) multiplications at precision w, instead of n.
+fn exp_taylor(x: &GaussianInteger, r: u64, w: u64) -> GaussianInteger {
+    // the smallest n with 2^(-r n) / n! < 2^-(w + 2), using floor(log2(k)) for log2(k)
+    let mut n = 0u64;
+    let mut bits = 0u64;
+    while bits < w + 2 {
+        n += 1;
+        bits += r + n.floor_log_base_2();
+    }
+    let terms = n + 1;
+    let m = terms.ceiling_sqrt();
+    let blocks = terms.div_ceil(m);
+    let mut powers = Vec::with_capacity(usize::exact_from(m + 1));
+    powers.push(complex_one(w));
+    powers.push(x.clone());
+    for i in 2..=m {
+        let next = if i.even() {
+            complex_square(&powers[usize::exact_from(i >> 1)], w)
+        } else {
+            complex_mul(&powers[usize::exact_from(i - 1)], x, w)
+        };
+        powers.push(next);
+    }
+    // block j: sum_{i < len} x^i / ((m j + 1) ... (m j + i)), as a sum with the integer
+    // coefficients c_i = (m j + i + 1) ... (m j + len - 1), divided by c_0
+    let block = |j: u64| -> GaussianInteger {
+        let len = m.min(terms - m * j);
+        let mut c = Integer::ONE;
+        let mut sum = complex_mul_integer(&powers[usize::exact_from(len - 1)], &c);
+        for i in (0..len - 1).rev() {
+            c *= Integer::from(m * j + i + 1);
+            sum += complex_mul_integer(&powers[usize::exact_from(i)], &c);
+        }
+        complex_div_integer(&sum, &c)
+    };
+    let mut t = block(blocks - 1);
+    for j in (0..blocks - 1).rev() {
+        // (m j + 1) ... (m j + m)
+        let mut e = Integer::ONE;
+        for i in 1..=m {
+            e *= Integer::from(m * j + i);
+        }
+        t = complex_div_integer(&complex_mul(&t, &powers[usize::exact_from(m)], w), &e);
+        t += block(j);
+    }
+    t
+}
+
 // exp(z) at precision p, for z at precision p. The argument is halved s times, the Taylor series
-// summed, and the result squared s times, with s about log2 |z| + sqrt(p) / 2; the working
-// precision w covers the size of the result, the error amplification of the squarings, and the
-// rounding of the terms, and the result is within about one unit in the last place.
+// summed by rectangular splitting, and the result squared s times, with s about log2 |z| + r and r
+// about the cube root of p, which balances the squarings against the 2 sqrt(p / r) multiplications
+// of the series; the working precision w covers the size of the result, the error amplification of
+// the squarings, and the rounding of the terms, and the result is within about one unit in the last
+// place.
 //
-// The cost is O((sqrt(w) + log |z|) M(w)), where w = p + log2 |exp(z)| + s + 24.
+// The cost is O((w^(1/3) + log |z|) M(w)), where w = p + log2 |exp(z)| + s + 24.
 //
 // Panics if Re z >= 2^64.
 pub fn complex_exp(z: &GaussianInteger, p: u64) -> GaussianInteger {
@@ -43,22 +109,12 @@ pub fn complex_exp(z: &GaussianInteger, p: u64) -> GaussianInteger {
             .significant_bits()
             .max(z.imaginary.significant_bits()),
     ) - i64::exact_from(p);
-    let r = ((p + e).floor_sqrt() >> 1).max(1);
+    let r = (p + e).floor_root(3).max(1);
     let s = u64::saturating_from(z_bits + 1 + i64::exact_from(r));
     let w = p + e + s + GUARD_BITS;
-    // z / 2^s at precision w, exactly
+    // z / 2^s at precision w, exactly; its parts are below 2^-(r + 1), so |z / 2^s| < 2^-r
     let zr = z << (w - p - s);
-    let mut sum = complex_one(w);
-    let mut term = complex_one(w);
-    let mut k = 1u64;
-    loop {
-        term = complex_div_integer(&complex_mul(&term, &zr, w), &Integer::from(k));
-        if term == 0u32 {
-            break;
-        }
-        sum += &term;
-        k += 1;
-    }
+    let mut sum = exp_taylor(&zr, r, w);
     for _ in 0..s {
         sum = complex_square(&sum, w);
     }

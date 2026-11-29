@@ -6,18 +6,20 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use malachite_base::num::arithmetic::traits::Conjugate;
+use malachite_base::num::arithmetic::traits::{Conjugate, UnsignedAbs};
+use malachite_base::num::basic::traits::Zero;
 use malachite_base::oracle_row;
 use malachite_nz::gaussian_integer::GaussianInteger;
 use malachite_nz::integer::Integer;
-use malachite_nz::natural::factorization::ecpp::eta::eta;
+use malachite_nz::natural::factorization::ecpp::eta::{eta, eta_sum, eta_sums_q_and_q_squared};
 use malachite_nz::natural::factorization::ecpp::fixed::{
-    complex_mul, complex_set_prec, complex_sqrt, real_sqrt,
+    complex_mul, complex_one, complex_set_prec, complex_sqrt, complex_square, real_sqrt,
 };
 use malachite_nz::natural::factorization::ecpp::fixed_exp::exp_pi_i_rational;
 use malachite_nz::natural::factorization::ecpp::fixed_pi::PiCache;
 use malachite_nz::test_util::generators::ecpp_cm_point_gen;
 use malachite_nz::test_util::natural::factorization::ecpp::complex_ulp_distance;
+use std::str::FromStr;
 
 #[test]
 fn test_eta() {
@@ -38,9 +40,19 @@ fn test_eta() {
     // - c == 0 in epsilon_arg
     // - n odd in eta_sum
     // - g[2] == 0
+    // - a Horner step in signed_power_sum
+    // - a sign -1
+    // - a sign 0
+    // - a sign 1
+    // - an even power in power_table
+    // - n (3n + 1) / 2 <= max_e
+    // - n (3n + 1) / 2 > max_e
+    // - p > b + 2 in max_exponent
     test(1, 0, -4, 1, "2", "0");
     // - n even in eta_sum
     test(1, 0, -4, 16, "50346", "0");
+    // - an odd power in power_table
+    // - x > top in signed_power_sum
     test(1, 0, -4, 64, "14171257756566203138", "0");
     test(
         1,
@@ -184,6 +196,35 @@ fn test_eta() {
         "23709903927067505973",
         "1639934400259509525",
     );
+}
+
+#[test]
+fn test_eta_sum() {
+    // P(0) = 1
+    // - *q == 0 in eta_sum
+    // - *q == 0 in eta_sums_q_and_q_squared
+    let one = complex_one(10);
+    assert_eq!(eta_sum(&GaussianInteger::ZERO, 10), one);
+    assert_eq!(
+        eta_sums_q_and_q_squared(&GaussianInteger::ZERO, 10),
+        (one.clone(), one)
+    );
+    // P(1/2) = prod_{n >= 1} (1 - 2^-n) = 0.2887880950866..., which needs exponents up to about p
+    // (P(1/2) 2^p, from exact rational arithmetic, is 302816.27 at p = 20 and 317525868511.0005 at
+    // p = 40)
+    let test = |p: u64, out: &str| {
+        // 1/2 at precision p
+        let q = complex_one(p - 1);
+        let s = eta_sum(&q, p);
+        assert_eq!(s.imaginary, 0u32);
+        assert!((s.real - Integer::from_str(out).unwrap()).unsigned_abs() <= 2u32);
+        let (s1, s2) = eta_sums_q_and_q_squared(&q, p);
+        assert!((s1.real - Integer::from_str(out).unwrap()).unsigned_abs() <= 2u32);
+        assert_eq!(s2, eta_sum(&complex_square(&q, p), p));
+    };
+    // - p <= b + 2 in max_exponent (|q| large)
+    test(20, "302816");
+    test(40, "317525868511");
 }
 
 #[test]
