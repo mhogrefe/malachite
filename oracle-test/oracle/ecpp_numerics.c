@@ -265,7 +265,8 @@ _nsystem_entry(slong * a, slong * b, slong N, slong b0, slong D)
 
 /* Copied from ecpp/tower.c, FLINT 3.7.0-dev, where it is static: g at the class of the form (a,
    b). */
-static void
+/* not static: ecpp_tower.c uses it too */
+void
 _weber_value(acb_t g, slong a0, slong b0, slong D, slong prec)
 {
     slong a = a0, b = b0, m = (slong) (((ulong) (-D)) >> 2);

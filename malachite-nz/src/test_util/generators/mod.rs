@@ -8395,6 +8395,54 @@ pub fn ecpp_class_poly_genus_gen() -> Generator<(
     )
 }
 
+// -- ecpp_form_discriminant --
+
+// Negative discriminants, valid (0 or 1 mod 4) or not, for binary quadratic forms: |d| up to
+// 20000 (random) or 2^20 (special random).
+pub fn ecpp_form_discriminant_gen() -> Generator<i64> {
+    Generator::new(
+        &exhaustive_ecpp_form_discriminant_gen,
+        &random_ecpp_form_discriminant_gen,
+        &special_random_ecpp_form_discriminant_gen,
+    )
+}
+
+// -- ecpp_form_compose --
+
+// Inputs (d, f1, f2) for the composition of binary quadratic forms: two reduced forms of a
+// discriminant d.
+pub fn ecpp_form_compose_gen() -> Generator<(i64, (i64, i64, i64), (i64, i64, i64))> {
+    Generator::new(
+        &exhaustive_ecpp_form_compose_gen,
+        &random_ecpp_form_compose_gen,
+        &special_random_ecpp_form_compose_gen,
+    )
+}
+
+// -- ecpp_form_pow --
+
+// Inputs (d, f, e) for powers of binary quadratic forms: a reduced form of a discriminant d and
+// an exponent (special random: any u64).
+pub fn ecpp_form_pow_gen() -> Generator<(i64, (i64, i64, i64), u64)> {
+    Generator::new(
+        &exhaustive_ecpp_form_pow_gen,
+        &random_ecpp_form_pow_gen,
+        &special_random_ecpp_form_pow_gen,
+    )
+}
+
+// -- ecpp_tower_numerics --
+
+// Inputs (d, kummer, force_j) for the class field tower numerics: discriminants, valid or not, with
+// the flags of `tower_numerics` (special random: discriminants whose tower can carry Kummer data).
+pub fn ecpp_tower_numerics_gen() -> Generator<(i64, bool, bool)> {
+    Generator::new(
+        &exhaustive_ecpp_tower_numerics_gen,
+        &random_ecpp_tower_numerics_gen,
+        &special_random_ecpp_tower_numerics_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

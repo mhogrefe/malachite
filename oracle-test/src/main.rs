@@ -14708,6 +14708,25 @@ fn test_against_flint(build: bool) {
         "ecpp_class_poly_genus",
         300,
     );
+    // Binary quadratic forms: the reduced forms of a discriminant (in FLINT's order), their
+    // composition and powers, and the class group series of the class field tower.
+    for (demo_name, flint_mode) in [
+        ("demo_ecpp_reduced_forms", "ecpp_reduced_forms"),
+        ("demo_ecpp_form_compose", "ecpp_form_compose"),
+        ("demo_ecpp_form_pow", "ecpp_form_pow"),
+        ("demo_ecpp_class_group_series", "ecpp_class_group_series"),
+    ] {
+        check_demo_against_flint_with_limit(&oracle, "../malachite-nz", demo_name, flint_mode, 2000);
+    }
+    // The numerical data of the class field tower: the class polynomial of the bottom level and the
+    // Hecke numerators (and Kummer data) of each level above it.
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_tower_numerics",
+        "ecpp_tower_numerics",
+        300,
+    );
     check_demo_against_flint_no_special(
         &oracle,
         "../malachite-nz",

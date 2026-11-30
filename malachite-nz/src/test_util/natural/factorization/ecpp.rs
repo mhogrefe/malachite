@@ -1015,3 +1015,153 @@ pub fn random_genus_inputs(seed: Seed, special: bool) -> impl Iterator<Item = Ge
         genus_input(d, &primes, &n)
     })
 }
+
+// Negative discriminants, valid (0 or 1 mod 4) or not, for the binary quadratic forms: d = -1, -2,
+// ..., or random with |d| up to 20000 (special: up to 2^20).
+pub fn exhaustive_form_discriminants() -> impl Iterator<Item = i64> {
+    (1i64..).map(|x| -x)
+}
+
+pub fn random_form_discriminants(seed: Seed, special: bool) -> impl Iterator<Item = i64> {
+    let max = if special { 1 << 20 } else { 20000 };
+    random_primitive_ints::<u64>(seed).map(move |x| -i64::exact_from(1 + x % max))
+}
+
+// Valid negative discriminants and their reduced forms.
+fn valid_discriminants_with_forms(
+    ds: impl Iterator<Item = i64>,
+) -> impl Iterator<Item = (i64, Vec<(i64, i64, i64)>)> {
+    ds.filter(|&d| matches!(d.unsigned_abs().mod_power_of_2(2), 0 | 3))
+        .map(|d| {
+            (
+                d,
+                crate::natural::factorization::ecpp::reduced_forms::reduced_forms(d),
+            )
+        })
+}
+
+type Form = (i64, i64, i64);
+
+// Inputs (d, f1, f2) for composition: two reduced forms of a valid discriminant d.
+pub fn exhaustive_form_compose_inputs() -> impl Iterator<Item = (i64, Form, Form)> {
+    valid_discriminants_with_forms(exhaustive_form_discriminants()).flat_map(|(d, forms)| {
+        let k = forms.len().min(4);
+        let forms = forms[..k].to_vec();
+        (0..k).flat_map(move |i| {
+            let forms = forms.clone();
+            (0..k).map(move |j| (d, forms[i], forms[j]))
+        })
+    })
+}
+
+pub fn random_form_compose_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (i64, Form, Form)> {
+    let mut rs = random_primitive_ints::<u64>(seed.fork("indices"));
+    valid_discriminants_with_forms(random_form_discriminants(seed, special)).map(
+        move |(d, forms)| {
+            let len = u64::exact_from(forms.len());
+            let i = usize::exact_from(rs.next().unwrap() % len);
+            let j = usize::exact_from(rs.next().unwrap() % len);
+            (d, forms[i], forms[j])
+        },
+    )
+}
+
+// Inputs (d, f, e) for powering: a reduced form of a valid discriminant d and an exponent.
+pub fn exhaustive_form_pow_inputs() -> impl Iterator<Item = (i64, Form, u64)> {
+    valid_discriminants_with_forms(exhaustive_form_discriminants()).flat_map(|(d, forms)| {
+        let k = forms.len().min(3);
+        let forms = forms[..k].to_vec();
+        (0..k).flat_map(move |i| {
+            let f = forms[i];
+            (0..5u64).map(move |e| (d, f, e))
+        })
+    })
+}
+
+pub fn random_form_pow_inputs(seed: Seed, special: bool) -> impl Iterator<Item = (i64, Form, u64)> {
+    let mut rs = random_primitive_ints::<u64>(seed.fork("indices"));
+    let e_max = if special { u64::MAX } else { 1000 };
+    valid_discriminants_with_forms(random_form_discriminants(seed, special)).map(
+        move |(d, forms)| {
+            let i = usize::exact_from(rs.next().unwrap() % u64::exact_from(forms.len()));
+            let e = rs.next().unwrap() % e_max;
+            (d, forms[i], e)
+        },
+    )
+}
+
+// Inputs (d, kummer, force_j) for the class field tower numerics: d = -1, -2, ..., each with the
+// four combinations of the flags.
+pub fn exhaustive_tower_numerics_inputs() -> impl Iterator<Item = (i64, bool, bool)> {
+    (1i64..).flat_map(|x| {
+        [(false, false), (true, false), (false, true), (true, true)]
+            .map(|(kummer, force_j)| (-x, kummer, force_j))
+    })
+}
+
+// Whether d is a discriminant with 2 <= h <= 64 whose class group series has a level of degree at
+// least 5 above the bottom, so that the tower can carry Kummer data.
+fn has_kummer_level(d: i64) -> bool {
+    use crate::natural::factorization::ecpp::class_group_series::class_group_series;
+    use crate::natural::factorization::ecpp::reduced_forms::reduced_forms;
+    let forms = reduced_forms(d);
+    if !(2..=64).contains(&forms.len()) {
+        return false;
+    }
+    class_group_series(&forms, d).is_some_and(|(_, degs)| degs[1..].iter().any(|&m| m >= 5))
+}
+
+// Random inputs (d, kummer, force_j) for the class field tower numerics: d, valid or not, with |d|
+// <= 20000 and random flags; or (special) discriminants with |d| <= 100000 and a level that can
+// carry Kummer data (see `has_kummer_level`), with kummer set three times in four.
+pub fn random_tower_numerics_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (i64, bool, bool)> {
+    use malachite_base::bools::random::random_bools;
+    let mut flags = random_bools(seed.fork("flags"));
+    let max = if special { 100000 } else { 20000 };
+    random_primitive_ints::<u64>(seed)
+        .map(move |x| -i64::exact_from(1 + x % max))
+        .filter(move |&d| !special || has_kummer_level(d))
+        .map(move |d| {
+            let kummer = flags.next().unwrap() || (special && flags.next().unwrap());
+            (d, kummer, flags.next().unwrap())
+        })
+}
+
+// A summary of the result of `tower_numerics`, short enough to print: None, or the degrees, the
+// invariant, the Kummer flags, and the summaries (`integer_polynomial_summary`) of the polynomials
+// of each level: the bottom polynomial at level 0; at a level of degree m the m Hecke numerators
+// and V', followed by the Kummer data if the level has it.
+pub fn tower_numerics_summary(
+    t: &Option<crate::natural::factorization::ecpp::tower_numerics::TowerNumerics>,
+) -> String {
+    use malachite_base::strings::ToDebugString;
+    let Some(t) = t else {
+        return "None".to_string();
+    };
+    let levels: Vec<String> =
+        t.w.iter()
+            .enumerate()
+            .map(|(lev, w)| {
+                let n = if lev == 0 || t.kummer[lev] {
+                    w.len()
+                } else {
+                    t.degs[lev] + 1
+                };
+                let ss: Vec<String> = w[..n].iter().map(integer_polynomial_summary).collect();
+                alloc::format!("[{}]", ss.join(", "))
+            })
+            .collect();
+    alloc::format!(
+        "degs {}, weber {}, kummer {}, w [{}]",
+        t.degs.to_debug_string(),
+        t.weber,
+        t.kummer.to_debug_string(),
+        levels.join(", ")
+    )
+}

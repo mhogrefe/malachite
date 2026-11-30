@@ -9731,6 +9731,30 @@ pub fn exhaustive_ecpp_class_poly_genus_gen() -> It<(
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_genus_inputs())
 }
 
+// -- ecpp_form_discriminant --
+
+pub fn exhaustive_ecpp_form_discriminant_gen() -> It<i64> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_form_discriminants())
+}
+
+// -- ecpp_form_compose --
+
+pub fn exhaustive_ecpp_form_compose_gen() -> It<(i64, (i64, i64, i64), (i64, i64, i64))> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_form_compose_inputs())
+}
+
+// -- ecpp_form_pow --
+
+pub fn exhaustive_ecpp_form_pow_gen() -> It<(i64, (i64, i64, i64), u64)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_form_pow_inputs())
+}
+
+// -- ecpp_tower_numerics --
+
+pub fn exhaustive_ecpp_tower_numerics_gen() -> It<(i64, bool, bool)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_tower_numerics_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

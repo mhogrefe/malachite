@@ -90,6 +90,16 @@ pub struct EcppCertificate {
 }
 
 crate_test_mod! {
+    /// A series of subgroups of prime index in the class group, for the class field tower of the
+    /// ECPP prover. Internal machinery, public only under `test_build`.
+    class_group_series
+}
+crate_test_mod! {
+    /// Polynomials with fixed-point complex coefficients, for the class field tower of the ECPP
+    /// prover. Internal machinery, public only under `test_build`.
+    complex_poly
+}
+crate_test_mod! {
     /// Cornacchia's algorithm, which finds the candidate curve orders of a step of the ECPP prover.
     /// Internal machinery, public only under `test_build`.
     cornacchia
@@ -134,12 +144,27 @@ crate_test_mod! {
     /// `test_build`.
     fixed_pi
 }
+crate_test_mod! {
+    /// Composition of binary quadratic forms, for the ECPP prover. Internal machinery, public only
+    /// under `test_build`.
+    form_compose
+}
+crate_test_mod! {
+    /// Powers of binary quadratic forms, for the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    form_pow
+}
 /// Reading an [`EcppCertificate`] from a string, in either of its formats.
 pub mod from_string;
 crate_test_mod! {
     /// The factor of the Hilbert class polynomial over the genus field, modulo n, for the ECPP
     /// prover. Internal machinery, public only under `test_build`.
     genus_poly
+}
+crate_test_mod! {
+    /// The subproduct tree of the Hecke numerators of a level of the class field tower, for the
+    /// ECPP prover. Internal machinery, public only under `test_build`.
+    hecke_tree
 }
 crate_test_mod! {
     /// Hilbert class polynomials, for the ECPP prover. Internal machinery, public only under
@@ -152,12 +177,27 @@ crate_test_mod! {
     j_invariant
 }
 crate_test_mod! {
+    /// The Kummer data of a level of the class field tower, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    kummer_values
+}
+crate_test_mod! {
     /// Elliptic curve point arithmetic modulo a number that might not be prime. Internal machinery
     /// for [`EcppStep::verify`], public only under `test_build`.
     point
 }
+crate_test_mod! {
+    /// The reduced binary quadratic forms of a discriminant, in FLINT's order, for the ECPP prover.
+    /// Internal machinery, public only under `test_build`.
+    reduced_forms
+}
 /// Converting an [`EcppCertificate`] to a string, in either of its formats.
 pub mod to_string;
+crate_test_mod! {
+    /// The numerical data of the class field tower, for the ECPP prover. Internal machinery,
+    /// public only under `test_build`.
+    tower_numerics
+}
 /// Checking an [`EcppCertificate`] or an [`EcppStep`].
 pub mod verify;
 crate_test_mod! {

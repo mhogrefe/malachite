@@ -812,7 +812,9 @@ pub mod natural {
     }
     pub mod factorization {
         pub mod ecpp {
+            pub mod class_group_series;
             pub mod complex_exp;
+            pub mod complex_poly;
             pub mod cornacchia;
             pub mod disc_cost;
             pub mod disc_table;
@@ -820,12 +822,18 @@ pub mod natural {
             pub mod eta;
             pub mod fixed;
             pub mod fixed_pi;
+            pub mod form_compose;
+            pub mod form_pow;
             pub mod from_string;
             pub mod genus_poly;
+            pub mod hecke_tree;
             pub mod hilbert_class_poly;
             pub mod j_invariant;
+            pub mod kummer_values;
             pub mod point;
+            pub mod reduced_forms;
             pub mod to_string;
+            pub mod tower_numerics;
             pub mod verify;
             pub mod weber_value;
         }

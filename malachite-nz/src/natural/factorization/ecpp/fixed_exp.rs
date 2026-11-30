@@ -26,7 +26,7 @@ use malachite_base::rounding_modes::RoundingMode::*;
 const GUARD_BITS: u64 = 24;
 
 // z c, for an integer c, exactly.
-fn complex_mul_integer(z: &GaussianInteger, c: &Integer) -> GaussianInteger {
+pub fn complex_mul_integer(z: &GaussianInteger, c: &Integer) -> GaussianInteger {
     GaussianInteger {
         real: &z.real * c,
         imaginary: &z.imaginary * c,

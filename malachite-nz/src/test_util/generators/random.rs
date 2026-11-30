@@ -16065,6 +16065,43 @@ pub fn random_ecpp_class_poly_genus_gen(
     )
 }
 
+pub fn random_ecpp_form_discriminant_gen(_config: &GenConfig) -> It<i64> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_form_discriminants(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+pub fn random_ecpp_form_compose_gen(
+    _config: &GenConfig,
+) -> It<(i64, (i64, i64, i64), (i64, i64, i64))> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_form_compose_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+pub fn random_ecpp_form_pow_gen(_config: &GenConfig) -> It<(i64, (i64, i64, i64), u64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_form_pow_inputs(EXAMPLE_SEED, false),
+    )
+}
+
+// -- ecpp_tower_numerics --
+
+pub fn random_ecpp_tower_numerics_gen(_config: &GenConfig) -> It<(i64, bool, bool)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_tower_numerics_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
 pub fn random_ecpp_step_gen(
     _config: &GenConfig,
 ) -> It<crate::natural::factorization::ecpp::EcppStep> {
