@@ -9755,6 +9755,33 @@ pub fn exhaustive_ecpp_tower_numerics_gen() -> It<(i64, bool, bool)> {
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_tower_numerics_inputs())
 }
 
+// -- ecpp_cbrt_mod --
+
+pub fn exhaustive_ecpp_cbrt_mod_gen() -> It<(crate::natural::Natural, crate::natural::Natural, u64)>
+{
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_cbrt_mod_inputs())
+}
+
+// -- ecpp_root_radicals --
+
+pub fn exhaustive_ecpp_root_radicals_gen() -> It<(
+    crate::natural_polynomial::NaturalPolynomial,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_root_radicals_inputs())
+}
+
+// -- ecpp_poly_root --
+
+pub fn exhaustive_ecpp_poly_root_gen() -> It<(
+    crate::natural_polynomial::NaturalPolynomial,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_poly_root_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

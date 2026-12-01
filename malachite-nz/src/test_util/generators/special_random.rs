@@ -17909,6 +17909,47 @@ pub fn special_random_ecpp_certificate_natural_pair_gen(
     )
 }
 
+// -- ecpp_cbrt_mod --
+
+pub fn special_random_ecpp_cbrt_mod_gen(
+    _config: &GenConfig,
+) -> It<(crate::natural::Natural, crate::natural::Natural, u64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_cbrt_mod_inputs(EXAMPLE_SEED, true),
+    )
+}
+
+// -- ecpp_root_radicals --
+
+pub fn special_random_ecpp_root_radicals_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural_polynomial::NaturalPolynomial,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_root_radicals_inputs(
+            EXAMPLE_SEED,
+            true,
+        ),
+    )
+}
+
+// -- ecpp_poly_root --
+
+pub fn special_random_ecpp_poly_root_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural_polynomial::NaturalPolynomial,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_poly_root_inputs(EXAMPLE_SEED, true),
+    )
+}
+
 // -- EcppStep --
 
 pub fn special_random_ecpp_cornacchia_gen(

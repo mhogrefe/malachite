@@ -90,6 +90,11 @@ pub struct EcppCertificate {
 }
 
 crate_test_mod! {
+    /// Cube roots modulo n, for the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    cbrt_mod
+}
+crate_test_mod! {
     /// A series of subgroups of prime index in the class group, for the class field tower of the
     /// ECPP prover. Internal machinery, public only under `test_build`.
     class_group_series
@@ -145,6 +150,16 @@ crate_test_mod! {
     fixed_pi
 }
 crate_test_mod! {
+    /// Arithmetic in the field with n^2 elements, for the ECPP prover. Internal machinery, public
+    /// only under `test_build`.
+    fn2
+}
+crate_test_mod! {
+    /// Cube roots in the field with n^2 elements, for the ECPP prover. Internal machinery, public
+    /// only under `test_build`.
+    fn2_cbrt
+}
+crate_test_mod! {
     /// Composition of binary quadratic forms, for the ECPP prover. Internal machinery, public only
     /// under `test_build`.
     form_compose
@@ -182,14 +197,49 @@ crate_test_mod! {
     kummer_values
 }
 crate_test_mod! {
+    /// Helpers for arithmetic modulo n, for the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    mod_n
+}
+crate_test_mod! {
     /// Elliptic curve point arithmetic modulo a number that might not be prime. Internal machinery
     /// for [`EcppStep::verify`], public only under `test_build`.
     point
 }
 crate_test_mod! {
+    /// Roots modulo n of polynomials that split completely, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    poly_root
+}
+crate_test_mod! {
     /// The reduced binary quadratic forms of a discriminant, in FLINT's order, for the ECPP prover.
     /// Internal machinery, public only under `test_build`.
     reduced_forms
+}
+crate_test_mod! {
+    /// The pseudorandom generator of the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    rng
+}
+crate_test_mod! {
+    /// Roots modulo n of cubic polynomials, by radicals, for the ECPP prover. Internal machinery,
+    /// public only under `test_build`.
+    root_cubic
+}
+crate_test_mod! {
+    /// Roots modulo n of quadratic polynomials, for the ECPP prover. Internal machinery, public
+    /// only under `test_build`.
+    root_quadratic
+}
+crate_test_mod! {
+    /// Roots modulo n of quartic polynomials, by radicals, for the ECPP prover. Internal machinery,
+    /// public only under `test_build`.
+    root_quartic
+}
+crate_test_mod! {
+    /// Roots modulo n of polynomials of degree 2 to 4, by radicals, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    root_radicals
 }
 /// Converting an [`EcppCertificate`] to a string, in either of its formats.
 pub mod to_string;

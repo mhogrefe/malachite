@@ -276,7 +276,7 @@ impl GcdOperation for GcdOp {
     }
 }
 
-fn checked_mod_gcd_helper(
+pub(crate) fn checked_mod_gcd_helper(
     p: &NaturalPolynomial,
     q: &NaturalPolynomial,
     m: &Natural,

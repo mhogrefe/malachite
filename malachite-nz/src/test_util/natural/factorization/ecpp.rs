@@ -19,11 +19,13 @@ use crate::natural::factorization::ecpp::disc_table::disc_table;
 use crate::natural::factorization::ecpp::point::EcppPoint;
 use crate::natural::factorization::ecpp::{EcppCertificate, EcppStep};
 use crate::natural::random::{get_random_natural_with_bits, get_random_natural_with_up_to_bits};
+use crate::natural_polynomial::NaturalPolynomial;
 use alloc::string::{String, ToString};
+use alloc::vec;
 use alloc::vec::Vec;
 use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{
-    AddMul, FloorSqrt, Parity, PowerOf2, Square, UnsignedAbs, WrappingMulAssign,
+    AddMul, FloorSqrt, Parity, Pow, PowerOf2, Square, UnsignedAbs, WrappingMulAssign,
 };
 use malachite_base::num::basic::traits::{NegativeOne, One, Two, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, RoundingFrom, WrappingFrom};
@@ -34,6 +36,8 @@ use malachite_base::num::modular::traits::{
 };
 use malachite_base::num::number_theory::traits::{CoprimeWith, Gcd};
 use malachite_base::num::random::{RandomPrimitiveInts, random_primitive_ints};
+use malachite_base::polynomial::Polynomial;
+use malachite_base::polynomial::modular::traits::ModFromRoots;
 use malachite_base::random::Seed;
 use malachite_base::rounding_modes::RoundingMode::*;
 
@@ -1164,4 +1168,210 @@ pub fn tower_numerics_summary(
         t.kummer.to_debug_string(),
         levels.join(", ")
     )
+}
+
+// A random prime with exactly `bits` bits, bits >= 3: a random odd number of that size, advanced
+// by 2 until prime (wrapping to the smallest odd number of that size).
+fn random_prime_with_bits(rs: &mut RandomPrimitiveInts<u64>, bits: u64) -> Natural {
+    let mut n = get_random_natural_with_bits(rs, bits);
+    n.set_bit(0);
+    loop {
+        if n.is_prime() {
+            return n;
+        }
+        n += Natural::TWO;
+        if n.significant_bits() > bits {
+            n = Natural::power_of_2(bits - 1) + Natural::ONE;
+        }
+    }
+}
+
+// A random prime n = 3^s k + 1 with s >= 1 and about `bits` bits, so that 3^s exactly divides n -
+// 1 for a random s up to 20.
+fn random_prime_with_3_adic_part(rs: &mut RandomPrimitiveInts<u64>, bits: u64) -> Natural {
+    loop {
+        let s = 1 + rs.next().unwrap() % 20;
+        let three_s = Natural::from(3u32).pow(s);
+        let k_bits = bits.saturating_sub(three_s.significant_bits()).max(2);
+        let mut k = get_random_natural_with_bits(rs, k_bits);
+        // k even (n odd) and not divisible by 3
+        k.clear_bit(0);
+        if (&k).mod_op(Natural::from(3u32)) == 0u32 {
+            k += Natural::TWO;
+        }
+        if k == 0u32 {
+            continue;
+        }
+        let n = Natural::ONE.add_mul(three_s, k);
+        if n.is_prime() {
+            return n;
+        }
+    }
+}
+
+// The odd primes from 5 on.
+fn primes_from_5() -> impl Iterator<Item = Natural> {
+    u64::primes().skip(2).map(Natural::from)
+}
+
+// Exhaustive inputs (z, n, seed) for `cbrt_mod`: every residue z modulo each prime n >= 5, with
+// seed 0.
+pub fn exhaustive_cbrt_mod_inputs() -> impl Iterator<Item = (Natural, Natural, u64)> {
+    primes_from_5().flat_map(|n| {
+        let n_u = u64::exact_from(&n);
+        (0..n_u).map(move |z| (Natural::from(z), n.clone(), 0))
+    })
+}
+
+// Random inputs (z, n, seed) for `cbrt_mod`: a prime n of up to 130 bits (special: up to 300 bits,
+// with n = 3^s k + 1 for s up to 20 three times in four), and z a cube w^3 half of the time, a
+// random residue otherwise.
+pub fn random_cbrt_mod_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, Natural, u64)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 300 } else { 130 };
+    core::iter::repeat(()).map(move |()| {
+        let bits = 3 + rs.next().unwrap() % (max_bits - 2);
+        let n = if special && !rs.next().unwrap().divisible_by_power_of_2(2) {
+            random_prime_with_3_adic_part(&mut rs, bits)
+        } else {
+            random_prime_with_bits(&mut rs, bits)
+        };
+        let w = get_random_natural_with_up_to_bits(&mut rs, bits).mod_op(&n);
+        let z = if rs.next().unwrap().even() {
+            (&w).mod_square(&n).mod_mul(&w, &n)
+        } else {
+            w
+        };
+        (z, n, rs.next().unwrap())
+    })
+}
+
+// The monic polynomial prod (x - r) over the roots, modulo n.
+fn monic_from_roots(roots: &[Natural], n: &Natural) -> NaturalPolynomial {
+    NaturalPolynomial::mod_from_roots(roots, n)
+}
+
+// The nondecreasing sequences of `len` residues modulo n, in lexicographic order.
+fn nondecreasing_tuples(n: u64, len: usize) -> Vec<Vec<u64>> {
+    let mut out = Vec::new();
+    let mut cur = vec![0u64; len];
+    if len == 0 {
+        out.push(cur);
+        return out;
+    }
+    loop {
+        out.push(cur.clone());
+        let mut i = len;
+        loop {
+            if i == 0 {
+                return out;
+            }
+            i -= 1;
+            if cur[i] + 1 < n {
+                let v = cur[i] + 1;
+                for c in &mut cur[i..] {
+                    *c = v;
+                }
+                break;
+            }
+        }
+    }
+}
+
+// Exhaustive inputs (f, n, seed) for `root_radicals`: for each prime n >= 5 and degree 1 to 4,
+// every monic polynomial of that degree, with seed 0.
+pub fn exhaustive_root_radicals_inputs() -> impl Iterator<Item = (NaturalPolynomial, Natural, u64)>
+{
+    primes_from_5().flat_map(|n| {
+        let n_u = u64::exact_from(&n);
+        (1..=4usize).flat_map(move |deg| {
+            let n = n.clone();
+            let count = n_u.pow(u32::exact_from(deg));
+            (0..count).map(move |mut code| {
+                let mut cs = Vec::with_capacity(deg + 1);
+                for _ in 0..deg {
+                    cs.push(Natural::from(code % n_u));
+                    code /= n_u;
+                }
+                cs.push(Natural::ONE);
+                (NaturalPolynomial::from_coefficients_asc(cs), n.clone(), 0)
+            })
+        })
+    })
+}
+
+// Exhaustive inputs (f, n, seed) for `poly_root`: for each prime n >= 5 and degree 1 to 6, the
+// monic polynomials with the roots of each nondecreasing tuple, with seed 0.
+pub fn exhaustive_poly_root_inputs() -> impl Iterator<Item = (NaturalPolynomial, Natural, u64)> {
+    primes_from_5().flat_map(|n| {
+        let n_u = u64::exact_from(&n);
+        (1..=6usize).flat_map(move |deg| {
+            let n = n.clone();
+            nondecreasing_tuples(n_u, deg).into_iter().map(move |rs| {
+                let roots: Vec<Natural> = rs.into_iter().map(Natural::from).collect();
+                (monic_from_roots(&roots, &n), n.clone(), 0)
+            })
+        })
+    })
+}
+
+// Random monic polynomials modulo a random prime n of up to `max_bits` bits, of degree up to
+// `max_deg`: with `split`, products of x - r over random roots (special: roots from a set of three,
+// so that roots repeat); otherwise, one time in four, random monic polynomials.
+fn random_monic_inputs(
+    seed: Seed,
+    max_bits: u64,
+    max_deg: u64,
+    special: bool,
+    split: bool,
+) -> impl Iterator<Item = (NaturalPolynomial, Natural, u64)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    core::iter::repeat(()).map(move |()| {
+        let bits = 3 + rs.next().unwrap() % (max_bits - 2);
+        let n = random_prime_with_bits(&mut rs, bits);
+        let deg = usize::exact_from(rs.next().unwrap() % (max_deg + 1));
+        let f = if !split && rs.next().unwrap().divisible_by_power_of_2(2) {
+            let mut cs: Vec<Natural> = (0..deg)
+                .map(|_| get_random_natural_with_up_to_bits(&mut rs, bits).mod_op(&n))
+                .collect();
+            cs.push(Natural::ONE);
+            NaturalPolynomial::from_coefficients_asc(cs)
+        } else {
+            let pool: Vec<Natural> = (0..3)
+                .map(|_| get_random_natural_with_up_to_bits(&mut rs, bits).mod_op(&n))
+                .collect();
+            let roots: Vec<Natural> = (0..deg)
+                .map(|_| {
+                    if special {
+                        pool[usize::exact_from(rs.next().unwrap() % 3)].clone()
+                    } else {
+                        get_random_natural_with_up_to_bits(&mut rs, bits).mod_op(&n)
+                    }
+                })
+                .collect();
+            monic_from_roots(&roots, &n)
+        };
+        (f, n, rs.next().unwrap())
+    })
+}
+
+// Random inputs (f, n, seed) for `root_radicals`: monic polynomials of degree up to 5 modulo a
+// prime of up to 130 bits (special: 300 bits, with repeated roots), mostly split.
+pub fn random_root_radicals_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (NaturalPolynomial, Natural, u64)> {
+    random_monic_inputs(seed, if special { 300 } else { 130 }, 5, special, false)
+}
+
+// Random inputs (f, n, seed) for `poly_root`: split monic polynomials of degree up to 16 modulo a
+// prime of up to 130 bits (special: 300 bits, with repeated roots).
+pub fn random_poly_root_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (NaturalPolynomial, Natural, u64)> {
+    random_monic_inputs(seed, if special { 300 } else { 130 }, 16, special, true)
 }

@@ -8443,6 +8443,47 @@ pub fn ecpp_tower_numerics_gen() -> Generator<(i64, bool, bool)> {
     )
 }
 
+// -- ecpp cbrt_mod --
+
+// Inputs (z, n, seed) for `cbrt_mod`, cube roots modulo a prime.
+pub fn ecpp_cbrt_mod_gen() -> Generator<(crate::natural::Natural, crate::natural::Natural, u64)> {
+    Generator::new(
+        &exhaustive_ecpp_cbrt_mod_gen,
+        &random_ecpp_cbrt_mod_gen,
+        &special_random_ecpp_cbrt_mod_gen,
+    )
+}
+
+// -- ecpp root_radicals --
+
+// Inputs (f, n, seed) for `root_radicals`: monic polynomials of degree up to 5 modulo a prime.
+pub fn ecpp_root_radicals_gen() -> Generator<(
+    crate::natural_polynomial::NaturalPolynomial,
+    crate::natural::Natural,
+    u64,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_root_radicals_gen,
+        &random_ecpp_root_radicals_gen,
+        &special_random_ecpp_root_radicals_gen,
+    )
+}
+
+// -- ecpp poly_root --
+
+// Inputs (f, n, seed) for `poly_root`: split monic polynomials modulo a prime.
+pub fn ecpp_poly_root_gen() -> Generator<(
+    crate::natural_polynomial::NaturalPolynomial,
+    crate::natural::Natural,
+    u64,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_poly_root_gen,
+        &random_ecpp_poly_root_gen,
+        &special_random_ecpp_poly_root_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

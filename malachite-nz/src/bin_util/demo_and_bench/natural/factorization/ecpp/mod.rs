@@ -9,6 +9,7 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    cbrt_mod::register(runner);
     class_group_series::register(runner);
     complex_exp::register(runner);
     cornacchia::register(runner);
@@ -23,13 +24,16 @@ pub(crate) fn register(runner: &mut Runner) {
     genus_poly::register(runner);
     hilbert_class_poly::register(runner);
     j_invariant::register(runner);
+    poly_root::register(runner);
     reduced_forms::register(runner);
+    root_radicals::register(runner);
     to_string::register(runner);
     tower_numerics::register(runner);
     verify::register(runner);
     weber_value::register(runner);
 }
 
+mod cbrt_mod;
 mod class_group_series;
 mod complex_exp;
 mod cornacchia;
@@ -44,7 +48,9 @@ mod from_string;
 mod genus_poly;
 mod hilbert_class_poly;
 mod j_invariant;
+mod poly_root;
 mod reduced_forms;
+mod root_radicals;
 mod to_string;
 mod tower_numerics;
 mod verify;

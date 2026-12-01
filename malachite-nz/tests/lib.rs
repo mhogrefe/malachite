@@ -812,6 +812,7 @@ pub mod natural {
     }
     pub mod factorization {
         pub mod ecpp {
+            pub mod cbrt_mod;
             pub mod class_group_series;
             pub mod complex_exp;
             pub mod complex_poly;
@@ -822,6 +823,8 @@ pub mod natural {
             pub mod eta;
             pub mod fixed;
             pub mod fixed_pi;
+            pub mod fn2;
+            pub mod fn2_cbrt;
             pub mod form_compose;
             pub mod form_pow;
             pub mod from_string;
@@ -830,8 +833,15 @@ pub mod natural {
             pub mod hilbert_class_poly;
             pub mod j_invariant;
             pub mod kummer_values;
+            pub mod mod_n;
             pub mod point;
+            pub mod poly_root;
             pub mod reduced_forms;
+            pub mod rng;
+            pub mod root_cubic;
+            pub mod root_quadratic;
+            pub mod root_quartic;
+            pub mod root_radicals;
             pub mod to_string;
             pub mod tower_numerics;
             pub mod verify;
