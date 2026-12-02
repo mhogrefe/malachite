@@ -8279,8 +8279,8 @@ pub fn ecpp_certificate_natural_pair_gen() -> Generator<(
 
 // -- ecpp cornacchia --
 
-// Inputs (n, d, sqrt_d) for Cornacchia's algorithm: odd n, mostly prime, a negative discriminant
-// d coprime to n, and usually a square root of d modulo n.
+// Inputs (n, d, sqrt_d) for Cornacchia's algorithm: odd n, mostly prime, a negative discriminant d
+// coprime to n, and usually a square root of d modulo n.
 pub fn ecpp_cornacchia_gen() -> Generator<(crate::natural::Natural, i64, crate::natural::Natural)> {
     Generator::new(
         &exhaustive_ecpp_cornacchia_gen,
@@ -8291,8 +8291,7 @@ pub fn ecpp_cornacchia_gen() -> Generator<(crate::natural::Natural, i64, crate::
 
 // -- ecpp disc_table --
 
-// Inputs (k, dmax, hmax, omax, costmax) for the ECPP discriminant table on the first k odd
-// primes.
+// Inputs (k, dmax, hmax, omax, costmax) for the ECPP discriminant table on the first k odd primes.
 pub fn ecpp_disc_table_gen() -> Generator<(usize, i64, i64, i64, f64)> {
     Generator::new(
         &exhaustive_ecpp_disc_table_gen,
@@ -8303,8 +8302,8 @@ pub fn ecpp_disc_table_gen() -> Generator<(usize, i64, i64, i64, f64)> {
 
 // -- ecpp disc_cost --
 
-// Inputs (d, veven, nmodp, bits) for the ECPP discriminant cost estimate: a discriminant of a
-// pool, the parity of v, optional residues of n modulo 5, 7, 11, and 13, and a bit size.
+// Inputs (d, veven, nmodp, bits) for the ECPP discriminant cost estimate: a discriminant of a pool,
+// the parity of v, optional residues of n modulo 5, 7, 11, and 13, and a bit size.
 pub fn ecpp_disc_cost_gen() -> Generator<(
     crate::natural::factorization::ecpp::disc::EcppDisc,
     bool,
@@ -8367,8 +8366,8 @@ pub fn ecpp_fixed_pi_gen() -> Generator<u64> {
 
 // -- ecpp_hilbert_class_poly --
 
-// Discriminants d <= 0, valid or not, for the Hilbert class polynomial: |d| up to 20000
-// (random) or 50000 (special random).
+// Discriminants d <= 0, valid or not, for the Hilbert class polynomial: |d| up to 20000 (random) or
+// 50000 (special random).
 pub fn ecpp_hilbert_class_poly_gen() -> Generator<i64> {
     Generator::new(
         &exhaustive_ecpp_hilbert_class_poly_gen,
@@ -8379,9 +8378,9 @@ pub fn ecpp_hilbert_class_poly_gen() -> Generator<i64> {
 
 // -- ecpp_class_poly_genus --
 
-// Inputs (d, pstar, sqrts, n) for the genus factor of the Hilbert class polynomial: a
-// discriminant with at least 2 genus characters, its p_i^* (and q0), a prime n with all genus
-// characters 1, and square roots of the p_i^* modulo n.
+// Inputs (d, pstar, sqrts, n) for the genus factor of the Hilbert class polynomial: a discriminant
+// with at least 2 genus characters, its p_i^* (and q0), a prime n with all genus characters 1, and
+// square roots of the p_i^* modulo n.
 pub fn ecpp_class_poly_genus_gen() -> Generator<(
     i64,
     alloc::vec::Vec<i64>,
@@ -8397,8 +8396,8 @@ pub fn ecpp_class_poly_genus_gen() -> Generator<(
 
 // -- ecpp_form_discriminant --
 
-// Negative discriminants, valid (0 or 1 mod 4) or not, for binary quadratic forms: |d| up to
-// 20000 (random) or 2^20 (special random).
+// Negative discriminants, valid (0 or 1 mod 4) or not, for binary quadratic forms: |d| up to 20000
+// (random) or 2^20 (special random).
 pub fn ecpp_form_discriminant_gen() -> Generator<i64> {
     Generator::new(
         &exhaustive_ecpp_form_discriminant_gen,
@@ -8421,8 +8420,8 @@ pub fn ecpp_form_compose_gen() -> Generator<(i64, (i64, i64, i64), (i64, i64, i6
 
 // -- ecpp_form_pow --
 
-// Inputs (d, f, e) for powers of binary quadratic forms: a reduced form of a discriminant d and
-// an exponent (special random: any u64).
+// Inputs (d, f, e) for powers of binary quadratic forms: a reduced form of a discriminant d and an
+// exponent (special random: any u64).
 pub fn ecpp_form_pow_gen() -> Generator<(i64, (i64, i64, i64), u64)> {
     Generator::new(
         &exhaustive_ecpp_form_pow_gen,
@@ -8481,6 +8480,41 @@ pub fn ecpp_poly_root_gen() -> Generator<(
         &exhaustive_ecpp_poly_root_gen,
         &random_ecpp_poly_root_gen,
         &special_random_ecpp_poly_root_gen,
+    )
+}
+
+// -- ecpp root_mod_p --
+
+// Inputs (z, p, n, seed) for `root_mod_p`, p-th roots modulo a prime.
+pub fn ecpp_root_mod_p_gen()
+-> Generator<(crate::natural::Natural, u64, crate::natural::Natural, u64)> {
+    Generator::new(
+        &exhaustive_ecpp_root_mod_p_gen,
+        &random_ecpp_root_mod_p_gen,
+        &special_random_ecpp_root_mod_p_gen,
+    )
+}
+
+// -- ecpp weber_to_j --
+
+// Inputs (g, d, n) for `weber_to_j`.
+pub fn ecpp_weber_to_j_gen() -> Generator<(crate::natural::Natural, i64, crate::natural::Natural)> {
+    Generator::new(
+        &exhaustive_ecpp_weber_to_j_gen,
+        &random_ecpp_weber_to_j_gen,
+        &special_random_ecpp_weber_to_j_gen,
+    )
+}
+
+// -- ecpp class_poly_tower --
+
+// Inputs (d, n, kummer, force_j, seed) for `class_poly_tower_with_flags`, with n a prime for which
+// H_D splits completely.
+pub fn ecpp_class_poly_tower_gen() -> Generator<(i64, crate::natural::Natural, bool, bool, u64)> {
+    Generator::new(
+        &exhaustive_ecpp_class_poly_tower_gen,
+        &random_ecpp_class_poly_tower_gen,
+        &special_random_ecpp_class_poly_tower_gen,
     )
 }
 

@@ -13,12 +13,14 @@
 use crate::natural::Natural;
 use crate::natural::factorization::ecpp::cbrt_mod::cbrt_mod;
 use crate::natural::factorization::ecpp::fn2_cbrt::fn2_cbrt;
-use crate::natural::factorization::ecpp::mod_n::{mod_inverse_small, mod_mul_small};
+use crate::natural::factorization::ecpp::mod_n::{
+    mod_inverse_nonzero, mod_inverse_small, mod_mul_small,
+};
 use crate::natural::factorization::ecpp::rng::EcppRng;
 use malachite_base::fail_on_untested_path;
 use malachite_base::num::basic::traits::One;
 use malachite_base::num::modular::traits::{
-    Mod, ModAdd, ModInverse, ModMul, ModNeg, ModPow, ModSqrt, ModSquare, ModSub,
+    Mod, ModAdd, ModMul, ModNeg, ModPow, ModSqrt, ModSquare, ModSub,
 };
 
 const THREE: Natural = Natural::const_from(3);
@@ -106,7 +108,7 @@ pub fn root_cubic(
     // at the inverse of 3 u.)
     let t = t.mod_sub(&q, n).mod_mul(mod_inverse_small(2, n)?, n);
     let u = cbrt_mod(&t, n, rng)?;
-    let v = mod_mul_small(&u, 3, n).mod_inverse(n)?.mod_mul(&p, n);
+    let v = mod_inverse_nonzero(mod_mul_small(&u, 3, n), n)?.mod_mul(&p, n);
     // u - p/(3u)
     let x = (&u).mod_sub(v, n).mod_sub(&shift, n);
     // check

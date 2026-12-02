@@ -37,6 +37,9 @@ fn pow_mod_polynomial(
     f: &NaturalPolynomial,
     n: &Natural,
 ) -> NaturalPolynomial {
+    if *e == 0u32 {
+        return NaturalPolynomial::one();
+    }
     let data = NaturalPolynomial::precompute_mod_div_rem_data(f, n);
     let mut r = a.clone();
     for i in (0..e.significant_bits() - 1).rev() {

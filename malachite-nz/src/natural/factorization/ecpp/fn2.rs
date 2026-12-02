@@ -12,9 +12,11 @@
 
 use crate::natural::Natural;
 use crate::natural::arithmetic::div_mod::DivModData;
+use crate::natural::factorization::ecpp::mod_n::mod_inverse_nonzero;
 use malachite_base::num::arithmetic::traits::{AddMul, DivModPrecomputed, Square};
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
+use malachite_base::num::modular::traits::{ModMul, ModNeg, ModSquare, ModSub};
 
 // Arithmetic in F_{n^2} = F_n[s] / (s^2 - c), for a non-residue c modulo n: elements a + b s, as
 // pairs (a, b).
@@ -101,4 +103,15 @@ pub fn fn2_pow(
         }
     }
     (xa, xb)
+}
+
+// 1 / (a + b s) = (a - b s) / (a^2 - c b^2), or None if the norm a^2 - c b^2 is not invertible.
+//
+// This is equivalent to `_f2_inv` from `ecpp/tower.c`, FLINT 3.7.0-dev, returning None where FLINT
+// would fail to invert the norm.
+pub fn fn2_inv(a: &Natural, b: &Natural, c: &Natural, n: &Natural) -> Option<(Natural, Natural)> {
+    let norm = mod_inverse_nonzero(a.mod_square(n).mod_sub(b.mod_square(n).mod_mul(c, n), n), n)?;
+    let ra = a.mod_mul(&norm, n);
+    let rb = b.mod_mul(&norm, n).mod_neg(n);
+    Some((ra, rb))
 }

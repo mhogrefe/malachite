@@ -11,6 +11,7 @@ use malachite_base::test_util::runner::Runner;
 pub(crate) fn register(runner: &mut Runner) {
     cbrt_mod::register(runner);
     class_group_series::register(runner);
+    class_poly_tower::register(runner);
     complex_exp::register(runner);
     cornacchia::register(runner);
     disc_cost::register(runner);
@@ -26,15 +27,18 @@ pub(crate) fn register(runner: &mut Runner) {
     j_invariant::register(runner);
     poly_root::register(runner);
     reduced_forms::register(runner);
+    root_mod_p::register(runner);
     root_radicals::register(runner);
     to_string::register(runner);
     tower_numerics::register(runner);
     verify::register(runner);
+    weber_to_j::register(runner);
     weber_value::register(runner);
 }
 
 mod cbrt_mod;
 mod class_group_series;
+mod class_poly_tower;
 mod complex_exp;
 mod cornacchia;
 mod disc_cost;
@@ -50,8 +54,10 @@ mod hilbert_class_poly;
 mod j_invariant;
 mod poly_root;
 mod reduced_forms;
+mod root_mod_p;
 mod root_radicals;
 mod to_string;
 mod tower_numerics;
 mod verify;
+mod weber_to_j;
 mod weber_value;

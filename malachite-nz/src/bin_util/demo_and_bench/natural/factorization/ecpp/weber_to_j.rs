@@ -1,0 +1,47 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use malachite_base::num::conversion::traits::ExactFrom;
+use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::test_util::bench::bucketers::Bucketer;
+use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
+use malachite_base::test_util::generators::common::{GenConfig, GenMode};
+use malachite_base::test_util::runner::Runner;
+use malachite_nz::natural::factorization::ecpp::weber_to_j::weber_to_j;
+use malachite_nz::test_util::generators::ecpp_weber_to_j_gen;
+
+pub(crate) fn register(runner: &mut Runner) {
+    register_demo!(runner, demo_ecpp_weber_to_j);
+    register_bench!(runner, benchmark_ecpp_weber_to_j);
+}
+
+// The output names the FLINT oracle's ecpp_weber_to_j mode, which it expects.
+fn demo_ecpp_weber_to_j(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (g, d, n) in ecpp_weber_to_j_gen().get(gm, config).take(limit) {
+        let x = weber_to_j(&g, d, &n);
+        println!("ecpp_weber_to_j({g}, {d}, {n}) = {x:?}");
+    }
+}
+
+fn benchmark_ecpp_weber_to_j(gm: GenMode, config: &GenConfig, limit: usize, file_name: &str) {
+    run_benchmark(
+        "weber_to_j(&Natural, i64, &Natural)",
+        BenchmarkType::Single,
+        ecpp_weber_to_j_gen().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &Bucketer {
+            bucketing_function: &|(_, _, n)| usize::exact_from(n.significant_bits()),
+            bucketing_label: "n.significant_bits()".to_string(),
+        },
+        &mut [("Malachite", &mut |(g, d, n)| {
+            std::hint::black_box(weber_to_j(&g, d, &n));
+        })],
+    );
+}

@@ -16017,6 +16017,45 @@ pub fn random_ecpp_poly_root_gen(
     )
 }
 
+// -- ecpp_root_mod_p --
+
+pub fn random_ecpp_root_mod_p_gen(
+    _config: &GenConfig,
+) -> It<(crate::natural::Natural, u64, crate::natural::Natural, u64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_root_mod_p_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+// -- ecpp_weber_to_j --
+
+pub fn random_ecpp_weber_to_j_gen(
+    _config: &GenConfig,
+) -> It<(crate::natural::Natural, i64, crate::natural::Natural)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_weber_to_j_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+// -- ecpp_class_poly_tower --
+
+pub fn random_ecpp_class_poly_tower_gen(
+    _config: &GenConfig,
+) -> It<(i64, crate::natural::Natural, bool, bool, u64)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_class_poly_tower_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
 // -- EcppStep --
 
 pub fn random_ecpp_cornacchia_gen(

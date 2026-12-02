@@ -100,6 +100,11 @@ crate_test_mod! {
     class_group_series
 }
 crate_test_mod! {
+    /// A root modulo n of the Hilbert class polynomial by the class field tower, for the ECPP
+    /// prover. Internal machinery, public only under `test_build`.
+    class_poly_tower
+}
+crate_test_mod! {
     /// Polynomials with fixed-point complex coefficients, for the class field tower of the ECPP
     /// prover. Internal machinery, public only under `test_build`.
     complex_poly
@@ -145,8 +150,7 @@ crate_test_mod! {
     fixed_exp
 }
 crate_test_mod! {
-    /// Pi in fixed point, for the ECPP prover. Internal machinery, public only under
-    /// `test_build`.
+    /// Pi in fixed point, for the ECPP prover. Internal machinery, public only under `test_build`.
     fixed_pi
 }
 crate_test_mod! {
@@ -192,6 +196,16 @@ crate_test_mod! {
     j_invariant
 }
 crate_test_mod! {
+    /// The Kummer descent through a level of the class field tower, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    kummer_descent
+}
+crate_test_mod! {
+    /// The Kummer descent through a level of the class field tower in the field with n^2 elements,
+    /// for the ECPP prover. Internal machinery, public only under `test_build`.
+    kummer_descent_fn2
+}
+crate_test_mod! {
     /// The Kummer data of a level of the class field tower, for the ECPP prover. Internal
     /// machinery, public only under `test_build`.
     kummer_values
@@ -227,6 +241,11 @@ crate_test_mod! {
     root_cubic
 }
 crate_test_mod! {
+    /// Prime-order roots modulo n, for the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    root_mod_p
+}
+crate_test_mod! {
     /// Roots modulo n of quadratic polynomials, for the ECPP prover. Internal machinery, public
     /// only under `test_build`.
     root_quadratic
@@ -244,12 +263,17 @@ crate_test_mod! {
 /// Converting an [`EcppCertificate`] to a string, in either of its formats.
 pub mod to_string;
 crate_test_mod! {
-    /// The numerical data of the class field tower, for the ECPP prover. Internal machinery,
-    /// public only under `test_build`.
+    /// The numerical data of the class field tower, for the ECPP prover. Internal machinery, public
+    /// only under `test_build`.
     tower_numerics
 }
 /// Checking an [`EcppCertificate`] or an [`EcppStep`].
 pub mod verify;
+crate_test_mod! {
+    /// The j-invariant from a root of the Weber class polynomial, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    weber_to_j
+}
 crate_test_mod! {
     /// Weber class invariants at the classes of a discriminant, for the ECPP prover. Internal
     /// machinery, public only under `test_build`.

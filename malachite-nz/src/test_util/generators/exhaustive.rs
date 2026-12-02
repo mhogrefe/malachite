@@ -9782,6 +9782,27 @@ pub fn exhaustive_ecpp_poly_root_gen() -> It<(
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_poly_root_inputs())
 }
 
+// -- ecpp_root_mod_p --
+
+pub fn exhaustive_ecpp_root_mod_p_gen()
+-> It<(crate::natural::Natural, u64, crate::natural::Natural, u64)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_root_mod_p_inputs())
+}
+
+// -- ecpp_weber_to_j --
+
+pub fn exhaustive_ecpp_weber_to_j_gen()
+-> It<(crate::natural::Natural, i64, crate::natural::Natural)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_weber_to_j_inputs())
+}
+
+// -- ecpp_class_poly_tower --
+
+pub fn exhaustive_ecpp_class_poly_tower_gen() -> It<(i64, crate::natural::Natural, bool, bool, u64)>
+{
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_class_poly_tower_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

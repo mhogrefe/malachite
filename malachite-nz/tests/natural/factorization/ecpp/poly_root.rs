@@ -118,7 +118,8 @@ fn test_poly_root() {
 
 #[test]
 fn test_poly_root_composite() {
-    // composite moduli, for which FLINT's gcd may abort, so these rows are not checked against it
+    // composite moduli, for which FLINT's gcd may abort, and n = 2, so these rows are not checked
+    // against it
     let test = |f: &str, n: &str, seed: u64, out: &str| {
         let f = NaturalPolynomial::from_str(f).unwrap();
         let n = Natural::from_str(n).unwrap();
@@ -127,6 +128,9 @@ fn test_poly_root_composite() {
     };
     // - the gcd fails (n composite)
     test("x^5+x^4+24*x^3+31*x^2+28*x", "35", 0, "None");
+    // - e == 0 (n = 2): the powering returns 1, and no root is found
+    test("x^2+x+1", "2", 0, "None");
+    test("x^5+x^4+x^3+x^2+x", "2", 0, "None");
 }
 
 #[test]

@@ -14737,6 +14737,27 @@ fn test_against_flint(build: bool) {
     check_demo_against_flint_with_limit(
         &oracle,
         "../malachite-nz",
+        "demo_ecpp_root_mod_p",
+        "ecpp_root_mod_p",
+        1000,
+    );
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_weber_to_j",
+        "ecpp_weber_to_j",
+        1000,
+    );
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_class_poly_tower",
+        "ecpp_class_poly_tower",
+        300,
+    );
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
         "demo_ecpp_root_radicals",
         "ecpp_root_radicals",
         1000,

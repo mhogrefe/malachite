@@ -20,12 +20,19 @@ pub fn mod_mul_small(x: &Natural, k: u64, n: &Natural) -> Natural {
     (x * Natural::from(k)).mod_op(n)
 }
 
+// 1 / x mod n, for x < n, or None if x is 0 or not invertible (`mod_inverse` panics on 0).
+//
+// The time is O(M(log n) log log n).
+pub fn mod_inverse_nonzero(x: Natural, n: &Natural) -> Option<Natural> {
+    if x == 0u32 { None } else { x.mod_inverse(n) }
+}
+
 // 1 / k mod n, or None if k is not invertible.
 //
 // Panics if n is 0. The time is O(M(log n) log log n), for the inverse.
 #[inline]
 pub fn mod_inverse_small(k: u64, n: &Natural) -> Option<Natural> {
-    Natural::from(k).mod_op(n).mod_inverse(n)
+    mod_inverse_nonzero(Natural::from(k).mod_op(n), n)
 }
 
 // x^3 mod n.

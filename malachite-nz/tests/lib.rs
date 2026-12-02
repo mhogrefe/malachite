@@ -814,6 +814,7 @@ pub mod natural {
         pub mod ecpp {
             pub mod cbrt_mod;
             pub mod class_group_series;
+            pub mod class_poly_tower;
             pub mod complex_exp;
             pub mod complex_poly;
             pub mod cornacchia;
@@ -832,6 +833,8 @@ pub mod natural {
             pub mod hecke_tree;
             pub mod hilbert_class_poly;
             pub mod j_invariant;
+            pub mod kummer_descent;
+            pub mod kummer_descent_fn2;
             pub mod kummer_values;
             pub mod mod_n;
             pub mod point;
@@ -839,12 +842,14 @@ pub mod natural {
             pub mod reduced_forms;
             pub mod rng;
             pub mod root_cubic;
+            pub mod root_mod_p;
             pub mod root_quadratic;
             pub mod root_quartic;
             pub mod root_radicals;
             pub mod to_string;
             pub mod tower_numerics;
             pub mod verify;
+            pub mod weber_to_j;
             pub mod weber_value;
         }
         pub mod is_lucas_probable_prime;

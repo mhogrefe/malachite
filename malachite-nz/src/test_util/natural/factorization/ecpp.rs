@@ -32,7 +32,8 @@ use malachite_base::num::conversion::traits::{ExactFrom, RoundingFrom, WrappingF
 use malachite_base::num::factorization::traits::{IsPrime, Primes};
 use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
 use malachite_base::num::modular::traits::{
-    DivisibleByPowerOf2, Mod, ModAdd, ModInverse, ModMul, ModPowerOf2, ModSqrt, ModSquare, ModSub,
+    DivisibleByPowerOf2, Mod, ModAdd, ModInverse, ModMul, ModPow, ModPowerOf2, ModSqrt, ModSquare,
+    ModSub,
 };
 use malachite_base::num::number_theory::traits::{CoprimeWith, Gcd};
 use malachite_base::num::random::{RandomPrimitiveInts, random_primitive_ints};
@@ -526,8 +527,8 @@ pub fn exhaustive_cornacchia_inputs() -> impl Iterator<Item = (Natural, i64, Nat
 // Random inputs `(n, d, sqrt_d)` for Cornacchia. Half of them are built from a solution: n = (t^2 +
 // |d| v^2) / 4 with sqrt_d = t / v mod n, so that Cornacchia should succeed when n is prime. The
 // others take a random odd n, usually advanced to a prime, a random discriminant coprime to n, and
-// a square root of d modulo n if there is one, or a random residue otherwise. With `special`, n
-// has up to 300 bits rather than up to 130.
+// a square root of d modulo n if there is one, or a random residue otherwise. With `special`, n has
+// up to 300 bits rather than up to 130.
 pub fn random_cornacchia_inputs(
     seed: Seed,
     special: bool,
@@ -608,8 +609,8 @@ pub fn exhaustive_disc_table_inputs() -> impl Iterator<Item = (usize, i64, i64, 
     })
 }
 
-// Random inputs `(k, dmax, hmax, omax, costmax)` for the discriminant table: up to 40 primes,
-// dmax up to 20000 (or, with `special`, up to 2^18), and random limits.
+// Random inputs `(k, dmax, hmax, omax, costmax)` for the discriminant table: up to 40 primes, dmax
+// up to 20000 (or, with `special`, up to 2^18), and random limits.
 pub fn random_disc_table_inputs(
     seed: Seed,
     special: bool,
@@ -653,9 +654,9 @@ pub fn exhaustive_disc_cost_inputs() -> impl Iterator<Item = DiscCostInput> {
     })
 }
 
-// Random inputs `(d, veven, nmodp, bits)` for the cost estimate: a random discriminant of the
-// pool, random v parity, residues of n modulo 5, 7, 11, and 13 (or, a quarter of the time, none),
-// and up to 10000 bits; with `special`, the residues are 1 or -1 half of the time.
+// Random inputs `(d, veven, nmodp, bits)` for the cost estimate: a random discriminant of the pool,
+// random v parity, residues of n modulo 5, 7, 11, and 13 (or, a quarter of the time, none), and up
+// to 10000 bits; with `special`, the residues are 1 or -1 half of the time.
 pub fn random_disc_cost_inputs(
     seed: Seed,
     special: bool,
@@ -1170,8 +1171,8 @@ pub fn tower_numerics_summary(
     )
 }
 
-// A random prime with exactly `bits` bits, bits >= 3: a random odd number of that size, advanced
-// by 2 until prime (wrapping to the smallest odd number of that size).
+// A random prime with exactly `bits` bits, bits >= 3: a random odd number of that size, advanced by
+// 2 until prime (wrapping to the smallest odd number of that size).
 fn random_prime_with_bits(rs: &mut RandomPrimitiveInts<u64>, bits: u64) -> Natural {
     let mut n = get_random_natural_with_bits(rs, bits);
     n.set_bit(0);
@@ -1186,8 +1187,8 @@ fn random_prime_with_bits(rs: &mut RandomPrimitiveInts<u64>, bits: u64) -> Natur
     }
 }
 
-// A random prime n = 3^s k + 1 with s >= 1 and about `bits` bits, so that 3^s exactly divides n -
-// 1 for a random s up to 20.
+// A random prime n = 3^s k + 1 with s >= 1 and about `bits` bits, so that 3^s exactly divides n - 1
+// for a random s up to 20.
 fn random_prime_with_3_adic_part(rs: &mut RandomPrimitiveInts<u64>, bits: u64) -> Natural {
     loop {
         let s = 1 + rs.next().unwrap() % 20;
@@ -1374,4 +1375,254 @@ pub fn random_poly_root_inputs(
     special: bool,
 ) -> impl Iterator<Item = (NaturalPolynomial, Natural, u64)> {
     random_monic_inputs(seed, if special { 300 } else { 130 }, 16, special, true)
+}
+
+// Exhaustive inputs (z, p, n, seed) for `root_mod_p`: for each prime n >= 5 and each prime p in 3,
+// 5, 7, 11, 13 less than n, every residue z modulo n, with seed 0.
+pub fn exhaustive_root_mod_p_inputs() -> impl Iterator<Item = (Natural, u64, Natural, u64)> {
+    primes_from_5().flat_map(|n| {
+        let n_u = u64::exact_from(&n);
+        [3u64, 5, 7, 11, 13]
+            .into_iter()
+            .filter(move |&p| p < n_u)
+            .flat_map(move |p| {
+                let n = n.clone();
+                (0..n_u).map(move |z| (Natural::from(z), p, n.clone(), 0))
+            })
+    })
+}
+
+// A random prime n = p^s k + 1 with 1 <= s <= 10 and about `bits` bits.
+fn random_prime_with_p_adic_part(rs: &mut RandomPrimitiveInts<u64>, p: u64, bits: u64) -> Natural {
+    loop {
+        let s = 1 + rs.next().unwrap() % 10;
+        let p_s = Natural::from(p).pow(s);
+        let k_bits = bits.saturating_sub(p_s.significant_bits()).max(8);
+        let mut k = get_random_natural_with_bits(rs, k_bits);
+        k.clear_bit(0);
+        if (&k).mod_op(Natural::from(p)) == 0u32 {
+            continue;
+        }
+        let n = Natural::ONE.add_mul(p_s, k);
+        if n.is_prime() {
+            return n;
+        }
+    }
+}
+
+// Random inputs (z, p, n, seed) for `root_mod_p`: p a prime from 3 to 23, n a prime of up to 130
+// bits (special: up to 300 bits, with n = p^s k + 1 three times in four), and z a p-th power half
+// of the time, a random residue otherwise.
+pub fn random_root_mod_p_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, u64, Natural, u64)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 300 } else { 130 };
+    core::iter::repeat(()).map(move |()| {
+        let p = [3u64, 5, 7, 11, 13, 17, 19, 23][usize::exact_from(rs.next().unwrap() % 8)];
+        let bits = 6 + rs.next().unwrap() % (max_bits - 5);
+        let n = if special && !rs.next().unwrap().divisible_by_power_of_2(2) {
+            random_prime_with_p_adic_part(&mut rs, p, bits)
+        } else {
+            random_prime_with_bits(&mut rs, bits)
+        };
+        let w = get_random_natural_with_up_to_bits(&mut rs, bits).mod_op(&n);
+        let z = if rs.next().unwrap().even() {
+            (&w).mod_pow(Natural::from(p), &n)
+        } else {
+            w
+        };
+        (z, p, n, rs.next().unwrap())
+    })
+}
+
+// The discriminants D = -4m for which Weber's invariant applies (m = 1, 2, 3, 5, 6, 7 mod 8), in
+// order of |D|.
+fn weber_discriminants() -> impl Iterator<Item = i64> {
+    use crate::natural::factorization::ecpp::tower_numerics::weber_ok;
+    (1i64..).map(|m| -(m << 2)).filter(|&d| weber_ok(d))
+}
+
+// Exhaustive inputs (g, d, n) for `weber_to_j`: for each prime n >= 5 and each of the first 12
+// Weber discriminants, every residue g modulo n.
+pub fn exhaustive_weber_to_j_inputs() -> impl Iterator<Item = (Natural, i64, Natural)> {
+    primes_from_5().flat_map(|n| {
+        let n_u = u64::exact_from(&n);
+        weber_discriminants().take(12).flat_map(move |d| {
+            let n = n.clone();
+            (0..n_u).map(move |g| (Natural::from(g), d, n.clone()))
+        })
+    })
+}
+
+// Random inputs (g, d, n) for `weber_to_j`: a Weber discriminant with |D| up to 10^6, a prime n of
+// up to 130 bits (special: 300), and a random residue g.
+pub fn random_weber_to_j_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, i64, Natural)> {
+    use crate::natural::factorization::ecpp::tower_numerics::weber_ok;
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 300 } else { 130 };
+    core::iter::repeat(()).filter_map(move |()| {
+        let d = -i64::exact_from((1 + rs.next().unwrap() % 250000) << 2);
+        if !weber_ok(d) {
+            return None;
+        }
+        let bits = 3 + rs.next().unwrap() % (max_bits - 2);
+        let n = random_prime_with_bits(&mut rs, bits);
+        let g = get_random_natural_with_up_to_bits(&mut rs, bits).mod_op(&n);
+        Some((g, d, n))
+    })
+}
+
+// A prime n = (t^2 + |d| v^2) / 4 with t of `bits` bits and 1 <= v < 2^(bits / 4), so that n splits
+// completely in the ring class field of d and H_D splits completely modulo n; with `cond`, n must
+// also satisfy it. None if no such prime turns up in 2000 tries.
+fn split_prime(
+    rs: &mut RandomPrimitiveInts<u64>,
+    d: i64,
+    bits: u64,
+    cond: &dyn Fn(&Natural) -> bool,
+) -> Option<Natural> {
+    let abs_d = Natural::from(d.unsigned_abs());
+    for _ in 0..2000 {
+        let t = get_random_natural_with_bits(rs, bits);
+        let v = get_random_natural_with_up_to_bits(rs, (bits >> 2).max(1)) + Natural::ONE;
+        let x = (&t).square().add_mul(&abs_d, (&v).square());
+        if !(&x).divisible_by_power_of_2(2) {
+            continue;
+        }
+        let n = x >> 2u32;
+        if n > 3u32 && cond(&n) && n.is_prime() {
+            return Some(n);
+        }
+    }
+    None
+}
+
+// Exhaustive inputs (d, n, kummer, force_j, seed) for `class_poly_tower_with_flags`: for each
+// discriminant d (by |d|), the smallest prime n = s^2 + |d| (the norm of s + sqrt(d)) with s >=
+// 2^9, with each of the four flag combinations and seed 0.
+pub fn exhaustive_class_poly_tower_inputs() -> impl Iterator<Item = (i64, Natural, bool, bool, u64)>
+{
+    (3u64..).filter(|&a| is_discriminant(a)).flat_map(|abs_d| {
+        let d = -i64::exact_from(abs_d);
+        let mut s = 1u64 << 9;
+        let n = loop {
+            let n = Natural::from(s).square() + Natural::from(abs_d);
+            if n.is_prime() {
+                break n;
+            }
+            s += 1;
+        };
+        [(false, false), (true, false), (false, true), (true, true)]
+            .map(move |(k, j)| (d, n.clone(), k, j, 0))
+    })
+}
+
+// Random inputs (d, n, kummer, force_j, seed) for `class_poly_tower_with_flags`: a discriminant
+// with |d| <= 20000 and a prime n = (t^2 + |d| v^2) / 4 of up to about 2 * 130 bits, with random
+// flags; or (special) a discriminant with |d| <= 100000 and a level that can carry Kummer data,
+// with n = 1 or -1 modulo the degree of such a level half of the time, n of up to about 2 * 150
+// bits, and kummer set three times in four.
+pub fn random_class_poly_tower_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (i64, Natural, bool, bool, u64)> {
+    use crate::natural::factorization::ecpp::class_group_series::class_group_series;
+    use crate::natural::factorization::ecpp::reduced_forms::reduced_forms;
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max = if special { 100000 } else { 20000 };
+    let max_bits = if special { 150 } else { 130 };
+    core::iter::repeat(()).filter_map(move |()| {
+        let abs_d = 3 + rs.next().unwrap() % (max - 2);
+        if !is_discriminant(abs_d) {
+            return None;
+        }
+        let d = -i64::exact_from(abs_d);
+        if special && !has_kummer_level(d) {
+            return None;
+        }
+        let bits = 8 + rs.next().unwrap() % (max_bits - 7);
+        let n = if special && rs.next().unwrap().even() {
+            let forms = reduced_forms(d);
+            let degs = class_group_series(&forms, d)?.1;
+            let m = Natural::from(u64::exact_from(*degs[1..].iter().find(|&&m| m >= 5)?));
+            let sign = rs.next().unwrap().even();
+            split_prime(&mut rs, d, bits, &|n: &Natural| {
+                let r = n.mod_op(&m);
+                if sign {
+                    r == 1u32
+                } else {
+                    r == &m - Natural::ONE
+                }
+            })?
+        } else {
+            split_prime(&mut rs, d, bits, &|_| true)?
+        };
+        let kummer = rs.next().unwrap().even() || (special && rs.next().unwrap().even());
+        let force_j = rs.next().unwrap().even();
+        Some((d, n, kummer, force_j, rs.next().unwrap()))
+    })
+}
+
+// The data of a level of the class field tower with Kummer data, reached by the descent modulo n.
+pub struct KummerLevel {
+    // the level's data (see `TowerNumerics`)
+    pub w: Vec<crate::integer_polynomial::IntegerPolynomial>,
+    // the level's degree
+    pub m: usize,
+    // the root found above the level, and 1 / V'(r)
+    pub r: Natural,
+    pub deninv: Natural,
+    // a square root of d modulo n
+    pub sqrt_d: Natural,
+    // the relative polynomial
+    pub f: NaturalPolynomial,
+}
+
+// Descends the class field tower of d (with Kummer data and the default invariant) modulo n, as
+// `class_poly_tower_with_flags` does but always by `poly_root`, down to the first level with Kummer
+// data, and returns that level; None if there is none, or a step fails.
+pub fn first_kummer_level(
+    d: i64,
+    n: &Natural,
+    rng: &mut crate::natural::factorization::ecpp::rng::EcppRng,
+) -> Option<KummerLevel> {
+    use crate::integer::Integer;
+    use crate::natural::factorization::ecpp::kummer_descent::eval_integer_poly_mod;
+    use crate::natural::factorization::ecpp::mod_n::mod_inverse_nonzero;
+    use crate::natural::factorization::ecpp::poly_root::poly_root;
+    use crate::natural::factorization::ecpp::tower_numerics::tower_numerics;
+    use malachite_base::num::arithmetic::traits::UnsignedAbs;
+    let t = tower_numerics(d, true, false)?;
+    let sqrt_d = Integer::from(d)
+        .mod_op(&Integer::from(n))
+        .unsigned_abs()
+        .mod_sqrt(n)?;
+    let mut r = poly_root(&(&t.w[0][0]).mod_op(n), n, rng)?;
+    for lev in 1..t.degs.len() {
+        let m = t.degs[lev];
+        let w = &t.w[lev];
+        let deninv = mod_inverse_nonzero(eval_integer_poly_mod(&w[m], &r, n), n)?;
+        let mut cs: Vec<Natural> = (0..m)
+            .map(|jj| eval_integer_poly_mod(&w[jj], &r, n).mod_mul(&deninv, n))
+            .collect();
+        cs.push(Natural::ONE);
+        let f = NaturalPolynomial::from_coefficients_asc(cs);
+        if t.kummer[lev] {
+            return Some(KummerLevel {
+                w: w.clone(),
+                m,
+                r,
+                deninv,
+                sqrt_d,
+                f,
+            });
+        }
+        r = poly_root(&f, n, rng)?;
+    }
+    None
 }

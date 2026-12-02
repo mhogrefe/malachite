@@ -122,6 +122,10 @@ int run_ecpp_form_compose(const char * arg);
 int run_ecpp_form_pow(const char * arg);
 int run_ecpp_class_group_series(const char * arg);
 int run_ecpp_tower_numerics(const char * arg);
+/* ecpp_descent.c */
+int run_ecpp_root_mod_p(const char * arg);
+int run_ecpp_weber_to_j(const char * arg);
+int run_ecpp_class_poly_tower(const char * arg);
 /* ecpp_roots.c */
 int run_ecpp_cbrt_mod(const char * arg);
 int run_ecpp_root_radicals(const char * arg);

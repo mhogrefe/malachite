@@ -9,7 +9,7 @@
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::modular::traits::{ModAdd, ModMul, ModPow};
 use malachite_nz::natural::Natural;
-use malachite_nz::natural::factorization::ecpp::fn2::{fn2_mul, fn2_pow};
+use malachite_nz::natural::factorization::ecpp::fn2::{fn2_inv, fn2_mul, fn2_pow};
 use malachite_nz::natural::factorization::ecpp::rng::EcppRng;
 use malachite_nz::test_util::generators::ecpp_cbrt_mod_gen;
 use std::str::FromStr;
@@ -134,5 +134,53 @@ fn fn2_properties() {
             fn2_pow(&a1, &Natural::ZERO, &e, &c, &n),
             ((&a1).mod_pow(&e, &n), Natural::ZERO)
         );
+    });
+}
+
+#[test]
+fn test_fn2_inv() {
+    // values from Python
+    let test = |a, b, c, n, out: &str| {
+        assert_eq!(
+            format!("{:?}", fn2_inv(&nat(a), &nat(b), &nat(c), &nat(n))),
+            out
+        );
+    };
+    // - the norm is nonzero
+    test("1", "0", "3", "7", "Some((1, 0))");
+    test("0", "1", "3", "7", "Some((0, 5))");
+    test("2", "5", "3", "7", "Some((5, 5))");
+    test("3", "4", "8", "11", "Some((7, 9))");
+    test(
+        "18446744073709551628",
+        "5",
+        "18446744073709551626",
+        "18446744073709551629",
+        "Some((10922414254170129254, 17718583123431543012))",
+    );
+    test(
+        "12345678901234567890",
+        "987654321",
+        "18446744073709551626",
+        "18446744073709551629",
+        "Some((9170364749928379325, 7826789259471496406))",
+    );
+    // - the norm is 0
+    test("0", "0", "3", "7", "None");
+    test("1", "1", "1", "7", "None");
+}
+
+#[test]
+fn fn2_inv_properties() {
+    ecpp_cbrt_mod_gen().test_properties(|(a, n, seed)| {
+        let mut rng = EcppRng::new(seed);
+        let b = rng.random_mod(&n);
+        let c = rng.random_mod(&n);
+        if let Some((ia, ib)) = fn2_inv(&a, &b, &c, &n) {
+            assert_eq!(
+                fn2_mul(&a, &b, &ia, &ib, &c, &n),
+                (Natural::ONE, Natural::ZERO)
+            );
+        }
     });
 }

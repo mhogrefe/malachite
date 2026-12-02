@@ -11,14 +11,14 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::natural::Natural;
-use crate::natural::factorization::ecpp::mod_n::{mod_inverse_small, mod_mul_small};
+use crate::natural::factorization::ecpp::mod_n::{
+    mod_inverse_nonzero, mod_inverse_small, mod_mul_small,
+};
 use crate::natural::factorization::ecpp::rng::EcppRng;
 use crate::natural::factorization::ecpp::root_cubic::root_cubic;
 use crate::natural::factorization::ecpp::root_quadratic::root_quadratic;
 use malachite_base::fail_on_untested_path;
-use malachite_base::num::modular::traits::{
-    ModAdd, ModInverse, ModMul, ModNeg, ModSqrt, ModSquare, ModSub,
-};
+use malachite_base::num::modular::traits::{ModAdd, ModMul, ModNeg, ModSqrt, ModSquare, ModSub};
 
 // A root of x^4 + c3 x^3 + c2 x^2 + c1 x + c0 modulo n (Ferrari), or None on failure.
 //
@@ -81,7 +81,7 @@ pub fn root_quartic(
     // s = sqrt(2m)
     let s = (&m).mod_add(&m, n).mod_sqrt(n)?;
     // y^2 - s y + (p/2 + m + q/(2s)) = 0
-    let q_2s = (&s).mod_add(&s, n).mod_inverse(n)?.mod_mul(&q, n);
+    let q_2s = mod_inverse_nonzero((&s).mod_add(&s, n), n)?.mod_mul(&q, n);
     let mut u = (&p).mod_mul(&i2, n).mod_add(&m, n).mod_add(&q_2s, n);
     let mut x = root_quadratic(&(&s).mod_neg(n), &u, n);
     if x.is_none() {
