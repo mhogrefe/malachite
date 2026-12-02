@@ -12,6 +12,7 @@
 
 use crate::integer::Integer;
 use crate::natural::Natural;
+use crate::natural::factorization::ecpp::disc::ECPP_KUMMER_BITS;
 use crate::natural::factorization::ecpp::hilbert_class_poly::hilbert_class_poly;
 use crate::natural::factorization::ecpp::kummer_descent::{eval_integer_poly_mod, kummer_descent};
 use crate::natural::factorization::ecpp::kummer_descent_fn2::kummer_descent_fn2;
@@ -30,11 +31,6 @@ use malachite_base::num::modular::traits::{
     Mod, ModInverse, ModMul, ModNeg, ModNegAssign, ModSqrt,
 };
 use malachite_base::polynomial::Polynomial;
-
-// The size of n, in bits, from which the class field tower carries Kummer data.
-//
-// This is equivalent to `ECPP_KUMMER_BITS` from `ecpp.h`, FLINT 3.7.0-dev.
-pub const ECPP_KUMMER_BITS: u64 = 1500;
 
 // A root modulo n of the Hilbert class polynomial H_D, by the class field tower: the numerical data
 // of the tower (`tower_numerics`, with Kummer data if `kummer` and j as the invariant if
@@ -140,5 +136,6 @@ pub fn class_poly_tower_with_flags(
 // This is equivalent to `ecpp_class_poly_tower` from `ecpp/tower.c`, FLINT 3.7.0-dev.
 #[inline]
 pub fn class_poly_tower(d: i64, n: &Natural, rng: &mut EcppRng) -> Option<Natural> {
-    class_poly_tower_with_flags(d, n.significant_bits() >= ECPP_KUMMER_BITS, false, n, rng)
+    let kummer = i64::exact_from(n.significant_bits()) >= ECPP_KUMMER_BITS;
+    class_poly_tower_with_flags(d, kummer, false, n, rng)
 }

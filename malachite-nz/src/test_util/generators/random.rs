@@ -16056,6 +16056,88 @@ pub fn random_ecpp_class_poly_tower_gen(
     )
 }
 
+// -- ecpp_curve_from_j --
+
+pub fn random_ecpp_curve_from_j_gen(
+    _config: &GenConfig,
+) -> It<(crate::natural::Natural, crate::natural::Natural)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_curve_from_j_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+// -- ecpp_random_point --
+
+pub fn random_ecpp_random_point_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_random_point_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+// -- ecpp_find_point --
+
+pub fn random_ecpp_find_point_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_find_point_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+// -- ecpp_class_poly_root --
+
+pub fn random_ecpp_class_poly_root_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_class_poly_root_inputs(
+            EXAMPLE_SEED,
+            false,
+        ),
+    )
+}
+
+// -- ecpp_realise --
+
+pub fn random_ecpp_realise_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_realise_inputs(EXAMPLE_SEED, false),
+    )
+}
+
 // -- EcppStep --
 
 pub fn random_ecpp_cornacchia_gen(

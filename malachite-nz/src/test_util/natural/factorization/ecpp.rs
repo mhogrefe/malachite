@@ -1626,3 +1626,444 @@ pub fn first_kummer_level(
     }
     None
 }
+
+// The candidates of the ECPP prover for a prime n and a discriminant d of the table, filled in as
+// the prover fills them: one per curve order m given by Cornacchia's 4n = t^2 + |D| v^2 (n + 1 +-
+// t, and also n + 1 +- 2v for D = -4, n + 1 +- (t +- 3v) / 2 for D = -3), with q = m without its
+// prime factors below 1000 and the genus data (the p_i^* and q0, and their square roots modulo n;
+// the root for q0 is 2 sqrt(q0 / 4)). Empty if D is not a square modulo n or Cornacchia fails.
+pub fn ecpp_candidates(
+    d: &EcppDisc,
+    primes: &[u64],
+    n: &Natural,
+) -> Vec<crate::natural::factorization::ecpp::candidate::EcppCandidate> {
+    use crate::natural::factorization::ecpp::candidate::EcppCandidate;
+    use crate::natural::factorization::ecpp::cornacchia::cornacchia;
+    use crate::natural::factorization::ecpp::disc_use_tower::disc_use_tower;
+    use malachite_base::num::arithmetic::traits::DivExactAssign;
+    use malachite_base::num::modular::traits::DivisibleBy;
+    let n_int = Integer::from(n);
+    let residue = |x: i64| Natural::exact_from(Integer::from(x).mod_op(&n_int));
+    let Some(sqrt_d) = residue(d.d).mod_sqrt(n) else {
+        return Vec::new();
+    };
+    let Some((t, v)) = cornacchia(n, d.d, &sqrt_d) else {
+        return Vec::new();
+    };
+    let (t, v) = (Integer::from(t), Integer::from(v));
+    let mut traces = vec![t.clone(), -&t];
+    if d.d == -4 {
+        traces.push(&v << 1u32);
+        traces.push(-(&v << 1u32));
+    } else if d.d == -3 {
+        let u = &v * Integer::from(3u32);
+        let s = (&t + &u) >> 1u32;
+        let r = (&t - &u) >> 1u32;
+        traces.extend([s.clone(), -s, r.clone(), -r]);
+    }
+    let veven = v.even();
+    let mut pstar = Vec::new();
+    let mut sqrts = Vec::new();
+    for &i in &d.fac[..d.nfac] {
+        let p = i64::exact_from(primes[usize::from(i)]);
+        let ps = if p.mod_power_of_2(2) == 1 { p } else { -p };
+        let Some(s) = residue(ps).mod_sqrt(n) else {
+            return Vec::new();
+        };
+        pstar.push(ps);
+        sqrts.push(s);
+    }
+    if d.q0 != 1 {
+        let Some(s) = residue(d.q0 >> 2).mod_sqrt(n) else {
+            return Vec::new();
+        };
+        pstar.push(d.q0);
+        sqrts.push((&s).mod_add(&s, n));
+    }
+    let np1 = Integer::from(n) + Integer::ONE;
+    traces
+        .into_iter()
+        .filter_map(|tr| {
+            let m = Natural::try_from(&np1 + tr).ok()?;
+            let mut q = m.clone();
+            for p in 2u32..1000 {
+                let p = Natural::from(p);
+                while q > 1u32 && (&q).divisible_by(&p) {
+                    q.div_exact_assign(&p);
+                }
+            }
+            Some(EcppCandidate {
+                d: d.d,
+                h: d.h,
+                o: d.o,
+                cost: d.cost,
+                use_tower: disc_use_tower(d, veven).is_some(),
+                d_tower: disc_use_tower(d, veven).unwrap_or(d.d),
+                veven,
+                g: i64::exact_from(pstar.len()),
+                pstar: pstar.clone(),
+                sqrts: sqrts.clone(),
+                m,
+                q,
+            })
+        })
+        .collect()
+}
+
+// The discriminants with h <= 200 of the table, from which the curve inputs draw candidates.
+fn candidate_disc_pool() -> Vec<EcppDisc> {
+    disc_table(&first_odd_primes(30), 20000, 200, i64::MAX, f64::INFINITY)
+}
+
+// The smallest prime n = s^2 + |d| (the norm of s + sqrt(d)) with s >= 2^32, for which Cornacchia
+// succeeds.
+fn norm_prime(d: i64) -> Natural {
+    let abs_d = Natural::from(d.unsigned_abs());
+    let mut s = Natural::power_of_2(32);
+    loop {
+        let n = (&s).square() + &abs_d;
+        if n.is_prime() {
+            return n;
+        }
+        s += Natural::ONE;
+    }
+}
+
+// A summary of a candidate as the demos print it and the FLINT oracle reads it: `D, h, o,
+// use_tower, d_tower, [pstar], [sqrts], m, q`.
+pub fn candidate_string(
+    c: &crate::natural::factorization::ecpp::candidate::EcppCandidate,
+) -> String {
+    use itertools::Itertools;
+    alloc::format!(
+        "{}, {}, {}, {}, {}, [{}], [{}], {}, {}",
+        c.d,
+        c.h,
+        c.o,
+        c.use_tower,
+        c.d_tower,
+        c.pstar.iter().join(", "),
+        c.sqrts.iter().join(", "),
+        c.m,
+        c.q
+    )
+}
+
+// The candidate written by `candidate_string`, with cost 0 and veven false (neither is written).
+// Panics if the string is not of that form.
+pub fn candidate_from_string(
+    s: &str,
+) -> crate::natural::factorization::ecpp::candidate::EcppCandidate {
+    use crate::natural::factorization::ecpp::candidate::EcppCandidate;
+    let (head, rest) = s.split_once(", [").unwrap();
+    let (pstar, rest) = rest.split_once("], [").unwrap();
+    let (sqrts, tail) = rest.split_once("], ").unwrap();
+    let head: Vec<&str> = head.split(", ").collect();
+    let tail: Vec<&str> = tail.split(", ").collect();
+    assert_eq!(head.len(), 5);
+    assert_eq!(tail.len(), 2);
+    fn list(x: &str) -> Vec<&str> {
+        if x.is_empty() {
+            Vec::new()
+        } else {
+            x.split(", ").collect()
+        }
+    }
+    let pstar: Vec<i64> = list(pstar)
+        .into_iter()
+        .map(|x| x.parse().unwrap())
+        .collect();
+    let sqrts: Vec<Natural> = list(sqrts)
+        .into_iter()
+        .map(|x| Natural::from_str(x).unwrap())
+        .collect();
+    assert_eq!(pstar.len(), sqrts.len());
+    EcppCandidate {
+        d: head[0].parse().unwrap(),
+        h: head[1].parse().unwrap(),
+        o: head[2].parse().unwrap(),
+        cost: 0.0,
+        use_tower: head[3].parse().unwrap(),
+        d_tower: head[4].parse().unwrap(),
+        veven: false,
+        g: i64::exact_from(pstar.len()),
+        pstar,
+        sqrts,
+        m: Natural::from_str(tail[0]).unwrap(),
+        q: Natural::from_str(tail[1]).unwrap(),
+    }
+}
+
+// A random probable prime of the given number of bits (>= 2), for inputs that do not need a proof.
+fn random_probable_prime_with_bits(rs: &mut RandomPrimitiveInts<u64>, bits: u64) -> Natural {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let mut n = get_random_natural_with_bits(rs, bits);
+    n.set_bit(0);
+    loop {
+        if n.is_probable_prime() {
+            return n;
+        }
+        n += Natural::TWO;
+        if n.significant_bits() > bits {
+            n = Natural::power_of_2(bits - 1) + Natural::ONE;
+        }
+    }
+}
+
+// Exhaustive inputs (j, n) for `curve_from_j`: for each prime n >= 5, every j < n.
+pub fn exhaustive_curve_from_j_inputs() -> impl Iterator<Item = (Natural, Natural)> {
+    Natural::primes().skip(2).flat_map(|n| {
+        let k = u64::exact_from(&n);
+        (0..k).map(move |j| (Natural::from(j), n.clone()))
+    })
+}
+
+// Random inputs (j, n) for `curve_from_j`: a probable prime n of 3 to 300 bits (special: up to 500)
+// and a random j < n; one time in eight j = 1728 mod n, and one time in sixteen j = 0.
+pub fn random_curve_from_j_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, Natural)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 500 } else { 300 };
+    core::iter::repeat(()).map(move |()| {
+        let bits = 3 + rs.next().unwrap() % (max_bits - 2);
+        let n = random_probable_prime_with_bits(&mut rs, bits);
+        let j = match rs.next().unwrap() % 16 {
+            0 | 1 => Natural::from(1728u32).mod_op(&n),
+            2 => Natural::ZERO,
+            _ => get_random_natural_with_bits(&mut rs, bits).mod_op(&n),
+        };
+        (j, n)
+    })
+}
+
+// Exhaustive inputs (a, b, n, seed) for `random_point`: for each odd prime n, every curve (a, b)
+// with a, b < n, with seed 0.
+pub fn exhaustive_random_point_inputs() -> impl Iterator<Item = (Natural, Natural, Natural, u64)> {
+    Natural::primes().skip(1).flat_map(|n| {
+        let k = u64::exact_from(&n);
+        (0..k * k).map(move |i| (Natural::from(i / k), Natural::from(i % k), n.clone(), 0))
+    })
+}
+
+// Random inputs (a, b, n, seed) for `random_point`: an odd probable prime n of 2 to 300 bits
+// (special: of 2 to 12 bits, where curves without a point found by the search can occur) and a
+// random curve.
+pub fn random_random_point_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, Natural, Natural, u64)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 12 } else { 300 };
+    core::iter::repeat(()).filter_map(move |()| {
+        let bits = 2 + rs.next().unwrap() % (max_bits - 1);
+        let n = random_probable_prime_with_bits(&mut rs, bits);
+        if n == 2u32 {
+            return None;
+        }
+        let a = get_random_natural_with_bits(&mut rs, bits).mod_op(&n);
+        let b = get_random_natural_with_bits(&mut rs, bits).mod_op(&n);
+        Some((a, b, n, rs.next().unwrap()))
+    })
+}
+
+// The curves of a candidate as `realise` tries them: (a, b) from a root of the class polynomial
+// (the base curves for D = -3 and -4), then each twist by the smallest non-residue g (non-cube for
+// D = -3). None if no root was found.
+fn candidate_twists(
+    c: &crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    n: &Natural,
+) -> Option<Vec<(Natural, Natural)>> {
+    use crate::natural::factorization::ecpp::class_poly_root::class_poly_root;
+    use crate::natural::factorization::ecpp::curve_from_j::curve_from_j;
+    use crate::natural::factorization::ecpp::rng::EcppRng;
+    use malachite_base::num::modular::traits::ModMulAssign;
+    use malachite_base::num::number_theory::traits::JacobiSymbol;
+    let e3 = (n - Natural::ONE) / Natural::from(3u32);
+    let mut g = Natural::TWO;
+    while (&g).jacobi_symbol(n) != -1 || (c.d == -3 && (&g).mod_pow(&e3, n) == 1u32) {
+        g += Natural::ONE;
+    }
+    let (mut a, mut b, ntwists) = match c.d {
+        -3 => (Natural::ZERO, Natural::ONE, 6),
+        -4 => (Natural::ONE, Natural::ZERO, 4),
+        _ => {
+            let j = class_poly_root(c, n, &mut EcppRng::new(0))?;
+            let (a, b) = curve_from_j(&j, n)?;
+            (a, b, 2)
+        }
+    };
+    let mut out = Vec::new();
+    for twist in 0..ntwists {
+        if twist > 0 {
+            match c.d {
+                -3 => b.mod_mul_assign(&g, n),
+                -4 => a.mod_mul_assign(&g, n),
+                _ => {
+                    let t = (&g).mod_square(n);
+                    a.mod_mul_assign(&t, n);
+                    b.mod_mul_assign(t.mod_mul(&g, n), n);
+                }
+            }
+        }
+        out.push((a.clone(), b.clone()));
+    }
+    Some(out)
+}
+
+// Exhaustive inputs (a, b, q, k, n, seed) for `find_point`: for each discriminant of the pool and
+// the prime n = s^2 + |d| (see `norm_prime`), each candidate's curves (see `candidate_twists`; one
+// of a pair of twists has order m = k q), with seed 0.
+pub fn exhaustive_find_point_inputs()
+-> impl Iterator<Item = (Natural, Natural, Natural, Natural, Natural, u64)> {
+    candidate_disc_pool().into_iter().flat_map(|d| {
+        let n = norm_prime(d.d);
+        let mut out = Vec::new();
+        for c in ecpp_candidates(&d, &first_odd_primes(30), &n) {
+            let k = &c.m / &c.q;
+            for (a, b) in candidate_twists(&c, &n).unwrap_or_default() {
+                out.push((a, b, c.q.clone(), k.clone(), n.clone(), 0));
+            }
+        }
+        out
+    })
+}
+
+// Random inputs (a, b, q, k, n, seed) for `find_point`: a random discriminant of the pool, a prime
+// n = (t^2 + |d| v^2) / 4 of about 20 to 300 bits (special: 10 to 600), and each curve of a random
+// candidate, with random seeds.
+pub fn random_find_point_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, Natural, Natural, Natural, Natural, u64)> {
+    let pool = candidate_disc_pool();
+    let primes = first_odd_primes(30);
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let (min_bits, max_bits) = if special { (5, 300) } else { (10, 150) };
+    core::iter::repeat(()).flat_map(move |()| {
+        let d = &pool[usize::exact_from(rs.next().unwrap() % u64::exact_from(pool.len()))];
+        let bits = min_bits + rs.next().unwrap() % (max_bits - min_bits + 1);
+        let mut out = Vec::new();
+        if let Some(n) = split_prime(&mut rs, d.d, bits, &|_| true) {
+            let cs = ecpp_candidates(d, &primes, &n);
+            if !cs.is_empty() {
+                let c = &cs[usize::exact_from(rs.next().unwrap() % u64::exact_from(cs.len()))];
+                let k = &c.m / &c.q;
+                for (a, b) in candidate_twists(c, &n).unwrap_or_default() {
+                    out.push((a, b, c.q.clone(), k.clone(), n.clone(), rs.next().unwrap()));
+                }
+            }
+        }
+        out
+    })
+}
+
+type CandidateInput = (
+    crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    Natural,
+    u64,
+);
+
+// Exhaustive inputs (c, n, seed) for `class_poly_root`: for each discriminant of the pool other
+// than -3 and -4 and the prime n = s^2 + |d| (see `norm_prime`), the first candidate as the prover
+// fills it and the same with use_tower = false, with seed 0.
+pub fn exhaustive_class_poly_root_inputs() -> impl Iterator<Item = CandidateInput> {
+    candidate_disc_pool()
+        .into_iter()
+        .filter(|d| d.d != -3 && d.d != -4)
+        .flat_map(|d| {
+            let n = norm_prime(d.d);
+            let mut out = Vec::new();
+            if let Some(c) = ecpp_candidates(&d, &first_odd_primes(30), &n)
+                .into_iter()
+                .next()
+            {
+                let mut c2 = c.clone();
+                c2.use_tower = false;
+                out.push((c, n.clone(), 0));
+                if c2.use_tower != out[0].0.use_tower {
+                    out.push((c2, n, 0));
+                }
+            }
+            out
+        })
+}
+
+// Random candidates (c, n, seed): a random discriminant of the pool, a prime n = (t^2 + |d| v^2) /
+// 4 of about 20 to 300 bits (special: 10 to 600), and a random candidate (one that can make a valid
+// step if `usable`), with use_tower cleared half of the time if special, so that the genus factor
+// and H_D are used.
+fn random_candidate_inputs(
+    seed: Seed,
+    special: bool,
+    pool: Vec<EcppDisc>,
+    usable: bool,
+) -> impl Iterator<Item = CandidateInput> {
+    let primes = first_odd_primes(30);
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let (min_bits, max_bits) = if special { (5, 300) } else { (10, 150) };
+    core::iter::repeat(()).filter_map(move |()| {
+        let d = &pool[usize::exact_from(rs.next().unwrap() % u64::exact_from(pool.len()))];
+        let bits = min_bits + rs.next().unwrap() % (max_bits - min_bits + 1);
+        let n = split_prime(&mut rs, d.d, bits, &|_| true)?;
+        let cs: Vec<_> = ecpp_candidates(d, &primes, &n)
+            .into_iter()
+            .filter(|c| !usable || candidate_is_usable(c, &n))
+            .collect();
+        if cs.is_empty() {
+            return None;
+        }
+        let mut c = cs[usize::exact_from(rs.next().unwrap() % u64::exact_from(cs.len()))].clone();
+        if special && rs.next().unwrap().even() {
+            c.use_tower = false;
+        }
+        Some((c, n, rs.next().unwrap()))
+    })
+}
+
+// Random inputs (c, n, seed) for `class_poly_root`: see `random_candidate_inputs`, with
+// discriminants other than -3 and -4.
+pub fn random_class_poly_root_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = CandidateInput> {
+    let pool = candidate_disc_pool()
+        .into_iter()
+        .filter(|d| d.d != -3 && d.d != -4)
+        .collect();
+    random_candidate_inputs(seed, special, pool, false)
+}
+
+// Whether a candidate can make a valid step: m / q > 1 and (floor(sqrt(q)) - 1)^4 > n.
+fn candidate_is_usable(
+    c: &crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    n: &Natural,
+) -> bool {
+    use malachite_base::num::arithmetic::traits::FloorSqrt;
+    if c.q == c.m || c.q < 4u32 {
+        return false;
+    }
+    let s = (&c.q).floor_sqrt() - Natural::ONE;
+    s.pow(4) > *n
+}
+
+// Exhaustive inputs (c, n, seed) for `realise`: for each discriminant of the pool and the prime n =
+// s^2 + |d| (see `norm_prime`), each candidate that can make a valid step (m / q > 1, q large
+// enough), with seed 0.
+pub fn exhaustive_realise_inputs() -> impl Iterator<Item = CandidateInput> {
+    candidate_disc_pool().into_iter().flat_map(|d| {
+        let n = norm_prime(d.d);
+        ecpp_candidates(&d, &first_odd_primes(30), &n)
+            .into_iter()
+            .filter(|c| candidate_is_usable(c, &n))
+            .map(|c| (c, n.clone(), 0))
+            .collect::<Vec<_>>()
+    })
+}
+
+// Random inputs (c, n, seed) for `realise`: see `random_candidate_inputs`, with candidates that can
+// make a valid step.
+pub fn random_realise_inputs(seed: Seed, special: bool) -> impl Iterator<Item = CandidateInput> {
+    random_candidate_inputs(seed, special, candidate_disc_pool(), true)
+}

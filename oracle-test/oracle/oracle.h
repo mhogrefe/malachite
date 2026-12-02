@@ -130,6 +130,12 @@ int run_ecpp_class_poly_tower(const char * arg);
 int run_ecpp_cbrt_mod(const char * arg);
 int run_ecpp_root_radicals(const char * arg);
 int run_ecpp_poly_root(const char * arg);
+/* ecpp_curves.c */
+int run_ecpp_curve_from_j(const char * arg);
+int run_ecpp_random_point(const char * arg);
+int run_ecpp_find_point(const char * arg);
+int run_ecpp_class_poly_root(const char * arg);
+int run_ecpp_realise(const char * arg);
 int run_fmpz_divisor_in_residue_class_lenstra(const char * arg);
 
 /* sqrtmod.c */

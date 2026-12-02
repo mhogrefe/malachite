@@ -814,14 +814,17 @@ pub mod natural {
         pub mod ecpp {
             pub mod cbrt_mod;
             pub mod class_group_series;
+            pub mod class_poly_root;
             pub mod class_poly_tower;
             pub mod complex_exp;
             pub mod complex_poly;
             pub mod cornacchia;
+            pub mod curve_from_j;
             pub mod disc_cost;
             pub mod disc_table;
             pub mod disc_use_tower;
             pub mod eta;
+            pub mod find_point;
             pub mod fixed;
             pub mod fixed_pi;
             pub mod fn2;
@@ -839,6 +842,8 @@ pub mod natural {
             pub mod mod_n;
             pub mod point;
             pub mod poly_root;
+            pub mod random_point;
+            pub mod realise;
             pub mod reduced_forms;
             pub mod rng;
             pub mod root_cubic;

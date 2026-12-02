@@ -32,7 +32,7 @@ use malachite_base::num::arithmetic::traits::Parity;
 use malachite_base::num::basic::traits::One;
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
-use malachite_base::num::modular::traits::{Mod, ModInverse};
+use malachite_base::num::modular::traits::{Mod, ModInverse, ModMul, ModMulAssign, ModSquare};
 use malachite_base::slices::slice_test_zero;
 
 // This is equivalent to `ecpp_point_struct` from `ecpp.h`, FLINT 3.7.0-dev.
@@ -56,6 +56,19 @@ impl EcppPoint {
     // This is equivalent to `ecpp_point_is_zero` from `ecpp/point.c`, FLINT 3.7.0-dev.
     pub fn is_zero(&self) -> bool {
         self.z == 0u32
+    }
+
+    // The same point in affine form, (X / Z^2, Y / Z^3) with Z = 1, for a point other than the
+    // point at infinity with coordinates reduced modulo n; None if Z is not invertible modulo n
+    // (then n is composite). Panics if Z = 0. Takes one inversion and three multiplications modulo
+    // n.
+    pub fn into_affine(mut self, n: &Natural) -> Option<Self> {
+        let zi = (&self.z).mod_inverse(n)?;
+        let zi2 = (&zi).mod_square(n);
+        self.x.mod_mul_assign(&zi2, n);
+        self.y.mod_mul_assign(zi2.mod_mul(zi, n), n);
+        self.z = Natural::ONE;
+        Some(self)
     }
 }
 

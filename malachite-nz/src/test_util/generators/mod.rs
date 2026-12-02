@@ -8518,6 +8518,81 @@ pub fn ecpp_class_poly_tower_gen() -> Generator<(i64, crate::natural::Natural, b
     )
 }
 
+// -- ecpp curve_from_j --
+
+// Inputs (j, n) for `curve_from_j`, with n prime.
+pub fn ecpp_curve_from_j_gen() -> Generator<(crate::natural::Natural, crate::natural::Natural)> {
+    Generator::new(
+        &exhaustive_ecpp_curve_from_j_gen,
+        &random_ecpp_curve_from_j_gen,
+        &special_random_ecpp_curve_from_j_gen,
+    )
+}
+
+// -- ecpp random_point --
+
+// Inputs (a, b, n, seed) for `random_point`, with n an odd prime.
+pub fn ecpp_random_point_gen() -> Generator<(
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    u64,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_random_point_gen,
+        &random_ecpp_random_point_gen,
+        &special_random_ecpp_random_point_gen,
+    )
+}
+
+// -- ecpp find_point --
+
+// Inputs (a, b, q, k, n, seed) for `find_point`: the curves of a candidate, with n prime.
+pub fn ecpp_find_point_gen() -> Generator<(
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    u64,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_find_point_gen,
+        &random_ecpp_find_point_gen,
+        &special_random_ecpp_find_point_gen,
+    )
+}
+
+// -- ecpp class_poly_root --
+
+// Inputs (c, n, seed) for `class_poly_root`: candidates for primes n.
+pub fn ecpp_class_poly_root_gen() -> Generator<(
+    crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    crate::natural::Natural,
+    u64,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_class_poly_root_gen,
+        &random_ecpp_class_poly_root_gen,
+        &special_random_ecpp_class_poly_root_gen,
+    )
+}
+
+// -- ecpp realise --
+
+// Inputs (c, n, seed) for `realise`: candidates for primes n that can make a valid step.
+pub fn ecpp_realise_gen() -> Generator<(
+    crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    crate::natural::Natural,
+    u64,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_realise_gen,
+        &random_ecpp_realise_gen,
+        &special_random_ecpp_realise_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

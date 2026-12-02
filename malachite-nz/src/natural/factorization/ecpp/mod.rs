@@ -90,6 +90,11 @@ pub struct EcppCertificate {
 }
 
 crate_test_mod! {
+    /// The candidate struct of the ECPP prover, and the outcome of its searches. Internal
+    /// machinery, public only under `test_build`.
+    candidate
+}
+crate_test_mod! {
     /// Cube roots modulo n, for the ECPP prover. Internal machinery, public only under
     /// `test_build`.
     cbrt_mod
@@ -98,6 +103,11 @@ crate_test_mod! {
     /// A series of subgroups of prime index in the class group, for the class field tower of the
     /// ECPP prover. Internal machinery, public only under `test_build`.
     class_group_series
+}
+crate_test_mod! {
+    /// A root modulo n of the Hilbert class polynomial of a candidate, for the ECPP prover.
+    /// Internal machinery, public only under `test_build`.
+    class_poly_root
 }
 crate_test_mod! {
     /// A root modulo n of the Hilbert class polynomial by the class field tower, for the ECPP
@@ -113,6 +123,11 @@ crate_test_mod! {
     /// Cornacchia's algorithm, which finds the candidate curve orders of a step of the ECPP prover.
     /// Internal machinery, public only under `test_build`.
     cornacchia
+}
+crate_test_mod! {
+    /// The curve with a given j-invariant modulo n, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    curve_from_j
 }
 crate_test_mod! {
     /// The discriminants that the ECPP prover tries. Internal machinery, public only under
@@ -138,6 +153,11 @@ crate_test_mod! {
     /// The Dedekind eta function at CM points, for the ECPP prover. Internal machinery, public only
     /// under `test_build`.
     eta
+}
+crate_test_mod! {
+    /// A point of the right order on a candidate curve modulo n, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    find_point
 }
 crate_test_mod! {
     /// Fixed-point complex arithmetic for the class polynomial numerics of the ECPP prover.
@@ -224,6 +244,16 @@ crate_test_mod! {
     /// Roots modulo n of polynomials that split completely, for the ECPP prover. Internal
     /// machinery, public only under `test_build`.
     poly_root
+}
+crate_test_mod! {
+    /// A random point on an elliptic curve modulo n, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    random_point
+}
+crate_test_mod! {
+    /// The curve and point of a candidate step, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    realise
 }
 crate_test_mod! {
     /// The reduced binary quadratic forms of a discriminant, in FLINT's order, for the ECPP prover.

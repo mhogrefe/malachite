@@ -9803,6 +9803,57 @@ pub fn exhaustive_ecpp_class_poly_tower_gen() -> It<(i64, crate::natural::Natura
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_class_poly_tower_inputs())
 }
 
+// -- ecpp_curve_from_j --
+
+pub fn exhaustive_ecpp_curve_from_j_gen() -> It<(crate::natural::Natural, crate::natural::Natural)>
+{
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_curve_from_j_inputs())
+}
+
+// -- ecpp_random_point --
+
+pub fn exhaustive_ecpp_random_point_gen() -> It<(
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_random_point_inputs())
+}
+
+// -- ecpp_find_point --
+
+pub fn exhaustive_ecpp_find_point_gen() -> It<(
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_find_point_inputs())
+}
+
+// -- ecpp_class_poly_root --
+
+pub fn exhaustive_ecpp_class_poly_root_gen() -> It<(
+    crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_class_poly_root_inputs())
+}
+
+// -- ecpp_realise --
+
+pub fn exhaustive_ecpp_realise_gen() -> It<(
+    crate::natural::factorization::ecpp::candidate::EcppCandidate,
+    crate::natural::Natural,
+    u64,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_realise_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {
