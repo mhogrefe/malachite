@@ -8629,6 +8629,18 @@ pub fn ecpp_remainder_tree_gen() -> Generator<(
     )
 }
 
+// -- ecpp prove --
+
+// Inputs n for `EcppCertificate::prove`: probable primes above 2^64 and composites, some of them
+// with no small factor, and small numbers.
+pub fn ecpp_prove_gen() -> Generator<crate::natural::Natural> {
+    Generator::new(
+        &exhaustive_ecpp_prove_gen,
+        &random_ecpp_prove_gen,
+        &special_random_ecpp_prove_gen,
+    )
+}
+
 // -- ecpp scan --
 
 // Inputs (n, k) for the discriminant search: a probable prime n above 2^64 and a number of

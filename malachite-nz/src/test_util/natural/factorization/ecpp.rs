@@ -2228,3 +2228,80 @@ pub fn random_scan_inputs(seed: Seed, special: bool) -> impl Iterator<Item = (Na
         (n, 1 + usize::exact_from(rs.next().unwrap() % 4))
     })
 }
+
+// Exhaustive inputs n for `EcppCertificate::prove`, taken in turn from three streams: the naturals
+// from 0 (decided without ECPP), the probable primes above 2^64, and the odd numbers above 2^64
+// (mostly composite).
+pub fn exhaustive_prove_inputs() -> impl Iterator<Item = Natural> {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let mut small = Natural::ZERO;
+    let mut prime = Natural::power_of_2(64) + Natural::ONE;
+    let mut odd = Natural::power_of_2(64) + Natural::ONE;
+    let mut i = 0u64;
+    core::iter::repeat(()).map(move |()| {
+        i += 1;
+        match i % 3 {
+            1 => {
+                let out = small.clone();
+                small += Natural::ONE;
+                out
+            }
+            2 => {
+                while !prime.is_probable_prime() {
+                    prime += Natural::TWO;
+                }
+                let out = prime.clone();
+                prime += Natural::TWO;
+                out
+            }
+            _ => {
+                let out = odd.clone();
+                odd += Natural::TWO;
+                out
+            }
+        }
+    })
+}
+
+// Random inputs n for `EcppCertificate::prove`: half of the time a probable prime of 65 to 300
+// bits, otherwise a random number of up to 300 bits or a product of two random probable primes of
+// at least 33 bits (composite with no small factor). Special: probable primes of up to 700 bits,
+// n = 7 mod 8 half of the time (fewer usable discriminants), and products of two probable primes
+// of equal size.
+pub fn random_prove_inputs(seed: Seed, special: bool) -> impl Iterator<Item = Natural> {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 700 } else { 300 };
+    core::iter::repeat(()).map(move |()| match rs.next().unwrap() % 4 {
+        0 | 1 => {
+            let bits = 65 + rs.next().unwrap() % (max_bits - 64);
+            if special && rs.next().unwrap().even() {
+                let mut n = get_random_natural_with_bits(&mut rs, bits);
+                n |= Natural::from(7u32);
+                loop {
+                    if n.is_probable_prime() {
+                        break n;
+                    }
+                    n += Natural::from(8u32);
+                }
+            } else {
+                random_probable_prime_with_bits(&mut rs, bits)
+            }
+        }
+        2 if !special => {
+            let bits = rs.next().unwrap() % (max_bits + 1);
+            get_random_natural_with_up_to_bits(&mut rs, bits)
+        }
+        _ => {
+            let half = max_bits >> 1;
+            let p_bits = 33 + rs.next().unwrap() % (half - 32);
+            let q_bits = if special {
+                p_bits
+            } else {
+                33 + rs.next().unwrap() % (half - 32)
+            };
+            random_probable_prime_with_bits(&mut rs, p_bits)
+                * random_probable_prime_with_bits(&mut rs, q_bits)
+        }
+    })
+}

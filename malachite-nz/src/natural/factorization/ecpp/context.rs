@@ -27,11 +27,10 @@ use malachite_base::num::number_theory::traits::Primorial;
 // The state of the ECPP prover for one run: the pool of discriminants and the odd primes they are
 // built from, for each prime the pool indices (in order) of the discriminants whose largest odd
 // prime it is, the primorials used by the trial division (computed on demand), the trial division
-// exponent (fixed from the size of the input for the whole chain), the number of candidates
-// realised per n before giving up, and the random generator.
+// exponent (fixed from the size of the input for the whole chain), and the random generator.
 //
 // This is equivalent to `ecpp_ctx_struct` from `ecpp/prove.c`, FLINT 3.7.0-dev, without the
-// threading state.
+// threading state and with the number of tries per n as a constant (`MAX_TRIES` in `prove`).
 #[derive(Clone, Debug)]
 pub struct EcppContext {
     pub discs: Vec<EcppDisc>,
@@ -39,14 +38,13 @@ pub struct EcppContext {
     pub discs_by_largest_prime: Vec<Vec<usize>>,
     pub primorials: Vec<Option<Natural>>,
     pub tdivexp: i64,
-    pub max_tries: usize,
     pub rng: EcppRng,
 }
 
 impl EcppContext {
-    // A context with the given pool, primes, and trial division exponent, 16 tries per n, and the
-    // random generator seeded with `seed`. The prime indices in the `fac` of each discriminant must
-    // be less than `primes.len()` and increasing; otherwise this may panic.
+    // A context with the given pool, primes, and trial division exponent, and the random generator
+    // seeded with `seed`. The prime indices in the `fac` of each discriminant must be less than
+    // `primes.len()` and increasing; otherwise this may panic.
     pub fn new(discs: Vec<EcppDisc>, primes: Vec<u64>, tdivexp: i64, seed: u64) -> Self {
         let mut discs_by_largest_prime = alloc::vec![Vec::new(); primes.len()];
         for (i, d) in discs.iter().enumerate() {
@@ -61,7 +59,6 @@ impl EcppContext {
             discs_by_largest_prime,
             primorials: alloc::vec![None; 32],
             tdivexp,
-            max_tries: 16,
             rng: EcppRng::new(seed),
         }
     }

@@ -9882,6 +9882,12 @@ pub fn exhaustive_ecpp_scan_gen() -> It<(crate::natural::Natural, usize)> {
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_scan_inputs())
 }
 
+// -- ecpp_prove --
+
+pub fn exhaustive_ecpp_prove_gen() -> It<crate::natural::Natural> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_prove_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

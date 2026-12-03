@@ -843,6 +843,7 @@ pub mod natural {
             pub mod mod_n;
             pub mod point;
             pub mod poly_root;
+            pub mod prove;
             pub mod random_point;
             pub mod realise;
             pub mod reduced_forms;

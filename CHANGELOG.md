@@ -64,8 +64,10 @@ documented by git history.
 - Elliptic curve primality certificates, following FLINT 3.7's `ecpp` module: `EcppCertificate`, a
   chain of `EcppStep`s, in `natural::factorization::ecpp`. `verify` checks a certificate for a
   given `Natural`, or one step; `Display` writes FLINT's certificate format and `to_pari_string`
-  the `primecert` format of PARI/GP; and `FromStr` reads either. Certificates can be checked, but
-  Malachite cannot yet produce them.
+  the `primecert` format of PARI/GP; and `FromStr` reads either. `EcppCertificate::prove`, a port
+  of FLINT's prover running on one thread, produces them: it returns an `EcppProof`, which holds a
+  certificate for a prime and otherwise says that the number is composite or that no proof was
+  found.
 - Dividing by a one-limb number is faster for short dividends: the reciprocal of the divisor is now
   computed with a table lookup and Newton iteration rather than a two-limb division. On aarch64,
   the remainder of a 2- to 8-limb `Natural` modulo a one-limb `Natural` is about 1.5 to 2 times

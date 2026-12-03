@@ -58,7 +58,8 @@ pub struct EcppStep {
 /// its $q$ is, so together they show that $n$ is prime. A certificate for a prime less than
 /// $2^{64}$ has no steps.
 ///
-/// Checking a certificate, with [`EcppCertificate::verify`], is much faster than finding one.
+/// [`EcppCertificate::prove`] finds a certificate. Checking one, with [`EcppCertificate::verify`],
+/// is much faster than finding it.
 ///
 /// A certificate is written in one of two text formats: FLINT's own, a labelled list of the steps'
 /// fields that [`Display`](core::fmt::Display) produces, and the `primecert` format of PARI/GP,
@@ -87,6 +88,20 @@ pub struct EcppStep {
 pub struct EcppCertificate {
     /// The steps of the certificate, starting with the step for the number being proven prime.
     pub steps: Vec<EcppStep>,
+}
+
+/// The outcome of [`EcppCertificate::prove`].
+///
+/// This corresponds to the return values 1, 0, and $-1$ of `ecpp_prove` from `ecpp/prove.c`,
+/// FLINT 3.7.0-dev, with the certificate held by the `Prime` variant.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+pub enum EcppProof {
+    /// The number is prime, as the certificate proves.
+    Prime(EcppCertificate),
+    /// The number was found to be composite, or is $0$ or $1$.
+    Composite,
+    /// No proof was found.
+    GaveUp,
 }
 
 crate_test_mod! {
@@ -129,8 +144,8 @@ crate_test_mod! {
     cornacchia
 }
 crate_test_mod! {
-    /// The curve with a given j-invariant modulo n, for the ECPP prover. Internal
-    /// machinery, public only under `test_build`.
+    /// The curve with a given j-invariant modulo n, for the ECPP prover. Internal machinery, public
+    /// only under `test_build`.
     curve_from_j
 }
 crate_test_mod! {
@@ -249,14 +264,16 @@ crate_test_mod! {
     /// machinery, public only under `test_build`.
     poly_root
 }
+/// Proving that a [`Natural`] is prime with an [`EcppCertificate`].
+pub mod prove;
 crate_test_mod! {
-    /// A random point on an elliptic curve modulo n, for the ECPP prover. Internal
-    /// machinery, public only under `test_build`.
+    /// A random point on an elliptic curve modulo n, for the ECPP prover. Internal machinery,
+    /// public only under `test_build`.
     random_point
 }
 crate_test_mod! {
-    /// The curve and point of a candidate step, for the ECPP prover. Internal
-    /// machinery, public only under `test_build`.
+    /// The curve and point of a candidate step, for the ECPP prover. Internal machinery, public
+    /// only under `test_build`.
     realise
 }
 crate_test_mod! {

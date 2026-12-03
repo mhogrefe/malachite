@@ -29,6 +29,7 @@ pub(crate) fn register(runner: &mut Runner) {
     hilbert_class_poly::register(runner);
     j_invariant::register(runner);
     poly_root::register(runner);
+    prove::register(runner);
     random_point::register(runner);
     realise::register(runner);
     reduced_forms::register(runner);
@@ -65,6 +66,7 @@ mod genus_poly;
 mod hilbert_class_poly;
 mod j_invariant;
 mod poly_root;
+mod prove;
 mod random_point;
 mod realise;
 mod reduced_forms;

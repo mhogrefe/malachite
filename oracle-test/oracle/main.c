@@ -32,6 +32,7 @@ static const oracle_mode modes[] = {
     {"fmpz_is_prime", run_fmpz_is_prime},
     {"ecpp_verify", run_ecpp_verify},
     {"ecpp_verify_step", run_ecpp_verify_step},
+    {"ecpp_prove", run_ecpp_prove},
     {"ecpp_cert_get_str", run_ecpp_cert_get_str},
     {"ecpp_cert_set_str", run_ecpp_cert_set_str},
     {"ecpp_cornacchia", run_ecpp_cornacchia},

@@ -106,6 +106,7 @@ int run_ecpp_verify(const char * arg);
 int run_ecpp_verify_step(const char * arg);
 int run_ecpp_cert_get_str(const char * arg);
 int run_ecpp_cert_set_str(const char * arg);
+int run_ecpp_prove(const char * arg);
 int run_ecpp_cornacchia(const char * arg);
 int run_ecpp_disc_table(const char * arg);
 int run_ecpp_disc_cost_n(const char * arg);

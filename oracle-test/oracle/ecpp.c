@@ -23,7 +23,13 @@
       accepts, which are allowed to differ: those with a negative n, a, b, m, q, x, or y (FLINT keeps
       them as signed integers) or a D that does not fit in 64 bits.
 
-    All four modes are strict: a nonempty line of any other shape is an error, and so is an input in
+    - ecpp_prove: `ecpp_prove(n) = Prime(<Pari certificate>)`, `= Composite`, or `= GaveUp`: the
+      outcome is compared with that of ecpp_prove (1, 0, -1), and a certificate must pass
+      ecpp_verify for n (an empty certificate, `[]`, as one with no steps). The certificates
+      themselves are not compared: both provers are randomized,
+      with different generators.
+
+    All five modes are strict: a nonempty line of any other shape is an error, and so is an input in
     which no line was checked.
 */
 
@@ -457,6 +463,93 @@ check_ecpp_cert_set_str_line(char * line, int line_number)
     return result;
 }
 
+static int
+check_ecpp_prove_line(char * line, int line_number)
+{
+    chomp(line);
+    if (line[0] == '\0')
+    {
+        return 0;
+    }
+    char * p = line;
+    char * eq = strstr(line, ") = ");
+    if (!cut_prefix(&p, "ecpp_prove(") || eq == NULL)
+    {
+        return fail_line("ecpp_prove", line_number, "unrecognized line", line);
+    }
+    char * out = eq + 4;
+    int expected;
+    char * cert_text = NULL;
+    size_t out_len = strlen(out);
+    if (strcmp(out, "Composite") == 0)
+    {
+        expected = 0;
+    }
+    else if (strcmp(out, "GaveUp") == 0)
+    {
+        expected = -1;
+    }
+    else if (strncmp(out, "Prime(", 6) == 0 && out_len > 7 && out[out_len - 1] == ')')
+    {
+        expected = 1;
+        cert_text = out + 6;
+    }
+    else
+    {
+        return fail_line("ecpp_prove", line_number, "unrecognized outcome", line);
+    }
+    *eq = '\0';
+    fmpz_t n;
+    fmpz_init(n);
+    ecpp_cert_t cert, flint_cert;
+    ecpp_cert_init(cert);
+    ecpp_cert_init(flint_cert);
+    int result = 0;
+    if (!read_natural_whole(n, p))
+    {
+        *eq = ')';
+        result = fail_line("ecpp_prove", line_number, "unreadable n", line);
+        goto cleanup;
+    }
+    if (cert_text != NULL)
+    {
+        out[out_len - 1] = '\0';
+        /* the empty certificate (of a prime of at most 64 bits), which ecpp_cert_set_str does
+           not read, is the one that ecpp_cert_init makes */
+        int ok = strcmp(cert_text, "[]") == 0 || ecpp_cert_set_str(cert, cert_text);
+        out[out_len - 1] = ')';
+        if (!ok)
+        {
+            *eq = ')';
+            result = fail_line("ecpp_prove", line_number, "unreadable certificate", line);
+            goto cleanup;
+        }
+        if (!ecpp_verify(cert, n))
+        {
+            *eq = ')';
+            result = fail_line("ecpp_prove", line_number,
+                "FLINT's ecpp_verify rejects the certificate", line);
+            goto cleanup;
+        }
+    }
+    {
+        int flint_output = ecpp_prove(flint_cert, n);
+        ecpp_checked += 1;
+        if (flint_output != expected)
+        {
+            *eq = ')';
+            flint_printf("error in ecpp_prove test, line %d. FLINT: %d, Malachite: %d\n  %s\n",
+                line_number, flint_output, expected, line);
+            result = 1;
+        }
+    }
+cleanup:
+    ecpp_cert_clear(cert);
+    ecpp_cert_clear(flint_cert);
+    fmpz_clear(n);
+    return result;
+}
+
 #define ECPP_RUNNER(name, checker) \
     int \
     run_##name(const char * arg) \
@@ -479,3 +572,4 @@ ECPP_RUNNER(ecpp_verify, check_ecpp_verify_line)
 ECPP_RUNNER(ecpp_verify_step, check_ecpp_verify_step_line)
 ECPP_RUNNER(ecpp_cert_get_str, check_ecpp_cert_get_str_line)
 ECPP_RUNNER(ecpp_cert_set_str, check_ecpp_cert_set_str_line)
+ECPP_RUNNER(ecpp_prove, check_ecpp_prove_line)

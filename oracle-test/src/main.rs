@@ -14818,6 +14818,15 @@ fn test_against_flint(build: bool) {
         "ecpp_scan",
         300,
     );
+    // The prover: the outcome against FLINT's ecpp_prove, and each certificate through FLINT's
+    // ecpp_verify.
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_certificate_prove",
+        "ecpp_prove",
+        300,
+    );
     check_demo_against_flint_with_limit(
         &oracle,
         "../malachite-nz",

@@ -18106,6 +18106,14 @@ pub fn special_random_ecpp_remainder_tree_gen(
     )
 }
 
+// -- ecpp_prove --
+
+pub fn special_random_ecpp_prove_gen(_config: &GenConfig) -> It<crate::natural::Natural> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_prove_inputs(EXAMPLE_SEED, true),
+    )
+}
+
 // -- ecpp_scan --
 
 pub fn special_random_ecpp_scan_gen(_config: &GenConfig) -> It<(crate::natural::Natural, usize)> {
