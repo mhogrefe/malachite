@@ -18071,6 +18071,47 @@ pub fn special_random_ecpp_realise_gen(
     )
 }
 
+// -- ecpp_tune --
+
+pub fn special_random_ecpp_tune_gen(_config: &GenConfig) -> It<i64> {
+    Box::new(crate::test_util::natural::factorization::ecpp::random_tune_inputs(EXAMPLE_SEED, true))
+}
+
+// -- ecpp_sqrt_mod_shared --
+
+pub fn special_random_ecpp_sqrt_mod_shared_gen(
+    _config: &GenConfig,
+) -> It<(crate::natural::Natural, crate::natural::Natural)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_sqrt_mod_shared_inputs(
+            EXAMPLE_SEED,
+            true,
+        ),
+    )
+}
+
+// -- ecpp_remainder_tree --
+
+pub fn special_random_ecpp_remainder_tree_gen(
+    _config: &GenConfig,
+) -> It<(
+    crate::natural::Natural,
+    alloc::vec::Vec<crate::natural::Natural>,
+)> {
+    Box::new(
+        crate::test_util::natural::factorization::ecpp::random_remainder_tree_inputs(
+            EXAMPLE_SEED,
+            true,
+        ),
+    )
+}
+
+// -- ecpp_scan --
+
+pub fn special_random_ecpp_scan_gen(_config: &GenConfig) -> It<(crate::natural::Natural, usize)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::random_scan_inputs(EXAMPLE_SEED, true))
+}
+
 // -- EcppStep --
 
 pub fn special_random_ecpp_cornacchia_gen(

@@ -8593,6 +8593,54 @@ pub fn ecpp_realise_gen() -> Generator<(
     )
 }
 
+// -- ecpp tune --
+
+// Inputs (bits) for `ecpp_tune`.
+pub fn ecpp_tune_gen() -> Generator<i64> {
+    Generator::new(
+        &exhaustive_ecpp_tune_gen,
+        &random_ecpp_tune_gen,
+        &special_random_ecpp_tune_gen,
+    )
+}
+
+// -- ecpp sqrt_mod_shared --
+
+// Inputs (a, n) for `sqrt_mod_shared`, with n an odd prime.
+pub fn ecpp_sqrt_mod_shared_gen() -> Generator<(crate::natural::Natural, crate::natural::Natural)> {
+    Generator::new(
+        &exhaustive_ecpp_sqrt_mod_shared_gen,
+        &random_ecpp_sqrt_mod_shared_gen,
+        &special_random_ecpp_sqrt_mod_shared_gen,
+    )
+}
+
+// -- ecpp remainder_tree --
+
+// Inputs (x, ms) for `remainder_tree`, with nonzero moduli.
+pub fn ecpp_remainder_tree_gen() -> Generator<(
+    crate::natural::Natural,
+    alloc::vec::Vec<crate::natural::Natural>,
+)> {
+    Generator::new(
+        &exhaustive_ecpp_remainder_tree_gen,
+        &random_ecpp_remainder_tree_gen,
+        &special_random_ecpp_remainder_tree_gen,
+    )
+}
+
+// -- ecpp scan --
+
+// Inputs (n, k) for the discriminant search: a probable prime n above 2^64 and a number of
+// candidates.
+pub fn ecpp_scan_gen() -> Generator<(crate::natural::Natural, usize)> {
+    Generator::new(
+        &exhaustive_ecpp_scan_gen,
+        &random_ecpp_scan_gen,
+        &special_random_ecpp_scan_gen,
+    )
+}
+
 // -- EcppStep --
 
 // Steps of elliptic curve primality certificates: steps of fixture certificates, unchanged or

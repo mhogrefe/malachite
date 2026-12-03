@@ -38,6 +38,42 @@ pub const ECPP_KUMMER_BITS: i64 = 1500;
 // This is `ECPP_DISC_COST_MAX` from `ecpp.h`, FLINT 3.7.0-dev.
 pub const ECPP_DISC_COST_MAX: f64 = 20.0;
 
+// The number of probable prime cofactors that a batch of orders is expected to yield.
+//
+// This is `ECPP_MIN_PRIME` from `ecpp.h`, FLINT 3.7.0-dev.
+pub const ECPP_MIN_PRIME: f64 = 4.0;
+
+// From this size the pool is CM-style: all smooth discriminants up to 2^ecpp_dmax_bits(bits) with a
+// cheap class field tower.
+//
+// This is `ECPP_BIGPOOL_BITS` from `ecpp.h`, FLINT 3.7.0-dev.
+pub const ECPP_BIGPOOL_BITS: i64 = 2500;
+
+// The class number bound of the pool (doubled with each retry).
+//
+// This is `ECPP_POOL_HMAX` from `ecpp.h`, FLINT 3.7.0-dev.
+pub const ECPP_POOL_HMAX: i64 = 400;
+
+// The bound on the odd part of the class number of the pool (doubled with each retry).
+//
+// This is `ECPP_POOL_OMAX` from `ecpp.h`, FLINT 3.7.0-dev.
+pub const ECPP_POOL_OMAX: i64 = 16;
+
+// The bound on |D| of the pool, as a power of 2, for an n of the given number of bits.
+//
+// This is `ECPP_DMAX_BITS` from `ecpp.h`, FLINT 3.7.0-dev.
+pub const fn ecpp_dmax_bits(bits: i64) -> u64 {
+    if bits < 1500 {
+        20
+    } else if bits < 3000 {
+        21
+    } else if bits < 4000 {
+        22
+    } else {
+        23
+    }
+}
+
 // This is `ecpp_disc_struct` from `ecpp.h`, FLINT 3.7.0-dev.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct EcppDisc {

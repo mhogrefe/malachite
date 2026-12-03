@@ -9854,6 +9854,34 @@ pub fn exhaustive_ecpp_realise_gen() -> It<(
     Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_realise_inputs())
 }
 
+// -- ecpp_tune --
+
+pub fn exhaustive_ecpp_tune_gen() -> It<i64> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_tune_inputs())
+}
+
+// -- ecpp_sqrt_mod_shared --
+
+pub fn exhaustive_ecpp_sqrt_mod_shared_gen()
+-> It<(crate::natural::Natural, crate::natural::Natural)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_sqrt_mod_shared_inputs())
+}
+
+// -- ecpp_remainder_tree --
+
+pub fn exhaustive_ecpp_remainder_tree_gen() -> It<(
+    crate::natural::Natural,
+    alloc::vec::Vec<crate::natural::Natural>,
+)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_remainder_tree_inputs())
+}
+
+// -- ecpp_scan --
+
+pub fn exhaustive_ecpp_scan_gen() -> It<(crate::natural::Natural, usize)> {
+    Box::new(crate::test_util::natural::factorization::ecpp::exhaustive_scan_inputs())
+}
+
 // -- EcppStep --
 
 pub fn exhaustive_ecpp_step_gen() -> It<crate::natural::factorization::ecpp::EcppStep> {

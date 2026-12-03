@@ -136,6 +136,11 @@ int run_ecpp_random_point(const char * arg);
 int run_ecpp_find_point(const char * arg);
 int run_ecpp_class_poly_root(const char * arg);
 int run_ecpp_realise(const char * arg);
+/* ecpp_scan.c */
+int run_ecpp_tune(const char * arg);
+int run_ecpp_sqrt_mod_shared(const char * arg);
+int run_ecpp_remainder_tree(const char * arg);
+int run_ecpp_scan(const char * arg);
 int run_fmpz_divisor_in_residue_class_lenstra(const char * arg);
 
 /* sqrtmod.c */

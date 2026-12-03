@@ -120,6 +120,10 @@ crate_test_mod! {
     complex_poly
 }
 crate_test_mod! {
+    /// The state of one run of the ECPP prover. Internal machinery, public only under `test_build`.
+    context
+}
+crate_test_mod! {
     /// Cornacchia's algorithm, which finds the candidate curve orders of a step of the ECPP prover.
     /// Internal machinery, public only under `test_build`.
     cornacchia
@@ -261,6 +265,11 @@ crate_test_mod! {
     reduced_forms
 }
 crate_test_mod! {
+    /// A number modulo many moduli by a remainder tree, for the ECPP prover. Internal machinery,
+    /// public only under `test_build`.
+    remainder_tree
+}
+crate_test_mod! {
     /// The pseudorandom generator of the ECPP prover. Internal machinery, public only under
     /// `test_build`.
     rng
@@ -290,12 +299,47 @@ crate_test_mod! {
     /// machinery, public only under `test_build`.
     root_radicals
 }
+crate_test_mod! {
+    /// The state of the discriminant search of the ECPP prover for one n. Internal machinery,
+    /// public only under `test_build`.
+    scan
+}
+crate_test_mod! {
+    /// The next batch of curve orders of the discriminant search of the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    scan_fill_batch
+}
+crate_test_mod! {
+    /// The next candidate step of the discriminant search of the ECPP prover. Internal machinery,
+    /// public only under `test_build`.
+    scan_next_candidate
+}
+crate_test_mod! {
+    /// sqrt(D) modulo n from cached roots, for the ECPP prover. Internal machinery, public only
+    /// under `test_build`.
+    scan_sqrt_disc
+}
+crate_test_mod! {
+    /// The square roots modulo n needed by a set of discriminants, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    scan_sqrt_prefetch
+}
+crate_test_mod! {
+    /// Square roots modulo n with shared Tonelli-Shanks data, for the ECPP prover. Internal
+    /// machinery, public only under `test_build`.
+    sqrt_mod_shared
+}
 /// Converting an [`EcppCertificate`] to a string, in either of its formats.
 pub mod to_string;
 crate_test_mod! {
     /// The numerical data of the class field tower, for the ECPP prover. Internal machinery, public
     /// only under `test_build`.
     tower_numerics
+}
+crate_test_mod! {
+    /// The size dependent parameters of the ECPP prover. Internal machinery, public only under
+    /// `test_build`.
+    tune
 }
 /// Checking an [`EcppCertificate`] or an [`EcppStep`].
 pub mod verify;

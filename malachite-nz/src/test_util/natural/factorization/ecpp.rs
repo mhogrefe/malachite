@@ -33,7 +33,7 @@ use malachite_base::num::factorization::traits::{IsPrime, Primes};
 use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
 use malachite_base::num::modular::traits::{
     DivisibleByPowerOf2, Mod, ModAdd, ModInverse, ModMul, ModPow, ModPowerOf2, ModSqrt, ModSquare,
-    ModSub,
+    ModSquareAssign, ModSub,
 };
 use malachite_base::num::number_theory::traits::{CoprimeWith, Gcd};
 use malachite_base::num::random::{RandomPrimitiveInts, random_primitive_ints};
@@ -2066,4 +2066,165 @@ pub fn exhaustive_realise_inputs() -> impl Iterator<Item = CandidateInput> {
 // make a valid step.
 pub fn random_realise_inputs(seed: Seed, special: bool) -> impl Iterator<Item = CandidateInput> {
     random_candidate_inputs(seed, special, candidate_disc_pool(), true)
+}
+
+// Exhaustive inputs (bits) for `ecpp_tune`: 1, 2, 3, ...
+pub fn exhaustive_tune_inputs() -> impl Iterator<Item = i64> {
+    1i64..
+}
+
+// Random inputs (bits) for `ecpp_tune`: up to 20000 bits (special: up to 100000).
+pub fn random_tune_inputs(seed: Seed, special: bool) -> impl Iterator<Item = i64> {
+    let max = if special { 100000 } else { 20000 };
+    random_primitive_ints::<u64>(seed).map(move |x| i64::exact_from(1 + x % max))
+}
+
+// Exhaustive inputs (a, n) for `sqrt_mod_shared`: for each odd prime n, every 0 < a < n.
+pub fn exhaustive_sqrt_mod_shared_inputs() -> impl Iterator<Item = (Natural, Natural)> {
+    Natural::primes().skip(1).flat_map(|n| {
+        let k = u64::exact_from(&n);
+        (1..k).map(move |a| (Natural::from(a), n.clone()))
+    })
+}
+
+// Random inputs (a, n) for `sqrt_mod_shared`: an odd probable prime n of 2 to 600 bits and a
+// random 0 < a < n, a square half of the time (special: n = 1 mod 2^16 a quarter of the time, so
+// that the Tonelli-Shanks loop runs long).
+pub fn random_sqrt_mod_shared_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, Natural)> {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let mut rs = random_primitive_ints::<u64>(seed);
+    core::iter::repeat(()).filter_map(move |()| {
+        let bits = 2 + rs.next().unwrap() % 599;
+        let n = if special && rs.next().unwrap().mod_power_of_2(2) == 0 && bits > 20 {
+            let mut n = (get_random_natural_with_bits(&mut rs, bits - 16) << 16u32) + Natural::ONE;
+            loop {
+                if n.is_probable_prime() {
+                    break n;
+                }
+                n += Natural::power_of_2(16);
+            }
+        } else {
+            random_probable_prime_with_bits(&mut rs, bits)
+        };
+        if n == 2u32 {
+            return None;
+        }
+        let mut a = get_random_natural_with_bits(&mut rs, bits).mod_op(&n);
+        if a == 0u32 {
+            return None;
+        }
+        if rs.next().unwrap().even() {
+            a.mod_square_assign(&n);
+        }
+        Some((a, n))
+    })
+}
+
+// Exhaustive inputs (x, ms) for `remainder_tree`: x = 0, 1, 2, ..., each with every list of 1 to 3
+// moduli from 1 to 5.
+pub fn exhaustive_remainder_tree_inputs() -> impl Iterator<Item = (Natural, Vec<Natural>)> {
+    (0u64..).flat_map(|x| {
+        let mut out = Vec::new();
+        for len in 1..=3u32 {
+            for code in 0..5u64.pow(len) {
+                let mut c = code;
+                let ms = (0..len)
+                    .map(|_| {
+                        let m = Natural::from(c % 5 + 1);
+                        c /= 5;
+                        m
+                    })
+                    .collect();
+                out.push((Natural::from(x), ms));
+            }
+        }
+        out
+    })
+}
+
+// Random inputs (x, ms) for `remainder_tree`: x of up to 3000 bits and 1 to 32 nonzero moduli of
+// up to 300 bits (special: x of up to 30000 bits and up to 200 moduli of up to 64 bits, as for
+// the primorial and the batch of orders).
+pub fn random_remainder_tree_inputs(
+    seed: Seed,
+    special: bool,
+) -> impl Iterator<Item = (Natural, Vec<Natural>)> {
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let (xbits, len, mbits) = if special {
+        (30000, 200, 64)
+    } else {
+        (3000, 32, 300)
+    };
+    core::iter::repeat(()).map(move |()| {
+        let x_bits = 1 + rs.next().unwrap() % xbits;
+        let x = get_random_natural_with_up_to_bits(&mut rs, x_bits);
+        let k = 1 + rs.next().unwrap() % len;
+        let ms = (0..k)
+            .map(|_| {
+                let m_bits = 1 + rs.next().unwrap() % mbits;
+                get_random_natural_with_up_to_bits(&mut rs, m_bits) + Natural::ONE
+            })
+            .collect();
+        (x, ms)
+    })
+}
+
+// The first k candidates (D, m, q) of the discriminant search for n, with the context that
+// `ecpp_prove` builds for n's size on its first attempt; fewer if the pool is exhausted.
+pub fn ecpp_scan_candidates(n: &Natural, k: usize) -> Vec<(i64, Natural, Natural)> {
+    use crate::natural::factorization::ecpp::context::EcppContext;
+    use crate::natural::factorization::ecpp::scan::EcppScan;
+    let mut ctx = EcppContext::for_bits(i64::exact_from(n.significant_bits()), 0, 0);
+    let mut scan = EcppScan::new(n, &ctx);
+    let mut out = Vec::new();
+    for _ in 0..k {
+        match scan.next_candidate(&mut ctx) {
+            Some(c) => out.push((c.d, c.m, c.q)),
+            None => break,
+        }
+    }
+    out
+}
+
+// Exhaustive inputs (n, k) for the discriminant search: the probable primes above 2^64, with k =
+// 3.
+pub fn exhaustive_scan_inputs() -> impl Iterator<Item = (Natural, usize)> {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let mut n = Natural::power_of_2(64) + Natural::ONE;
+    core::iter::repeat(()).map(move |()| {
+        while !n.is_probable_prime() {
+            n += Natural::TWO;
+        }
+        let out = (n.clone(), 3);
+        n += Natural::TWO;
+        out
+    })
+}
+
+// Random inputs (n, k) for the discriminant search: a probable prime n of 65 to 500 bits
+// (special: 65 to 1200 bits, n = 7 mod 8 half of the time, which rules out every D = -4m and
+// -8m with m = 3 mod 4) and 1 <= k <= 4.
+pub fn random_scan_inputs(seed: Seed, special: bool) -> impl Iterator<Item = (Natural, usize)> {
+    use malachite_base::num::factorization::traits::IsProbablePrime;
+    let mut rs = random_primitive_ints::<u64>(seed);
+    let max_bits = if special { 1200 } else { 500 };
+    core::iter::repeat(()).map(move |()| {
+        let bits = 65 + rs.next().unwrap() % (max_bits - 64);
+        let n = if special && rs.next().unwrap().even() {
+            let mut n = get_random_natural_with_bits(&mut rs, bits);
+            n |= Natural::from(7u32);
+            loop {
+                if n.is_probable_prime() {
+                    break n;
+                }
+                n += Natural::from(8u32);
+            }
+        } else {
+            random_probable_prime_with_bits(&mut rs, bits)
+        };
+        (n, 1 + usize::exact_from(rs.next().unwrap() % 4))
+    })
 }
