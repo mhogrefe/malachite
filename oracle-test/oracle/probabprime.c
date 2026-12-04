@@ -14,8 +14,12 @@
     not prime` lines, and the APR-CL demos' `n is proven prime` and `n is proven composite` lines,
     against fmpz_is_prime. The fmpz_divisor_in_residue_class_lenstra mode diffs `lenstra(n, r, s) =
     d` and `lenstra(n, r, s) = none` lines against fmpz_divisor_in_residue_class_lenstra, which must
-    find the same divisor d, or none. All four modes are strict: a nonempty line of any other shape
-    is an error, and so is an input in which no line was checked.
+    find the same divisor d, or none. The fmpz_nextprime mode diffs the `next_prime` and
+    `next_probable_prime` demos' lines, `n.next_prime() = p`, `(&n).next_prime() = p`, and
+    `x := n; x.next_prime_assign(); x = p` (with `n :=` in the primitive demos), against
+    fmpz_nextprime with `proved` 1, and the same lines for `next_probable_prime` with `proved` 0.
+    All five modes are strict: a nonempty line of any other shape is an error, and so is an input
+    in which no line was checked.
 */
 
 #include <string.h>
@@ -354,5 +358,108 @@ run_fmpz_divisor_in_residue_class_lenstra(const char * arg)
         return 1;
     }
     flint_printf("fmpz_divisor_in_residue_class_lenstra: %ld lines\n", probabprime_checked);
+    return 0;
+}
+
+static int
+check_fmpz_nextprime_line(char * line, int line_number)
+{
+    chomp(line);
+    if (line[0] == '\0')
+    {
+        return 0;
+    }
+    int proved;
+    const char * method;
+    if (strstr(line, ".next_probable_prime") != NULL)
+    {
+        proved = 0;
+        method = ".next_probable_prime";
+    }
+    else if (strstr(line, ".next_prime") != NULL)
+    {
+        proved = 1;
+        method = ".next_prime";
+    }
+    else
+    {
+        flint_printf("error in fmpz_nextprime test, line %d: unrecognized line\n  %s\n",
+            line_number, line);
+        return 1;
+    }
+    char * eq = strrchr(line, '=');
+    char * n_start;
+    char * n_end;
+    if (strncmp(line, "x := ", 5) == 0 || strncmp(line, "n := ", 5) == 0)
+    {
+        n_start = line + 5;
+        n_end = strchr(n_start, ';');
+    }
+    else
+    {
+        n_start = line;
+        if (strncmp(n_start, "(&", 2) == 0)
+        {
+            n_start += 2;
+        }
+        n_end = strstr(n_start, method);
+        if (n_end != NULL && n_end > n_start && n_end[-1] == ')')
+        {
+            n_end -= 1;
+        }
+    }
+    if (eq == NULL || n_end == NULL || eq[1] != ' ' || n_end > eq)
+    {
+        flint_printf("error in fmpz_nextprime test, line %d: unrecognized line\n  %s\n",
+            line_number, line);
+        return 1;
+    }
+    char saved = *n_end;
+    *n_end = '\0';
+    fmpz_t n, expected, flint_output;
+    fmpz_init(n);
+    fmpz_init(expected);
+    fmpz_init(flint_output);
+    int ok = read_natural(n, n_start) && read_natural(expected, eq + 2);
+    *n_end = saved;
+    int result = 0;
+    if (!ok)
+    {
+        flint_printf("error in fmpz_nextprime test, line %d: unreadable numbers\n  %s\n",
+            line_number, line);
+        result = 1;
+    }
+    else
+    {
+        fmpz_nextprime(flint_output, n, proved);
+        probabprime_checked += 1;
+        if (!fmpz_equal(flint_output, expected))
+        {
+            flint_printf("error in fmpz_nextprime test, line %d. FLINT: ", line_number);
+            fmpz_print(flint_output);
+            flint_printf("\n  %s\n", line);
+            result = 1;
+        }
+    }
+    fmpz_clear(n);
+    fmpz_clear(expected);
+    fmpz_clear(flint_output);
+    return result;
+}
+
+int
+run_fmpz_nextprime(const char * arg)
+{
+    probabprime_checked = 0;
+    int result = for_each_line(arg, check_fmpz_nextprime_line);
+    if (result != 0)
+    {
+        return result;
+    }
+    if (require_some_lines("fmpz_nextprime", probabprime_checked))
+    {
+        return 1;
+    }
+    flint_printf("fmpz_nextprime: %ld lines\n", probabprime_checked);
     return 0;
 }

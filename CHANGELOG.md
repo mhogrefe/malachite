@@ -53,14 +53,21 @@ documented by git history.
   table instead of sieving for them, and `primes()` no longer re-sieves from the start each time it
   passes a power of 2 below $2^{20}$. Generating the first 4,160 primes is about 4.5 times faster,
   and `primes().jump_after` to a point below $2^{20}$ no longer sieves at all.
+- The `NextPrime`, `NextPrimeAssign`, `CheckedNextPrime`, `NextProbablePrime`,
+  `NextProbablePrimeAssign`, and `CheckedNextProbablePrime` traits, in
+  `num::factorization::traits`, for finding the smallest prime, or Baillie–PSW probable prime,
+  greater than a number. They are implemented for the primitive unsigned types, following FLINT
+  3.7's `n_nextprime`; the plain versions panic if the result is not representable, and the
+  checked ones return `None`. `PrimitiveUnsigned` now has all six as supertraits.
 
 ### malachite-nz
 
 - `IsProbablePrime`, `IsStrongProbablePrime`, and `IsLucasProbablePrime` for `Natural`, following
   FLINT's `fmpz_is_probabprime`, `fmpz_is_strong_probabprime`, and `fmpz_is_probabprime_lucas`.
 - `IsPrime` for `Natural`, which proves primality following FLINT 3.7's `fmpz_is_prime`: trial
-  division, a base-2 strong probable prime test, and the $n - 1$ and $n + 1$ tests, with the
-  Jacobi-sum APR-CL test as the fallback at every size.
+  division, a base-2 strong probable prime test, and the $n - 1$ and $n + 1$ tests, with
+  elliptic curve primality proving (`EcppCertificate::prove`) as the fallback from 250 bits on
+  and the Jacobi-sum APR-CL test below that and whenever ECPP finds no certificate.
 - Elliptic curve primality certificates, following FLINT 3.7's `ecpp` module: `EcppCertificate`, a
   chain of `EcppStep`s, in `natural::factorization::ecpp`. `verify` checks a certificate for a
   given `Natural`, or one step; `Display` writes FLINT's certificate format and `to_pari_string`
@@ -68,11 +75,26 @@ documented by git history.
   of FLINT's prover running on one thread, produces them: it returns an `EcppProof`, which holds a
   certificate for a prime and otherwise says that the number is composite or that no proof was
   found.
+- `NextPrime`, `NextProbablePrime`, and their `Assign` variants for `Natural`, following FLINT 3.7's
+  `fmpz_nextprime`: below the largest prime of 64 bits, the search of `n_nextprime`, and above it,
+  the sieve of GMP 6.3's `mpz_nextprime`, with each candidate tested by `is_probable_prime`.
+  `next_prime` proves its result with `is_prime`.
 - Dividing by a one-limb number is faster for short dividends: the reciprocal of the divisor is now
   computed with a table lookup and Newton iteration rather than a two-limb division. On aarch64,
   the remainder of a 2- to 8-limb `Natural` modulo a one-limb `Natural` is about 1.5 to 2 times
   faster, and `Float` division and reciprocal at precisions up to 64 bits are about 1.3 to 2 times
   faster.
+- The limb kernels under multiplication, squaring, division, and modular exponentiation of
+  `Natural`s are faster: adding or subtracting a multiple of one limb slice to or from another
+  handles four limbs at a time with two carry chains, and basecase squaring works in place, without
+  scratch space. The multiplication and squaring thresholds are retuned to match. On aarch64,
+  basecase squaring is about 2 to 4 times faster at 2 to 4 limbs and 1.15 to 1.4 times faster at 8
+  to 32 limbs, and `mod_pow` with an odd modulus of 256 to 3000 bits is about 1.15 to 1.7 times
+  faster.
+- `mod_pow` with base 2 and an odd modulus uses a dedicated algorithm, following GMP 6.3's
+  `mpn_2powm`, that doubles instead of multiplying. Together with the faster kernels, it is about
+  1.35 to 2 times faster than before for moduli of 256 to 3000 bits; this also speeds up the
+  probable prime and primality tests, which start with a base-2 strong probable prime test.
 
 ## 0.15.0 — 2026-11-22
 

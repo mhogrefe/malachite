@@ -80,6 +80,46 @@ pub trait Primes {
     fn primes() -> Self::I;
 }
 
+/// Finds the smallest prime greater than a number.
+pub trait NextPrime {
+    type Output;
+
+    fn next_prime(self) -> Self::Output;
+}
+
+/// Replaces a number with the smallest prime greater than it.
+pub trait NextPrimeAssign {
+    fn next_prime_assign(&mut self);
+}
+
+/// Finds the smallest prime greater than a number, returning `None` if it is not representable.
+pub trait CheckedNextPrime {
+    type Output;
+
+    fn checked_next_prime(self) -> Option<Self::Output>;
+}
+
+/// Finds the smallest probable prime greater than a number, by the test of [`IsProbablePrime`].
+pub trait NextProbablePrime {
+    type Output;
+
+    fn next_probable_prime(self) -> Self::Output;
+}
+
+/// Replaces a number with the smallest probable prime greater than it, by the test of
+/// [`IsProbablePrime`].
+pub trait NextProbablePrimeAssign {
+    fn next_probable_prime_assign(&mut self);
+}
+
+/// Finds the smallest probable prime greater than a number, by the test of [`IsProbablePrime`],
+/// returning `None` if it is not representable.
+pub trait CheckedNextProbablePrime {
+    type Output;
+
+    fn checked_next_probable_prime(self) -> Option<Self::Output>;
+}
+
 /// A trait for finding a primitive root modulo a prime.
 pub trait PrimitiveRootPrime {
     type Output;

@@ -12,6 +12,46 @@ use crate::num::basic::integers::PrimitiveInt;
 // (`is_square`) and the prime sieve.
 pub(crate) const TWICE_U64_WIDTH: u64 = u64::WIDTH << 1;
 
+/// [`CheckedNextPrime`](traits::CheckedNextPrime), a trait for finding the next prime, if it is
+/// representable.
+///
+/// # checked_next_prime
+/// ```
+/// use malachite_base::num::factorization::traits::CheckedNextPrime;
+///
+/// assert_eq!(0u8.checked_next_prime(), Some(2));
+/// assert_eq!(89u8.checked_next_prime(), Some(97));
+/// assert_eq!(251u8.checked_next_prime(), None);
+/// assert_eq!(32749u16.checked_next_prime(), Some(32771));
+/// assert_eq!(4294967291u32.checked_next_prime(), None);
+/// assert_eq!(4294967291u64.checked_next_prime(), Some(4294967311));
+/// assert_eq!(18446744073709551557u64.checked_next_prime(), None);
+/// assert_eq!(
+///     18446744073709551557u128.checked_next_prime(),
+///     Some(18446744073709551629)
+/// );
+/// ```
+pub mod checked_next_prime;
+/// [`CheckedNextProbablePrime`](traits::CheckedNextProbablePrime), a trait for finding the next
+/// probable prime, if it is representable.
+///
+/// # checked_next_probable_prime
+/// ```
+/// use malachite_base::num::factorization::traits::CheckedNextProbablePrime;
+///
+/// assert_eq!(89u8.checked_next_probable_prime(), Some(97));
+/// assert_eq!(251u8.checked_next_probable_prime(), None);
+/// assert_eq!(18446744073709551557u64.checked_next_probable_prime(), None);
+/// assert_eq!(
+///     18446744073709551557u128.checked_next_probable_prime(),
+///     Some(18446744073709551629)
+/// );
+/// assert_eq!(
+///     340282366920938463463374607431768211297u128.checked_next_probable_prime(),
+///     None
+/// );
+/// ```
+pub mod checked_next_probable_prime;
 /// [`Factor`](traits::Factor), a trait for computing the prime factorization of a number.
 pub mod factor;
 /// [`IsLucasProbablePrime`](traits::IsLucasProbablePrime), a trait for testing whether a number is
@@ -120,6 +160,66 @@ pub mod is_square;
 pub mod is_strong_probable_prime;
 /// The implementation of [`ToLatex`](crate::strings::latex::ToLatex) for a prime factorization.
 pub mod latex;
+/// [`NextPrime`](traits::NextPrime) and [`NextPrimeAssign`](traits::NextPrimeAssign), traits for
+/// finding the next prime.
+///
+/// # next_prime
+/// ```
+/// use malachite_base::num::factorization::traits::NextPrime;
+///
+/// assert_eq!(0u8.next_prime(), 2);
+/// assert_eq!(89u32.next_prime(), 97);
+/// assert_eq!(65521u32.next_prime(), 65537);
+/// assert_eq!(4294967291u64.next_prime(), 4294967311);
+/// assert_eq!(
+///     170141183460469231731687303715884105726u128.next_prime(),
+///     170141183460469231731687303715884105727
+/// );
+/// ```
+///
+/// # next_prime_assign
+/// ```
+/// use malachite_base::num::factorization::traits::NextPrimeAssign;
+///
+/// let mut x = 89u8;
+/// x.next_prime_assign();
+/// assert_eq!(x, 97);
+///
+/// let mut x = 4294967291u64;
+/// x.next_prime_assign();
+/// assert_eq!(x, 4294967311);
+/// ```
+pub mod next_prime;
+/// [`NextProbablePrime`](traits::NextProbablePrime) and
+/// [`NextProbablePrimeAssign`](traits::NextProbablePrimeAssign), traits for finding the next
+/// probable prime.
+///
+/// # next_probable_prime
+/// ```
+/// use malachite_base::num::factorization::traits::NextProbablePrime;
+///
+/// assert_eq!(0u8.next_probable_prime(), 2);
+/// assert_eq!(89u32.next_probable_prime(), 97);
+/// assert_eq!(4294967291u64.next_probable_prime(), 4294967311);
+/// assert_eq!(
+///     18446744073709551557u128.next_probable_prime(),
+///     18446744073709551629
+/// );
+/// ```
+///
+/// # next_probable_prime_assign
+/// ```
+/// use malachite_base::num::factorization::traits::NextProbablePrimeAssign;
+///
+/// let mut x = 89u8;
+/// x.next_probable_prime_assign();
+/// assert_eq!(x, 97);
+///
+/// let mut x = 18446744073709551557u128;
+/// x.next_probable_prime_assign();
+/// assert_eq!(x, 18446744073709551629);
+/// ```
+pub mod next_probable_prime;
 /// An efficient prime sieve.
 pub mod prime_sieve;
 /// [`Primes`](traits::Primes), a trait for generating prime numbers.

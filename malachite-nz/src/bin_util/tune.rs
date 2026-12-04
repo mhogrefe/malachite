@@ -81,7 +81,7 @@ use malachite_nz::natural::arithmetic::mul::{
     limbs_mul_greater_to_out, limbs_mul_greater_to_out_scratch_len,
 };
 use malachite_nz::natural::arithmetic::square::{
-    SQR_TOOM2_THRESHOLD, limbs_square_to_out_basecase, limbs_square_to_out_toom_2,
+    limbs_square_to_out_basecase, limbs_square_to_out_toom_2,
     limbs_square_to_out_toom_2_scratch_len, limbs_square_to_out_toom_3,
     limbs_square_to_out_toom_3_scratch_len, limbs_square_to_out_toom_4,
     limbs_square_to_out_toom_4_scratch_len, limbs_square_to_out_toom_6,
@@ -240,10 +240,7 @@ fn tune_mul_toom44() {
 fn sqr_basecase_algo<'a>() -> Algo<'a> {
     Algo {
         name: "sqr_basecase",
-        // The basecase's stack buffer is sized by the compiled-in threshold, so it cannot be
-        // measured above it; the crossover scan is capped accordingly. To scan higher, raise
-        // SQR_TOOM2_THRESHOLD in platform_64.rs and rebuild.
-        valid: &|n| n <= SQR_TOOM2_THRESHOLD,
+        valid: &|_| true,
         scratch_len: &|_| 0,
         run: &|out, xs, _, _| limbs_square_to_out_basecase(out, xs),
     }
@@ -288,7 +285,7 @@ fn tune_sqr_toom2() {
     find_crossover(&Level {
         threshold_name: "SQR_TOOM2_THRESHOLD",
         min_size: 4,
-        max_size: SQR_TOOM2_THRESHOLD,
+        max_size: 200,
         lower: sqr_basecase_algo(),
         upper: sqr_toom2_algo(),
     });

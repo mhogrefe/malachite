@@ -43,7 +43,12 @@ pub(crate) const AORSMUL_FASTER_3AORSLSH: bool = true;
 pub(crate) const AORSMUL_FASTER_AORS_AORSLSH: bool = true;
 pub(crate) const AORSMUL_FASTER_AORS_2AORSLSH: bool = true;
 
-pub(crate) const MUL_TOOM22_THRESHOLD: usize = 16;
+// MUL_TOOM22_THRESHOLD, SQR_TOOM2_THRESHOLD, and SQR_TOOM3_THRESHOLD were retuned in 2026-12, after
+// the basecase multiplication and squaring kernels got faster (16 -> 28, 35 -> 71, 67 -> 115;
+// MUL_TOOM33_THRESHOLD stayed at 105). The thresholds above them were not: the tuner now puts the
+// toom33/toom6h and toom3/toom6 crossovers above the FFT thresholds (432 and 594), which would
+// need the FFT crossovers to be measured again.
+pub(crate) const MUL_TOOM22_THRESHOLD: usize = 28;
 pub(crate) const MUL_TOOM33_THRESHOLD: usize = 105;
 // toom44 has no winning range for balanced multiplication on this machine: toom6h overtakes toom33
 // at ~300 (measured 2026-07), below the toom33/toom44 crossover (a wide plateau, ~315-465). Setting
@@ -124,8 +129,8 @@ pub(crate) const MOD_1_2_TO_MOD_1_4_THRESHOLD: usize = 24;
 pub(crate) const BMOD_1_TO_MOD_1_THRESHOLD: usize = 100000000;
 
 pub(crate) const SQR_BASECASE_THRESHOLD: usize = 0;
-pub(crate) const SQR_TOOM2_THRESHOLD: usize = 35;
-pub(crate) const SQR_TOOM3_THRESHOLD: usize = 67;
+pub(crate) const SQR_TOOM2_THRESHOLD: usize = 71;
+pub(crate) const SQR_TOOM3_THRESHOLD: usize = 115;
 // toom4 has no winning range for squaring on this machine: toom6 overtakes toom3 at ~285 (measured
 // 2026-07), below the toom3/toom4 crossover (a wide plateau, ~300-513, median 465). Setting this
 // equal to SQR_TOOM6_THRESHOLD makes the toom4 dispatch branch empty, skipping it.

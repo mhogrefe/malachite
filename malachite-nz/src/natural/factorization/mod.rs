@@ -35,6 +35,14 @@ pub mod is_square;
 /// [`IsStrongProbablePrime`](malachite_base::num::factorization::traits::IsStrongProbablePrime), a
 /// trait for testing whether a number is a strong probable prime to a given base.
 pub mod is_strong_probable_prime;
+/// Implementations of [`NextPrime`](malachite_base::num::factorization::traits::NextPrime) and
+/// [`NextPrimeAssign`](malachite_base::num::factorization::traits::NextPrimeAssign), traits for
+/// finding the next prime.
+pub mod next_prime;
+/// Implementations of
+/// [`NextProbablePrime`](malachite_base::num::factorization::traits::NextProbablePrime) and
+/// `NextProbablePrimeAssign`, traits for finding the next probable prime.
+pub mod next_probable_prime;
 /// An implementation of [`Primes`](malachite_base::num::factorization::traits::Primes), a trait for
 /// generating prime numbers.
 pub mod primes;

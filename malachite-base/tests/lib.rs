@@ -445,6 +445,8 @@ pub mod num {
         pub mod log_base_power_of_2;
     }
     pub mod factorization {
+        pub mod checked_next_prime;
+        pub mod checked_next_probable_prime;
         pub mod factor;
         pub mod is_lucas_probable_prime;
         pub mod is_power;
@@ -455,6 +457,8 @@ pub mod num {
         pub mod is_square;
         pub mod is_strong_probable_prime;
         pub mod latex;
+        pub mod next_prime;
+        pub mod next_probable_prime;
         pub mod prime_indicator_sequence;
         pub mod prime_indicator_sequence_less_than;
         pub mod prime_sieve;

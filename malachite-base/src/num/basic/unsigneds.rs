@@ -24,7 +24,10 @@ use crate::num::exponential::traits::{
     CheckedLogBasePowerOf2, FloorLogBase, FloorLogBase2, FloorLogBasePowerOf2,
 };
 use crate::num::factorization::primes::{PrimesIterator, PrimesLessThanIterator};
-use crate::num::factorization::traits::{IsPrime, Primes};
+use crate::num::factorization::traits::{
+    CheckedNextPrime, CheckedNextProbablePrime, IsPrime, NextPrime, NextPrimeAssign,
+    NextProbablePrime, NextProbablePrimeAssign, Primes,
+};
 use crate::num::logic::traits::{BitBlockAccess, HammingDistance};
 use crate::num::modular::traits::{
     BalancedMod, BalancedModPowerOf2, ModAbsSquared, ModAbsSquaredAssign, ModAdd, ModAddAssign,
@@ -79,6 +82,8 @@ pub trait PrimitiveUnsigned:
     + CheckedLogBase2<Output = u64>
     + CheckedLogBasePowerOf2<u64, Output = u64>
     + CheckedNextPowerOf2<Output = Self>
+    + CheckedNextPrime<Output = Self>
+    + CheckedNextProbablePrime<Output = Self>
     + CoprimeWith<Self>
     + DoubleFactorial
     + Digits<u8>
@@ -214,6 +219,10 @@ pub trait PrimitiveUnsigned:
     + NegModPowerOf2Assign
     + NextPowerOf2<Output = Self>
     + NextPowerOf2Assign
+    + NextPrime<Output = Self>
+    + NextPrimeAssign
+    + NextProbablePrime<Output = Self>
+    + NextProbablePrimeAssign
     + OrdDouble<Self>
     + PowerOf2Digits<u8>
     + PowerOf2Digits<u16>

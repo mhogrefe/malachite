@@ -13,6 +13,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::natural::Natural;
+use crate::natural::factorization::ecpp::{EcppCertificate, EcppProof};
 use crate::natural::factorization::is_prime_aprcl::natural_is_prime_aprcl;
 use crate::natural::factorization::is_prime_n_pm_1::natural_is_prime_n_pm_1;
 use crate::natural::factorization::is_probable_prime::limbs_factor_trial;
@@ -22,8 +23,25 @@ use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::factorization::traits::{IsPrime, IsSquare, IsStrongProbablePrime};
 use malachite_base::num::logic::traits::SignificantBits;
 
-// This is fmpz_is_prime from fmpz/is_prime.c, FLINT 3.7.0-dev, with APR-CL as the full primality
-// proof.
+// From this size on, the full proof is ECPP rather than APR-CL. This is FLINT's crossover with one
+// thread, measured on FLINT's code.
+const ECPP_MIN_BITS: u64 = 250;
+
+// The full proof of primality for an odd n > 2^128 that passes a base-2 strong probable prime test
+// and that the n - 1 and n + 1 tests cannot settle: ECPP from ECPP_MIN_BITS bits on, and APR-CL
+// below that size and whenever ECPP does not find a certificate. Only a certificate is trusted: an
+// ECPP result of composite, which for a prime could only come from a point of order 2 doubled
+// during a scalar multiplication (never observed), is checked by APR-CL.
+//
+// This is equivalent to `_fmpz_is_prime_proof` from `fmpz/is_prime.c`, FLINT 3.7.0-dev, with one
+// thread, except that FLINT trusts ECPP's composite results.
+fn natural_is_prime_proof(n: &Natural) -> bool {
+    (n.significant_bits() >= ECPP_MIN_BITS
+        && matches!(EcppCertificate::prove(n), EcppProof::Prime(_)))
+        || natural_is_prime_aprcl(n)
+}
+
+// This is fmpz_is_prime from fmpz/is_prime.c, FLINT 3.7.0-dev, with one thread.
 fn natural_is_prime(n: &Natural) -> bool {
     if let Ok(x) = u128::try_from(n) {
         return x.is_prime();
@@ -40,7 +58,7 @@ fn natural_is_prime(n: &Natural) -> bool {
     {
         return false;
     }
-    natural_is_prime_n_pm_1(n, |m| Some(m.is_prime())).unwrap_or_else(|| natural_is_prime_aprcl(n))
+    natural_is_prime_n_pm_1(n, |m| Some(m.is_prime())).unwrap_or_else(|| natural_is_prime_proof(n))
 }
 
 impl IsPrime for Natural {
@@ -52,8 +70,9 @@ impl IsPrime for Natural {
     /// prime or composite by the $n - 1$ and $n + 1$ tests of Pocklington, Morrison, and Brillhart,
     /// Lehmer, and Selfridge, which use the primes found by trial division of $n - 1$ and $n + 1$,
     /// together with Lenstra's search for divisors in residue classes. If those tests cannot settle
-    /// it, the APR-CL test with Jacobi sums, of Adleman, Pomerance, Rumely, Cohen, and Lenstra,
-    /// does.
+    /// it, an input of at least 250 bits is proven prime by elliptic curve primality proving (see
+    /// [`EcppCertificate::prove`]); otherwise, or if that finds no certificate, the APR-CL test
+    /// with Jacobi sums, of Adleman, Pomerance, Rumely, Cohen, and Lenstra, settles it.
     ///
     /// # Worst-case complexity
     /// $T(n) = n^{O(\log\log n)}$
@@ -88,8 +107,8 @@ impl IsPrime for Natural {
     /// assert!(n.is_prime());
     /// ```
     ///
-    /// This is equivalent to `fmpz_is_prime` from `fmpz.h`, FLINT 3.7.0-dev, except that FLINT uses
-    /// the ECPP test instead of APR-CL for large inputs.
+    /// This is equivalent to `fmpz_is_prime` from `fmpz.h`, FLINT 3.7.0-dev, with one thread,
+    /// except that FLINT accepts a composite result from ECPP without checking it with APR-CL.
     #[inline]
     fn is_prime(&self) -> bool {
         natural_is_prime(self)

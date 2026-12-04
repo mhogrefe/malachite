@@ -18,6 +18,8 @@ pub(crate) fn register(runner: &mut Runner) {
     is_probable_prime::register(runner);
     is_square::register(runner);
     is_strong_probable_prime::register(runner);
+    next_prime::register(runner);
+    next_probable_prime::register(runner);
     primes::register(runner);
 }
 
@@ -30,4 +32,6 @@ mod is_prime_n_pm_1;
 mod is_probable_prime;
 mod is_square;
 mod is_strong_probable_prime;
+mod next_prime;
+mod next_probable_prime;
 mod primes;

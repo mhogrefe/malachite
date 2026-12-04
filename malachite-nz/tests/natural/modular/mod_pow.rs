@@ -22,7 +22,7 @@ use malachite_nz::natural::modular::mod_pow::{
 };
 use malachite_nz::platform::Limb;
 use malachite_nz::test_util::generators::{
-    natural_pair_gen_var_5, natural_pair_gen_var_8, natural_quadruple_gen_var_2,
+    natural_pair_gen, natural_pair_gen_var_5, natural_pair_gen_var_8, natural_quadruple_gen_var_2,
     natural_quadruple_gen_var_3, natural_triple_gen_var_5, unsigned_vec_quadruple_gen_var_6,
     unsigned_vec_quadruple_gen_var_7,
 };
@@ -249,6 +249,78 @@ fn limbs_mod_pow_odd_fail_7() {
 }
 
 #[cfg(feature = "32_bit_limbs")]
+#[test]
+fn test_limbs_mod_pow_odd_base_2() {
+    // values from a script (Python's pow)
+    let test = |e, m, out| {
+        let e = Natural::from_str(e).unwrap();
+        let m = Natural::from_str(m).unwrap();
+        let es = e.to_limbs_asc();
+        let ms = m.to_limbs_asc();
+        let mut out_limbs = vec![0; ms.len()];
+        let mut scratch = vec![0; limbs_mod_pow_odd_scratch_len(ms.len())];
+        limbs_mod_pow_odd(&mut out_limbs, &[2], &es, &ms, &mut scratch);
+        let result = Natural::from_owned_limbs_asc(out_limbs);
+        assert_eq!(result.to_string(), out);
+        assert_eq!(simple_binary_mod_pow(&Natural::TWO, &e, &m), result);
+        assert_eq!(Natural::TWO.mod_pow(e, m), result);
+    };
+    // - 2^E < m: the result is the power of 2 itself
+    test("5", "101", "32");
+    test("6", "101", "64");
+    // - the leading bits of E, as many as m_bits has, are at least m_bits: one fewer is taken
+    test("7", "101", "27");
+    // - more bits of E remain after the leading ones; a bit of E that is 0
+    test("12", "101", "56");
+    // - a bit of E that is 1: doubling, with and without a subtraction of m
+    test("13", "101", "11");
+    test("2", "3", "1");
+    test("1000000", "3", "1");
+    test("1000000", "101", "1");
+    test(
+        "18446744073709551617",
+        "18446744073709551557",
+        "2305843009213693952",
+    );
+    test(
+        "170141183460469231731687303715884105726",
+        "170141183460469231731687303715884105727",
+        "1",
+    );
+    test(
+        "618970019642690137449562110",
+        "618970019642690137449562111",
+        "1",
+    );
+    // - a modulus of several limbs
+    test(
+        "132822100996665855084695383459926348534730373548688679285652432695147809748033370621886368\
+        5",
+        "1606938044258990275541962092341162602522202993782792835301611",
+        "714640998031004179678496690714012875434672140570019445021717",
+    );
+    test(
+        "343239883006530485749095039954069660863471765007165270469723172959277159169882802606127982\
+        0330727277488648155695740429018560993999858321906287014145557528575",
+        "686479766013060971498190079908139321726943530014330540939446345918554318339765605212255964\
+        0661454554977296311391480858037121987999716643812574028291115057151",
+        "1",
+    );
+    // - a modulus of at least 100 limbs: the reduction that uses the full inverse of m
+    // 3^4500 has 7133 bits
+    let m = malachite_base::num::arithmetic::traits::Pow::pow(Natural::from(3u32), 4500);
+    let e = Natural::from_str("1267650600228229401496703205653").unwrap();
+    let es = e.to_limbs_asc();
+    let ms = m.to_limbs_asc();
+    let mut out = vec![0; ms.len()];
+    let mut scratch = vec![0; limbs_mod_pow_odd_scratch_len(ms.len())];
+    limbs_mod_pow_odd(&mut out, &[2], &es, &ms, &mut scratch);
+    assert_eq!(
+        Natural::from_owned_limbs_asc(out),
+        simple_binary_mod_pow(&Natural::TWO, &e, &m)
+    );
+}
+
 #[test]
 fn test_limbs_mod_pow() {
     let test = |out: &[Limb], xs: &[Limb], es: &[Limb], ms: &[Limb], out_out: &[Limb]| {
@@ -499,6 +571,29 @@ fn limbs_mod_pow_odd_properties() {
             verify_limbs_mod_pow(&out_old, &xs, &es, &ms, &out);
         },
     );
+}
+
+#[test]
+fn limbs_mod_pow_odd_base_2_properties() {
+    let mut config = GenConfig::new();
+    config.insert("mean_bits_n", 1024);
+    config.insert("mean_stripe_n", 16 << Limb::LOG_WIDTH);
+    natural_pair_gen().test_properties_with_config(&config, |(e, m)| {
+        // an odd modulus greater than 1 and an exponent greater than 1
+        let m = (m << 1u32) | Natural::from(3u32);
+        let e = e + Natural::TWO;
+        let es = e.to_limbs_asc();
+        let ms = m.to_limbs_asc();
+        let mut out = vec![0; ms.len()];
+        let mut scratch = vec![0; limbs_mod_pow_odd_scratch_len(ms.len())];
+        limbs_mod_pow_odd(&mut out, &[2], &es, &ms, &mut scratch);
+        let result = Natural::from_owned_limbs_asc(out);
+        assert!(result.mod_is_reduced(&m));
+        assert_eq!(simple_binary_mod_pow(&Natural::TWO, &e, &m), result);
+        // (m - 2)^E = (-2)^E, by the general algorithm
+        let other = (&m - Natural::TWO).mod_pow(&e, &m);
+        assert_eq!(if e.even() { other } else { other.mod_neg(&m) }, result);
+    });
 }
 
 #[test]

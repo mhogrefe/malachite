@@ -26,8 +26,6 @@ use malachite_nz::natural::arithmetic::square::{
     limbs_square_to_out_toom_8_scratch_len,
 };
 use malachite_nz::platform::Limb;
-#[cfg(feature = "32_bit_limbs")]
-use malachite_nz::platform::SQR_TOOM2_THRESHOLD;
 use malachite_nz::test_util::generators::{
     natural_gen, natural_pair_gen, unsigned_vec_pair_gen_var_22, unsigned_vec_pair_gen_var_23,
     unsigned_vec_pair_gen_var_24, unsigned_vec_pair_gen_var_25, unsigned_vec_pair_gen_var_27,
@@ -90,14 +88,6 @@ fn limbs_square_to_out_basecase_fail_1() {
 fn limbs_square_to_out_basecase_fail_2() {
     let mut out = vec![10; 3];
     limbs_square_to_out_basecase(&mut out, &[1, 2]);
-}
-
-#[cfg(feature = "32_bit_limbs")]
-#[test]
-#[should_panic]
-fn limbs_square_to_out_basecase_fail_3() {
-    let mut out = vec![0; (SQR_TOOM2_THRESHOLD + 1) << 1];
-    limbs_square_to_out_basecase(&mut out, &[10; SQR_TOOM2_THRESHOLD + 1]);
 }
 
 #[test]

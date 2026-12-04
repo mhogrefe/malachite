@@ -61,8 +61,7 @@ use crate::platform::{
     SQR_TOOM4_THRESHOLD, SQR_TOOM6_THRESHOLD, SQR_TOOM8_THRESHOLD,
 };
 
-// Re-exported so that the tuner can read the compiled-in cap (`limbs_square_to_out_basecase`'s
-// stack buffer is sized by this threshold). The value lives in the platform files so that it can be
+// Re-exported for the tuner and the tests. The value lives in the platform files so that it can be
 // tuned per platform.
 #[cfg(feature = "test_build")]
 pub const SQR_TOOM2_THRESHOLD: usize = crate::platform::SQR_TOOM2_THRESHOLD;
@@ -109,7 +108,11 @@ pub(crate) fn limbs_square_diagonal(out: &mut [Limb], xs: &[Limb]) {
     }
 }
 
-// scratch must have length 2 * xs.len() - 2 and out must have length 2 * xs.len().
+// Given the sum t of the off-diagonal products x_i x_j B^(i + j) for i < j, where x is `xs` and n
+// is its length, as B t in `out` (so that the lowest and highest of the 2n limbs of `out` are
+// zero), replaces `out` with 2 B t plus the squares x_i^2 B^(2i), which is x^2. This is done in
+// one pass: each pair of limbs of `out` is shifted left by a bit, taking in the bit shifted out of
+// the pair below, and the square of a limb is added to it, with one carry chain.
 //
 // # Worst-case complexity
 // $T(n) = O(n)$
@@ -118,24 +121,34 @@ pub(crate) fn limbs_square_diagonal(out: &mut [Limb], xs: &[Limb]) {
 //
 // where $T$ is time, $M$ is additional memory, and $n$ is `xs.len()`.
 //
-// This is equivalent to `MPN_SQR_DIAG_ADDLSH1` from `mpn/generic/sqr_basecase.c`, GMP 6.2.1.
-private_test_fn! {limbs_square_diagonal_add_shl_1(
-    out: &mut [Limb],
-    scratch: &mut [Limb],
-    xs: &[Limb],
-) {
-    limbs_square_diagonal(out, xs);
-    let (out_last, out_init) = out.split_last_mut().unwrap();
-    *out_last += limbs_slice_shl_in_place(scratch, 1);
-    if limbs_slice_add_same_length_in_place_left(&mut out_init[1..], scratch) {
-        *out_last += 1;
+// # Panics
+// Panics if `out` is shorter than twice the length of `xs`.
+//
+// This is equivalent to `MPN_SQR_DIAG_ADDLSH1` from `mpn/generic/sqr_basecase.c`, GMP 6.2.1, where
+// `tp` is `rp + 1`, which GMP's version does not allow.
+private_test_fn! {limbs_square_diagonal_add_shl_1_in_place(out: &mut [Limb], xs: &[Limb]) {
+    const HIGH_SHIFT: u32 = Limb::BITS - 1;
+    let out = &mut out[..xs.len() << 1];
+    let mut shifted_out = 0;
+    let mut carry = false;
+    for (out, &x) in out.as_chunks_mut::<2>().0.iter_mut().zip(xs) {
+        let (square_hi, square_lo) = DoubleLimb::from(x).square().split_in_half();
+        let (t_0, t_1) = (out[0], out[1]);
+        let doubled_0 = (t_0 << 1) | shifted_out;
+        let doubled_1 = (t_1 << 1) | (t_0 >> HIGH_SHIFT);
+        shifted_out = t_1 >> HIGH_SHIFT;
+        (out[0], carry) = doubled_0.carrying_add(square_lo, carry);
+        (out[1], carry) = doubled_1.carrying_add(square_hi, carry);
     }
+    debug_assert!(!carry);
+    debug_assert_eq!(shifted_out, 0);
 }}
 
 // Interpreting a slices of `Limb`s as the limbs (in ascending order) of a `Natural`s, writes the `2
 // * xs.len()` least-significant limbs of the square of the `Natural`s to an output slice. The
-// output must be at least twice as long as `xs.len()`, `xs.len()` must be less than
-// `SQR_TOOM2_THRESHOLD`, and `xs` cannot be empty.
+// output must be at least twice as long as `xs.len()`, and `xs` cannot be empty. There is no upper
+// limit on `xs.len()` (GMP's version has one, since it uses scratch space on the stack), but above
+// `SQR_TOOM2_THRESHOLD` the Toom functions are faster.
 //
 // # Worst-case complexity
 // $T(n) = O(n^2)$
@@ -145,29 +158,31 @@ private_test_fn! {limbs_square_diagonal_add_shl_1(
 // where $T$ is time, $M$ is additional memory, and $n$ is `xs.len()`.
 //
 // # Panics
-// Panics if `out` is less than twice the length of `xs`, `xs.len()` > SQR_TOOM2_THRESHOLD, or if
-// `xs` is empty.
+// Panics if `out` is less than twice the length of `xs`, or if `xs` is empty.
 //
 // This is equivalent to `mpn_sqr_basecase` from `mpn/generic/sqr_basecase.c`, GMP 6.2.1.
 crate_test_fn! {limbs_square_to_out_basecase(out: &mut [Limb], xs: &[Limb]) {
     let n = xs.len();
     let (xs_head, xs_tail) = xs.split_first().unwrap();
-    (out[1], out[0]) = DoubleLimb::from(*xs_head).square().split_in_half();
-    if n > 1 {
-        assert!(n <= SQR_TOOM2_THRESHOLD);
-        let scratch = &mut [0; SQR_TOOM2_THRESHOLD << 1];
-        let two_n = n << 1;
-        let scratch = &mut scratch[..two_n - 2];
-        let (scratch_last, scratch_init) = scratch[..n].split_last_mut().unwrap();
-        *scratch_last = limbs_mul_limb_to_out::<DoubleLimb, Limb>(scratch_init, xs_tail, *xs_head);
-        for i in 1..n - 1 {
-            let (scratch_last, scratch_init) = scratch[i..][i..n].split_last_mut().unwrap();
-            let (xs_head, xs_tail) = xs[i..].split_first().unwrap();
-            *scratch_last =
-                limbs_slice_add_mul_limb_same_length_in_place_left(scratch_init, xs_tail, *xs_head);
-        }
-        limbs_square_diagonal_add_shl_1(&mut out[..two_n], scratch, xs);
+    if n == 1 {
+        (out[1], out[0]) = DoubleLimb::from(*xs_head).square().split_in_half();
+        return;
     }
+    // The off-diagonal products go straight into `out`, one limb up, rather than into scratch
+    // space: the pass that doubles them and adds the squares of the limbs works in place.
+    let out = &mut out[..n << 1];
+    out[0] = 0;
+    out[n] = limbs_mul_limb_to_out::<DoubleLimb, Limb>(&mut out[1..n], xs_tail, *xs_head);
+    for i in 1..n - 1 {
+        let (xs_head, xs_tail) = xs[i..].split_first().unwrap();
+        out[i + n] = limbs_slice_add_mul_limb_same_length_in_place_left(
+            &mut out[(i << 1) + 1..i + n],
+            xs_tail,
+            *xs_head,
+        );
+    }
+    out[(n << 1) - 1] = 0;
+    limbs_square_diagonal_add_shl_1_in_place(out, xs);
 }}
 
 // # Worst-case complexity

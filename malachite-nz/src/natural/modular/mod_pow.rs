@@ -32,6 +32,7 @@ use crate::natural::arithmetic::mul::{
     limbs_mul_greater_to_out_basecase, limbs_mul_same_length_to_out,
     limbs_mul_same_length_to_out_scratch_len, limbs_mul_to_out, limbs_mul_to_out_scratch_len,
 };
+use crate::natural::arithmetic::shl::limbs_slice_shl_in_place;
 use crate::natural::arithmetic::shr::limbs_shr_to_out;
 use crate::natural::arithmetic::square::{
     limbs_square_to_out, limbs_square_to_out_basecase, limbs_square_to_out_scratch_len,
@@ -55,7 +56,9 @@ use malachite_base::num::arithmetic::traits::{Parity, PowerOf2, WrappingNegAssig
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::conversion::traits::{ConvertibleFrom, ExactFrom, WrappingFrom};
-use malachite_base::num::logic::traits::{BitIterable, LeadingZeros, TrailingZeros};
+use malachite_base::num::logic::traits::{
+    BitIterable, LeadingZeros, SignificantBits, TrailingZeros,
+};
 use malachite_base::num::modular::traits::{
     ModMulPrecomputedAssign, ModPow, ModPowAssign, ModPowPrecomputed, ModPowPrecomputedAssign,
     ModPowerOf2, ModPowerOf2Assign, ModSquarePrecomputedAssign,
@@ -398,6 +401,96 @@ impl<'a> LimbsRedc<'a> {
     }
 }
 
+// Given the limbs of $E$ and odd $m$, writes the limbs of $2^E \mod m$ to an output slice.
+//
+// `es` and `ms` must be nonempty and their last elements must be nonzero. $m$ must be odd and
+// greater than 1, $E$ must be greater than 1, and `out` must be at least as long as `ms`.
+//
+// The exponent is processed one bit at a time, from the top: each bit costs a squaring and a
+// reduction, and a set bit a doubling mod $m$ rather than a multiplication by a power of the base.
+// The first bits of the exponent, as many as give a power of 2 less than $m$, are done at once.
+//
+// # Worst-case complexity
+// $T(n, m) = O(mn \log n \log\log n)$
+//
+// $M(n) = O(n \log n)$
+//
+// where $T$ is time, $M$ is additional memory, $n$ is `ms.len()`, and $m$ is `es.len()`.
+//
+// # Panics
+// Panics if `es` or `ms` are empty, or if `out` is shorter than `ms`.
+//
+// This is equivalent to `mpn_2powm` from `mpn/generic/powm.c`, GMP 6.3.0, without the special case
+// for a one-limb modulus.
+fn limbs_mod_pow_odd_base_2(out: &mut [Limb], es: &[Limb], ms: &[Limb], scratch: &mut [Limb]) {
+    let ms_len = ms.len();
+    let out = &mut out[..ms_len];
+    let mut bit_index = limbs_significant_bits(es);
+    let m_bits = limbs_significant_bits(ms);
+    // The leading bits of the exponent, as many as m_bits has, or one fewer: the largest leading
+    // part of the exponent that is less than m_bits.
+    let mut leading_count = m_bits.significant_bits();
+    let mut leading = u64::exact_from(get_bits(es, bit_index, leading_count));
+    if leading >= m_bits {
+        leading_count -= 1;
+        leading >>= 1;
+    } else if bit_index <= leading_count {
+        // 2^E < m
+        slice_set_zero(out);
+        out[bit_to_limb_count_floor(leading)] = Limb::power_of_2(leading & Limb::WIDTH_MASK);
+        return;
+    }
+    bit_index -= leading_count;
+    let mut small_is = [0; 2];
+    let mut is_vec;
+    let is: &mut [Limb];
+    let redc_fn: &dyn Fn(&mut [Limb], &mut [Limb], &[Limb], &[Limb]) =
+        if ms_len < REDC_1_TO_REDC_N_THRESHOLD {
+            is = &mut small_is;
+            is[0] = limbs_modular_invert_limb(ms[0]);
+            is[0].wrapping_neg_assign();
+            &limbs_redc_limb_helper
+        } else {
+            is_vec = vec![0; ms_len];
+            is = &mut is_vec;
+            limbs_modular_invert(is, ms, scratch);
+            &limbs_redc_helper
+        };
+    // out = 2^leading in REDC form
+    let mut power = vec![0; bit_to_limb_count_floor(leading) + 1];
+    *power.last_mut().unwrap() = Limb::power_of_2(leading & Limb::WIDTH_MASK);
+    to_redc(out, &power, ms);
+    let (_, square_fn, reduce_fn) = select_fns(ms_len);
+    let high_shift = (m_bits - 1) & Limb::WIDTH_MASK;
+    while bit_index != 0 {
+        square_fn(scratch, out);
+        reduce_fn(out, scratch, ms, is);
+        if limbs_cmp_same_length(out, ms) != Less {
+            limbs_sub_same_length_in_place_left(out, ms);
+        }
+        if limbs_get_bit(es, bit_index - 1) {
+            // out < m; double it mod m.
+            if out[ms_len - 1] >> high_shift == 0 {
+                // 2 * out < 2^m_bits: no reduction is needed, as REDC only needs out < B^n.
+                limbs_slice_shl_in_place(out, 1);
+            } else {
+                // 2 * out >= 2^m_bits > m, and 2 * out - m < m. The bit shifted out and the
+                // borrow cancel.
+                limbs_slice_shl_in_place(out, 1);
+                limbs_sub_same_length_in_place_left(out, ms);
+            }
+        }
+        bit_index -= 1;
+    }
+    let (scratch_lo, scratch_hi) = scratch.split_at_mut(ms_len);
+    scratch_lo.copy_from_slice(out);
+    slice_set_zero(&mut scratch_hi[..ms_len]);
+    redc_fn(out, scratch, ms, is);
+    if limbs_cmp_same_length(out, ms) != Less {
+        limbs_sub_same_length_in_place_left(out, ms);
+    }
+}
+
 // Given the limbs of $x$, $E$, and odd $m$, writes the limbs of $x^E \mod m$ to an output slice.
 //
 // `xs`, `es`, and `ms` must be nonempty and their last elements must be nonzero. $m$ must be odd,
@@ -415,7 +508,8 @@ impl<'a> LimbsRedc<'a> {
 // Panics if `xs`, `es`, or `ms` are empty, if `xs` is longer than `ms`, if the first element of
 // `ms` is even, or if $E$ less than 2.
 //
-// This is equivalent to `mpn_powm` from `mpn/generic/powm.c`, GMP 6.2.1.
+// This is equivalent to `mpn_powm` from `mpn/generic/powm.c`, GMP 6.2.1, with the special case for
+// base 2 from GMP 6.3.0.
 private_test_fn! {limbs_mod_pow_odd(
     out: &mut [Limb],
     xs: &[Limb],
@@ -432,6 +526,10 @@ private_test_fn! {limbs_mod_pow_odd(
         assert!(es[0] > 1);
     }
     assert!(ms[0].odd());
+    if *xs == [2] && *ms != [1] {
+        limbs_mod_pow_odd_base_2(out, es, ms, scratch);
+        return;
+    }
     let out = &mut out[..ms_len];
     let width = limbs_significant_bits(es);
     let window_size = get_window_size(width);

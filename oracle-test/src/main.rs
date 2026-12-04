@@ -14576,6 +14576,47 @@ fn test_against_flint(build: bool) {
         check_demo_against_flint(&oracle, "../malachite-base", demo_name, "n_is_prime");
     }
 
+    // The next prime and the next probable prime, of the primitive unsigneds below the largest
+    // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.
+    for demo_name in [
+        "demo_next_prime_u8",
+        "demo_next_prime_u16",
+        "demo_next_prime_u32",
+        "demo_next_prime_u64",
+        "demo_next_prime_u128",
+        "demo_next_prime_usize",
+        "demo_next_prime_assign_u8",
+        "demo_next_prime_assign_u16",
+        "demo_next_prime_assign_u32",
+        "demo_next_prime_assign_u64",
+        "demo_next_prime_assign_u128",
+        "demo_next_prime_assign_usize",
+        "demo_next_probable_prime_u8",
+        "demo_next_probable_prime_u16",
+        "demo_next_probable_prime_u32",
+        "demo_next_probable_prime_u64",
+        "demo_next_probable_prime_u128",
+        "demo_next_probable_prime_usize",
+        "demo_next_probable_prime_assign_u8",
+        "demo_next_probable_prime_assign_u16",
+        "demo_next_probable_prime_assign_u32",
+        "demo_next_probable_prime_assign_u64",
+        "demo_next_probable_prime_assign_u128",
+        "demo_next_probable_prime_assign_usize",
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-base", demo_name, "fmpz_nextprime");
+    }
+    for demo_name in [
+        "demo_natural_next_prime",
+        "demo_natural_next_prime_ref",
+        "demo_natural_next_prime_assign",
+        "demo_natural_next_probable_prime",
+        "demo_natural_next_probable_prime_ref",
+        "demo_natural_next_probable_prime_assign",
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-nz", demo_name, "fmpz_nextprime");
+    }
+
     for demo_name in [
         "demo_u8_is_probable_prime",
         "demo_u16_is_probable_prime",

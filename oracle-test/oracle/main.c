@@ -30,6 +30,7 @@ static const oracle_mode modes[] = {
     {"fmpz_is_probabprime", run_fmpz_is_probabprime},
     {"fmpz_is_strong_probabprime", run_fmpz_is_strong_probabprime},
     {"fmpz_is_prime", run_fmpz_is_prime},
+    {"fmpz_nextprime", run_fmpz_nextprime},
     {"ecpp_verify", run_ecpp_verify},
     {"ecpp_verify_step", run_ecpp_verify_step},
     {"ecpp_prove", run_ecpp_prove},

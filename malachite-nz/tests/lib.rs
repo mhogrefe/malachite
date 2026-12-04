@@ -875,6 +875,8 @@ pub mod natural {
         pub mod is_probable_prime;
         pub mod is_square;
         pub mod is_strong_probable_prime;
+        pub mod next_prime;
+        pub mod next_probable_prime;
         pub mod primes;
     }
     pub mod logic {
