@@ -87,7 +87,9 @@ documented by git history.
 - The limb kernels under multiplication, squaring, division, and modular exponentiation of
   `Natural`s are faster: adding or subtracting a multiple of one limb slice to or from another
   handles four limbs at a time with two carry chains, and basecase squaring works in place, without
-  scratch space. The multiplication and squaring thresholds are retuned to match. On aarch64,
+  scratch space. The multiplication and squaring thresholds are retuned to match, and
+  multiplication of two `Natural`s of equal length now switches to the FFT at the measured
+  crossover (429 limbs on 64-bit) rather than at 1000 limbs. On aarch64,
   basecase squaring is about 2 to 4 times faster at 2 to 4 limbs and 1.15 to 1.4 times faster at 8
   to 32 limbs, and `mod_pow` with an odd modulus of 256 to 3000 bits is about 1.15 to 1.7 times
   faster.

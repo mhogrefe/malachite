@@ -43,23 +43,20 @@ pub(crate) const AORSMUL_FASTER_3AORSLSH: bool = true;
 pub(crate) const AORSMUL_FASTER_AORS_AORSLSH: bool = true;
 pub(crate) const AORSMUL_FASTER_AORS_2AORSLSH: bool = true;
 
-// MUL_TOOM22_THRESHOLD, SQR_TOOM2_THRESHOLD, and SQR_TOOM3_THRESHOLD were retuned in 2026-12, after
-// the basecase multiplication and squaring kernels got faster (16 -> 28, 35 -> 71, 67 -> 115;
-// MUL_TOOM33_THRESHOLD stayed at 105). The thresholds above them were not: the tuner now puts the
-// toom33/toom6h and toom3/toom6 crossovers above the FFT thresholds (432 and 594), which would
-// need the FFT crossovers to be measured again.
+// The multiplication and squaring thresholds were retuned in 2026-12, after the basecase
+// multiplication and squaring kernels got faster: MUL_TOOM22_THRESHOLD 16 -> 28,
+// SQR_TOOM2_THRESHOLD 35 -> 71, SQR_TOOM3_THRESHOLD 67 -> 115 (MUL_TOOM33_THRESHOLD stayed at 105),
+// and the levels above them as described below.
 pub(crate) const MUL_TOOM22_THRESHOLD: usize = 28;
 pub(crate) const MUL_TOOM33_THRESHOLD: usize = 105;
-// toom44 has no winning range for balanced multiplication on this machine: toom6h overtakes toom33
-// at ~300 (measured 2026-07), below the toom33/toom44 crossover (a wide plateau, ~315-465). Setting
-// this equal to MUL_TOOM6H_THRESHOLD makes the toom44 dispatch branch empty, skipping it. (toom44
-// is still exercised via recursion inside the higher Toom levels.)
-pub(crate) const MUL_TOOM44_THRESHOLD: usize = 300;
-pub(crate) const MUL_TOOM6H_THRESHOLD: usize = 300;
-// toom8h has no winning range for balanced multiplication on this machine: the FFT overtakes toom6h
-// at ~389 (measured 2026-10), below the toom6h/toom8h crossover (823). Equal to MUL_FFT_THRESHOLD,
-// emptying the toom8h dispatch branch.
-pub(crate) const MUL_TOOM8H_THRESHOLD: usize = 389;
+// toom44, toom6h, and toom8h have no winning range for balanced multiplication on this machine:
+// the FFT overtakes toom33 at 429 (measured 2026-12), below the toom33/toom6h crossover (513; it
+// was ~300 before the kernel work, when toom6h ran from 300 to the FFT at 389), the toom33/toom44
+// crossover (a wide plateau), and the toom6h/toom8h crossover. Setting all three equal to
+// MUL_FFT_THRESHOLD makes their dispatch branches empty, skipping them.
+pub(crate) const MUL_TOOM44_THRESHOLD: usize = 429;
+pub(crate) const MUL_TOOM6H_THRESHOLD: usize = 429;
+pub(crate) const MUL_TOOM8H_THRESHOLD: usize = 429;
 
 pub(crate) const MUL_TOOM32_TO_TOOM43_THRESHOLD: usize = 58;
 // Not directly measurable as a toom32/toom53 pair: toom32's validity (2x < 3(y + 1)) only overlaps
@@ -70,9 +67,10 @@ pub(crate) const MUL_TOOM32_TO_TOOM53_THRESHOLD: usize = 300;
 pub(crate) const MUL_TOOM42_TO_TOOM53_THRESHOLD: usize = 121;
 pub(crate) const MUL_TOOM42_TO_TOOM63_THRESHOLD: usize = 100;
 
-// Measured 2026-10 (FFT vs toom6h head-to-head over the full size range), after the FFT's default
-// context stopped being rebuilt on every call; it was 450 before.
-pub(crate) const MUL_FFT_THRESHOLD: usize = 389;
+// Measured 2026-12 (FFT vs toom33 head-to-head over the full size range; FFT vs toom6h gives the
+// same value). It was 389 in 2026-10, against toom6h, and 450 before the FFT's default context
+// stopped being rebuilt on every call.
+pub(crate) const MUL_FFT_THRESHOLD: usize = 429;
 
 // Binary-to-string conversion thresholds (see natural/conversion/digits/general_digits.rs). TODO
 // tune
@@ -131,15 +129,14 @@ pub(crate) const BMOD_1_TO_MOD_1_THRESHOLD: usize = 100000000;
 pub(crate) const SQR_BASECASE_THRESHOLD: usize = 0;
 pub(crate) const SQR_TOOM2_THRESHOLD: usize = 71;
 pub(crate) const SQR_TOOM3_THRESHOLD: usize = 115;
-// toom4 has no winning range for squaring on this machine: toom6 overtakes toom3 at ~285 (measured
-// 2026-07), below the toom3/toom4 crossover (a wide plateau, ~300-513, median 465). Setting this
-// equal to SQR_TOOM6_THRESHOLD makes the toom4 dispatch branch empty, skipping it.
-pub(crate) const SQR_TOOM4_THRESHOLD: usize = 285;
-pub(crate) const SQR_TOOM6_THRESHOLD: usize = 285;
-// toom8 has no winning range for squaring on this machine: the FFT square overtakes toom6 at ~389
-// (measured 2026-10), below the toom6/toom8 crossover (590). Equal to SQR_FFT_THRESHOLD (in
-// square.rs), emptying the toom8 dispatch branch.
-pub(crate) const SQR_TOOM8_THRESHOLD: usize = 389;
+// toom4, toom6, and toom8 have no winning range for squaring on this machine: the FFT square
+// overtakes toom3 at 450 (measured 2026-12), below the toom3/toom6 crossover (594; it was ~285
+// before the kernel work, when toom6 ran from 285 to the FFT at 389), the toom3/toom4 crossover (a
+// wide plateau), and the toom6/toom8 crossover. Setting all three equal to SQR_FFT_THRESHOLD (in
+// square.rs) makes their dispatch branches empty, skipping them.
+pub(crate) const SQR_TOOM4_THRESHOLD: usize = 450;
+pub(crate) const SQR_TOOM6_THRESHOLD: usize = 450;
+pub(crate) const SQR_TOOM8_THRESHOLD: usize = 450;
 
 pub(crate) const SQRLO_DC_THRESHOLD: usize = 15;
 

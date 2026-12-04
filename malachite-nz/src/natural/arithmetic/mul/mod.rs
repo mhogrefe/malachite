@@ -293,6 +293,13 @@ crate_test_const_fn! { limbs_mul_greater_to_out_scratch_len(xs_len: usize, ys_le
     }
 }}
 
+// From this length on, a multiplication of two slices of equal length uses the FFT. On 64-bit this
+// is MUL_FFT_THRESHOLD, the measured crossover. It was once 1000, FLINT's value for
+// `_flint_mpn_mul`, which left toom8h running from MUL_TOOM8H_THRESHOLD up to 1000 limbs, where the
+// FFT is 5% to 20% faster (measured 2026-12). 32-bit keeps 1000, which has not been measured.
+#[cfg(not(feature = "32_bit_limbs"))]
+crate_test_const! {FFT_MUL_THRESHOLD: usize = MUL_FFT_THRESHOLD;}
+#[cfg(feature = "32_bit_limbs")]
 crate_test_const! {FFT_MUL_THRESHOLD: usize = 1000;}
 
 // In `limbs_mul_greater_to_out_basecase`, from this length of `xs` on, each limb of `ys` gets its

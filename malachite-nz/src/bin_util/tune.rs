@@ -3076,6 +3076,28 @@ fn tune_sqr_fft_vs_toom6() {
     });
 }
 
+// After the 2026-12 kernel work, toom33 and toom3 hold out past the old FFT thresholds, so the FFT
+// is also measured against them directly.
+fn tune_mul_fft_vs_toom33() {
+    find_crossover(&Level {
+        threshold_name: "MUL_FFT_THRESHOLD",
+        min_size: 64,
+        max_size: 8000,
+        lower: toom33_algo(),
+        upper: fft_mul_algo(),
+    });
+}
+
+fn tune_sqr_fft_vs_toom3() {
+    find_crossover(&Level {
+        threshold_name: "SQR_FFT_THRESHOLD",
+        min_size: 64,
+        max_size: 16000,
+        lower: sqr_toom3_algo(),
+        upper: fft_sqr_algo(),
+    });
+}
+
 // Correctness sweep for the FFT at small sizes (the `l <= LG_BLK_SZ` small-transform branch is only
 // reachable below ~400 limbs, which production never did while MUL_FFT_THRESHOLD was 1500):
 // compares the FFT against the standard dispatch on many random inputs.
@@ -4748,6 +4770,8 @@ pub fn tune(key: &str) {
         "sqr_fft" => tune_sqr_fft(),
         "mul_fft_vs_toom6h" => tune_mul_fft_vs_toom6h(),
         "sqr_fft_vs_toom6" => tune_sqr_fft_vs_toom6(),
+        "mul_fft_vs_toom33" => tune_mul_fft_vs_toom33(),
+        "sqr_fft_vs_toom3" => tune_sqr_fft_vs_toom3(),
         "fft_small_check" => tune_fft_small_check(),
         "inv_newton" => tune_inv_newton(),
         "mu_div_qr" => tune_mu_div_qr(),
