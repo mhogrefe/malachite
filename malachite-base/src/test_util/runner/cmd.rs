@@ -16,6 +16,10 @@ pub struct CommandLineArguments {
     pub codegen_key: Option<String>,
     pub demo_key: Option<String>,
     pub bench_key: Option<String>,
+    // A reverse benchmark finds the largest input size that a function handles within a time
+    // budget, `time_limit` seconds.
+    pub reverse_bench_key: Option<String>,
+    pub time_limit: f64,
     pub generation_mode: GenMode,
     pub config: GenConfig,
     pub limit: usize,
@@ -70,6 +74,23 @@ pub fn read_command_line_arguments(name: &str) -> CommandLineArguments {
                 .takes_value(true),
         )
         .arg(
+            Arg::with_name("reverse_bench")
+                .short("r")
+                .long("reverse_bench")
+                .help(
+                    "Specifies the reverse benchmark name: the largest input size handled within \
+                    the time limit",
+                )
+                .takes_value(true),
+        )
+        .arg(
+            Arg::with_name("time")
+                .short("t")
+                .long("time")
+                .help("Specifies the time limit of a reverse benchmark, in seconds (default 10)")
+                .takes_value(true),
+        )
+        .arg(
             Arg::with_name("codegen")
                 .short("g")
                 .long("codegen")
@@ -99,15 +120,27 @@ pub fn read_command_line_arguments(name: &str) -> CommandLineArguments {
     let out = matches.value_of("out").unwrap_or("temp.gp").to_string();
     let demo_key = matches.value_of("demo").map(ToString::to_string);
     let bench_key = matches.value_of("bench").map(ToString::to_string);
+    let reverse_bench_key = matches.value_of("reverse_bench").map(ToString::to_string);
+    let time_limit =
+        f64::from_str(matches.value_of("time").unwrap_or("10")).expect("Invalid time limit");
+    assert!(
+        time_limit.is_finite() && time_limit > 0.0,
+        "The time limit must be positive"
+    );
     let codegen_key = matches.value_of("codegen").map(ToString::to_string);
     assert!(
-        demo_key.is_some() || bench_key.is_some() || codegen_key.is_some(),
-        "Must specify demo, bench, or codegen"
+        demo_key.is_some()
+            || bench_key.is_some()
+            || reverse_bench_key.is_some()
+            || codegen_key.is_some(),
+        "Must specify demo, bench, reverse_bench, or codegen"
     );
     CommandLineArguments {
         codegen_key,
         demo_key,
         bench_key,
+        reverse_bench_key,
+        time_limit,
         generation_mode,
         config,
         limit,

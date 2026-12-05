@@ -93,7 +93,12 @@ use malachite_base::test_util::runner::cmd::read_command_line_arguments;
 //     benchmark_limbs_to_digits_small_base_algorithms
 //
 // cargo run --features bin_build -- -g digits_data
+//
+// cargo run --release --features bin_build -- -r natural_is_prime -t 10
 // ```
+//
+// The last is a reverse benchmark: it finds the largest n such that a random n-bit prime is proven
+// prime within 10 seconds.
 #[cfg(feature = "bin_build")]
 fn main() {
     let args = read_command_line_arguments("malachite-nz test utils");
@@ -109,6 +114,8 @@ fn main() {
             args.limit,
             &args.out,
         );
+    } else if let Some(reverse_bench_key) = args.reverse_bench_key {
+        crate::bin_util::reverse_bench::run_reverse_bench(&reverse_bench_key, args.time_limit);
     } else {
         let codegen_key = args.codegen_key.unwrap();
         match codegen_key.as_str() {
@@ -133,5 +140,6 @@ const fn main() {}
 pub mod bin_util {
     pub mod demo_and_bench;
     pub mod generate;
+    pub mod reverse_bench;
     pub mod tune;
 }
