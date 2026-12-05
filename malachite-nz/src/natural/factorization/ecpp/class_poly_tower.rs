@@ -13,13 +13,14 @@
 use crate::integer::Integer;
 use crate::natural::Natural;
 use crate::natural::factorization::ecpp::disc::ECPP_KUMMER_BITS;
-use crate::natural::factorization::ecpp::hilbert_class_poly::hilbert_class_poly;
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
+use crate::natural::factorization::ecpp::hilbert_class_poly::hilbert_class_poly_with_pi_cache;
 use crate::natural::factorization::ecpp::kummer_descent::{eval_integer_poly_mod, kummer_descent};
 use crate::natural::factorization::ecpp::kummer_descent_fn2::kummer_descent_fn2;
 use crate::natural::factorization::ecpp::poly_root::poly_root;
 use crate::natural::factorization::ecpp::reduced_forms::reduced_forms;
 use crate::natural::factorization::ecpp::rng::EcppRng;
-use crate::natural::factorization::ecpp::tower_numerics::tower_numerics;
+use crate::natural::factorization::ecpp::tower_numerics::tower_numerics_with_pi_cache;
 use crate::natural::factorization::ecpp::weber_to_j::weber_to_j;
 use crate::natural_polynomial::NaturalPolynomial;
 use alloc::vec::Vec;
@@ -53,12 +54,26 @@ use malachite_base::polynomial::Polynomial;
 //
 // This is equivalent to `_ecpp_class_poly_tower` from `ecpp/tower.c`, FLINT 3.7.0-dev; `kummer` and
 // `force_j` are its flags `ECPP_TOWER_KUMMER` and `ECPP_TOWER_J`.
+#[inline]
 pub fn class_poly_tower_with_flags(
     d: i64,
     kummer: bool,
     force_j: bool,
     n: &Natural,
     rng: &mut EcppRng,
+) -> Option<Natural> {
+    class_poly_tower_with_flags_and_pi_cache(d, kummer, force_j, n, rng, &mut PiCache::default())
+}
+
+// `class_poly_tower_with_flags`, with pi and the roots of unity from `pi`, which several
+// computations can share.
+pub fn class_poly_tower_with_flags_and_pi_cache(
+    d: i64,
+    kummer: bool,
+    force_j: bool,
+    n: &Natural,
+    rng: &mut EcppRng,
+    pi: &mut PiCache,
 ) -> Option<Natural> {
     if d >= 0 {
         return None;
@@ -69,10 +84,10 @@ pub fn class_poly_tower_with_flags(
     }
     if h == 1 {
         // H_D = x - j
-        let f = hilbert_class_poly(d);
+        let f = hilbert_class_poly_with_pi_cache(d, pi);
         return Some(f.mod_op(n).coefficient(0).mod_neg(n));
     }
-    let numerics = tower_numerics(d, kummer, force_j)?;
+    let numerics = tower_numerics_with_pi_cache(d, kummer, force_j, pi)?;
     let levels = numerics.degs.len();
     let mut kummer_flags = numerics.kummer.clone();
     // sqrt(D) mod n, needed by the Kummer data (either sign works for one of the two conjugate data
@@ -136,6 +151,17 @@ pub fn class_poly_tower_with_flags(
 // This is equivalent to `ecpp_class_poly_tower` from `ecpp/tower.c`, FLINT 3.7.0-dev.
 #[inline]
 pub fn class_poly_tower(d: i64, n: &Natural, rng: &mut EcppRng) -> Option<Natural> {
+    class_poly_tower_with_pi_cache(d, n, rng, &mut PiCache::default())
+}
+
+// `class_poly_tower`, with pi and the roots of unity from `pi`, which several computations can
+// share.
+pub fn class_poly_tower_with_pi_cache(
+    d: i64,
+    n: &Natural,
+    rng: &mut EcppRng,
+    pi: &mut PiCache,
+) -> Option<Natural> {
     let kummer = i64::exact_from(n.significant_bits()) >= ECPP_KUMMER_BITS;
-    class_poly_tower_with_flags(d, kummer, false, n, rng)
+    class_poly_tower_with_flags_and_pi_cache(d, kummer, false, n, rng, pi)
 }

@@ -189,6 +189,11 @@ crate_test_mod! {
     fixed_exp
 }
 crate_test_mod! {
+    /// Limb-aligned fixed-point arithmetic for the class polynomial numerics of the ECPP prover.
+    /// Internal machinery, public only under `test_build`.
+    fixed_limbs
+}
+crate_test_mod! {
     /// Pi in fixed point, for the ECPP prover. Internal machinery, public only under `test_build`.
     fixed_pi
 }
@@ -280,6 +285,11 @@ crate_test_mod! {
     /// The reduced binary quadratic forms of a discriminant, in FLINT's order, for the ECPP prover.
     /// Internal machinery, public only under `test_build`.
     reduced_forms
+}
+crate_test_mod! {
+    /// Powers of polynomials modulo a polynomial, with coefficients modulo n, for the ECPP prover.
+    /// Internal machinery, public only under `test_build`.
+    pow_mod_polynomial
 }
 crate_test_mod! {
     /// A number modulo many moduli by a remainder tree, for the ECPP prover. Internal machinery,

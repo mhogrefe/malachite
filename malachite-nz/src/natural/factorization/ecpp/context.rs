@@ -16,6 +16,7 @@ use crate::natural::factorization::ecpp::disc::{
     ecpp_dmax_bits, f64_from_i64,
 };
 use crate::natural::factorization::ecpp::disc_table::disc_table;
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
 use crate::natural::factorization::ecpp::rng::EcppRng;
 use crate::natural::factorization::ecpp::tune::ecpp_tune;
 use alloc::vec::Vec;
@@ -39,6 +40,8 @@ pub struct EcppContext {
     pub primorials: Vec<Option<Natural>>,
     pub tdivexp: i64,
     pub rng: EcppRng,
+    // pi and the roots of unity for the class polynomials, at the largest precision used so far
+    pub pi: PiCache,
 }
 
 impl EcppContext {
@@ -60,6 +63,7 @@ impl EcppContext {
             primorials: alloc::vec![None; 32],
             tdivexp,
             rng: EcppRng::new(seed),
+            pi: PiCache::default(),
         }
     }
 

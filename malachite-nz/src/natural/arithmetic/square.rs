@@ -83,12 +83,14 @@ const TWICE_SQR_TOOM6_THRESHOLD: usize = SQR_TOOM6_THRESHOLD << 1;
 const SQR_TOOM8_THRESHOLD_TIMES_15_OVER_8: usize = (SQR_TOOM8_THRESHOLD * 15) >> 3;
 
 // Measured directly on 64-bit (FFT square vs toom3 head-to-head, 2026-12; the old derived heuristic
-// said 11700, 26x too high). Against toom6 it was 424 in 2026-07, and 389 in 2026-10, after the
-// FFT's default context stopped being rebuilt on every call. 32-bit keeps the original derivation,
+// said 11700, 26x too high). It was 450 before the latest kernel work; the FFT square's cost rises
+// in steps, so between about 470 and 730 limbs the winner alternates by a few percent. Against
+// toom6 it was 424 in 2026-07, and 389 in 2026-10, after the FFT's default context stopped being
+// rebuilt on every call. 32-bit keeps the original derivation,
 // SQR_TOOM3_THRESHOLD * 3 * 10: the 64-bit value shrinks SQR_TOOM8_MAX below platform_32's Toom
 // thresholds, turning off every recursion gate in limbs_square_to_out_toom_8 and breaking it.
 #[cfg(not(feature = "32_bit_limbs"))]
-pub(crate) const SQR_FFT_THRESHOLD: usize = 450;
+pub(crate) const SQR_FFT_THRESHOLD: usize = 770;
 #[cfg(feature = "32_bit_limbs")]
 pub(crate) const SQR_FFT_THRESHOLD: usize = crate::platform::SQR_TOOM3_THRESHOLD * 30;
 

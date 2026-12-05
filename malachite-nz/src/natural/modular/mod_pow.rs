@@ -385,6 +385,22 @@ impl<'a> LimbsRedc<'a> {
         (self.reduce_fn)(out, &mut self.product, self.ms, &self.is);
     }
 
+    // out = xs * ys, not reduced: 2n limbs.
+    pub(crate) fn mul_unreduced(&self, out: &mut [Limb], xs: &[Limb], ys: &[Limb]) {
+        (self.mul_fn)(out, xs, ys);
+    }
+
+    // out = xs^2, not reduced: 2n limbs.
+    pub(crate) fn square_unreduced(&self, out: &mut [Limb], xs: &[Limb]) {
+        (self.square_fn)(out, xs);
+    }
+
+    // out = REDC(xs), where xs has 2n limbs, and is overwritten. The result is less than B^n; when
+    // xs is less than m B^n, it is less than 2m.
+    pub(crate) fn reduce(&self, out: &mut [Limb], xs: &mut [Limb]) {
+        (self.reduce_fn)(out, xs, self.ms, &self.is);
+    }
+
     // Converts xs out of Montgomery form, reducing the result mod m.
     pub(crate) fn redc_to_reduced(&mut self, xs: &[Limb]) -> Vec<Limb> {
         let n = self.ms.len();

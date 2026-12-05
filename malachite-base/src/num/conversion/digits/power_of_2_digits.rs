@@ -175,8 +175,9 @@ macro_rules! impl_power_of_2_digits {
                     ///
                     /// The base-2 logarithm of the base is specified. The input digits are in
                     /// ascending order (least- to most-significant). `log_base` must be no larger
-                    /// than the width of the digit type. The function returns `None` if the input
-                    /// represents a number that can't fit in the output type.
+                    /// than the width of the digit type. The function returns `None` if some digit
+                    /// is greater than or equal to $2^k$, or if the input represents a number that
+                    /// can't fit in the output type.
                     ///
                     /// $$
                     /// f((d_i)_ {i=0}^{n-1}, k) = \sum_{i=0}^{n-1}2^{ki}d_i.
@@ -207,8 +208,9 @@ macro_rules! impl_power_of_2_digits {
                     ///
                     /// The base-2 logarithm of the base is specified. The input digits are in
                     /// descending order (most- to least-significant). `log_base` must be no larger
-                    /// than the width of the digit type. The function returns `None` if the input
-                    /// represents a number that can't fit in the output type.
+                    /// than the width of the digit type. The function returns `None` if some digit
+                    /// is greater than or equal to $2^k$, or if the input represents a number that
+                    /// can't fit in the output type.
                     ///
                     /// $$
                     /// f((d_i)_ {i=0}^{n-1}, k) = \sum_{i=0}^{n-1}2^{k (n-i-1)}d_i.

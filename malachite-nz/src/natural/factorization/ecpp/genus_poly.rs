@@ -222,14 +222,40 @@ pub fn class_poly_genus(
     class_poly_genus_from_precision(d, pstar, sqrts, n, None)
 }
 
+// `class_poly_genus`, with pi and the roots of unity from `pi`, which several computations can
+// share.
+#[inline]
+pub fn class_poly_genus_with_pi_cache(
+    d: i64,
+    pstar: &[i64],
+    sqrts: &[Natural],
+    n: &Natural,
+    pi: &mut PiCache,
+) -> Option<NaturalPolynomial> {
+    class_poly_genus_from_precision_with_pi_cache(d, pstar, sqrts, n, None, pi)
+}
+
 // `class_poly_genus`, starting at precision p if one is given instead of the estimate. Panics if p
 // < 32.
+#[inline]
 pub fn class_poly_genus_from_precision(
     d: i64,
     pstar: &[i64],
     sqrts: &[Natural],
     n: &Natural,
     p: Option<u64>,
+) -> Option<NaturalPolynomial> {
+    class_poly_genus_from_precision_with_pi_cache(d, pstar, sqrts, n, p, &mut PiCache::default())
+}
+
+// `class_poly_genus_from_precision`, with pi and the roots of unity from `pi`.
+pub fn class_poly_genus_from_precision_with_pi_cache(
+    d: i64,
+    pstar: &[i64],
+    sqrts: &[Natural],
+    n: &Natural,
+    p: Option<u64>,
+    pi: &mut PiCache,
 ) -> Option<NaturalPolynomial> {
     let g = pstar.len();
     if g < 2 {
@@ -285,10 +311,9 @@ pub fn class_poly_genus_from_precision(
     );
     let limit = u64::rounding_from(20.0 * (height + 100.0), Floor).0;
     loop {
-        let mut pi = PiCache::default();
         let fg: Vec<IntegerPolynomial> = genus_forms
             .iter()
-            .map(|gf| product_tree(gf, d, 0, gf.len(), p, &mut pi))
+            .map(|gf| product_tree(gf, d, 0, gf.len(), p, pi))
             .collect();
         let o = usize::exact_from(fg[0].degree().unwrap());
         if fg.iter().any(|f| f.degree() != Some(u64::exact_from(o))) {

@@ -6,12 +6,16 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::gaussian_integer::GaussianInteger;
 use crate::integer::Integer;
+use crate::natural::Natural;
 use crate::natural::factorization::ecpp::fixed::{real_shr_round, real_sqrt};
+use crate::natural::factorization::ecpp::fixed_limbs::EtaWorkspace;
+use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::{
-    AddMul, DivRound, MulAddMul, NegAssign, Parity, Pow,
+    AddMul, DivRound, DivRoundAssign, MulAddMul, NegAssign, Parity, Pow, PowerOf2,
 };
-use malachite_base::num::basic::traits::One;
+use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::rounding_modes::RoundingMode::*;
 
 const CHUDNOVSKY_A: u64 = 13591409;
@@ -69,9 +73,22 @@ pub fn fixed_pi(p: u64) -> Integer {
 // Pi at the largest precision requested so far, so that a computation that needs pi at several
 // precisions computes it once. A request beyond the stored precision recomputes pi with some slack,
 // so that slightly larger later requests are served too.
+//
+// The cache also holds the 48th roots of unity exp(pi i j / 24), each with its precision, for
+// `exp_pi_i_rational`, which fills them in as they are asked for: the eta and Weber functions
+// multiply by these at every evaluation. And it holds sqrt(|d|) for a few discriminants d, for
+// `cm_exp_argument`, since all the forms of a class polynomial share their d.
 #[derive(Clone, Debug, Default)]
 pub struct PiCache {
     pi: Option<(Integer, u64)>,
+    // log(2), with its precision
+    ln_2: Option<(Integer, u64)>,
+    pub(crate) roots_of_unity: Vec<Option<(GaussianInteger, u64)>>,
+    // sqrt(|d|), with its precision, for the last few discriminants d (the Weber function uses d
+    // and 4 d alternately)
+    pub(crate) sqrt_d: Vec<(i64, Integer, u64)>,
+    // the workspaces of `eta_reduced`, by number of limbs
+    pub(crate) eta_workspaces: Vec<Option<EtaWorkspace>>,
 }
 
 impl PiCache {
@@ -90,4 +107,39 @@ impl PiCache {
             }
         }
     }
+
+    // log(2) at precision p, kept like pi.
+    pub fn ln_2(&mut self, p: u64) -> Integer {
+        match &self.ln_2 {
+            Some((ln_2, prec)) if *prec >= p => real_shr_round(ln_2, prec - p),
+            _ => {
+                let prec = p + Self::SLACK_BITS;
+                let ln_2 = fixed_ln_2(prec);
+                let result = real_shr_round(&ln_2, Self::SLACK_BITS);
+                self.ln_2 = Some((ln_2, prec));
+                result
+            }
+        }
+    }
+}
+
+// log(2) at precision p, within a few units in the last place: 2 atanh(1/3) = sum_{j >= 0} 2 /
+// ((2j + 1) 3^(2j + 1)), summed with GUARD_BITS more bits, each term about 3.17 bits smaller than
+// the last.
+//
+// The cost is O(p^2).
+pub fn fixed_ln_2(p: u64) -> Integer {
+    let w = p + GUARD_BITS;
+    // 2 / 3^(2j + 1) at precision w
+    const THREE: Natural = Natural::const_from(3);
+    const NINE: Natural = Natural::const_from(9);
+    let mut power = Natural::power_of_2(w + 1).div_round(THREE, Nearest).0;
+    let mut sum = Natural::ZERO;
+    let mut j = 0u64;
+    while power != 0u32 {
+        sum += (&power).div_round(Natural::from((j << 1) + 1), Nearest).0;
+        power.div_round_assign(&NINE, Nearest);
+        j += 1;
+    }
+    real_shr_round(&Integer::from(sum), GUARD_BITS)
 }

@@ -506,19 +506,24 @@ crate_test_fn! {limbs_div_mod_three_limb_by_two_limb(
         .wrapping_sub(d)
         .wrapping_sub(DoubleLimb::from(d_0) * DoubleLimb::from(q));
     q.wrapping_add_assign(1);
-    // Conditionally adjust q and the remainder
-    if r.upper_half() >= q_lo {
-        let (r_plus_d, overflow) = r.overflowing_add(d);
-        if overflow {
-            q.wrapping_sub_assign(1);
-            r = r_plus_d;
-        }
-    } else if r >= d {
-        q.wrapping_add_assign(1);
-        r.wrapping_sub_assign(d);
+    // Conditionally adjust q and the remainder: the first adjustment without a branch, since its
+    // condition is unpredictable, and the second, which is rare, in a cold function, so that it
+    // stays a branch rather than lengthening the dependency chain of division loops, in which each
+    // quotient limb waits on this
+    let mask = Limb::from(r.upper_half() >= q_lo).wrapping_neg();
+    q.wrapping_add_assign(mask);
+    r.wrapping_add_assign(DoubleLimb::join_halves(mask & d_1, mask & d_0));
+    if r >= d {
+        (q, r) = three_limb_by_two_limb_fixup(q, r, d);
     }
     (q, r)
 }}
+
+#[cold]
+#[inline(never)]
+const fn three_limb_by_two_limb_fixup(q: Limb, r: DoubleLimb, d: DoubleLimb) -> (Limb, DoubleLimb) {
+    (q.wrapping_add(1), r.wrapping_sub(d))
+}
 
 // Divides `ns` by `ds` and writes the `ns.len()` - 2 least-significant quotient limbs to `qs` and
 // the 2-long remainder to `ns`. Returns the most significant limb of the quotient; `true` means 1

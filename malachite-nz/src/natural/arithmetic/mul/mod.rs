@@ -563,8 +563,8 @@ crate_test_fn! {limbs_mul_greater_to_out_basecase(out: &mut [Limb], xs: &[Limb],
     // Now accumulate the product of xs and the next higher limb from ys.
     if xs_len >= MUL_BASECASE_ADD_MUL_LIMB_THRESHOLD {
         for (i, &y) in ys.iter().enumerate().skip(1) {
-            let (out_last, out_init) = out[i..=i + xs_len].split_last_mut().unwrap();
-            *out_last = limbs_slice_add_mul_limb_same_length_in_place_left(out_init, xs, y);
+            out[i + xs_len] =
+                limbs_slice_add_mul_limb_same_length_in_place_left(&mut out[i..i + xs_len], xs, y);
         }
         return;
     }

@@ -20,6 +20,7 @@
 
 use crate::natural::Natural;
 use crate::natural::arithmetic::add::limbs_slice_add_same_length_in_place_left;
+use crate::natural::arithmetic::shl::limbs_slice_shl_in_place;
 use crate::natural::arithmetic::sub::limbs_sub_same_length_in_place_left;
 use crate::natural::comparison::cmp::limbs_cmp_same_length;
 use crate::natural::modular::mod_pow::LimbsRedc;
@@ -33,7 +34,7 @@ use malachite_base::num::basic::traits::One;
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
 use malachite_base::num::modular::traits::{Mod, ModInverse, ModMul, ModMulAssign, ModSquare};
-use malachite_base::slices::slice_test_zero;
+use malachite_base::slices::{slice_set_zero, slice_test_zero};
 
 // This is equivalent to `ecpp_point_struct` from `ecpp.h`, FLINT 3.7.0-dev.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -149,6 +150,18 @@ impl<'a> Field<'a> {
         swap(x, &mut self.product);
     }
 
+    // out = x y, where out has as many limbs as n.
+    fn mul_to(&mut self, out: &mut [Limb], x: &[Limb], y: &[Limb]) {
+        self.redc.mul(out, x, y);
+        reduce_once(out, self.ms);
+    }
+
+    // out = x^2, where out has as many limbs as n.
+    fn square_to(&mut self, out: &mut [Limb], x: &[Limb]) {
+        self.redc.square(out, x);
+        reduce_once(out, self.ms);
+    }
+
     fn add_assign(&self, x: &mut [Limb], y: &[Limb]) {
         if limbs_slice_add_same_length_in_place_left(x, y)
             || limbs_cmp_same_length(x, self.ms) != Less
@@ -157,9 +170,10 @@ impl<'a> Field<'a> {
         }
     }
 
-    fn double_assign(&self, x: &mut Elem) {
-        let y = x.clone();
-        self.add_assign(x, &y);
+    fn double_assign(&self, x: &mut [Limb]) {
+        if limbs_slice_shl_in_place(x, 1) != 0 || limbs_cmp_same_length(x, self.ms) != Less {
+            limbs_sub_same_length_in_place_left(x, self.ms);
+        }
     }
 
     fn sub_assign(&self, x: &mut [Limb], y: &[Limb]) {
@@ -192,58 +206,144 @@ struct Point {
     z: Elem,
 }
 
-impl Point {
-    fn with_zero_z(&self, f: &Field) -> Self {
+// Temporaries for `point_double_assign` and `point_add_affine_assign`, so that the point
+// operations of a scalar multiplication do not allocate.
+struct PointScratch {
+    t1: Elem,
+    t2: Elem,
+    t3: Elem,
+    t4: Elem,
+    x: Elem,
+    z: Elem,
+}
+
+impl PointScratch {
+    fn new(f: &Field) -> Self {
         Self {
-            x: self.x.clone(),
-            y: self.y.clone(),
+            t1: f.zero(),
+            t2: f.zero(),
+            t3: f.zero(),
+            t4: f.zero(),
+            x: f.zero(),
             z: f.zero(),
         }
     }
 }
 
+// P = 2P.
+//
 // This is equivalent to `_gpoint_double` from `ecpp/point_gr.c`, FLINT 3.7.0-dev.
-fn point_double(f: &mut Field, p: &Point, a: &[Limb], acc: &mut Elem) -> Point {
+fn point_double_assign(
+    f: &mut Field,
+    p: &mut Point,
+    a: &[Limb],
+    acc: &mut Elem,
+    s: &mut PointScratch,
+) {
     if slice_test_zero(&p.z) || slice_test_zero(&p.y) {
-        return p.with_zero_z(f);
+        slice_set_zero(&mut p.z);
+        return;
     }
     f.mul_assign(acc, &p.y);
     // t1 = M = 3 X^2 + a Z^4
-    let mut t1 = f.square(&p.x);
-    let mut t2 = t1.clone();
-    f.double_assign(&mut t2);
-    f.add_assign(&mut t1, &t2);
-    let mut t2 = f.square(&p.z);
-    f.square_assign(&mut t2);
-    f.mul_assign(&mut t2, a);
-    f.add_assign(&mut t1, &t2);
+    f.square_to(&mut s.t1, &p.x);
+    s.t2.copy_from_slice(&s.t1);
+    f.double_assign(&mut s.t2);
+    f.add_assign(&mut s.t1, &s.t2);
+    f.square_to(&mut s.t2, &p.z);
+    f.square_assign(&mut s.t2);
+    f.mul_assign(&mut s.t2, a);
+    f.add_assign(&mut s.t1, &s.t2);
     // t2 = S = 4 X Y^2, t3 = 8 Y^4
-    let mut t3 = f.square(&p.y);
-    let mut t2 = f.mul(&p.x, &t3);
-    f.double_assign(&mut t2);
-    f.double_assign(&mut t2);
-    f.square_assign(&mut t3);
-    f.double_assign(&mut t3);
-    f.double_assign(&mut t3);
-    f.double_assign(&mut t3);
+    f.square_to(&mut s.t3, &p.y);
+    f.mul_to(&mut s.t2, &p.x, &s.t3);
+    f.double_assign(&mut s.t2);
+    f.double_assign(&mut s.t2);
+    f.square_assign(&mut s.t3);
+    f.double_assign(&mut s.t3);
+    f.double_assign(&mut s.t3);
+    f.double_assign(&mut s.t3);
     // Z3 = 2 Y Z
-    let mut z = f.mul(&p.y, &p.z);
-    f.double_assign(&mut z);
+    f.mul_to(&mut s.z, &p.y, &p.z);
+    f.double_assign(&mut s.z);
     // X3 = M^2 - 2S
-    let mut x = f.square(&t1);
-    f.sub_assign(&mut x, &t2);
-    f.sub_assign(&mut x, &t2);
+    f.square_to(&mut s.x, &s.t1);
+    f.sub_assign(&mut s.x, &s.t2);
+    f.sub_assign(&mut s.x, &s.t2);
     // Y3 = M (S - X3) - 8 Y^4
-    f.sub_assign(&mut t2, &x);
-    f.mul_assign(&mut t2, &t1);
-    let mut y = t2;
-    f.sub_assign(&mut y, &t3);
-    Point { x, y, z }
+    f.sub_assign(&mut s.t2, &s.x);
+    f.mul_assign(&mut s.t2, &s.t1);
+    f.sub_assign(&mut s.t2, &s.t3);
+    swap(&mut p.x, &mut s.x);
+    swap(&mut p.y, &mut s.t2);
+    swap(&mut p.z, &mut s.z);
 }
 
-// R = P + Q with Q = (qx : qy : 1) affine.
+// 2P.
+fn point_double(f: &mut Field, p: &Point, a: &[Limb], acc: &mut Elem) -> Point {
+    let mut r = p.clone();
+    point_double_assign(f, &mut r, a, acc, &mut PointScratch::new(f));
+    r
+}
+
+// P = P + Q with Q = (qx : qy : 1) affine.
 //
 // This is equivalent to `_gpoint_add_affine` from `ecpp/point_gr.c`, FLINT 3.7.0-dev.
+fn point_add_affine_assign(
+    f: &mut Field,
+    p: &mut Point,
+    qx: &[Limb],
+    qy: &[Limb],
+    a: &[Limb],
+    acc: &mut Elem,
+    s: &mut PointScratch,
+) {
+    if slice_test_zero(&p.z) {
+        p.x.copy_from_slice(qx);
+        p.y.copy_from_slice(qy);
+        p.z.copy_from_slice(&f.one);
+        return;
+    }
+    // t1 = Z1^2, t2 = U2 = X2 Z1^2, t3 = S2 = Y2 Z1^3
+    f.square_to(&mut s.t1, &p.z);
+    f.mul_to(&mut s.t2, qx, &s.t1);
+    f.mul_assign(&mut s.t1, &p.z);
+    f.mul_to(&mut s.t3, qy, &s.t1);
+    // t2 = H = U2 - X1, t3 = r = S2 - Y1
+    f.sub_assign(&mut s.t2, &p.x);
+    f.sub_assign(&mut s.t3, &p.y);
+    if slice_test_zero(&s.t2) {
+        if slice_test_zero(&s.t3) {
+            point_double_assign(f, p, a, acc, s);
+        } else {
+            // P = -Q
+            slice_set_zero(&mut p.z);
+        }
+        return;
+    }
+    f.mul_assign(acc, &s.t2);
+    // Z3 = Z1 H
+    f.mul_to(&mut s.z, &p.z, &s.t2);
+    // t1 = H^2, t4 = H^3, t1 = V = X1 H^2
+    f.square_to(&mut s.t1, &s.t2);
+    f.mul_to(&mut s.t4, &s.t1, &s.t2);
+    f.mul_assign(&mut s.t1, &p.x);
+    // X3 = r^2 - H^3 - 2V
+    f.square_to(&mut s.x, &s.t3);
+    f.sub_assign(&mut s.x, &s.t4);
+    f.sub_assign(&mut s.x, &s.t1);
+    f.sub_assign(&mut s.x, &s.t1);
+    // Y3 = r (V - X3) - Y1 H^3
+    f.sub_assign(&mut s.t1, &s.x);
+    f.mul_assign(&mut s.t1, &s.t3);
+    f.mul_assign(&mut s.t4, &p.y);
+    f.sub_assign(&mut s.t1, &s.t4);
+    swap(&mut p.x, &mut s.x);
+    swap(&mut p.y, &mut s.t1);
+    swap(&mut p.z, &mut s.z);
+}
+
+// P + Q with Q = (qx : qy : 1) affine.
 fn point_add_affine(
     f: &mut Field,
     p: &Point,
@@ -252,47 +352,9 @@ fn point_add_affine(
     a: &[Limb],
     acc: &mut Elem,
 ) -> Point {
-    if slice_test_zero(&p.z) {
-        return Point {
-            x: qx.to_vec(),
-            y: qy.to_vec(),
-            z: f.one.clone(),
-        };
-    }
-    // t1 = Z1^2, t2 = U2 = X2 Z1^2, t3 = S2 = Y2 Z1^3
-    let mut t1 = f.square(&p.z);
-    let mut t2 = f.mul(qx, &t1);
-    f.mul_assign(&mut t1, &p.z);
-    let mut t3 = f.mul(qy, &t1);
-    // t2 = H = U2 - X1, t3 = r = S2 - Y1
-    f.sub_assign(&mut t2, &p.x);
-    f.sub_assign(&mut t3, &p.y);
-    if slice_test_zero(&t2) {
-        if slice_test_zero(&t3) {
-            return point_double(f, p, a, acc);
-        }
-        // P = -Q
-        return p.with_zero_z(f);
-    }
-    f.mul_assign(acc, &t2);
-    // Z3 = Z1 H
-    let z = f.mul(&p.z, &t2);
-    // t1 = H^2, t4 = H^3, t1 = V = X1 H^2
-    let mut t1 = f.square(&t2);
-    let mut t4 = f.mul(&t1, &t2);
-    f.mul_assign(&mut t1, &p.x);
-    // X3 = r^2 - H^3 - 2V
-    let mut x = f.square(&t3);
-    f.sub_assign(&mut x, &t4);
-    f.sub_assign(&mut x, &t1);
-    f.sub_assign(&mut x, &t1);
-    // Y3 = r (V - X3) - Y1 H^3
-    f.sub_assign(&mut t1, &x);
-    f.mul_assign(&mut t1, &t3);
-    f.mul_assign(&mut t4, &p.y);
-    let mut y = t1;
-    f.sub_assign(&mut y, &t4);
-    Point { x, y, z }
+    let mut r = p.clone();
+    point_add_affine_assign(f, &mut r, qx, qy, a, acc, &mut PointScratch::new(f));
+    r
 }
 
 // Plain double-and-add; P affine, acc nonzero.
@@ -306,10 +368,11 @@ fn point_mul_binary(
     acc: &mut Elem,
 ) -> Option<Point> {
     let mut t = p.clone();
+    let mut s = PointScratch::new(f);
     for i in (0..k.significant_bits() - 1).rev() {
-        t = point_double(f, &t, a, acc);
+        point_double_assign(f, &mut t, a, acc, &mut s);
         if k.get_bit(i) {
-            t = point_add_affine(f, &t, &p.x, &p.y, a, acc);
+            point_add_affine_assign(f, &mut t, &p.x, &p.y, a, acc, &mut s);
         }
         if slice_test_zero(acc) {
             return None;
@@ -441,12 +504,13 @@ fn point_mul_field(
         y: f.zero(),
         z: f.zero(),
     };
+    let mut s = PointScratch::new(f);
     for &d in naf_digits(k).iter().rev() {
-        q = point_double(f, &q, a, acc);
+        point_double_assign(f, &mut q, a, acc, &mut s);
         if d != 0 {
             let i = usize::from((d.unsigned_abs() - 1) >> 1);
             let y = if d > 0 { &t[i].y } else { &neg_ys[i] };
-            q = point_add_affine(f, &q, &t[i].x, y, a, acc);
+            point_add_affine_assign(f, &mut q, &t[i].x, y, a, acc, &mut s);
         }
         if slice_test_zero(acc) {
             return None;

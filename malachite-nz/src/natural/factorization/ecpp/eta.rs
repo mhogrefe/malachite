@@ -18,10 +18,11 @@
 use crate::gaussian_integer::GaussianInteger;
 use crate::integer::Integer;
 use crate::natural::factorization::ecpp::fixed::{
-    complex_div, complex_mul, complex_one, complex_pow, complex_set_prec, complex_sqrt,
-    complex_square, real_sqrt,
+    complex_div, complex_mul, complex_one, complex_set_prec, complex_sqrt, complex_square,
+    real_sqrt,
 };
-use crate::natural::factorization::ecpp::fixed_exp::{cm_exp, exp_pi_i_rational};
+use crate::natural::factorization::ecpp::fixed_exp::{cm_exp_argument, exp_pi_i_rational};
+use crate::natural::factorization::ecpp::fixed_limbs::eta_reduced;
 use crate::natural::factorization::ecpp::fixed_pi::PiCache;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -116,7 +117,7 @@ pub fn epsilon_arg(g: &Sl2z) -> u32 {
 
 // The signs c_e in sum_{n in Z} (-1)^n q^(n (3n - 1) / 2) = sum_e c_e q^e, for e <= max_e: 1 at e =
 // 0, (-1)^n at the pentagonal numbers e = n (3n - 1) / 2 and n (3n + 1) / 2, and 0 elsewhere.
-fn pentagonal_signs(max_e: usize) -> Vec<i8> {
+pub(crate) fn pentagonal_signs(max_e: usize) -> Vec<i8> {
     let mut signs = vec![0; max_e + 1];
     signs[0] = 1;
     let mut n = 1usize;
@@ -276,11 +277,10 @@ pub fn eta_with_pi_cache(a: i64, b: i64, d: i64, p: u64, pi: &mut PiCache) -> Ga
     let (ar, br, _, g) = reduce_form(a, b, form_c(a, b, d));
     // (c tau + d)^(-1/2) may be as large as about sqrt(a)
     let w = p + GUARD_BITS + Integer::from(a).significant_bits();
-    let q24 = cm_exp(ar, br, d, 1, 24, w, pi);
-    let q = complex_pow(&q24, 24, w);
-    let mut eta = complex_mul(&eta_sum(&q, w), &q24, w);
     let eps = i64::from(epsilon_arg(&g));
-    eta = complex_mul(&eta, &exp_pi_i_rational(-eps, 12, w, pi), w);
+    let root = exp_pi_i_rational(-eps, 12, w, pi);
+    let (z, wz) = cm_exp_argument(ar, br, d, 1, 24, w, pi);
+    let mut eta = eta_reduced(&z.real, &z.imaginary, wz, &root, w, pi);
     if g[2] != 0 {
         let s = complex_sqrt(&transform_denominator(a, b, d, g[2], g[3], w), w);
         eta = complex_div(&eta, &s, w);

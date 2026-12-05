@@ -8,11 +8,14 @@
 
 use malachite_base::num::arithmetic::traits::Conjugate;
 use malachite_base::num::basic::traits::Zero;
+use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::oracle_row;
 use malachite_nz::gaussian_integer::GaussianInteger;
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::factorization::ecpp::fixed::{complex_one, complex_set_prec};
-use malachite_nz::natural::factorization::ecpp::fixed_exp::complex_exp;
+use malachite_nz::natural::factorization::ecpp::fixed_exp::{
+    complex_exp, complex_exp_split, exp_i,
+};
 use malachite_nz::test_util::generators::ecpp_complex_exp_gen;
 use malachite_nz::test_util::natural::factorization::ecpp::complex_ulp_distance;
 use std::str::FromStr;
@@ -175,4 +178,19 @@ fn complex_exp_properties() {
     for p in [0, 1, 10, 100, 1000] {
         assert_eq!(complex_exp(&GaussianInteger::ZERO, p), complex_one(p));
     }
+}
+
+#[test]
+fn complex_exp_split_properties() {
+    // the split exponential agrees with the general one to within the rounding of each
+    ecpp_complex_exp_gen().test_properties(|(z, p)| {
+        if z.real.significant_bits() > p + 60 || z.imaginary.significant_bits() > p + 60 {
+            return;
+        }
+        let e = complex_exp_split(&z, p);
+        assert!(complex_ulp_distance(&e, &complex_exp(&z, p)) <= 2u32);
+        if z.real == 0u32 {
+            assert!(complex_ulp_distance(&exp_i(&z.imaginary, p), &complex_exp(&z, p)) <= 2u32);
+        }
+    });
 }

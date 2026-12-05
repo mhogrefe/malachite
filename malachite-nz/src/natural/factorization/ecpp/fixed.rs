@@ -20,8 +20,8 @@
 use crate::gaussian_integer::GaussianInteger;
 use crate::integer::Integer;
 use malachite_base::num::arithmetic::traits::{
-    AbsSquared, Conjugate, DivRound, FloorSqrt, NegAssign, Parity, PowerOf2, ShrRound, Square,
-    UnsignedAbs,
+    AbsSquared, Conjugate, DivRound, FloorSqrt, MulShrRound, NegAssign, Parity, PowerOf2, ShrRound,
+    ShrRoundAssign, Square, UnsignedAbs,
 };
 use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::logic::traits::SignificantBits;
@@ -63,19 +63,25 @@ pub fn complex_one(p: u64) -> GaussianInteger {
 // x y at precision p.
 #[inline]
 pub fn real_mul(x: &Integer, y: &Integer, p: u64) -> Integer {
-    real_shr_round(&(x * y), p)
+    x.mul_shr_round(y, p, Nearest).0
 }
 
 // x y at precision p.
 #[inline]
 pub fn complex_mul(x: &GaussianInteger, y: &GaussianInteger, p: u64) -> GaussianInteger {
-    complex_shr_round(&(x * y), p)
+    let mut product = x * y;
+    product.real.shr_round_assign(p, Nearest);
+    product.imaginary.shr_round_assign(p, Nearest);
+    product
 }
 
 // z^2 at precision p.
 #[inline]
 pub fn complex_square(z: &GaussianInteger, p: u64) -> GaussianInteger {
-    complex_shr_round(&z.square(), p)
+    let mut square = z.square();
+    square.real.shr_round_assign(p, Nearest);
+    square.imaginary.shr_round_assign(p, Nearest);
+    square
 }
 
 // z x, for real x, at precision p.

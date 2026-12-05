@@ -13,9 +13,10 @@
 use crate::natural::Natural;
 use crate::natural::factorization::ecpp::EcppStep;
 use crate::natural::factorization::ecpp::candidate::{EcppCandidate, EcppSearch};
-use crate::natural::factorization::ecpp::class_poly_root::class_poly_root;
+use crate::natural::factorization::ecpp::class_poly_root::class_poly_root_with_pi_cache;
 use crate::natural::factorization::ecpp::curve_from_j::curve_from_j;
 use crate::natural::factorization::ecpp::find_point::find_point;
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
 use crate::natural::factorization::ecpp::rng::EcppRng;
 use malachite_base::num::arithmetic::traits::DivExact;
 use malachite_base::num::basic::traits::{One, Zero};
@@ -42,7 +43,19 @@ const THREE: Natural = Natural::const_from(3);
 // FLINT searches for the generator of the twists without a bound; here the search gives up after
 // 100 draws. A root j = 1728 of the class polynomial, where FLINT would fail to invert 1728 - j,
 // gives NotFound.
+#[inline]
 pub fn realise(n: &Natural, c: &EcppCandidate, rng: &mut EcppRng) -> EcppSearch<EcppStep> {
+    realise_with_pi_cache(n, c, rng, &mut PiCache::default())
+}
+
+// `realise`, with pi and the roots of unity from `pi`, which the prover shares between all the
+// class polynomials of a proof.
+pub fn realise_with_pi_cache(
+    n: &Natural,
+    c: &EcppCandidate,
+    rng: &mut EcppRng,
+    pi: &mut PiCache,
+) -> EcppSearch<EcppStep> {
     let k = (&c.m).div_exact(&c.q);
     // a generator of the twists: a non-square (and a non-cube for D = -3)
     let e3 = if c.d == -3 {
@@ -73,7 +86,7 @@ pub fn realise(n: &Natural, c: &EcppCandidate, rng: &mut EcppRng) -> EcppSearch<
         // y^2 = x^3 + g^i x, i = 0..3
         -4 => (Natural::ONE, Natural::ZERO, 4),
         _ => {
-            let Some(j) = class_poly_root(c, n, rng) else {
+            let Some(j) = class_poly_root_with_pi_cache(c, n, rng, pi) else {
                 return EcppSearch::NotFound;
             };
             let Some((a, b)) = curve_from_j(&j, n) else {

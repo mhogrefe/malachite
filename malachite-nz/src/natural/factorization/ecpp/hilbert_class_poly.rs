@@ -136,9 +136,9 @@ fn hilbert_class_poly_at_precision(
     d: i64,
     forms: &[(i64, i64, i64)],
     p: u64,
+    pi: &mut PiCache,
 ) -> Option<IntegerPolynomial> {
-    let mut pi = PiCache::default();
-    let coefficients = product_tree(forms, d, 0, forms.len(), p, &mut pi)
+    let coefficients = product_tree(forms, d, 0, forms.len(), p, pi)
         .into_coefficients_asc()
         .iter()
         .map(|c| real_round_to_integer(c, p, MARGIN_BITS))
@@ -163,13 +163,25 @@ fn hilbert_class_poly_at_precision(
 //
 // This is equivalent to `acb_modular_hilbert_class_poly` from
 // `acb_modular/hilbert_class_poly.c`, FLINT 3.7.0-dev.
+#[inline]
 pub fn hilbert_class_poly(d: i64) -> IntegerPolynomial {
+    hilbert_class_poly_with_pi_cache(d, &mut PiCache::default())
+}
+
+// `hilbert_class_poly`, with pi and the roots of unity from `pi`, which several computations can
+// share.
+pub fn hilbert_class_poly_with_pi_cache(d: i64, pi: &mut PiCache) -> IntegerPolynomial {
     if d >= 0 || d.rem_euclid(4) > 1 {
         return IntegerPolynomial::ZERO;
     }
     let forms = class_group_forms(d);
-    let p = initial_precision(d, &forms);
-    hilbert_class_poly_from_precision(d, &forms, p)
+    let mut p = initial_precision(d, &forms);
+    loop {
+        if let Some(h) = hilbert_class_poly_at_precision(d, &forms, p, pi) {
+            return h;
+        }
+        p = p * 6 / 5 + 10;
+    }
 }
 
 // `hilbert_class_poly` for a discriminant d with the forms of `class_group_forms`, starting at
@@ -180,7 +192,7 @@ pub fn hilbert_class_poly_from_precision(
     mut p: u64,
 ) -> IntegerPolynomial {
     loop {
-        if let Some(h) = hilbert_class_poly_at_precision(d, forms, p) {
+        if let Some(h) = hilbert_class_poly_at_precision(d, forms, p, &mut PiCache::default()) {
             return h;
         }
         p = p * 6 / 5 + 10;

@@ -13,7 +13,7 @@
 use crate::natural::Natural;
 use crate::natural::factorization::ecpp::candidate::EcppSearch;
 use crate::natural::factorization::ecpp::context::EcppContext;
-use crate::natural::factorization::ecpp::realise::realise;
+use crate::natural::factorization::ecpp::realise::realise_with_pi_cache;
 use crate::natural::factorization::ecpp::scan::EcppScan;
 use crate::natural::factorization::ecpp::tune::ecpp_tune;
 use crate::natural::factorization::ecpp::{EcppCertificate, EcppProof, EcppStep};
@@ -62,7 +62,7 @@ fn prove_rec(steps: &mut Vec<EcppStep>, n: &Natural, ctx: &mut EcppContext) -> O
         let Some(c) = scan.next_candidate(ctx) else {
             break;
         };
-        match realise(n, &c, &mut ctx.rng) {
+        match realise_with_pi_cache(n, &c, &mut ctx.rng, &mut ctx.pi) {
             EcppSearch::Composite => return Outcome::Composite,
             EcppSearch::NotFound => {}
             EcppSearch::Found(step) => {

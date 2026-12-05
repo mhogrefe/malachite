@@ -12,9 +12,10 @@
 
 use crate::natural::Natural;
 use crate::natural::factorization::ecpp::candidate::EcppCandidate;
-use crate::natural::factorization::ecpp::class_poly_tower::class_poly_tower;
-use crate::natural::factorization::ecpp::genus_poly::class_poly_genus;
-use crate::natural::factorization::ecpp::hilbert_class_poly::hilbert_class_poly;
+use crate::natural::factorization::ecpp::class_poly_tower::class_poly_tower_with_pi_cache;
+use crate::natural::factorization::ecpp::fixed_pi::PiCache;
+use crate::natural::factorization::ecpp::genus_poly::class_poly_genus_with_pi_cache;
+use crate::natural::factorization::ecpp::hilbert_class_poly::hilbert_class_poly_with_pi_cache;
 use crate::natural::factorization::ecpp::poly_root::poly_root;
 use crate::natural::factorization::ecpp::rng::EcppRng;
 use malachite_base::fail_on_untested_path;
@@ -35,16 +36,28 @@ use malachite_base::num::modular::traits::Mod;
 // polynomial of degree h / 2^{g-1} or h.
 //
 // This is equivalent to `_ecpp_class_poly_root` from `ecpp/prove.c`, FLINT 3.7.0-dev.
+#[inline]
 pub fn class_poly_root(c: &EcppCandidate, n: &Natural, rng: &mut EcppRng) -> Option<Natural> {
+    class_poly_root_with_pi_cache(c, n, rng, &mut PiCache::default())
+}
+
+// `class_poly_root`, with pi and the roots of unity from `pi`, which the prover shares between all
+// the class polynomials of a proof.
+pub fn class_poly_root_with_pi_cache(
+    c: &EcppCandidate,
+    n: &Natural,
+    rng: &mut EcppRng,
+    pi: &mut PiCache,
+) -> Option<Natural> {
     // odd D with v even: the order of conductor 2 admits the Weber invariant, and its curves have
     // Frobenius (t + v sqrt D) / 2 in Z[sqrt D], so a curve of the right order is among them
     if c.use_tower
-        && let Some(j) = class_poly_tower(c.d_tower, n, rng)
+        && let Some(j) = class_poly_tower_with_pi_cache(c.d_tower, n, rng, pi)
     {
         return Some(j);
     }
     let f = if c.g >= 2
-        && let Some(f) = class_poly_genus(c.d, &c.pstar, &c.sqrts, n)
+        && let Some(f) = class_poly_genus_with_pi_cache(c.d, &c.pstar, &c.sqrts, n, pi)
     {
         f
     } else {
@@ -54,7 +67,7 @@ pub fn class_poly_root(c: &EcppCandidate, n: &Natural, rng: &mut EcppRng) -> Opt
             return None;
         }
         // H_D is monic, so FLINT's fmpz_mod_poly_make_monic leaves it unchanged
-        hilbert_class_poly(c.d).mod_op(n)
+        hilbert_class_poly_with_pi_cache(c.d, pi).mod_op(n)
     };
     poly_root(&f, n, rng)
 }

@@ -117,8 +117,20 @@ fn distinct(y: &GaussianInteger, z: &GaussianInteger, p: u64) -> bool {
 // This is equivalent to the numerical part of `_ecpp_class_poly_tower` from `ecpp/tower.c`, FLINT
 // 3.7.0-dev, up to the descent modulo n; `kummer` and `force_j` are its flags
 // `ECPP_TOWER_KUMMER` and `ECPP_TOWER_J`.
-#[allow(clippy::approx_constant)]
+#[inline]
 pub fn tower_numerics(d: i64, kummer: bool, force_j: bool) -> Option<TowerNumerics> {
+    tower_numerics_with_pi_cache(d, kummer, force_j, &mut PiCache::default())
+}
+
+// `tower_numerics`, with pi and the roots of unity from `pi`, which several computations can
+// share.
+#[allow(clippy::approx_constant)]
+pub fn tower_numerics_with_pi_cache(
+    d: i64,
+    kummer: bool,
+    force_j: bool,
+    pi: &mut PiCache,
+) -> Option<TowerNumerics> {
     if d >= 0 {
         return None;
     }
@@ -153,9 +165,8 @@ pub fn tower_numerics(d: i64, kummer: bool, force_j: bool) -> Option<TowerNumeri
         kummer,
     };
     let mut kummer_retried = false;
-    let mut pi = PiCache::default();
     loop {
-        if let Some((numerics, kummer_failed)) = tower_at_precision(&tower, prec, &mut pi) {
+        if let Some((numerics, kummer_failed)) = tower_at_precision(&tower, prec, pi) {
             // the Kummer numerators are larger than the polynomial ones: a retry at higher
             // precision before giving them up
             if !kummer_failed || kummer_retried {

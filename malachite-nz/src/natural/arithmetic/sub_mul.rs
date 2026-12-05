@@ -79,13 +79,15 @@ crate_test_fn! {limbs_sub_mul_limb_greater(
 #[doc(hidden)]
 pub fn limbs_sub_mul_limb_same_length_in_place_left(xs: &mut [Limb], ys: &[Limb], z: Limb) -> Limb {
     assert_eq!(xs.len(), ys.len());
-    // Four limbs at a time, with two chains: the first subtracts the low halves of the products
-    // from x, and the second subtracts the high halves, one limb up. Both are kept as carries
-    // (true meaning no borrow) of additions of complements, across iterations, since on aarch64
-    // only that form compiles to a flag-chained sequence. Measured at 0.45 to 0.85 times the cost
-    // of one limb at a time on Apple Silicon, from 4 limbs on.
-    let mut carry_lo = true;
-    let mut carry_hi = true;
+    // Four limbs at a time. The products of a block are summed with one chain whose carry is folded
+    // into the top high half (which cannot overflow), so that it is not carried across iterations;
+    // the block is then subtracted from x with one chain of additions of complements, whose carry
+    // (true meaning no borrow) is the only flag carried across iterations, since on aarch64 only
+    // that form compiles to a flag-chained sequence. The remaining limbs take the same shape one at
+    // a time. Measured at 0.9 to 0.95 times the latency of the two-chain form that this replaced on
+    // Apple Silicon, which matters in schoolbook division, where each quotient limb waits on the
+    // last limb of the previous `submul_1`, and at 0.85 to 0.9 times its throughput.
+    let mut carry = true;
     let mut previous_hi = 0;
     let (x_chunks, xs_tail) = xs.as_chunks_mut::<4>();
     let (y_chunks, ys_tail) = ys.as_chunks::<4>();
@@ -94,40 +96,29 @@ pub fn limbs_sub_mul_limb_same_length_in_place_left(xs: &mut [Limb], ys: &[Limb]
         let (hi_1, lo_1) = Limb::x_mul_y_to_zz(y[1], z);
         let (hi_2, lo_2) = Limb::x_mul_y_to_zz(y[2], z);
         let (hi_3, lo_3) = Limb::x_mul_y_to_zz(y[3], z);
-        let (x_0, c) = x[0].carrying_add(!lo_0, carry_lo);
-        let (x_1, c) = x[1].carrying_add(!lo_1, c);
-        let (x_2, c) = x[2].carrying_add(!lo_2, c);
-        let (x_3, c) = x[3].carrying_add(!lo_3, c);
-        carry_lo = c;
-        let (x_0, c) = x_0.carrying_add(!previous_hi, carry_hi);
-        let (x_1, c) = x_1.carrying_add(!hi_0, c);
-        let (x_2, c) = x_2.carrying_add(!hi_1, c);
-        let (x_3, c) = x_3.carrying_add(!hi_2, c);
-        carry_hi = c;
-        previous_hi = hi_3;
+        let (p_0, c) = lo_0.overflowing_add(previous_hi);
+        let (p_1, c) = lo_1.carrying_add(hi_0, c);
+        let (p_2, c) = lo_2.carrying_add(hi_1, c);
+        let (p_3, c) = lo_3.carrying_add(hi_2, c);
+        previous_hi = hi_3 + Limb::from(c);
+        let (x_0, c) = x[0].carrying_add(!p_0, carry);
+        let (x_1, c) = x[1].carrying_add(!p_1, c);
+        let (x_2, c) = x[2].carrying_add(!p_2, c);
+        let (x_3, c) = x[3].carrying_add(!p_3, c);
+        carry = c;
         x[0] = x_0;
         x[1] = x_1;
         x[2] = x_2;
         x[3] = x_3;
     }
-    // The borrow so far is at most B - 1, since x - y * z > -B^(n + 1) for n limbs.
-    let mut borrow = previous_hi + Limb::from(!carry_lo) + Limb::from(!carry_hi);
-    let z = DoubleLimb::from(z);
     for (x, &y) in xs_tail.iter_mut().zip(ys_tail) {
-        let (upper, mut lower) = (DoubleLimb::from(y) * z).split_in_half();
-        lower.wrapping_add_assign(borrow);
-        borrow = if lower < borrow {
-            upper.wrapping_add(1)
-        } else {
-            upper
-        };
-        lower = x.wrapping_sub(lower);
-        if lower > *x {
-            borrow.wrapping_add_assign(1);
-        }
-        *x = lower;
+        let (hi, lo) = Limb::x_mul_y_to_zz(y, z);
+        let (p, c) = lo.overflowing_add(previous_hi);
+        previous_hi = hi + Limb::from(c);
+        (*x, carry) = x.carrying_add(!p, carry);
     }
-    borrow
+    // The borrow is at most B - 1, since x - y * z > -B^(n + 1) for n limbs.
+    previous_hi + Limb::from(!carry)
 }
 
 // Given the limbs of two `Natural`s x and y, and a limb z, calculates x - y * z and writes the

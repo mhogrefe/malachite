@@ -230,7 +230,7 @@ macro_rules! power_of_2_digits_unsigned {
             /// order: least- to most-significant. Each digit has primitive integer type, and
             /// `log_base` must be no larger than the width of that type.
             ///
-            /// If some digit is greater than $2^k$, `None` is returned.
+            /// If some digit is greater than or equal to $2^k$, `None` is returned.
             ///
             /// $$
             /// f((d_i)_ {i=0}^{n-1}, k) = \sum_{i=0}^{n-1}2^{ki}d_i.
@@ -262,7 +262,7 @@ macro_rules! power_of_2_digits_unsigned {
             /// order: most- to least-significant. Each digit has primitive integer type, and
             /// `log_base` must be no larger than the width of that type.
             ///
-            /// If some digit is greater than $2^k$, `None` is returned.
+            /// If some digit is greater than or equal to $2^k$, `None` is returned.
             ///
             /// $$
             /// f((d_i)_ {i=0}^{n-1}, k) = \sum_{i=0}^{n-1}2^{k (n-i-1)}d_i.
@@ -460,7 +460,7 @@ impl PowerOf2Digits<Self> for Natural {
     /// The base-2 logarithm of the base is specified. The input digits are in ascending order:
     /// least- to most-significant. The type of each digit is [`Natural`].
     ///
-    /// If some digit is greater than $2^k$, `None` is returned.
+    /// If some digit is greater than or equal to $2^k$, `None` is returned.
     ///
     /// $$
     /// f((d_i)_ {i=0}^{n-1}, k) = \sum_{i=0}^{n-1}2^{ki}d_i.
@@ -571,7 +571,7 @@ impl PowerOf2Digits<Self> for Natural {
     /// The base-2 logarithm of the base is specified. The input digits are in descending order:
     /// most- to least-significant. The type of each digit is [`Natural`].
     ///
-    /// If some digit is greater than $2^k$, `None` is returned.
+    /// If some digit is greater than or equal to $2^k$, `None` is returned.
     ///
     /// $$
     /// f((d_i)_ {i=0}^{n-1}, k) = \sum_{i=0}^{n-1}2^{k (n-i-1)}d_i.

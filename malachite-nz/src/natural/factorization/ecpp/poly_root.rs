@@ -11,45 +11,16 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::natural::Natural;
+use crate::natural::factorization::ecpp::pow_mod_polynomial::pow_mod_polynomial;
 use crate::natural::factorization::ecpp::rng::EcppRng;
 use crate::natural::factorization::ecpp::root_radicals::root_radicals;
 use crate::natural_polynomial::NaturalPolynomial;
-use crate::natural_polynomial::mod_polynomial::mod_mul_mod_polynomial_precomputed::*;
 use crate::natural_polynomial::modular::mod_gcd::checked_mod_gcd_helper;
 use alloc::vec::Vec;
 use malachite_base::num::basic::traits::{One, Zero};
-use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
 use malachite_base::num::modular::traits::{ModNeg, ModSubAssign};
 use malachite_base::polynomial::Polynomial;
-use malachite_base::polynomial::modular::traits::{ModDivRem, ModDivRemPrecomputed};
-
-// a^e modulo f, with coefficients modulo n, for a reduced modulo f and e >= 1, by left-to-right
-// binary powering with a precomputed inverse of f.
-//
-// Requires f monic of degree at least 2 (with lower terms reduced modulo n), and e >= 1. With d the
-// degree of f, the time is O(log e M(d log n)).
-//
-// This is equivalent to `fmpz_mod_poly_powmod_fmpz_binexp_preinv` from
-// `fmpz_mod_poly/powmod_fmpz_binexp_preinv.c`, FLINT 3.7.0-dev.
-fn pow_mod_polynomial(
-    a: &NaturalPolynomial,
-    e: &Natural,
-    f: &NaturalPolynomial,
-    n: &Natural,
-) -> NaturalPolynomial {
-    if *e == 0u32 {
-        return NaturalPolynomial::one();
-    }
-    let data = NaturalPolynomial::precompute_mod_div_rem_data(f, n);
-    let mut r = a.clone();
-    for i in (0..e.significant_bits() - 1).rev() {
-        r = mod_mul_mod_polynomial_precomputed_helper(&r, &r, f, n, &data);
-        if e.get_bit(i) {
-            r = mod_mul_mod_polynomial_precomputed_helper(&r, a, f, n, &data);
-        }
-    }
-    r
-}
+use malachite_base::polynomial::modular::traits::ModDivRem;
 
 // The root -c_0 of a monic linear polynomial.
 fn linear_root(f: &NaturalPolynomial, n: &Natural) -> Natural {
