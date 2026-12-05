@@ -12,7 +12,7 @@ use crate::platform::Limb;
 use alloc::vec::Vec;
 use core::cmp::{Ordering::*, min};
 use itertools::Itertools;
-use malachite_base::num::arithmetic::traits::{DivRound, PowerOf2};
+use malachite_base::num::arithmetic::traits::PowerOf2;
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
@@ -20,61 +20,7 @@ use malachite_base::num::conversion::traits::{ExactFrom, PowerOf2Digits, Wrappin
 use malachite_base::num::exponential::traits::CheckedLogBase2;
 use malachite_base::num::iterators::iterator_to_bit_chunks;
 use malachite_base::num::logic::traits::{BitBlockAccess, SignificantBits};
-use malachite_base::rounding_modes::RoundingMode::*;
 use malachite_base::slices::slice_trailing_zeros;
-
-impl Natural {
-    private_test_fn! {to_power_of_2_digits_asc_naive<
-        T: for<'a> TryFrom<&'a Natural> + PrimitiveUnsigned,
-    >(
-        &self,
-        log_base: u64,
-    ) -> Vec<T> {
-        assert_ne!(log_base, 0);
-            assert!(log_base <= T::WIDTH,
-                "type {:?} is too small for a digit of width {}",
-                T::NAME,
-                log_base
-            );
-        let digit_len = self
-            .significant_bits()
-            .div_round(log_base, Ceiling).0;
-        let mut digits = Vec::with_capacity(usize::exact_from(digit_len));
-        let mut previous_index = 0;
-        for _ in 0..digit_len {
-            let index = previous_index + log_base;
-            digits.push(T::exact_from(&self.get_bits(previous_index, index)));
-            previous_index = index;
-        }
-        digits
-    }}
-
-    private_test_fn! {from_power_of_2_digits_asc_naive<T: PrimitiveUnsigned, I: Iterator<Item = T>>(
-        log_base: u64,
-        digits: I,
-    ) -> Option<Natural>
-    where
-        Natural: From<T>,
-    {
-        assert_ne!(log_base, 0);
-            assert!(log_base <= T::WIDTH,
-                "type {:?} is too small for a digit of width {}",
-                T::NAME,
-                log_base
-            );
-        let mut n = Natural::ZERO;
-        let mut previous_index = 0;
-        for digit in digits {
-            if digit.significant_bits() > log_base {
-                return None;
-            }
-            let index = previous_index + log_base;
-            n.assign_bits(previous_index, index, &Natural::from(digit));
-            previous_index = index;
-        }
-        Some(n)
-    }}
-}
 
 fn to_power_of_2_digits_asc_nz<T: PrimitiveUnsigned>(x: &Natural, log_base: u64) -> Vec<T>
 where
@@ -708,39 +654,4 @@ impl PowerOf2Digits<Self> for Natural {
             Some(n)
         }
     }
-}
-
-impl Natural {
-    private_test_fn! {to_power_of_2_digits_asc_natural_naive(&self, log_base: u64) -> Vec<Natural> {
-        assert_ne!(log_base, 0);
-        let digit_len = self
-            .significant_bits()
-            .div_round(log_base, Ceiling).0;
-        let mut digits = Vec::with_capacity(usize::exact_from(digit_len));
-        let mut previous_index = 0;
-        for _ in 0..digit_len {
-            let index = previous_index + log_base;
-            digits.push(self.get_bits(previous_index, index));
-            previous_index = index;
-        }
-        digits
-    }}
-
-    private_test_fn! {from_power_of_2_digits_asc_natural_naive<I: Iterator<Item = Natural>>(
-        log_base: u64,
-        digits: I,
-    ) -> Option<Natural> {
-        assert_ne!(log_base, 0);
-        let mut n = Natural::ZERO;
-        let mut previous_index = 0;
-        for digit in digits {
-            if digit.significant_bits() > log_base {
-                return None;
-            }
-            let index = previous_index + log_base;
-            n.assign_bits(previous_index, index, &digit);
-            previous_index = index;
-        }
-        Some(n)
-    }}
 }

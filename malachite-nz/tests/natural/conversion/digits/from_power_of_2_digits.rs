@@ -27,6 +27,9 @@ use malachite_nz::platform::Limb;
 use malachite_nz::test_util::generators::{
     natural_vec_unsigned_pair_gen_var_1, natural_vec_unsigned_pair_gen_var_2,
 };
+use malachite_nz::test_util::natural::conversion::digits::power_of_2_digits::{
+    from_power_of_2_digits_asc_naive, from_power_of_2_digits_asc_natural_naive,
+};
 use std::panic::catch_unwind;
 
 #[test]
@@ -42,7 +45,7 @@ fn test_from_power_of_2_digits_asc() {
             out
         );
         assert_eq!(
-            Natural::from_power_of_2_digits_asc_naive(log_base, digits.iter().copied())
+            from_power_of_2_digits_asc_naive(log_base, digits.iter().copied())
                 .unwrap()
                 .to_string(),
             out
@@ -78,9 +81,7 @@ fn test_from_power_of_2_digits_asc() {
         Natural: From<T> + PowerOf2Digits<T>,
     {
         assert!(Natural::from_power_of_2_digits_asc(log_base, digits.iter().copied()).is_none());
-        assert!(
-            Natural::from_power_of_2_digits_asc_naive(log_base, digits.iter().copied()).is_none()
-        );
+        assert!(from_power_of_2_digits_asc_naive(log_base, digits.iter().copied()).is_none());
     }
     test_err::<u8>(1, &[2]);
 }
@@ -186,7 +187,7 @@ fn test_from_power_of_2_digits_asc_natural() {
             out
         );
         assert_eq!(
-            Natural::from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned())
+            from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned())
                 .unwrap()
                 .to_string(),
             out
@@ -229,8 +230,7 @@ fn test_from_power_of_2_digits_asc_natural() {
         let digits = vec_from_str(digits).unwrap();
         assert!(Natural::from_power_of_2_digits_asc(log_base, digits.iter().cloned()).is_none());
         assert!(
-            Natural::from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned())
-                .is_none()
+            from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned()).is_none()
         );
     };
     test_err(1, "[2]");
@@ -363,8 +363,7 @@ where
         |(digits, log_base)| {
             let n = Natural::from_power_of_2_digits_asc(log_base, digits.iter().copied()).unwrap();
             assert_eq!(
-                Natural::from_power_of_2_digits_asc_naive(log_base, digits.iter().copied())
-                    .unwrap(),
+                from_power_of_2_digits_asc_naive(log_base, digits.iter().copied()).unwrap(),
                 n
             );
             assert_eq!(
@@ -510,8 +509,7 @@ fn from_power_of_2_digits_asc_natural_properties() {
         |(digits, log_base)| {
             let n = Natural::from_power_of_2_digits_asc(log_base, digits.iter().cloned()).unwrap();
             assert_eq!(
-                Natural::from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned())
-                    .unwrap(),
+                from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned()).unwrap(),
                 n
             );
             assert_eq!(

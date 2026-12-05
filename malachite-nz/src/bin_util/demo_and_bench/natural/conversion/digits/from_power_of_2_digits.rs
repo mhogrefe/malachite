@@ -20,6 +20,9 @@ use malachite_nz::test_util::bench::bucketers::pair_1_vec_len_times_pair_2_bucke
 use malachite_nz::test_util::generators::{
     natural_vec_unsigned_pair_gen_var_1, natural_vec_unsigned_pair_gen_var_2,
 };
+use malachite_nz::test_util::natural::conversion::digits::power_of_2_digits::{
+    from_power_of_2_digits_asc_naive, from_power_of_2_digits_asc_natural_naive,
+};
 
 pub(crate) fn register(runner: &mut Runner) {
     register_unsigned_demos!(runner, demo_from_power_of_2_digits_asc);
@@ -221,7 +224,7 @@ fn benchmark_from_power_of_2_digits_asc_algorithms<T: PrimitiveUnsigned>(
                 ));
             }),
             ("naive", &mut |(digits, log_base)| {
-                no_out!(Natural::from_power_of_2_digits_asc_naive(
+                no_out!(from_power_of_2_digits_asc_naive(
                     log_base,
                     digits.into_iter()
                 ));
@@ -281,7 +284,7 @@ fn benchmark_natural_from_power_of_2_digits_asc_natural_algorithms(
                 ));
             }),
             ("naive", &mut |(digits, log_base)| {
-                no_out!(Natural::from_power_of_2_digits_asc_natural_naive(
+                no_out!(from_power_of_2_digits_asc_natural_naive(
                     log_base,
                     digits.into_iter()
                 ));
