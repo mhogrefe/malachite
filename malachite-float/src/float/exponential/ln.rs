@@ -450,7 +450,7 @@ fn log_ui_s(
         *q = k;
         b[0] = Integer::from(n1);
         // T = B * Q * S where S = P / (B * Q), thus T = P
-        t[0] = p[0].clone();
+        t[0].clone_from(&p[0]);
     } else {
         // m = floor((n1 + n2) / 2)
         let m = (n1 >> 1) + (n2 >> 1) + (n1 & n2 & 1);

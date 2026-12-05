@@ -6,6 +6,9 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// An implementation of [`Clone`] for [`Integer`](crate::integer::Integer), with a `clone_from`
+/// that reuses memory.
+pub mod clone;
 /// An implementation of the [`From`] trait for converting a [`bool`] to an
 /// [`Integer`](crate::integer::Integer).
 pub mod from_bool;

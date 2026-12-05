@@ -48,7 +48,7 @@ pub fn naive_determinant(a: &IntegerMatrix) -> Integer {
                 y.div_exact_assign(&previous);
             }
         }
-        previous = m[k][k].clone();
+        previous.clone_from(&m[k][k]);
     }
     if negate { -previous } else { previous }
 }

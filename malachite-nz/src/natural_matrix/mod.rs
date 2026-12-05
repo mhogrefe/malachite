@@ -30,7 +30,7 @@ use malachite_base::num::modular::traits::DivisibleBy;
 /// times the width. Elements are read and written with [`Index`](core::ops::Index),
 /// [`IndexMut`](core::ops::IndexMut), `get`, and `get_mut`, and a matrix's elements in row-major
 /// order are available with [`Matrix::elements_ref`] and [`Matrix::into_elements`].
-#[derive(Clone, Eq, Hash, PartialEq)]
+#[derive(Eq, Hash, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 #[cfg_attr(
     feature = "serde",

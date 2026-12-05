@@ -18,7 +18,7 @@ use malachite_nz::natural::Natural;
 /// `Rational`s whose numerator and denominator have 64 significant bits or fewer can be represented
 /// without any memory allocation. (Unless Malachite is compiled with `32_bit_limbs`, in which case
 /// the limit is 32).
-#[derive(Clone, Hash, Eq, PartialEq)]
+#[derive(Hash, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 #[cfg_attr(
     feature = "serde",

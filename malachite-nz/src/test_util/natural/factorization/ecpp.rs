@@ -152,7 +152,7 @@ fn apply_cert_mutation(
             *fields.get_mut(*i)?.get_mut(*f)? += d;
         }
         CertMutation::SetField(i, f, v) => {
-            *fields.get_mut(*i)?.get_mut(*f)? = v.clone();
+            fields.get_mut(*i)?.get_mut(*f)?.clone_from(v);
         }
     }
     if fields.is_empty() {

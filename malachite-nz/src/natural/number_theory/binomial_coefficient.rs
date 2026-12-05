@@ -565,7 +565,7 @@ fn binomial_coefficient_raising_factorial_4(mut n: Natural, mut k: Limb) -> Natu
     n += Natural::ONE;
     let mut r = Natural::ZERO;
     if k.odd() {
-        r = n.clone();
+        r.clone_from(&n);
         n += Natural::ONE;
     }
     k >>= 1;
@@ -574,7 +574,7 @@ fn binomial_coefficient_raising_factorial_4(mut n: Natural, mut k: Limb) -> Natu
         if r != 0u32 {
             r *= &p;
         } else {
-            r = p.clone();
+            r.clone_from(&p);
         }
         p += Natural::from(k - 1);
     }
@@ -586,7 +586,7 @@ fn binomial_coefficient_raising_factorial_4(mut n: Natural, mut k: Limb) -> Natu
     if r != 0u32 {
         r *= &t;
     } else {
-        r = t.clone();
+        r.clone_from(&t);
     }
     if k > 1 {
         p -= Natural::from(k);

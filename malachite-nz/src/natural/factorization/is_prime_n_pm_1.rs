@@ -464,7 +464,7 @@ crate_test_fn! {natural_divisor_in_residue_class_lenstra(
     // a1 = r1 * r2 mod s, with 0 < a1 <= s
     let mut a1 = (&r1).mod_mul(&r2, s);
     if a1 == 0u32 {
-        a1 = s.clone();
+        a1.clone_from(s);
     }
     let mut b0 = Integer::ZERO;
     let mut b1 = Integer::ONE;

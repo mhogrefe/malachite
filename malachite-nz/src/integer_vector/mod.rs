@@ -67,7 +67,7 @@ pub mod select_coordinates;
 /// };
 /// assert_eq!(v.dimension(), 3);
 /// ```
-#[derive(Clone, Eq, Hash, PartialEq)]
+#[derive(Eq, Hash, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 #[cfg_attr(feature = "serde", serde(transparent))]
 pub struct IntegerVector {

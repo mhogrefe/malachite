@@ -42,7 +42,7 @@ pub(crate) fn stirling_matrix(height: u64, width: u64, first_kind: bool) -> Natu
         let previous = &before[(n - 1) * w..];
         for k in (1..n.min(w)).rev() {
             let multiplier = Natural::from(u64::exact_from(if first_kind { n - 1 } else { k }));
-            after[k] = previous[k - 1].clone();
+            after[k].clone_from(&previous[k - 1]);
             after[k].add_mul_assign(&previous[k], multiplier);
         }
     }

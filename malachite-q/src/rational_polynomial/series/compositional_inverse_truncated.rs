@@ -86,14 +86,14 @@ pub(crate) fn compositional_inverse_truncated_lagrange_fast_rational(
     let mut numerators = vec![Integer::ZERO; n];
     let mut denominators = vec![Natural::ONE; n];
     for i in 1..m {
-        numerators[i] = r_numerators[i - 1][i - 1].clone();
+        numerators[i].clone_from(&r_numerators[i - 1][i - 1]);
         denominators[i] = rs[i - 1].denominator_ref() * Natural::from(i);
     }
     let mut s = rs[m - 1].clone();
     let mut i = m;
     while i < n {
         let s_numerator = padded_numerator(&s, n - 1);
-        numerators[i] = s_numerator[i - 1].clone();
+        numerators[i].clone_from(&s_numerator[i - 1]);
         denominators[i] = s.denominator_ref() * Natural::from(i);
         let mut j = 1;
         while j < m && i + j < n {

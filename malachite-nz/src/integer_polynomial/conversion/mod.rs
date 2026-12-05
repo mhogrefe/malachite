@@ -6,6 +6,10 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// An implementation of [`Clone`] for
+/// [`IntegerPolynomial`](crate::integer_polynomial::IntegerPolynomial), with a `clone_from`
+/// that reuses memory.
+pub mod clone;
 /// Implementations of traits for converting a value that a [`Integer`](crate::integer::Integer) can
 /// be converted from into a constant [`IntegerPolynomial`](super::IntegerPolynomial).
 pub mod from_integer;

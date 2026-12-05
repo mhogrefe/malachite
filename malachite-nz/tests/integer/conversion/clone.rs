@@ -54,6 +54,16 @@ fn test_clone_and_clone_from() {
     test("-123", "1000000000000");
     test("1000000000000", "-123");
     test("1000000000000", "2000000000000");
+    // - heap-allocated into heap-allocated, longer into shorter and shorter into longer, with the
+    //   sign changing
+    test(
+        "10000000000000000000000000",
+        "-10000000000000000000000000000000000000000",
+    );
+    test(
+        "-10000000000000000000000000000000000000000",
+        "10000000000000000000000000",
+    );
 }
 
 #[allow(clippy::redundant_clone)]

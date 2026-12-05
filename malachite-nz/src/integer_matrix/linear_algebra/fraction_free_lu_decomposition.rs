@@ -114,7 +114,7 @@ fn fflu_general(
                 }
             }
         }
-        den = pivot.clone();
+        den.clone_from(pivot);
         den_is_one = den == 1u32;
         pivot_row += 1;
         pivot_col += 1;

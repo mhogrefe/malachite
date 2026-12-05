@@ -31,7 +31,7 @@ pub fn compositional_inverse_truncated_naive(
     let n = usize::exact_from(len);
     let mut q = vec![Integer::ZERO; n];
     if n > 1 {
-        q[1] = c.clone();
+        q[1].clone_from(&c);
     }
     for i in 2..n {
         let composed = integer_polynomial_compose_truncated_naive(

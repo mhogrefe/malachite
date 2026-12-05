@@ -63,6 +63,8 @@ impl BigExponentFloat {
 
 /// Functions for converting a [`Float`] to a [`BigExponentFloat`].
 pub mod big_exponent_float_from_float;
+/// An implementation of [`Clone`] for [`BigExponentFloat`], with a `clone_from` that reuses memory.
+pub mod clone;
 /// Functions for converting a [`BigExponentFloat`] to a [`Float`], exactly or with rounding.
 pub mod float_from_big_exponent_float;
 /// Functions for approximating a real number, given its bits, with a [`BigExponentFloat`].

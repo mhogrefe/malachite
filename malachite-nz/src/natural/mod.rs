@@ -31,7 +31,7 @@ use malachite_base::slices::slice_trailing_zeros;
     feature = "doc-images",
     embed_doc_image("natural-mem-layout", "images/natural-mem-layout.svg")
 )]
-#[derive(Clone, Eq, Hash, PartialEq)]
+#[derive(Eq, Hash, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 #[cfg_attr(
     feature = "serde",

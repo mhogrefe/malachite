@@ -53,7 +53,7 @@ pub(crate) fn basecase(
             for q in &mut qs[i + 1..] {
                 *q *= lead;
             }
-            qs[i] = rs[top].clone();
+            qs[i].clone_from(&rs[top]);
             for r in &mut rs[..top] {
                 *r *= lead;
             }

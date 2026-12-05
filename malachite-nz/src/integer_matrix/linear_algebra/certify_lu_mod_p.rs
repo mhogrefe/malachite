@@ -62,9 +62,9 @@ rref_upper_certify_lu_mod_p(
     // columns. The remaining pivot-column elements are zero.
     let mut e = vec![Integer::ZERO; rank * n];
     for (i, &pivot) in pivots.iter().enumerate() {
-        e[i * n + pivot] = den.clone();
+        e[i * n + pivot].clone_from(&den);
         for (j, &nonpivot) in nonpivots.iter().enumerate() {
-            e[i * n + nonpivot] = e2.elements[i * (n - rank) + j].clone();
+            e[i * n + nonpivot].clone_from(&e2.elements[i * (n - rank) + j]);
         }
     }
     let e = IntegerMatrix {
@@ -79,7 +79,7 @@ rref_upper_certify_lu_mod_p(
     let k = n - rank;
     let mut d = vec![Integer::ZERO; n * k];
     for (j, &nonpivot) in nonpivots.iter().enumerate() {
-        d[nonpivot * k + j] = den.clone();
+        d[nonpivot * k + j].clone_from(&den);
         for (i, &pivot) in pivots.iter().enumerate() {
             d[pivot * k + j] = -&e.elements[i * n + nonpivot];
         }

@@ -51,7 +51,7 @@ pub fn integer_matrix_fraction_free_lu_decomposition_naive(
                 xs[i * w + j] = x.div_exact(&previous);
             }
         }
-        previous = xs[row * w + col].clone();
+        previous.clone_from(&xs[row * w + col]);
         pivots.push(col);
         row += 1;
     }

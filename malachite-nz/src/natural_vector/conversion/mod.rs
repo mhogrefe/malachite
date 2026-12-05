@@ -6,6 +6,10 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// An implementation of [`Clone`] for
+/// [`NaturalVector`](crate::natural_vector::NaturalVector), with a `clone_from`
+/// that reuses memory.
+pub mod clone;
 /// Implementations of traits for converting an
 /// [`UnsignedVector`](malachite_base::unsigned_vector::UnsignedVector) to a
 /// [`NaturalVector`](super::NaturalVector).

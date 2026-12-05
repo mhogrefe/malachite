@@ -73,7 +73,7 @@ pub fn naive_sum_prec_round(xs: &[Float], prec: u64, rm: RoundingMode) -> (Float
     for &x in &regulars[1..] {
         if acc == 0u32 {
             // exact intermediate cancellation; the sum so far is just x
-            acc = x.clone();
+            acc.clone_from(x);
             continue;
         }
         let ea = i64::from(acc.get_exponent().unwrap());

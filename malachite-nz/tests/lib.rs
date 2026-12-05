@@ -120,6 +120,7 @@ pub mod gaussian_integer {
         pub mod partial_eq_primitive_int;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from;
         pub mod from_primitive_float;
         pub mod imaginary_from;
@@ -395,6 +396,7 @@ pub mod integer_matrix {
     pub mod concat_horizontal;
     pub mod concat_vertical;
     pub mod conversion {
+        pub mod clone;
         pub mod from_columns;
         pub mod from_elements;
         pub mod from_elements_column_major;
@@ -568,6 +570,7 @@ pub mod integer_vector {
         pub mod shortlex_cmp;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from_elements;
         pub mod from_iterator;
         pub mod from_natural_vector;
@@ -1069,6 +1072,7 @@ pub mod integer_polynomial {
         pub mod shortlex_cmp;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from_coefficients_asc;
         pub mod from_integer;
         pub mod from_natural_polynomial;
@@ -1178,6 +1182,7 @@ pub mod natural_polynomial {
         pub mod partial_eq_unsigned_polynomial;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from_coefficients_asc;
         pub mod from_natural;
         pub mod from_unsigned_polynomial;
@@ -1360,6 +1365,7 @@ pub mod natural_matrix {
     pub mod concat_horizontal;
     pub mod concat_vertical;
     pub mod conversion {
+        pub mod clone;
         pub mod from_columns;
         pub mod from_elements;
         pub mod from_elements_column_major;
@@ -1563,6 +1569,7 @@ pub mod natural_vector {
         pub mod shortlex_cmp;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from_elements;
         pub mod from_iterator;
         pub mod from_unsigned_vector;

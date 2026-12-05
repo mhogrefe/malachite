@@ -160,11 +160,11 @@ crate_test_fn! {div_truncated_divide_and_conquer(
     let ys = &ys[..min(ys.len(), n)];
     let mut xs_reversed = vec![Integer::ZERO; (n << 1) - 1];
     for (r, x) in xs_reversed.iter_mut().rev().zip(xs) {
-        *r = x.clone();
+        r.clone_from(x);
     }
     let mut ys_reversed = vec![Integer::ZERO; n];
     for (r, y) in ys_reversed.iter_mut().rev().zip(ys) {
-        *r = y.clone();
+        r.clone_from(y);
     }
     let mut out = div_divide_and_conquer(&xs_reversed, &ys_reversed)?;
     out.reverse();

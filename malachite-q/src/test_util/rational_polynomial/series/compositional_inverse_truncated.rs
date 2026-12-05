@@ -117,7 +117,7 @@ pub fn compositional_inverse_truncated_naive(
     let n = usize::exact_from(len);
     let mut q = vec![Rational::ZERO; n];
     if n > 1 {
-        q[1] = c_inverse.clone();
+        q[1].clone_from(&c_inverse);
     }
     for i in 2..n {
         let composed = rational_polynomial_compose_truncated_naive(

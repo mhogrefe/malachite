@@ -551,7 +551,7 @@ impl SimplestRationalInInterval for Rational {
         let mut best = Self::simplest_rational_in_open_interval(x, y);
         for q in [x, y] {
             if q.cmp_complexity(&best) == Less {
-                best = q.clone();
+                best.clone_from(q);
             }
         }
         best

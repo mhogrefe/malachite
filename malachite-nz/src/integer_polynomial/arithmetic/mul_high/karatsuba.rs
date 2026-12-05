@@ -51,11 +51,11 @@ fn mul_high_karatsuba_recursive(
     let two_m2 = m2 << 1;
     vec_add(&mut out[..m1], &xs[..m1], &xs[m1..two_m1]);
     if odd {
-        out[m1] = xs[two_m1].clone();
+        out[m1].clone_from(&xs[two_m1]);
     }
     vec_add(&mut out[m2..m2 + m1], &ys[..m1], &ys[m1..two_m1]);
     if odd {
-        out[m2 + m1] = ys[two_m1].clone();
+        out[m2 + m1].clone_from(&ys[two_m1]);
     }
     {
         let (high, rest) = temp.split_at_mut(two_m2);

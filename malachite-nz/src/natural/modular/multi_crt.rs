@@ -21,9 +21,9 @@ use alloc::vec::Vec;
 use core::cmp::Ordering;
 use core::mem::take;
 use malachite_base::num::arithmetic::traits::{AddMul, DivMod, SubMul};
-use malachite_base::num::modular::traits::{BalancedMod, Mod, ModInverse};
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::conversion::traits::ExactFrom;
+use malachite_base::num::modular::traits::{BalancedMod, Mod, ModInverse};
 
 // One step of a compiled Chinese-remainder program: combine operands `b` and `c` into slot `a_idx`
 // as `b * c_modulus + c * b_modulus`. A nonnegative operand index names a working slot holding an
@@ -104,7 +104,7 @@ fn fill_pfrac(
         if !fill_pfrac(link, v, w, link[ju], w[ju].clone()) {
             return false;
         }
-        a = w[ju + 1].clone();
+        a.clone_from(&w[ju + 1]);
         j = link[ju + 1];
     }
     true
@@ -181,9 +181,9 @@ impl MultiCrt {
     /// Panics if `moduli` is empty.
     ///
     /// # Examples
-/// (The examples are not compiled: this module is public only under the `test_build` feature, so
-/// its paths do not resolve in an ordinary build.)
-///
+    /// (The examples are not compiled: this module is public only under the `test_build` feature,
+    /// so its paths do not resolve in an ordinary build.)
+    ///
     /// ```rust,ignore
     /// use malachite_nz::natural::Natural;
     /// use malachite_nz::natural::modular::multi_crt::MultiCrt;
@@ -221,7 +221,7 @@ impl MultiCrt {
         let mut vw = vec![Natural::ZERO; n << 1];
         let (v, w) = vw.split_at_mut(n);
         for (i, m) in moduli.iter().enumerate() {
-            v[i] = m.clone();
+            v[i].clone_from(m);
             link[i] = -1 - isize::exact_from(i);
         }
         // Build the tree by repeatedly multiplying the two smallest remaining nodes, which keeps it

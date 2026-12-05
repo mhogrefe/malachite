@@ -18,7 +18,7 @@ fn symmetrized(m: &IntegerMatrix) -> IntegerMatrix {
     let size = usize::exact_from(m.height());
     for i in 0..size {
         for j in 0..i {
-            n[(i, j)] = m[(j, i)].clone();
+            n[(i, j)].clone_from(&m[(j, i)]);
         }
     }
     n

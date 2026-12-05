@@ -388,7 +388,7 @@ fn sin_bs_aux(p: &Integer, r: u64, prec: u64) -> (Integer, Integer, Integer, u64
     // 6*2^r - pp = 6*2^r*(1 - x^2/6)
     t[0] = (const { Integer::const_from_unsigned(6) } << r) - &pp;
     q[0] = const { Integer::const_from_unsigned(6) };
-    ptoj[0] = pp.clone();
+    ptoj[0].clone_from(&pp);
     ptoj[1] = (&pp).square();
     size_ptoj[1] = i64::exact_from(ptoj[1].significant_bits());
     log2_nb_terms[0] = 1;

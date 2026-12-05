@@ -69,7 +69,7 @@ crate_test_fn! {resultant_euclidean(xs: &[Integer], ys: &[Integer]) -> Integer {
         b = div_exact_by(&b, &(&g * &h_pow));
         g = a.last().unwrap().pow(d);
         h = (h * &g).div_exact(h_pow);
-        g = a.last().unwrap().clone();
+        g.clone_from(a.last().unwrap());
         if len2 <= 1 {
             break;
         }

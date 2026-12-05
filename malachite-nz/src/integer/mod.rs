@@ -15,7 +15,7 @@ use malachite_base::num::basic::traits::{NegativeOne, One, Two, Zero};
 ///
 /// Any `Integer` whose absolute value is small enough to fit into a [`Limb`](crate#limbs) is
 /// represented inline. Only integers outside this range incur the costs of heap-allocation.
-#[derive(Clone, Hash, Eq, PartialEq)]
+#[derive(Hash, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 #[cfg_attr(
     feature = "serde",

@@ -16,7 +16,7 @@ fn similarity_matrix(n: u64, r: u64, d: &Rational) -> RationalMatrix {
     let mut p = RationalMatrix::identity(n);
     for j in 0..n {
         if j != r && j + 1 != r {
-            *p.get_mut(r, j).unwrap() = d.clone();
+            p.get_mut(r, j).unwrap().clone_from(d);
         }
     }
     p

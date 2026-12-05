@@ -176,7 +176,7 @@ crate_test_fn! {inverse_truncated_basecase(xs: &[Integer], n: usize) -> Vec<Inte
     let x_len = xs.len();
     let neg = xs[0] == 1u32;
     let mut out = vec![Integer::ZERO; n];
-    out[0] = xs[0].clone();
+    out[0].clone_from(&xs[0]);
     if x_len == 1 {
         return out;
     }

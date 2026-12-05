@@ -47,7 +47,7 @@ fn similarity_matrix(n: u64, r: u64, d: &Integer) -> IntegerMatrix {
     let mut p = IntegerMatrix::identity(n);
     for j in 0..n {
         if j != r && j + 1 != r {
-            *p.get_mut(r, j).unwrap() = d.clone();
+            p.get_mut(r, j).unwrap().clone_from(d);
         }
     }
     p

@@ -12,12 +12,12 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::arithmetic::mul::multi_mod::{OPTIMAL_MODULUS_MIN, next_prime};
 use crate::integer_matrix::linear_algebra::determinant::balanced_crt_word;
 use crate::integer_matrix::linear_algebra::hermite_normal_form::{
-    combine_rows, extended_gcd_reduced_cofactor, hnf_classical, hnf_minors, hnf_modular,
-    neg_row, reduce_row,
+    combine_rows, extended_gcd_reduced_cofactor, hnf_classical, hnf_minors, hnf_modular, neg_row,
+    reduce_row,
 };
-use crate::integer_matrix::arithmetic::mul::multi_mod::{OPTIMAL_MODULUS_MIN, next_prime};
 use crate::integer_matrix::linear_algebra::solve::solve_nonsingular;
 use crate::integer_matrix::linear_algebra::word_lu::WordLu;
 use crate::integer_vector::arithmetic::max_bits::vec_max_bits;
@@ -29,11 +29,11 @@ use malachite_base::matrix::Matrix;
 use malachite_base::num::arithmetic::traits::{
     AddMul, AddMulAssign, CeilingSqrt, DivExact, DivRound, Square,
 };
-use malachite_base::num::linear_algebra::traits::{Determinant, Nullspace};
-use malachite_base::num::number_theory::traits::{Gcd, LcmAssign};
-use malachite_base::num::modular::traits::{ModInverse, ModMul};
 use malachite_base::num::basic::traits::{One, Zero};
+use malachite_base::num::linear_algebra::traits::{Determinant, Nullspace};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::num::modular::traits::{ModInverse, ModMul};
+use malachite_base::num::number_theory::traits::{Gcd, LcmAssign};
 use malachite_base::rounding_modes::RoundingMode::*;
 
 // The largest dimension of the nonsingular matrix C for which `extend_columns` solves with C
@@ -255,9 +255,9 @@ fn double_det(b: &IntegerMatrix, c: &[Integer], d: &[Integer]) -> (Integer, Inte
     let mut bt = vec![Integer::ZERO; n * n];
     for i in 0..n {
         for j in 0..n - 1 {
-            bt[i * n + j] = b.elements[j * n + i].clone();
+            bt[i * n + j].clone_from(&b.elements[j * n + i]);
         }
-        bt[i * n + n - 1] = c[i].clone();
+        bt[i * n + n - 1].clone_from(&c[i]);
     }
     let bt = IntegerMatrix {
         elements: bt,
@@ -266,7 +266,7 @@ fn double_det(b: &IntegerMatrix, c: &[Integer], d: &[Integer]) -> (Integer, Inte
     };
     let mut bt_d = bt.clone();
     for (row, x) in bt_d.elements.chunks_exact_mut(n).zip(d) {
-        row[n - 1] = x.clone();
+        row[n - 1].clone_from(x);
     }
     let dt = IntegerMatrix {
         elements: d.to_vec(),
@@ -437,7 +437,7 @@ fn hnf_pernet_stein_with_direct_extension_max(
         let mut h3 = vec![Integer::ZERO; (m + 1) * n];
         for (h3_row, h2_row) in h3.chunks_exact_mut(n).zip(h2.elements.chunks_exact(n)) {
             for (&col, x) in pivots.iter().zip(h2_row) {
-                h3_row[col] = x.clone();
+                h3_row[col].clone_from(x);
             }
         }
         for i in 1..=m - r + 2 {

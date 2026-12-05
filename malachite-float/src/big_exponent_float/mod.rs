@@ -32,7 +32,6 @@ use malachite_nz::platform::Limb;
 /// [`Natural`] whose most significant bit is the high bit of its top limb, like a
 /// [`Float`](crate::Float)'s, and whose lowest limb is nonzero. A finite nonzero value with
 /// exponent $e$ lies in $[2^{e-1}, 2^e)$ in absolute value, as for [`Float`](crate::Float).
-#[derive(Clone)]
 #[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 #[cfg_attr(
     feature = "serde",

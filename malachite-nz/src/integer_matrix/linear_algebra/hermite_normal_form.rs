@@ -487,7 +487,7 @@ hnf_modular(a: &IntegerMatrix, d: &Natural) -> IntegerMatrix {
     for k in 0..n {
         let half_r = &r >> 1u32;
         if xs[k * n + k] == 0u32 {
-            xs[k * n + k] = r.clone();
+            xs[k * n + k].clone_from(&r);
         }
         for i in k + 1..m {
             // Reduce row i with row k, modulo R.
@@ -510,7 +510,7 @@ hnf_modular(a: &IntegerMatrix, d: &Natural) -> IntegerMatrix {
             x.mod_assign(&r);
         }
         if xs[k * n + k] == 0u32 {
-            xs[k * n + k] = r.clone();
+            xs[k * n + k].clone_from(&r);
         }
         // Reduce the elements of column k above row k with row k.
         for i in (0..k).rev() {

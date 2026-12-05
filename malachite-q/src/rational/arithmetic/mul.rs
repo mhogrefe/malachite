@@ -280,7 +280,7 @@ impl MulAssign<&Self> for Rational {
             *self = Self::ZERO;
             return;
         } else if *self == 1u32 {
-            *self = other.clone();
+            self.clone_from(other);
             return;
         }
         self.sign = self.sign == other.sign;

@@ -45,7 +45,7 @@ pub fn rational_matrix_reconstruction_modulus(a: &RationalMatrix) -> Natural {
         lcm.lcm_assign(x.denominator_ref());
         product *= x.denominator_ref();
         if *x.numerator_ref() > max {
-            max = x.numerator_ref().clone();
+            max.clone_from(x.numerator_ref());
         }
     }
     let bound = Natural::ONE.add_mul((max * product).square(), Natural::TWO);

@@ -412,7 +412,7 @@ fn points_to_affine(f: &mut Field, ps: &mut [Point], acc: &mut Elem) -> bool {
         f.mul_assign(&mut ps[i].x, &g);
         f.mul_assign(&mut g, &t);
         f.mul_assign(&mut ps[i].y, &g);
-        ps[i].z = f.one.clone();
+        ps[i].z.clone_from(&f.one);
     }
     true
 }

@@ -360,7 +360,7 @@ impl AddAssign<&Self> for Integer {
             ) => *self = add_small_integers(sx, ax, sy, ay),
             (_, &integer_zero!()) => {}
             (&mut integer_zero!(), _) => {
-                *self = other.clone();
+                self.clone_from(other);
             }
             // e.g. 10 += 5 or -10 += -5; sign of self is unchanged
             (

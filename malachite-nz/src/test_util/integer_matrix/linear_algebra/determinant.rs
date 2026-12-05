@@ -40,7 +40,7 @@ pub fn integer_matrix_determinant_naive(a: &IntegerMatrix) -> Integer {
                 xs[i * n + j] = x.div_exact(&previous);
             }
         }
-        previous = xs[k * n + k].clone();
+        previous.clone_from(&xs[k * n + k]);
     }
     let mut det = if n == 0 { Integer::ONE } else { previous };
     if negate {

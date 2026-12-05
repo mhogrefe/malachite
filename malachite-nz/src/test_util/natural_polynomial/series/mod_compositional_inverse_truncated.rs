@@ -36,7 +36,7 @@ pub fn mod_compositional_inverse_truncated_naive(
     let n = usize::exact_from(len);
     let mut q = vec![Natural::ZERO; n];
     if n > 1 {
-        q[1] = c_inverse.clone();
+        q[1].clone_from(&c_inverse);
     }
     for i in 2..n {
         let composed = mod_compose_truncated_naive(

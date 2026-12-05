@@ -22,10 +22,10 @@ use crate::platform::{DoubleLimb, Limb};
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::max;
-use malachite_base::num::modular::traits::{ModInverse, ModMul};
 use malachite_base::num::arithmetic::traits::XXDivModYToQR;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, SplitInHalf};
+use malachite_base::num::modular::traits::{ModInverse, ModMul};
 
 // The better the addmul kernel is, the larger this can be.
 //
@@ -168,7 +168,7 @@ impl MultiMod {
         let mut link = vec![0; n];
         let mut v = vec![Natural::ZERO; n];
         for (i, m) in moduli.iter().enumerate() {
-            v[i] = m.clone();
+            v[i].clone_from(m);
             link[i] = -1 - isize::exact_from(i);
         }
         let mut i = r;
@@ -314,9 +314,9 @@ impl CrtComb {
     /// Panics if `primes` is empty.
     ///
     /// # Examples
-/// (The examples are not compiled: this module is public only under the `test_build` feature, so
-/// its paths do not resolve in an ordinary build.)
-///
+    /// (The examples are not compiled: this module is public only under the `test_build` feature,
+    /// so its paths do not resolve in an ordinary build.)
+    ///
     /// ```rust,ignore
     /// use malachite_nz::natural::modular::crt_comb::CrtComb;
     /// use malachite_nz::natural::Natural;

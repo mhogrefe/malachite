@@ -124,6 +124,7 @@ pub mod gaussian_rational {
         pub mod partial_eq_rational;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from;
         pub mod from_primitive_float;
         pub mod gaussian_integer_from_gaussian_rational;
@@ -203,6 +204,7 @@ pub mod rational_matrix {
     pub mod concat_horizontal;
     pub mod concat_vertical;
     pub mod conversion {
+        pub mod clone;
         pub mod from_columns;
         pub mod from_elements;
         pub mod from_elements_column_major;
@@ -363,6 +365,7 @@ pub mod rational_polynomial {
         pub mod shortlex_cmp;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from_coefficients_asc;
         pub mod from_integer_polynomial;
         pub mod from_natural_polynomial;
@@ -645,6 +648,7 @@ pub mod rational_vector {
         pub mod shortlex_cmp;
     }
     pub mod conversion {
+        pub mod clone;
         pub mod from_elements;
         pub mod from_integer_vector;
         pub mod from_iterator;

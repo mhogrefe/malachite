@@ -156,7 +156,7 @@ crate_test_fn! {compose_truncated_kinoshita_li(
 ) -> Vec<Integer> {
     if xs.len() == 1 || n == 1 {
         let mut out = vec![Integer::ZERO; n];
-        out[0] = xs[0].clone();
+        out[0].clone_from(&xs[0]);
         return out;
     }
     let len1 = min(xs.len(), n);
@@ -237,7 +237,7 @@ crate_test_fn! {compose_truncated_kinoshita_li(
         for j in 0..ydeg {
             for i in 0..xn {
                 let src = &qk[j * xn + i];
-                qks[i * s + j] = src.clone();
+                qks[i * s + j].clone_from(src);
                 qneg_ks[i * s + j] = if i.odd() { -src } else { src.clone() };
             }
         }
@@ -258,7 +258,7 @@ crate_test_fn! {compose_truncated_kinoshita_li(
     let jmax = min(levels[l].ydeg, glen);
     debug_assert!(ql[0] == 1u32 && ql[1..jmax].iter().all(|q| *q == 0u32));
     for (w, x) in w[n - glen..n].iter_mut().zip(xs[..glen].iter().rev()) {
-        *w = x.clone();
+        w.clone_from(x);
     }
     // Upward pass: for k = L - 1 down to 0, compute the post-multiply.
     for k in (0..l).rev() {

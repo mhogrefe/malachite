@@ -42,7 +42,7 @@ fn nullspace_helper(mut a: IntegerMatrix) -> IntegerMatrix {
         let den = &r[pivots[0]];
         for (i, &np) in nonpivots.iter().enumerate() {
             for (j, &pivot) in pivots.iter().enumerate() {
-                res[pivot * nullity + i] = r[j * n + np].clone();
+                res[pivot * nullity + i].clone_from(&r[j * n + np]);
             }
             res[np * nullity + i] = -den;
         }

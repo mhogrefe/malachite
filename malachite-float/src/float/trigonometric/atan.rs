@@ -187,7 +187,7 @@ fn atan_aux(mut p: Integer, mut r: u64, m: usize, precy: u64) -> Float {
         }
     } else {
         // p != 1: precompute the ptoj table
-        ptoj[0] = p.clone();
+        ptoj[0].clone_from(&p);
         for im in 1..=m {
             ptoj[im] = (&ptoj[im - 1]).square();
         }

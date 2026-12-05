@@ -171,14 +171,14 @@ crate_test_fn! {gcd_subresultant(xs: &[Integer], ys: &[Integer]) -> Vec<Integer>
         core::mem::swap(&mut a, &mut b);
         if delta == 1 {
             b = div_exact_by(&b, &(&g * &h));
-            g = a.last().unwrap().clone();
+            g.clone_from(a.last().unwrap());
             h.clone_from(&g);
         } else {
             let h_pow = (&h).pow(delta);
             b = div_exact_by(&b, &(&g * &h_pow));
             g = h * a.last().unwrap().pow(delta);
             h = (&g).div_exact(h_pow);
-            g = a.last().unwrap().clone();
+            g.clone_from(a.last().unwrap());
         }
     }
     if a.len() == 1 {

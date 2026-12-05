@@ -151,7 +151,7 @@ fn solve_large(
         }
         pivots.push(col);
         for j in 0..rank {
-            lu2[j * rank + i] = lu[j * w + col].clone();
+            lu2[j * rank + i].clone_from(&lu[j * w + col]);
         }
         col += 1;
     }

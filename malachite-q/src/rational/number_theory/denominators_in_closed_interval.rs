@@ -246,11 +246,11 @@ impl Iterator for DenominatorsInClosedRationalInterval {
                 if pd == heap_denominator {
                     self.split_gaps_with_denominator(&heap_denominator);
                 }
-                self.current = pd.clone();
+                self.current.clone_from(&pd);
                 Some(pd)
             } else {
                 self.split_gaps_with_denominator(&heap_denominator);
-                self.current = heap_denominator.clone();
+                self.current.clone_from(&heap_denominator);
                 Some(heap_denominator)
             }
         }

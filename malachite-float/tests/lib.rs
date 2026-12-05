@@ -198,6 +198,7 @@ pub mod big_exponent_float {
     }
     pub mod conversion {
         pub mod big_exponent_float_from_float;
+        pub mod clone;
         pub mod float_from_big_exponent_float;
         pub mod from_bits;
         pub mod from_digits;

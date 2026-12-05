@@ -25,12 +25,12 @@ pub fn resultant_sylvester(xs: &[Integer], ys: &[Integer]) -> Integer {
     let mut elements = vec![Integer::ZERO; n * n];
     for i in 0..deg_y {
         for (j, c) in xs.iter().rev().enumerate() {
-            elements[i * n + i + j] = c.clone();
+            elements[i * n + i + j].clone_from(c);
         }
     }
     for i in 0..deg_x {
         for (j, c) in ys.iter().rev().enumerate() {
-            elements[(deg_y + i) * n + i + j] = c.clone();
+            elements[(deg_y + i) * n + i + j].clone_from(c);
         }
     }
     let n = u64::exact_from(n);

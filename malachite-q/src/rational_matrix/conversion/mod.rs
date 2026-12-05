@@ -6,6 +6,10 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// An implementation of [`Clone`] for
+/// [`RationalMatrix`](crate::rational_matrix::RationalMatrix), with a `clone_from`
+/// that reuses memory.
+pub mod clone;
 /// An implementation of [`From`] for converting an
 /// [`IntegerMatrix`](malachite_nz::integer_matrix::IntegerMatrix) to a
 /// [`RationalMatrix`](super::RationalMatrix).

@@ -35,7 +35,7 @@ fn from_rational_roots_to_out(out: &mut [Integer], ps: &[Integer], qs: &[Integer
     if n == 0 {
         out[0] = Integer::ONE;
     } else if n < FROM_RATIONAL_ROOTS_BASECASE_CUTOFF {
-        out[n] = qs[0].clone();
+        out[n].clone_from(&qs[0]);
         out[n - 1] = -&ps[0];
         for i in 1..n {
             out[n - i - 1] = &out[n - i] * &ps[i];

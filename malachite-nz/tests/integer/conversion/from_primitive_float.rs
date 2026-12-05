@@ -811,10 +811,10 @@ where
             if f.is_finite() {
                 let mut n = Integer::rounding_from(f, rm).0;
                 if PartialOrd::<Integer>::gt(&n, &max) {
-                    n = max.clone();
+                    n.clone_from(&max);
                 }
                 if PartialOrd::<Integer>::lt(&n, &min) {
-                    n = min.clone();
+                    n.clone_from(&min);
                 }
                 assert_eq!(SignedLimb::rounding_from(f, rm).0, n);
             }
