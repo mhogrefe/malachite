@@ -144,95 +144,214 @@ fn mod_sqrt_ref_ref(x: &Natural, m: &Natural) -> Option<Natural> {
     })
 }
 
-macro_rules! natural_mod_sqrt_doc {
-    ($f:item) => {
-        /// Computes a square root of a [`Natural`] modulo another [`Natural`] $m$: a $y$ with $y^2
-        /// \equiv x \pmod m$. The input must be already reduced modulo $m$.
-        ///
-        /// The root returned is the one in $[0, m/2]$: of the roots $y$ and $m - y$, the smaller.
-        /// If $m$ is an odd prime, a root is returned whenever one exists, and `None` is returned
-        /// exactly when $x$ is a quadratic nonresidue. For other moduli the function still
-        /// terminates and is deterministic, and a returned value is always a root, but `None` may
-        /// be returned even though a root exists, and which root is returned is unspecified.
-        ///
-        /// $f(x, m) = y$, where $y \leq m/2$ and $y^2 \equiv x \mod m$, if such a $y$ is found.
-        ///
-        /// # Worst-case complexity
-        /// $T(n) = O(n^3 \log n \log\log n)$
-        ///
-        /// $M(n) = O(n \log n)$
-        ///
-        /// where $T$ is time, $M$ is additional memory, and $n$ is `m.significant_bits()`. The
-        /// bound assumes that the quadratic-nonresidue search does not dominate; under the extended
-        /// Riemann hypothesis the search inspects $O((\log m)^2)$ candidates.
-        ///
-        /// # Panics
-        /// Panics if `self` is greater than or equal to `m`.
-        ///
-        /// # Examples
-        /// ```
-        /// use malachite_base::num::basic::traits::Two;
-        /// use malachite_base::num::modular::traits::ModSqrt;
-        /// use malachite_nz::natural::Natural;
-        ///
-        /// assert_eq!(
-        ///     (&Natural::from(4u32)).mod_sqrt(&Natural::from(5u32)),
-        ///     Some(Natural::TWO)
-        /// );
-        /// assert_eq!((&Natural::TWO).mod_sqrt(&Natural::from(3u32)), None);
-        /// assert_eq!(
-        ///     (&Natural::from(12909u32)).mod_sqrt(&Natural::from(65537u32)),
-        ///     Some(Natural::from(14919u32))
-        /// );
-        /// ```
-        ///
-        /// This is equivalent to `fmpz_sqrtmod` from `fmpz/sqrtmod.c`, FLINT 3.7.0-dev, when \$m\$
-        /// is prime, up to the choice between a root and its negation, returning an `Option` where
-        /// FLINT sets an output and returns a flag.
-        $f
-    };
-}
-
 impl ModSqrt<Self> for Natural {
     type Output = Self;
 
-    natural_mod_sqrt_doc! {
-        #[inline]
-        fn mod_sqrt(self, m: Self) -> Option<Self> {
-            mod_sqrt_ref_ref(&self, &m)
-        }
+    /// Computes a square root of a [`Natural`] modulo another [`Natural`] $m$: a $y$ with $y^2
+    /// \equiv x \pmod m$. The input must be already reduced modulo $m$. Both [`Natural`]s are taken
+    /// by value.
+    ///
+    /// The root returned is the one in $[0, m/2]$: of the roots $y$ and $m - y$, the smaller. If
+    /// $m$ is an odd prime, a root is returned whenever one exists, and `None` is returned exactly
+    /// when $x$ is a quadratic nonresidue. For other moduli the function still terminates and is
+    /// deterministic, and a returned value is always a root, but `None` may be returned even though
+    /// a root exists, and which root is returned is unspecified.
+    ///
+    /// $f(x, m) = y$, where $y \leq m/2$ and $y^2 \equiv x \mod m$, if such a $y$ is found.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n^3 \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `m.significant_bits()`. The bound
+    /// assumes that the quadratic-nonresidue search does not dominate; under the extended Riemann
+    /// hypothesis the search inspects $O((\log m)^2)$ candidates.
+    ///
+    /// # Panics
+    /// Panics if `self` is greater than or equal to `m`.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::Two;
+    /// use malachite_base::num::modular::traits::ModSqrt;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// assert_eq!(
+    ///     Natural::from(4u32).mod_sqrt(Natural::from(5u32)),
+    ///     Some(Natural::TWO)
+    /// );
+    /// assert_eq!(Natural::TWO.mod_sqrt(Natural::from(3u32)), None);
+    /// assert_eq!(
+    ///     Natural::from(12909u32).mod_sqrt(Natural::from(65537u32)),
+    ///     Some(Natural::from(14919u32))
+    /// );
+    /// ```
+    ///
+    /// This is equivalent to `fmpz_sqrtmod` from `fmpz/sqrtmod.c`, FLINT 3.7.0-dev, when \$m\$ is
+    /// prime, up to the choice between a root and its negation, returning an `Option` where FLINT
+    /// sets an output and returns a flag.
+    #[inline]
+    fn mod_sqrt(self, m: Self) -> Option<Self> {
+        mod_sqrt_ref_ref(&self, &m)
     }
 }
 
 impl<'a> ModSqrt<&'a Self> for Natural {
     type Output = Self;
 
-    natural_mod_sqrt_doc! {
-        #[inline]
-        fn mod_sqrt(self, m: &'a Self) -> Option<Self> {
-            mod_sqrt_ref_ref(&self, m)
-        }
+    /// Computes a square root of a [`Natural`] modulo another [`Natural`] $m$: a $y$ with $y^2
+    /// \equiv x \pmod m$. The input must be already reduced modulo $m$. The first [`Natural`] is
+    /// taken by value and the second by reference.
+    ///
+    /// The root returned is the one in $[0, m/2]$: of the roots $y$ and $m - y$, the smaller. If
+    /// $m$ is an odd prime, a root is returned whenever one exists, and `None` is returned exactly
+    /// when $x$ is a quadratic nonresidue. For other moduli the function still terminates and is
+    /// deterministic, and a returned value is always a root, but `None` may be returned even though
+    /// a root exists, and which root is returned is unspecified.
+    ///
+    /// $f(x, m) = y$, where $y \leq m/2$ and $y^2 \equiv x \mod m$, if such a $y$ is found.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n^3 \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `m.significant_bits()`. The bound
+    /// assumes that the quadratic-nonresidue search does not dominate; under the extended Riemann
+    /// hypothesis the search inspects $O((\log m)^2)$ candidates.
+    ///
+    /// # Panics
+    /// Panics if `self` is greater than or equal to `m`.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::Two;
+    /// use malachite_base::num::modular::traits::ModSqrt;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// assert_eq!(
+    ///     Natural::from(4u32).mod_sqrt(&Natural::from(5u32)),
+    ///     Some(Natural::TWO)
+    /// );
+    /// assert_eq!(Natural::TWO.mod_sqrt(&Natural::from(3u32)), None);
+    /// assert_eq!(
+    ///     Natural::from(12909u32).mod_sqrt(&Natural::from(65537u32)),
+    ///     Some(Natural::from(14919u32))
+    /// );
+    /// ```
+    ///
+    /// This is equivalent to `fmpz_sqrtmod` from `fmpz/sqrtmod.c`, FLINT 3.7.0-dev, when \$m\$ is
+    /// prime, up to the choice between a root and its negation, returning an `Option` where FLINT
+    /// sets an output and returns a flag.
+    #[inline]
+    fn mod_sqrt(self, m: &'a Self) -> Option<Self> {
+        mod_sqrt_ref_ref(&self, m)
     }
 }
 
 impl ModSqrt<Natural> for &Natural {
     type Output = Natural;
 
-    natural_mod_sqrt_doc! {
-        #[inline]
-        fn mod_sqrt(self, m: Natural) -> Option<Natural> {
-            mod_sqrt_ref_ref(self, &m)
-        }
+    /// Computes a square root of a [`Natural`] modulo another [`Natural`] $m$: a $y$ with $y^2
+    /// \equiv x \pmod m$. The input must be already reduced modulo $m$. The first [`Natural`] is
+    /// taken by reference and the second by value.
+    ///
+    /// The root returned is the one in $[0, m/2]$: of the roots $y$ and $m - y$, the smaller. If
+    /// $m$ is an odd prime, a root is returned whenever one exists, and `None` is returned exactly
+    /// when $x$ is a quadratic nonresidue. For other moduli the function still terminates and is
+    /// deterministic, and a returned value is always a root, but `None` may be returned even though
+    /// a root exists, and which root is returned is unspecified.
+    ///
+    /// $f(x, m) = y$, where $y \leq m/2$ and $y^2 \equiv x \mod m$, if such a $y$ is found.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n^3 \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `m.significant_bits()`. The bound
+    /// assumes that the quadratic-nonresidue search does not dominate; under the extended Riemann
+    /// hypothesis the search inspects $O((\log m)^2)$ candidates.
+    ///
+    /// # Panics
+    /// Panics if `self` is greater than or equal to `m`.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::Two;
+    /// use malachite_base::num::modular::traits::ModSqrt;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// assert_eq!(
+    ///     (&Natural::from(4u32)).mod_sqrt(Natural::from(5u32)),
+    ///     Some(Natural::TWO)
+    /// );
+    /// assert_eq!((&Natural::TWO).mod_sqrt(Natural::from(3u32)), None);
+    /// assert_eq!(
+    ///     (&Natural::from(12909u32)).mod_sqrt(Natural::from(65537u32)),
+    ///     Some(Natural::from(14919u32))
+    /// );
+    /// ```
+    ///
+    /// This is equivalent to `fmpz_sqrtmod` from `fmpz/sqrtmod.c`, FLINT 3.7.0-dev, when \$m\$ is
+    /// prime, up to the choice between a root and its negation, returning an `Option` where FLINT
+    /// sets an output and returns a flag.
+    #[inline]
+    fn mod_sqrt(self, m: Natural) -> Option<Natural> {
+        mod_sqrt_ref_ref(self, &m)
     }
 }
 
 impl ModSqrt<&Natural> for &Natural {
     type Output = Natural;
 
-    natural_mod_sqrt_doc! {
-        #[inline]
-        fn mod_sqrt(self, m: &Natural) -> Option<Natural> {
-            mod_sqrt_ref_ref(self, m)
-        }
+    /// Computes a square root of a [`Natural`] modulo another [`Natural`] $m$: a $y$ with $y^2
+    /// \equiv x \pmod m$. The input must be already reduced modulo $m$. Both [`Natural`]s are taken
+    /// by reference.
+    ///
+    /// The root returned is the one in $[0, m/2]$: of the roots $y$ and $m - y$, the smaller. If
+    /// $m$ is an odd prime, a root is returned whenever one exists, and `None` is returned exactly
+    /// when $x$ is a quadratic nonresidue. For other moduli the function still terminates and is
+    /// deterministic, and a returned value is always a root, but `None` may be returned even though
+    /// a root exists, and which root is returned is unspecified.
+    ///
+    /// $f(x, m) = y$, where $y \leq m/2$ and $y^2 \equiv x \mod m$, if such a $y$ is found.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n^3 \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `m.significant_bits()`. The bound
+    /// assumes that the quadratic-nonresidue search does not dominate; under the extended Riemann
+    /// hypothesis the search inspects $O((\log m)^2)$ candidates.
+    ///
+    /// # Panics
+    /// Panics if `self` is greater than or equal to `m`.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::Two;
+    /// use malachite_base::num::modular::traits::ModSqrt;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// assert_eq!(
+    ///     (&Natural::from(4u32)).mod_sqrt(&Natural::from(5u32)),
+    ///     Some(Natural::TWO)
+    /// );
+    /// assert_eq!((&Natural::TWO).mod_sqrt(&Natural::from(3u32)), None);
+    /// assert_eq!(
+    ///     (&Natural::from(12909u32)).mod_sqrt(&Natural::from(65537u32)),
+    ///     Some(Natural::from(14919u32))
+    /// );
+    /// ```
+    ///
+    /// This is equivalent to `fmpz_sqrtmod` from `fmpz/sqrtmod.c`, FLINT 3.7.0-dev, when \$m\$ is
+    /// prime, up to the choice between a root and its negation, returning an `Option` where FLINT
+    /// sets an output and returns a flag.
+    #[inline]
+    fn mod_sqrt(self, m: &Natural) -> Option<Natural> {
+        mod_sqrt_ref_ref(self, m)
     }
 }

@@ -2748,107 +2748,92 @@ impl<'a> DivAssignMod<&'a Self> for Natural {
     }
 }
 
-macro_rules! natural_precompute_div_mod_data_doc {
-    ($f:item) => {
-        /// Precomputes data for division by a [`Natural`]. See `div_mod_precomputed` and
-        /// [`div_assign_mod_precomputed`](
-        /// malachite_base::num::arithmetic::traits::DivAssignModPrecomputed).
-        ///
-        /// # Worst-case complexity
-        /// $T(n) = O(n \log n \log\log n)$
-        ///
-        /// $M(n) = O(n \log n)$
-        ///
-        /// where $T$ is time, $M$ is additional memory, and $n$ is `other.significant_bits()`.
-        ///
-        /// # Panics
-        /// Panics if `other` is zero.
-        $f
-    };
-}
-
-macro_rules! natural_div_mod_precomputed_doc {
-    ($f:item) => {
-        /// Divides a [`Natural`] by another [`Natural`], returning the quotient and remainder.
-        ///
-        /// The quotient and remainder satisfy $x = qy + r$ and $0 \leq r < y$.
-        ///
-        /// Some precomputed data is provided; this speeds up computations involving several
-        /// divisions by the same divisor. The precomputed data should be obtained using
-        /// [`precompute_div_mod_data`](DivModPrecomputed::precompute_div_mod_data), applied to the
-        /// same divisor.
-        ///
-        /// $$
-        /// f(x, y) = \left ( \left \lfloor \frac{x}{y} \right \rfloor, \space
-        /// x - y\left \lfloor \frac{x}{y} \right \rfloor \right ).
-        /// $$
-        ///
-        /// # Worst-case complexity
-        /// $T(n) = O(n \log n \log\log n)$
-        ///
-        /// $M(n) = O(n \log n)$
-        ///
-        /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
-        ///
-        /// # Panics
-        /// May panic if `data` was not computed from `other`.
-        ///
-        /// # Examples
-        /// ```
-        /// use core::str::FromStr;
-        /// use malachite_base::num::arithmetic::traits::DivModPrecomputed;
-        /// use malachite_base::strings::ToDebugString;
-        /// use malachite_nz::natural::Natural;
-        ///
-        /// let d = Natural::from(10u32);
-        /// let data = Natural::precompute_div_mod_data(&d);
-        /// // 2 * 10 + 3 = 23
-        /// assert_eq!(
-        ///     Natural::from(23u32)
-        ///         .div_mod_precomputed(&d, &data)
-        ///         .to_debug_string(),
-        ///     "(2, 3)"
-        /// );
-        /// // 12 * 10 + 5 = 125
-        /// assert_eq!(
-        ///     Natural::from(125u32)
-        ///         .div_mod_precomputed(&d, &data)
-        ///         .to_debug_string(),
-        ///     "(12, 5)"
-        /// );
-        ///
-        /// let d = Natural::from_str("1234567890987").unwrap();
-        /// let data = Natural::precompute_div_mod_data(&d);
-        /// // 810000006723 * 1234567890987 + 530068894399 = 1000000000000000000000000
-        /// assert_eq!(
-        ///     Natural::from_str("1000000000000000000000000")
-        ///         .unwrap()
-        ///         .div_mod_precomputed(&d, &data)
-        ///         .to_debug_string(),
-        ///     "(810000006723, 530068894399)"
-        /// );
-        /// ```
-        $f
-    };
-}
-
 impl DivModPrecomputed<Self> for Natural {
     type DivOutput = Self;
     type ModOutput = Self;
     type Data = DivModData;
 
-    natural_precompute_div_mod_data_doc! {
-        #[inline]
-        fn precompute_div_mod_data(other: &Self) -> DivModData {
-            precompute_div_mod_data_helper(other)
-        }
+    /// Precomputes data for division by a [`Natural`]. See `div_mod_precomputed` and
+    /// [`div_assign_mod_precomputed`](
+    /// malachite_base::num::arithmetic::traits::DivAssignModPrecomputed).
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `other.significant_bits()`.
+    ///
+    /// # Panics
+    /// Panics if `other` is zero.
+    #[inline]
+    fn precompute_div_mod_data(other: &Self) -> DivModData {
+        precompute_div_mod_data_helper(other)
     }
 
-    natural_div_mod_precomputed_doc! {
-        #[inline]
-        fn div_mod_precomputed(self, other: Self, data: &DivModData) -> (Self, Self) {
-            self.div_mod_precomputed_ref_ref(&other, data)
-        }
+    /// Divides a [`Natural`] by another [`Natural`], taking both by value and returning the
+    /// quotient and remainder.
+    ///
+    /// The quotient and remainder satisfy $x = qy + r$ and $0 \leq r < y$.
+    ///
+    /// Some precomputed data is provided; this speeds up computations involving several divisions
+    /// by the same divisor. The precomputed data should be obtained using
+    /// [`precompute_div_mod_data`](DivModPrecomputed::precompute_div_mod_data), applied to the same
+    /// divisor.
+    ///
+    /// $$
+    /// f(x, y) = \left ( \left \lfloor \frac{x}{y} \right \rfloor, \space
+    /// x - y\left \lfloor \frac{x}{y} \right \rfloor \right ).
+    /// $$
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
+    ///
+    /// # Panics
+    /// May panic if `data` was not computed from `other`.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::num::arithmetic::traits::DivModPrecomputed;
+    /// use malachite_base::strings::ToDebugString;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// let d = Natural::from(10u32);
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 2 * 10 + 3 = 23
+    /// assert_eq!(
+    ///     Natural::from(23u32)
+    ///         .div_mod_precomputed(d.clone(), &data)
+    ///         .to_debug_string(),
+    ///     "(2, 3)"
+    /// );
+    /// // 12 * 10 + 5 = 125
+    /// assert_eq!(
+    ///     Natural::from(125u32)
+    ///         .div_mod_precomputed(d, &data)
+    ///         .to_debug_string(),
+    ///     "(12, 5)"
+    /// );
+    ///
+    /// let d = Natural::from_str("1234567890987").unwrap();
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 810000006723 * 1234567890987 + 530068894399 = 1000000000000000000000000
+    /// assert_eq!(
+    ///     Natural::from_str("1000000000000000000000000")
+    ///         .unwrap()
+    ///         .div_mod_precomputed(d, &data)
+    ///         .to_debug_string(),
+    ///     "(810000006723, 530068894399)"
+    /// );
+    /// ```
+    #[inline]
+    fn div_mod_precomputed(self, other: Self, data: &DivModData) -> (Self, Self) {
+        self.div_mod_precomputed_ref_ref(&other, data)
     }
 }
 
@@ -2857,18 +2842,87 @@ impl<'a> DivModPrecomputed<&'a Self> for Natural {
     type ModOutput = Self;
     type Data = DivModData;
 
-    natural_precompute_div_mod_data_doc! {
-        #[inline]
-        fn precompute_div_mod_data(other: &&'a Self) -> DivModData {
-            precompute_div_mod_data_helper(other)
-        }
+    /// Precomputes data for division by a [`Natural`]. See `div_mod_precomputed` and
+    /// [`div_assign_mod_precomputed`](
+    /// malachite_base::num::arithmetic::traits::DivAssignModPrecomputed).
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `other.significant_bits()`.
+    ///
+    /// # Panics
+    /// Panics if `other` is zero.
+    #[inline]
+    fn precompute_div_mod_data(other: &&'a Self) -> DivModData {
+        precompute_div_mod_data_helper(other)
     }
 
-    natural_div_mod_precomputed_doc! {
-        #[inline]
-        fn div_mod_precomputed(self, other: &'a Self, data: &DivModData) -> (Self, Self) {
-            self.div_mod_precomputed_ref_ref(other, data)
-        }
+    /// Divides a [`Natural`] by another [`Natural`], taking the first by value and the second by
+    /// reference and returning the quotient and remainder.
+    ///
+    /// The quotient and remainder satisfy $x = qy + r$ and $0 \leq r < y$.
+    ///
+    /// Some precomputed data is provided; this speeds up computations involving several divisions
+    /// by the same divisor. The precomputed data should be obtained using
+    /// [`precompute_div_mod_data`](DivModPrecomputed::precompute_div_mod_data), applied to the same
+    /// divisor.
+    ///
+    /// $$
+    /// f(x, y) = \left ( \left \lfloor \frac{x}{y} \right \rfloor, \space
+    /// x - y\left \lfloor \frac{x}{y} \right \rfloor \right ).
+    /// $$
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
+    ///
+    /// # Panics
+    /// May panic if `data` was not computed from `other`.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::num::arithmetic::traits::DivModPrecomputed;
+    /// use malachite_base::strings::ToDebugString;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// let d = Natural::from(10u32);
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 2 * 10 + 3 = 23
+    /// assert_eq!(
+    ///     Natural::from(23u32)
+    ///         .div_mod_precomputed(&d, &data)
+    ///         .to_debug_string(),
+    ///     "(2, 3)"
+    /// );
+    /// // 12 * 10 + 5 = 125
+    /// assert_eq!(
+    ///     Natural::from(125u32)
+    ///         .div_mod_precomputed(&d, &data)
+    ///         .to_debug_string(),
+    ///     "(12, 5)"
+    /// );
+    ///
+    /// let d = Natural::from_str("1234567890987").unwrap();
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 810000006723 * 1234567890987 + 530068894399 = 1000000000000000000000000
+    /// assert_eq!(
+    ///     Natural::from_str("1000000000000000000000000")
+    ///         .unwrap()
+    ///         .div_mod_precomputed(&d, &data)
+    ///         .to_debug_string(),
+    ///     "(810000006723, 530068894399)"
+    /// );
+    /// ```
+    #[inline]
+    fn div_mod_precomputed(self, other: &'a Self, data: &DivModData) -> (Self, Self) {
+        self.div_mod_precomputed_ref_ref(other, data)
     }
 }
 
@@ -2877,18 +2931,86 @@ impl DivModPrecomputed<Natural> for &Natural {
     type ModOutput = Natural;
     type Data = DivModData;
 
-    natural_precompute_div_mod_data_doc! {
-        #[inline]
-        fn precompute_div_mod_data(other: &Natural) -> DivModData {
-            precompute_div_mod_data_helper(other)
-        }
+    /// Precomputes data for division by a [`Natural`]. See `div_mod_precomputed` and
+    /// [`div_assign_mod_precomputed`](
+    /// malachite_base::num::arithmetic::traits::DivAssignModPrecomputed).
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `other.significant_bits()`.
+    ///
+    /// # Panics
+    /// Panics if `other` is zero.
+    #[inline]
+    fn precompute_div_mod_data(other: &Natural) -> DivModData {
+        precompute_div_mod_data_helper(other)
     }
 
-    natural_div_mod_precomputed_doc! {
-        #[inline]
-        fn div_mod_precomputed(self, other: Natural, data: &DivModData) -> (Natural, Natural) {
-            self.div_mod_precomputed_ref_ref(&other, data)
-        }
+    /// Divides a [`Natural`] by another [`Natural`], taking the first by reference and the second
+    /// by value and returning the quotient and remainder.
+    ///
+    /// The quotient and remainder satisfy $x = qy + r$ and $0 \leq r < y$.
+    ///
+    /// Some precomputed data is provided; this speeds up computations involving several divisions
+    /// by the same divisor. The precomputed data should be obtained using
+    /// [`precompute_div_mod_data`](DivModPrecomputed::precompute_div_mod_data), applied to the same
+    /// divisor.
+    ///
+    /// $$
+    /// f(x, y) = \left ( \left \lfloor \frac{x}{y} \right \rfloor, \space
+    /// x - y\left \lfloor \frac{x}{y} \right \rfloor \right ).
+    /// $$
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
+    ///
+    /// # Panics
+    /// May panic if `data` was not computed from `other`.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::num::arithmetic::traits::DivModPrecomputed;
+    /// use malachite_base::strings::ToDebugString;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// let d = Natural::from(10u32);
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 2 * 10 + 3 = 23
+    /// assert_eq!(
+    ///     (&Natural::from(23u32))
+    ///         .div_mod_precomputed(d.clone(), &data)
+    ///         .to_debug_string(),
+    ///     "(2, 3)"
+    /// );
+    /// // 12 * 10 + 5 = 125
+    /// assert_eq!(
+    ///     (&Natural::from(125u32))
+    ///         .div_mod_precomputed(d, &data)
+    ///         .to_debug_string(),
+    ///     "(12, 5)"
+    /// );
+    ///
+    /// let d = Natural::from_str("1234567890987").unwrap();
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 810000006723 * 1234567890987 + 530068894399 = 1000000000000000000000000
+    /// assert_eq!(
+    ///     (&Natural::from_str("1000000000000000000000000").unwrap())
+    ///         .div_mod_precomputed(d, &data)
+    ///         .to_debug_string(),
+    ///     "(810000006723, 530068894399)"
+    /// );
+    /// ```
+    #[inline]
+    fn div_mod_precomputed(self, other: Natural, data: &DivModData) -> (Natural, Natural) {
+        self.div_mod_precomputed_ref_ref(&other, data)
     }
 }
 
@@ -2897,18 +3019,86 @@ impl DivModPrecomputed<&Natural> for &Natural {
     type ModOutput = Natural;
     type Data = DivModData;
 
-    natural_precompute_div_mod_data_doc! {
-        #[inline]
-        fn precompute_div_mod_data(other: &&Natural) -> DivModData {
-            precompute_div_mod_data_helper(other)
-        }
+    /// Precomputes data for division by a [`Natural`]. See `div_mod_precomputed` and
+    /// [`div_assign_mod_precomputed`](
+    /// malachite_base::num::arithmetic::traits::DivAssignModPrecomputed).
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `other.significant_bits()`.
+    ///
+    /// # Panics
+    /// Panics if `other` is zero.
+    #[inline]
+    fn precompute_div_mod_data(other: &&Natural) -> DivModData {
+        precompute_div_mod_data_helper(other)
     }
 
-    natural_div_mod_precomputed_doc! {
-        #[inline]
-        fn div_mod_precomputed(self, other: &Natural, data: &DivModData) -> (Natural, Natural) {
-            self.div_mod_precomputed_ref_ref(other, data)
-        }
+    /// Divides a [`Natural`] by another [`Natural`], taking both by reference and returning the
+    /// quotient and remainder.
+    ///
+    /// The quotient and remainder satisfy $x = qy + r$ and $0 \leq r < y$.
+    ///
+    /// Some precomputed data is provided; this speeds up computations involving several divisions
+    /// by the same divisor. The precomputed data should be obtained using
+    /// [`precompute_div_mod_data`](DivModPrecomputed::precompute_div_mod_data), applied to the same
+    /// divisor.
+    ///
+    /// $$
+    /// f(x, y) = \left ( \left \lfloor \frac{x}{y} \right \rfloor, \space
+    /// x - y\left \lfloor \frac{x}{y} \right \rfloor \right ).
+    /// $$
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
+    ///
+    /// # Panics
+    /// May panic if `data` was not computed from `other`.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::num::arithmetic::traits::DivModPrecomputed;
+    /// use malachite_base::strings::ToDebugString;
+    /// use malachite_nz::natural::Natural;
+    ///
+    /// let d = Natural::from(10u32);
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 2 * 10 + 3 = 23
+    /// assert_eq!(
+    ///     (&Natural::from(23u32))
+    ///         .div_mod_precomputed(&d, &data)
+    ///         .to_debug_string(),
+    ///     "(2, 3)"
+    /// );
+    /// // 12 * 10 + 5 = 125
+    /// assert_eq!(
+    ///     (&Natural::from(125u32))
+    ///         .div_mod_precomputed(&d, &data)
+    ///         .to_debug_string(),
+    ///     "(12, 5)"
+    /// );
+    ///
+    /// let d = Natural::from_str("1234567890987").unwrap();
+    /// let data = Natural::precompute_div_mod_data(&d);
+    /// // 810000006723 * 1234567890987 + 530068894399 = 1000000000000000000000000
+    /// assert_eq!(
+    ///     (&Natural::from_str("1000000000000000000000000").unwrap())
+    ///         .div_mod_precomputed(&d, &data)
+    ///         .to_debug_string(),
+    ///     "(810000006723, 530068894399)"
+    /// );
+    /// ```
+    #[inline]
+    fn div_mod_precomputed(self, other: &Natural, data: &DivModData) -> (Natural, Natural) {
+        self.div_mod_precomputed_ref_ref(other, data)
     }
 }
 
