@@ -68,6 +68,7 @@ pub mod factor;
 /// assert!(170141183460469231731687303715884105727u128.is_lucas_probable_prime());
 /// assert!(!3317044064679887385961981u128.is_lucas_probable_prime());
 /// ```
+#[doc(hidden)]
 pub mod is_lucas_probable_prime;
 /// [`IsPower`](traits::IsPower) and [`ExpressAsPower`](traits::ExpressAsPower), traits for testing
 /// if a number is a perfect power and, if it is, expressing it as such.
@@ -157,6 +158,7 @@ pub mod is_square;
 /// // A strong pseudoprime to each of the first 13 prime bases
 /// assert!(3317044064679887385961981u128.is_strong_probable_prime(41));
 /// ```
+#[doc(hidden)]
 pub mod is_strong_probable_prime;
 /// The implementation of [`ToLatex`](crate::strings::latex::ToLatex) for a prime factorization.
 pub mod latex;

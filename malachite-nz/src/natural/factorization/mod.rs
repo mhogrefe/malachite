@@ -12,6 +12,7 @@ pub mod ecpp;
 /// An implementation of
 /// [`IsLucasProbablePrime`](malachite_base::num::factorization::traits::IsLucasProbablePrime), a
 /// trait for testing whether a number is a Lucas probable prime.
+#[doc(hidden)]
 pub mod is_lucas_probable_prime;
 /// Implementations of [`IsPower`](malachite_base::num::factorization::traits::IsPower) and
 /// [`ExpressAsPower`](malachite_base::num::factorization::traits::ExpressAsPower), traits for
@@ -34,6 +35,7 @@ pub mod is_square;
 /// Implementations of
 /// [`IsStrongProbablePrime`](malachite_base::num::factorization::traits::IsStrongProbablePrime), a
 /// trait for testing whether a number is a strong probable prime to a given base.
+#[doc(hidden)]
 pub mod is_strong_probable_prime;
 /// Implementations of [`NextPrime`](malachite_base::num::factorization::traits::NextPrime) and
 /// [`NextPrimeAssign`](malachite_base::num::factorization::traits::NextPrimeAssign), traits for

@@ -21,12 +21,20 @@ pub trait IsProbablePrime {
 
 /// A trait for testing whether a number is a strong probable prime (one that passes the
 /// Miller–Rabin test) to a given base.
+///
+/// This is internal: it is public only so that other Malachite crates can implement and test it.
+/// [`IsPrime`] and [`IsProbablePrime`] are the public primality tests.
+#[doc(hidden)]
 pub trait IsStrongProbablePrime<B = Self> {
     fn is_strong_probable_prime(&self, base: B) -> bool;
 }
 
 /// A trait for testing whether a number is a Lucas probable prime, with Selfridge's choice of
 /// parameters.
+///
+/// This is internal: it is public only so that other Malachite crates can implement and test it.
+/// [`IsPrime`] and [`IsProbablePrime`] are the public primality tests.
+#[doc(hidden)]
 pub trait IsLucasProbablePrime {
     fn is_lucas_probable_prime(&self) -> bool;
 }

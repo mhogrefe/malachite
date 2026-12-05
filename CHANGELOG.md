@@ -36,10 +36,8 @@ documented by git history.
 
 ### malachite-base
 
-- The `IsProbablePrime`, `IsStrongProbablePrime`, and `IsLucasProbablePrime` traits, in
-  `num::factorization::traits`, for the Baillie–PSW probable prime test, the strong probable prime
-  (Miller–Rabin) test to a given base, and the Lucas probable prime test with Selfridge's
-  parameters. They are implemented for the primitive unsigned types; for those up to 64 bits wide,
+- The `IsProbablePrime` trait, in `num::factorization::traits`, for the Baillie–PSW probable
+  prime test. It is implemented for the primitive unsigned types; for those up to 64 bits wide,
   `is_probable_prime` decides primality exactly, as does the `u128` implementation below
   $3317044064679887385961981 \approx 2^{81.5}$.
 - `IsPrime` for `u128`, which proves primality: inputs below $3317044064679887385961981$ are
@@ -62,8 +60,7 @@ documented by git history.
 
 ### malachite-nz
 
-- `IsProbablePrime`, `IsStrongProbablePrime`, and `IsLucasProbablePrime` for `Natural`, following
-  FLINT's `fmpz_is_probabprime`, `fmpz_is_strong_probabprime`, and `fmpz_is_probabprime_lucas`.
+- `IsProbablePrime` for `Natural`, following FLINT's `fmpz_is_probabprime`.
 - `IsPrime` for `Natural`, which proves primality following FLINT 3.7's `fmpz_is_prime`: trial
   division, a base-2 strong probable prime test, and the $n - 1$ and $n + 1$ tests, with
   elliptic curve primality proving (`EcppCertificate::prove`) as the fallback from 250 bits on
