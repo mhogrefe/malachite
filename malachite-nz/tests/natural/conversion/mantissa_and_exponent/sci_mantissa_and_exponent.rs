@@ -527,6 +527,11 @@ fn test_from_sci_mantissa_and_exponent_round() {
     test(0.5, 1, Up, None);
     test(0.5, 1, Nearest, None);
     test(0.5, 1, Exact, None);
+
+    // - NaN
+    test(f32::NAN, 1, Floor, None);
+    test(f32::NAN, 100, Nearest, None);
+    test(f32::NAN, 1, Exact, None);
 }
 
 fn sci_mantissa_and_exponent_properties_helper<T: PrimitiveFloat>()

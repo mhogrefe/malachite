@@ -141,16 +141,12 @@ pub mod is_real;
 ///
 /// let test = |mantissa: f32, exponent: i64, out: Option<Rational>| {
 ///     assert_eq!(
-///         <&Rational as SciMantissaAndExponent<_, _, _>>::from_sci_mantissa_and_exponent(
-///             mantissa, exponent
-///         ),
+///         <&Rational>::from_sci_mantissa_and_exponent(mantissa, exponent),
 ///         out
 ///     );
 ///
 ///     assert_eq!(
-///         <Rational as SciMantissaAndExponent<_, _, _>>::from_sci_mantissa_and_exponent(
-///             mantissa, exponent
-///         ),
+///         Rational::from_sci_mantissa_and_exponent(mantissa, exponent),
 ///         out
 ///     );
 /// };

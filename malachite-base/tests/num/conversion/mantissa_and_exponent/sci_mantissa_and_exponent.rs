@@ -285,6 +285,11 @@ pub fn test_from_sci_mantissa_and_exponent_round() {
     test::<u8, f32>(1.0, 100, Up, None);
     test::<u8, f32>(1.0, 100, Nearest, None);
     test::<u8, f32>(1.0, 100, Exact, None);
+
+    // - NaN
+    test::<u8, f32>(f32::NAN, 0, Floor, None);
+    test::<u32, f32>(f32::NAN, 1, Nearest, None);
+    test::<u64, f64>(f64::NAN, 100, Exact, None);
 }
 
 fn from_sci_mantissa_and_exponent_round_fail_helper<T: PrimitiveUnsigned, U: PrimitiveFloat>() {

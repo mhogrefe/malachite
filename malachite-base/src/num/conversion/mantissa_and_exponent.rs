@@ -349,6 +349,7 @@ pub fn sci_mantissa_and_exponent_round<T: PrimitiveUnsigned, U: PrimitiveFloat>(
 /// test::<u32, f32>(2.0, 1, Floor, None);
 /// test::<u32, f32>(10.0, 1, Floor, None);
 /// test::<u32, f32>(0.5, 1, Floor, None);
+/// test::<u32, f32>(f32::NAN, 1, Floor, None);
 /// ```
 pub fn from_sci_mantissa_and_exponent_round<T: PrimitiveUnsigned, U: PrimitiveFloat>(
     sci_mantissa: U,
@@ -356,7 +357,8 @@ pub fn from_sci_mantissa_and_exponent_round<T: PrimitiveUnsigned, U: PrimitiveFl
     rm: RoundingMode,
 ) -> Option<(T, Ordering)> {
     assert_ne!(sci_mantissa, U::ZERO);
-    if sci_mantissa < U::ONE || sci_mantissa >= U::TWO {
+    // NaN is not in the range either
+    if !(U::ONE..U::TWO).contains(&sci_mantissa) {
         return None;
     }
     let mut raw_mantissa = sci_mantissa.raw_mantissa();

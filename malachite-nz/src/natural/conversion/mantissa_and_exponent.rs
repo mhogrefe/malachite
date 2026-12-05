@@ -273,6 +273,7 @@ impl Natural {
     /// test(2.0, 1, Floor, None);
     /// test(10.0, 1, Floor, None);
     /// test(0.5, 1, Floor, None);
+    /// test(f32::NAN, 1, Floor, None);
     /// ```
     #[inline]
     pub fn from_sci_mantissa_and_exponent_round<T: PrimitiveFloat>(
@@ -281,7 +282,8 @@ impl Natural {
         rm: RoundingMode,
     ) -> Option<(Self, Ordering)> {
         assert_ne!(sci_mantissa, T::ZERO);
-        if sci_mantissa < T::ONE || sci_mantissa >= T::TWO {
+        // NaN is not in the range either
+        if !(T::ONE..T::TWO).contains(&sci_mantissa) {
             return None;
         }
         let (integer_mantissa, integer_exponent) = sci_mantissa.integer_mantissa_and_exponent();
@@ -439,19 +441,9 @@ impl IntegerMantissaAndExponent<Natural, u64, Natural> for &Natural {
     /// use malachite_base::num::conversion::traits::IntegerMantissaAndExponent;
     /// use malachite_nz::natural::Natural;
     ///
-    /// let n =
-    ///     <&Natural as IntegerMantissaAndExponent<_, _, _>>::from_integer_mantissa_and_exponent(
-    ///         Natural::from(123u32),
-    ///         0,
-    ///     )
-    ///     .unwrap();
+    /// let n = <&Natural>::from_integer_mantissa_and_exponent(Natural::from(123u32), 0).unwrap();
     /// assert_eq!(n, 123);
-    /// let n =
-    ///     <&Natural as IntegerMantissaAndExponent<_, _, _>>::from_integer_mantissa_and_exponent(
-    ///         Natural::from(25u32),
-    ///         2,
-    ///     )
-    ///     .unwrap();
+    /// let n = <&Natural>::from_integer_mantissa_and_exponent(Natural::from(25u32), 2).unwrap();
     /// assert_eq!(n, 100);
     /// ```
     #[inline]

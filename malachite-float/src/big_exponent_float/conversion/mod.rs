@@ -215,8 +215,7 @@ pub mod is_real;
 /// assert!(BigExponentFloat::from_sci_mantissa_and_exponent(m, Integer::from(2)).is_none());
 ///
 /// // from a primitive float
-/// let from_f64 =
-///     <&BigExponentFloat as SciMantissaAndExponent<f64, _, _>>::from_sci_mantissa_and_exponent;
+/// let from_f64 = <&BigExponentFloat>::from_sci_mantissa_and_exponent;
 /// let x = from_f64(1.5, Integer::from(4000000000001u64)).unwrap();
 /// assert_eq!(format!("{x:#x}"), "0x3.0E+1000000000000");
 /// assert!(from_f64(3.0, Integer::from(2)).is_none());

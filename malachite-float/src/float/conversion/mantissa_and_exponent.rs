@@ -440,28 +440,22 @@ impl RawMantissaAndExponent<Natural, i32, Float> for &Float {
     ///
     /// if Limb::WIDTH == u64::WIDTH {
     ///     assert_eq!(
-    ///         <&Float as RawMantissaAndExponent<_, _, _>>::from_raw_mantissa_and_exponent(
-    ///             Natural::from(9223372036854775808u64),
-    ///             1
-    ///         ),
+    ///         <&Float>::from_raw_mantissa_and_exponent(Natural::from(9223372036854775808u64), 1),
     ///         1
     ///     );
     ///     assert_eq!(
-    ///         <&Float as RawMantissaAndExponent<_, _, _>>::from_raw_mantissa_and_exponent(
-    ///             Natural::from(14488038916154245120u64),
-    ///             2
-    ///         ),
+    ///         <&Float>::from_raw_mantissa_and_exponent(Natural::from(14488038916154245120u64), 2),
     ///         std::f64::consts::PI
     ///     );
     ///     assert_eq!(
-    ///         <&Float as RawMantissaAndExponent<_, _, _>>::from_raw_mantissa_and_exponent(
+    ///         <&Float>::from_raw_mantissa_and_exponent(
     ///             Natural::from_str("202070319366191015160784900114134073344").unwrap(),
     ///             80
     ///         ),
     ///         Natural::from(3u32).pow(50u64)
     ///     );
     ///     assert_eq!(
-    ///         <&Float as RawMantissaAndExponent<_, _, _>>::from_raw_mantissa_and_exponent(
+    ///         <&Float>::from_raw_mantissa_and_exponent(
     ///             Natural::from_str("286514342137199872022965541161805021184").unwrap(),
     ///             -79
     ///         ),
@@ -842,23 +836,16 @@ impl IntegerMantissaAndExponent<Natural, i64, Float> for &Float {
     /// use std::str::FromStr;
     ///
     /// assert_eq!(
-    ///     <&Float as IntegerMantissaAndExponent<_, _, _>>::from_integer_mantissa_and_exponent(
-    ///         Natural::ONE,
-    ///         0
-    ///     )
-    ///     .unwrap(),
+    ///     <&Float>::from_integer_mantissa_and_exponent(Natural::ONE, 0).unwrap(),
     ///     1
     /// );
     /// assert_eq!(
-    ///     <&Float as IntegerMantissaAndExponent<_, _, _>>::from_integer_mantissa_and_exponent(
-    ///         Natural::from(884279719003555u64),
-    ///         -48
-    ///     )
-    ///     .unwrap(),
+    ///     <&Float>::from_integer_mantissa_and_exponent(Natural::from(884279719003555u64), -48)
+    ///         .unwrap(),
     ///     std::f64::consts::PI
     /// );
     /// assert_eq!(
-    ///     <&Float as IntegerMantissaAndExponent<_, _, _>>::from_integer_mantissa_and_exponent(
+    ///     <&Float>::from_integer_mantissa_and_exponent(
     ///         Natural::from_str("717897987691852588770249").unwrap(),
     ///         0
     ///     )
@@ -866,7 +853,7 @@ impl IntegerMantissaAndExponent<Natural, i64, Float> for &Float {
     ///     Natural::from(3u32).pow(50u64)
     /// );
     /// assert_eq!(
-    ///     <&Float as IntegerMantissaAndExponent<_, _, _>>::from_integer_mantissa_and_exponent(
+    ///     <&Float>::from_integer_mantissa_and_exponent(
     ///         Natural::from_str("1067349099133908271875104088939").unwrap(),
     ///         -179
     ///     )
@@ -1211,7 +1198,7 @@ impl SciMantissaAndExponent<Float, i32, Float> for &Float {
     ///     1
     /// );
     /// assert_eq!(
-    ///     <&Float as SciMantissaAndExponent<Float, _, _>>::from_sci_mantissa_and_exponent(
+    ///     <&Float>::from_sci_mantissa_and_exponent(
     ///         Float::from_string_base(16, "0x1.921fb54442d18#53").unwrap(),
     ///         1
     ///     )
@@ -1219,7 +1206,7 @@ impl SciMantissaAndExponent<Float, i32, Float> for &Float {
     ///     std::f64::consts::PI
     /// );
     /// assert_eq!(
-    ///     <&Float as SciMantissaAndExponent<Float, _, _>>::from_sci_mantissa_and_exponent(
+    ///     <&Float>::from_sci_mantissa_and_exponent(
     ///         Float::from_string_base(16, "0x1.300aa7e1b65fa13bc792#80").unwrap(),
     ///         79
     ///     )
@@ -1227,7 +1214,7 @@ impl SciMantissaAndExponent<Float, i32, Float> for &Float {
     ///     Natural::from(3u32).pow(50u64)
     /// );
     /// assert_eq!(
-    ///     <&Float as SciMantissaAndExponent<Float, _, _>>::from_sci_mantissa_and_exponent(
+    ///     <&Float>::from_sci_mantissa_and_exponent(
     ///         Float::from_string_base(16, "0x1.af194f6982497a23f9dc546d6#100").unwrap(),
     ///         -80
     ///     )

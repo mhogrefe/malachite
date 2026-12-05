@@ -299,9 +299,7 @@ pub mod limb_count;
 ///
 /// let test = |mantissa: f32, exponent: u64, out: Option<Natural>| {
 ///     assert_eq!(
-///         <&Natural as SciMantissaAndExponent<_, _, _>>::from_sci_mantissa_and_exponent(
-///             mantissa, exponent
-///         ),
+///         <&Natural>::from_sci_mantissa_and_exponent(mantissa, exponent),
 ///         out
 ///     );
 /// };
