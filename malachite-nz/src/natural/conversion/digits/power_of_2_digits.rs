@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::natural::InnerNatural::{Large, Small};
-use crate::natural::{Natural, bit_to_limb_count_floor};
+use crate::natural::Natural;
 use crate::platform::Limb;
 use alloc::vec::Vec;
 use core::cmp::{Ordering::*, min};
@@ -292,6 +292,30 @@ macro_rules! power_of_2_digits_unsigned {
 }
 apply_to_unsigneds!(power_of_2_digits_unsigned);
 
+// The first bit of the digit with index i, for digits of `log_base` bits. A nonzero digit whose
+// bits would not all have indices that fit in a `u64` makes a `Natural` too large to exist.
+const fn digit_start_bit(i: u64, log_base: u64) -> u64 {
+    i.checked_mul(log_base)
+        .expect("The digits describe a Natural too large to exist")
+}
+
+// The bit after the last significant bit of a digit starting at bit `start`. Only the digit's
+// significant bits are written, so that this overflows only for a digit whose bits cannot all
+// exist.
+fn digit_end_bit(start: u64, digit: &Natural) -> u64 {
+    start
+        .checked_add(digit.significant_bits())
+        .expect("The digits describe a Natural too large to exist")
+}
+
+// The first limb of the digit with index i, for digits of `log_base` bits, a multiple of
+// `Limb::WIDTH`. It is computed only for nonzero digits: for a large `log_base`, the number of
+// limbs per digit may not fit in a `usize`, though a small result does.
+fn digit_start_limb(i: usize, log_base: u64) -> usize {
+    usize::try_from(digit_start_bit(u64::exact_from(i), log_base) >> Limb::LOG_WIDTH)
+        .expect("The digits describe a Natural too large to exist")
+}
+
 impl PowerOf2Digits<Self> for Natural {
     /// Returns a [`Vec`] containing the base-$2^k$ digits of a [`Natural`] in ascending order:
     /// least- to most-significant.
@@ -474,7 +498,8 @@ impl PowerOf2Digits<Self> for Natural {
     /// where $T$ is time, $M$ is additional memory, $n$ is `digits.count()`, and $m$ is `log_base`.
     ///
     /// # Panics
-    /// Panics if `log_base` is zero.
+    /// Panics if `log_base` is zero, or if a nonzero digit would have bits at index $2^{64}$ or
+    /// above, which no [`Natural`] has.
     ///
     /// # Examples
     /// ```
@@ -538,29 +563,30 @@ impl PowerOf2Digits<Self> for Natural {
                     }
                 }
                 Greater => {
-                    let mut offset = 0;
-                    let chunk_size = bit_to_limb_count_floor(log_base);
-                    for digit in digits {
+                    for (i, digit) in digits.enumerate() {
                         if digit.significant_bits() > log_base {
                             return None;
                         }
-                        offset += chunk_size;
-                        limbs.extend(digit.limbs());
-                        limbs.resize(offset, 0);
+                        // Zero digits are skipped, so that high zero digits allocate nothing
+                        if digit != 0u32 {
+                            limbs.resize(digit_start_limb(i, log_base), 0);
+                            limbs.extend(digit.limbs());
+                        }
                     }
                 }
             }
             Some(Self::from_owned_limbs_asc(limbs))
         } else {
             let mut n = Self::ZERO;
-            let mut previous_index = 0;
-            for digit in digits {
+            for (i, digit) in (0..).zip(digits) {
                 if digit.significant_bits() > log_base {
                     return None;
                 }
-                let index = previous_index + log_base;
-                n.assign_bits(previous_index, index, &digit);
-                previous_index = index;
+                // Zero digits are skipped, so that high zero digits allocate nothing
+                if digit != 0u32 {
+                    let start = digit_start_bit(i, log_base);
+                    n.assign_bits(start, digit_end_bit(start, &digit), &digit);
+                }
             }
             Some(n)
         }
@@ -585,7 +611,8 @@ impl PowerOf2Digits<Self> for Natural {
     /// where $T$ is time, $M$ is additional memory, $n$ is `digits.count()`, and $m$ is `log_base`.
     ///
     /// # Panics
-    /// Panics if `log_base` is zero.
+    /// Panics if `log_base` is zero, or if a nonzero digit would have bits at index $2^{64}$ or
+    /// above, which no [`Natural`] has.
     ///
     /// # Examples
     /// ```
@@ -652,15 +679,15 @@ impl PowerOf2Digits<Self> for Natural {
                 }
                 Greater => {
                     let digits = digits.collect_vec();
-                    let mut offset = 0;
-                    let chunk_size = bit_to_limb_count_floor(log_base);
-                    for digit in digits.iter().rev() {
+                    for (i, digit) in digits.iter().rev().enumerate() {
                         if digit.significant_bits() > log_base {
                             return None;
                         }
-                        offset += chunk_size;
-                        limbs.extend(digit.limbs());
-                        limbs.resize(offset, 0);
+                        // Zero digits are skipped, so that high zero digits allocate nothing
+                        if *digit != 0u32 {
+                            limbs.resize(digit_start_limb(i, log_base), 0);
+                            limbs.extend(digit.limbs());
+                        }
                     }
                 }
             }
@@ -668,14 +695,15 @@ impl PowerOf2Digits<Self> for Natural {
         } else {
             let digits = digits.collect_vec();
             let mut n = Self::ZERO;
-            let mut previous_index = 0;
-            for digit in digits.iter().rev() {
+            for (i, digit) in (0..).zip(digits.iter().rev()) {
                 if digit.significant_bits() > log_base {
                     return None;
                 }
-                let index = previous_index + log_base;
-                n.assign_bits(previous_index, index, digit);
-                previous_index = index;
+                // Zero digits are skipped, so that high zero digits allocate nothing
+                if *digit != 0u32 {
+                    let start = digit_start_bit(i, log_base);
+                    n.assign_bits(start, digit_end_bit(start, digit), digit);
+                }
             }
             Some(n)
         }

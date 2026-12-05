@@ -234,6 +234,24 @@ fn test_from_power_of_2_digits_asc_natural() {
         );
     };
     test_err(1, "[2]");
+
+    // Huge bases, where only the low digits are nonzero: the result is small, and the positions of
+    // the zero digits, which may not fit in a u64, are never computed. These skip the naive
+    // version, which pads with zeros.
+    let test_huge = |log_base, digits, out| {
+        let digits: Vec<Natural> = vec_from_str(digits).unwrap();
+        assert_eq!(
+            Natural::from_power_of_2_digits_asc(log_base, digits.iter().cloned())
+                .unwrap()
+                .to_string(),
+            out
+        );
+    };
+    test_huge(u64::MAX, "[1, 0]", "1");
+    test_huge(u64::MAX, "[0, 0, 0]", "0");
+    test_huge(1 << 40, "[1]", "1");
+    test_huge(1 << 40, "[5, 0, 0]", "5");
+    test_huge((1 << 40) + 1, "[5, 0, 0]", "5");
 }
 
 #[test]
@@ -241,6 +259,14 @@ fn test_from_power_of_2_digits_asc_natural() {
 fn from_power_of_2_digits_asc_natural_fail() {
     let digits: Vec<Natural> = vec_from_str("[0, 0, 0]").unwrap();
     Natural::from_power_of_2_digits_asc(0, digits.iter().cloned());
+}
+
+#[test]
+#[should_panic]
+fn from_power_of_2_digits_asc_natural_fail_2() {
+    // The second digit would start at bit 2^64 - 1 and end above it
+    let digits: Vec<Natural> = vec_from_str("[0, 1]").unwrap();
+    Natural::from_power_of_2_digits_asc(u64::MAX, digits.iter().cloned());
 }
 
 #[test]
@@ -287,6 +313,14 @@ fn test_from_power_of_2_digits_desc_natural() {
         assert!(Natural::from_power_of_2_digits_desc(log_base, digits.iter().cloned()).is_none());
     };
     test_err(1, "[2]");
+
+    // Huge bases, where only the low digits are nonzero; see
+    // `test_from_power_of_2_digits_asc_natural`
+    test_ok(u64::MAX, "[0, 1]", "1");
+    test_ok(u64::MAX, "[0, 0, 0]", "0");
+    test_ok(1 << 40, "[1]", "1");
+    test_ok(1 << 40, "[0, 0, 5]", "5");
+    test_ok((1 << 40) + 1, "[0, 0, 5]", "5");
 }
 
 #[test]
@@ -294,6 +328,14 @@ fn test_from_power_of_2_digits_desc_natural() {
 fn from_power_of_2_digits_desc_natural_fail() {
     let digits: Vec<Natural> = vec_from_str("[0, 0, 0]").unwrap();
     Natural::from_power_of_2_digits_desc(0, digits.iter().cloned());
+}
+
+#[test]
+#[should_panic]
+fn from_power_of_2_digits_desc_natural_fail_2() {
+    // The first digit would start at bit 2^64 - 1 and end above it
+    let digits: Vec<Natural> = vec_from_str("[1, 0]").unwrap();
+    Natural::from_power_of_2_digits_desc(u64::MAX, digits.iter().cloned());
 }
 
 fn from_power_of_2_digits_asc_properties_helper<T: PrimitiveUnsigned>()
