@@ -323,20 +323,20 @@ impl<I: Iterator<Item = T>, T: PrimitiveUnsigned, U: PrimitiveUnsigned + Wrappin
 /// use malachite_base::num::iterators::iterator_to_bit_chunks;
 ///
 /// assert_eq!(
-///     iterator_to_bit_chunks::<_, u16, u32>([123, 456].iter().cloned(), 10, 10)
+///     iterator_to_bit_chunks::<_, u16, u32>([123, 456].into_iter(), 10, 10)
 ///         .map(Option::unwrap)
 ///         .collect_vec(),
 ///     &[123, 456]
 /// );
 /// assert_eq!(
-///     iterator_to_bit_chunks::<_, u16, u16>([0b000111111, 0b110010010].iter().cloned(), 9, 3)
+///     iterator_to_bit_chunks::<_, u16, u16>([0b000111111, 0b110010010].into_iter(), 9, 3)
 ///         .map(Option::unwrap)
 ///         .collect_vec(),
 ///     &[0b111, 0b111, 0b000, 0b010, 0b010, 0b110]
 /// );
 /// assert_eq!(
 ///     iterator_to_bit_chunks::<_, u16, u32>(
-///         [0b111, 0b111, 0b000, 0b010, 0b010, 0b110].iter().cloned(),
+///         [0b111, 0b111, 0b000, 0b010, 0b010, 0b110].into_iter(),
 ///         3,
 ///         9
 ///     )
@@ -346,7 +346,7 @@ impl<I: Iterator<Item = T>, T: PrimitiveUnsigned, U: PrimitiveUnsigned + Wrappin
 /// );
 /// assert_eq!(
 ///     iterator_to_bit_chunks::<_, u32, u16>(
-///         [0b1010101, 0b1111101, 0b0100001, 0b110010].iter().cloned(),
+///         [0b1010101, 0b1111101, 0b0100001, 0b110010].into_iter(),
 ///         7,
 ///         6
 ///     )

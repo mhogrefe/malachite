@@ -64,7 +64,7 @@ impl<I: Iterator> IteratorCache<I> {
     /// ```
     /// use malachite_base::iterators::iterator_cache::IteratorCache;
     ///
-    /// let mut xs = IteratorCache::new([1, 2, 3].iter().cloned());
+    /// let mut xs = IteratorCache::new([1, 2, 3].into_iter());
     /// assert_eq!(xs.get(1), Some(&2));
     /// assert_eq!(xs.get(0), Some(&1));
     /// assert_eq!(xs.get(3), None);
@@ -99,7 +99,7 @@ impl<I: Iterator> IteratorCache<I> {
     /// ```
     /// use malachite_base::iterators::iterator_cache::IteratorCache;
     ///
-    /// let mut xs = IteratorCache::new([1, 2, 3].iter().cloned());
+    /// let mut xs = IteratorCache::new([1, 2, 3].into_iter());
     /// // Force the iterator to iterate to completion
     /// xs.get(3);
     /// assert_eq!(xs.assert_get(1), &2);
@@ -123,7 +123,7 @@ impl<I: Iterator> IteratorCache<I> {
     /// ```
     /// use malachite_base::iterators::iterator_cache::IteratorCache;
     ///
-    /// let mut xs = IteratorCache::new([1, 2, 3].iter().cloned());
+    /// let mut xs = IteratorCache::new([1, 2, 3].into_iter());
     /// assert_eq!(xs.known_len(), None);
     /// assert_eq!(xs.get(1), Some(&2));
     /// assert_eq!(xs.known_len(), None);

@@ -70,7 +70,7 @@ your project. Notes:
   `let_tuple_underscore_to_field`, `collapse_adjacent_ifs`, `duplicate_const`,
   `factor_out_assignment`, `assign_then_returned`, and `use_split_into_chunks`, apply everywhere,
   as do `long_lines`, `collapse_adjacent_imports`, `bignum_literal_suffix`, `fully_qualified_path`,
-  and `redundant_crate_prefix`. Doctests are linted in full, except the docs of conversions,
+  `redundant_crate_prefix`, and `iter_cloned_into_iter`. Doctests are linted in full, except the docs of conversions,
   constants, and comparisons.
 
 ## Lints
@@ -250,6 +250,18 @@ family has a receiver-by-reference sibling (`op_ref`, `op_ref_val`, `op_ref_ref`
 `op_assign_ref`), and `x.clone() * y` / `x += y.clone()` when the operator is implemented for
 references. Cloning a bignum can copy an arbitrarily large value; the `_val`/`_ref` families and
 the reference operator impls exist precisely to avoid that.
+
+### `iter_cloned_into_iter`
+
+Flags `xs.iter().cloned()` where `xs` is an owned array or `Vec` that is not needed afterwards,
+and suggests `xs.into_iter()`, which moves the elements out instead of cloning each one. A
+temporary, such as an array literal or a `vec![..]`, always qualifies, and its fix is
+machine-applicable. A local qualifies only if nothing uses it later (including later iterations
+of an enclosing loop or later calls of an enclosing closure) and nothing else in the same
+statement mentions it, since such a mention may be a borrow that is still live at the move, as
+in `println!("{:?} {}", xs, f(xs.iter().cloned()))`. Slices, references, fields, and indexed
+places are never flagged. The lint applies everywhere, tests and doctests included: besides
+avoiding the clones, `into_iter()` is the more direct spelling.
 
 ### `manual_rational_significant_bits`
 

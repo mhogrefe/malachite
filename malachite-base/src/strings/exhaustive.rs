@@ -41,7 +41,7 @@ use crate::vecs::exhaustive::{
 /// use itertools::Itertools;
 /// use malachite_base::strings::exhaustive::lex_fixed_length_strings_using_chars;
 ///
-/// let ss = lex_fixed_length_strings_using_chars(2, ['c', 'a', 't'].iter().cloned()).collect_vec();
+/// let ss = lex_fixed_length_strings_using_chars(2, ['c', 'a', 't'].into_iter()).collect_vec();
 /// assert_eq!(
 ///     ss.iter().map(|cs| cs.as_str()).collect_vec().as_slice(),
 ///     &["cc", "ca", "ct", "ac", "aa", "at", "tc", "ta", "tt"]
@@ -116,8 +116,8 @@ pub fn lex_fixed_length_strings(
 /// use itertools::Itertools;
 /// use malachite_base::strings::exhaustive::exhaustive_fixed_length_strings_using_chars;
 ///
-/// let ss = exhaustive_fixed_length_strings_using_chars(2, ['c', 'a', 't'].iter().cloned())
-///     .collect_vec();
+/// let ss =
+///     exhaustive_fixed_length_strings_using_chars(2, ['c', 'a', 't'].into_iter()).collect_vec();
 /// assert_eq!(
 ///     ss.iter().map(|cs| cs.as_str()).collect_vec().as_slice(),
 ///     &["cc", "ca", "ac", "aa", "ct", "at", "tc", "ta", "tt"]

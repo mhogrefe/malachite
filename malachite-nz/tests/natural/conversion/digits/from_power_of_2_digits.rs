@@ -187,7 +187,7 @@ fn test_from_power_of_2_digits_asc_natural() {
             out
         );
         assert_eq!(
-            from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned())
+            from_power_of_2_digits_asc_natural_naive(log_base, digits.into_iter())
                 .unwrap()
                 .to_string(),
             out
@@ -229,9 +229,7 @@ fn test_from_power_of_2_digits_asc_natural() {
         );
         let digits = vec_from_str(digits).unwrap();
         assert!(Natural::from_power_of_2_digits_asc(log_base, digits.iter().cloned()).is_none());
-        assert!(
-            from_power_of_2_digits_asc_natural_naive(log_base, digits.iter().cloned()).is_none()
-        );
+        assert!(from_power_of_2_digits_asc_natural_naive(log_base, digits.into_iter()).is_none());
     };
     test_err(1, "[2]");
 
@@ -241,7 +239,7 @@ fn test_from_power_of_2_digits_asc_natural() {
     let test_huge = |log_base, digits, out| {
         let digits: Vec<Natural> = vec_from_str(digits).unwrap();
         assert_eq!(
-            Natural::from_power_of_2_digits_asc(log_base, digits.iter().cloned())
+            Natural::from_power_of_2_digits_asc(log_base, digits.into_iter())
                 .unwrap()
                 .to_string(),
             out
@@ -258,7 +256,7 @@ fn test_from_power_of_2_digits_asc_natural() {
 #[should_panic]
 fn from_power_of_2_digits_asc_natural_fail() {
     let digits: Vec<Natural> = vec_from_str("[0, 0, 0]").unwrap();
-    Natural::from_power_of_2_digits_asc(0, digits.iter().cloned());
+    Natural::from_power_of_2_digits_asc(0, digits.into_iter());
 }
 
 #[test]
@@ -266,7 +264,7 @@ fn from_power_of_2_digits_asc_natural_fail() {
 fn from_power_of_2_digits_asc_natural_fail_2() {
     // The second digit would start at bit 2^64 - 1 and end above it
     let digits: Vec<Natural> = vec_from_str("[0, 1]").unwrap();
-    Natural::from_power_of_2_digits_asc(u64::MAX, digits.iter().cloned());
+    Natural::from_power_of_2_digits_asc(u64::MAX, digits.into_iter());
 }
 
 #[test]
@@ -274,7 +272,7 @@ fn test_from_power_of_2_digits_desc_natural() {
     let test_ok = |log_base, digits, out| {
         let digits: Vec<Natural> = vec_from_str(digits).unwrap();
         assert_eq!(
-            Natural::from_power_of_2_digits_desc(log_base, digits.iter().cloned())
+            Natural::from_power_of_2_digits_desc(log_base, digits.into_iter())
                 .unwrap()
                 .to_string(),
             out
@@ -310,7 +308,7 @@ fn test_from_power_of_2_digits_desc_natural() {
 
     let test_err = |log_base, digits| {
         let digits: Vec<Natural> = vec_from_str(digits).unwrap();
-        assert!(Natural::from_power_of_2_digits_desc(log_base, digits.iter().cloned()).is_none());
+        assert!(Natural::from_power_of_2_digits_desc(log_base, digits.into_iter()).is_none());
     };
     test_err(1, "[2]");
 
@@ -327,7 +325,7 @@ fn test_from_power_of_2_digits_desc_natural() {
 #[should_panic]
 fn from_power_of_2_digits_desc_natural_fail() {
     let digits: Vec<Natural> = vec_from_str("[0, 0, 0]").unwrap();
-    Natural::from_power_of_2_digits_desc(0, digits.iter().cloned());
+    Natural::from_power_of_2_digits_desc(0, digits.into_iter());
 }
 
 #[test]
@@ -335,7 +333,7 @@ fn from_power_of_2_digits_desc_natural_fail() {
 fn from_power_of_2_digits_desc_natural_fail_2() {
     // The first digit would start at bit 2^64 - 1 and end above it
     let digits: Vec<Natural> = vec_from_str("[1, 0]").unwrap();
-    Natural::from_power_of_2_digits_desc(u64::MAX, digits.iter().cloned());
+    Natural::from_power_of_2_digits_desc(u64::MAX, digits.into_iter());
 }
 
 fn from_power_of_2_digits_asc_properties_helper<T: PrimitiveUnsigned>()
@@ -539,7 +537,7 @@ fn from_power_of_2_digits_asc_natural_properties() {
             let n = Natural::from_power_of_2_digits_asc(log_base, digits.iter().copied());
             let digits = digits.iter().copied().map(Natural::from).collect_vec();
             assert_eq!(
-                Natural::from_power_of_2_digits_asc(log_base, digits.iter().cloned()),
+                Natural::from_power_of_2_digits_asc(log_base, digits.into_iter()),
                 n
             );
         },
@@ -594,7 +592,7 @@ fn from_power_of_2_digits_desc_natural_properties() {
             let n = Natural::from_power_of_2_digits_desc(log_base, digits.iter().copied()).unwrap();
             let digits = digits.iter().copied().map(Natural::from).collect_vec();
             assert_eq!(
-                Natural::from_power_of_2_digits_desc(log_base, digits.iter().cloned()).unwrap(),
+                Natural::from_power_of_2_digits_desc(log_base, digits.into_iter()).unwrap(),
                 n
             );
         },

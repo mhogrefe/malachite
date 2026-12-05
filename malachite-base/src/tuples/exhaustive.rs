@@ -1595,7 +1595,7 @@ impl<
 ///     }
 /// }
 ///
-/// let xs = ["a", "b", "c", "b", "a"].iter().cloned();
+/// let xs = ["a", "b", "c", "b", "a"].into_iter();
 /// let xss = lex_dependent_pairs(
 ///     xs,
 ///     DPGeneratorFromMap {
@@ -1624,7 +1624,7 @@ impl<
 ///     ]
 /// );
 ///
-/// let xs = [1, 2, 3, 2, 3, 2, 2].iter().cloned();
+/// let xs = [1, 2, 3, 2, 3, 2, 2].into_iter();
 /// let xss = lex_dependent_pairs(
 ///     xs,
 ///     DPGeneratorFromMap {
@@ -1709,7 +1709,7 @@ pub const fn lex_dependent_pairs<
 ///     }
 /// }
 ///
-/// let xs = [1, 2, 3, 2, 3, 2, 2].iter().cloned();
+/// let xs = [1, 2, 3, 2, 3, 2, 2].into_iter();
 /// let xss = lex_dependent_pairs_stop_after_empty_ys(
 ///     xs,
 ///     DPGeneratorFromMap {
@@ -1976,7 +1976,7 @@ impl<
 ///     ]
 /// );
 ///
-/// let xs = [1, 2, 3, 2, 3, 2, 2].iter().cloned();
+/// let xs = [1, 2, 3, 2, 3, 2, 2].into_iter();
 /// let xss = exhaustive_dependent_pairs(
 ///     ruler_sequence(),
 ///     xs,
@@ -2062,7 +2062,7 @@ pub const fn exhaustive_dependent_pairs<
 ///     }
 /// }
 ///
-/// let xs = [1, 2, 3, 2, 3, 2, 2].iter().cloned();
+/// let xs = [1, 2, 3, 2, 3, 2, 2].into_iter();
 /// let xss = exhaustive_dependent_pairs_stop_after_empty_ys(
 ///     ruler_sequence(),
 ///     xs,

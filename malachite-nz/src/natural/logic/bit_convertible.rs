@@ -114,11 +114,7 @@ impl BitConvertible for Natural {
     /// assert_eq!(Natural::from_bits_asc(empty()), 0);
     /// // 105 = 1101001b
     /// assert_eq!(
-    ///     Natural::from_bits_asc(
-    ///         [true, false, false, true, false, true, true]
-    ///             .iter()
-    ///             .cloned()
-    ///     ),
+    ///     Natural::from_bits_asc([true, false, false, true, false, true, true].into_iter()),
     ///     105
     /// );
     /// ```
@@ -156,11 +152,7 @@ impl BitConvertible for Natural {
     /// assert_eq!(Natural::from_bits_desc(empty()), 0);
     /// // 105 = 1101001b
     /// assert_eq!(
-    ///     Natural::from_bits_desc(
-    ///         [true, true, false, true, false, false, true]
-    ///             .iter()
-    ///             .cloned()
-    ///     ),
+    ///     Natural::from_bits_desc([true, true, false, true, false, false, true].into_iter()),
     ///     105
     /// );
     /// ```

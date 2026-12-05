@@ -245,8 +245,7 @@ impl<I: Iterator<Item = Vec<char>>> Iterator for StringsFromCharVecs<I> {
 /// use itertools::Itertools;
 /// use malachite_base::strings::strings_from_char_vecs;
 ///
-/// let ss =
-///     &strings_from_char_vecs([vec!['a', 'b'], vec!['c', 'd']].iter().cloned()).collect_vec();
+/// let ss = &strings_from_char_vecs([vec!['a', 'b'], vec!['c', 'd']].into_iter()).collect_vec();
 /// assert_eq!(
 ///     ss.iter().map(|cs| cs.as_str()).collect_vec().as_slice(),
 ///     &["ab", "cd"]

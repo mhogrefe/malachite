@@ -163,20 +163,18 @@ impl FactoradicDigits for Natural {
     /// use malachite_nz::natural::Natural;
     ///
     /// assert_eq!(
-    ///     Natural::from_factoradic_digits_asc([1, 2, 3, 0, 0].iter().cloned()).to_debug_string(),
+    ///     Natural::from_factoradic_digits_asc([1, 2, 3, 0, 0].into_iter()).to_debug_string(),
     ///     "Some(23)"
     /// );
     /// assert_eq!(
     ///     Natural::from_factoradic_digits_asc(
-    ///         [0, 2, 2, 1, 5, 1, 1, 8, 8, 1, 8, 10, 10, 4, 5, 12, 3, 1, 2, 20, 1]
-    ///             .iter()
-    ///             .cloned()
+    ///         [0, 2, 2, 1, 5, 1, 1, 8, 8, 1, 8, 10, 10, 4, 5, 12, 3, 1, 2, 20, 1].into_iter()
     ///     )
     ///     .to_debug_string(),
     ///     "Some(100000000000000000000)"
     /// );
     /// // the coefficient of 2! must be at most 2
-    /// assert!(Natural::from_factoradic_digits_asc([1, 3].iter().cloned()).is_none());
+    /// assert!(Natural::from_factoradic_digits_asc([1, 3].into_iter()).is_none());
     /// ```
     fn from_factoradic_digits_asc<I: Iterator<Item = u64>>(digits: I) -> Option<Self> {
         let mut digits: Vec<u64> = digits.collect();
@@ -208,20 +206,18 @@ impl FactoradicDigits for Natural {
     /// use malachite_nz::natural::Natural;
     ///
     /// assert_eq!(
-    ///     Natural::from_factoradic_digits_desc([0, 0, 3, 2, 1].iter().cloned()).to_debug_string(),
+    ///     Natural::from_factoradic_digits_desc([0, 0, 3, 2, 1].into_iter()).to_debug_string(),
     ///     "Some(23)"
     /// );
     /// assert_eq!(
     ///     Natural::from_factoradic_digits_desc(
-    ///         [1, 20, 2, 1, 3, 12, 5, 4, 10, 10, 8, 1, 8, 8, 1, 1, 5, 1, 2, 2, 0]
-    ///             .iter()
-    ///             .cloned()
+    ///         [1, 20, 2, 1, 3, 12, 5, 4, 10, 10, 8, 1, 8, 8, 1, 1, 5, 1, 2, 2, 0].into_iter()
     ///     )
     ///     .to_debug_string(),
     ///     "Some(100000000000000000000)"
     /// );
     /// // the coefficient of 2! must be at most 2
-    /// assert!(Natural::from_factoradic_digits_desc([3, 1].iter().cloned()).is_none());
+    /// assert!(Natural::from_factoradic_digits_desc([3, 1].into_iter()).is_none());
     /// ```
     #[inline]
     fn from_factoradic_digits_desc<I: Iterator<Item = u64>>(digits: I) -> Option<Self> {

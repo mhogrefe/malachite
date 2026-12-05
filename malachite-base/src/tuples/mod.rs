@@ -43,7 +43,7 @@ impl<I: Iterator> Iterator for Singletons<I> {
 /// use malachite_base::tuples::singletons;
 ///
 /// assert_eq!(
-///     singletons([1, 2, 3].iter().cloned()).collect_vec(),
+///     singletons([1, 2, 3].into_iter()).collect_vec(),
 ///     &[(1,), (2,), (3,)]
 /// );
 /// ```
@@ -250,7 +250,7 @@ pub const fn singletons<I: Iterator>(xs: I) -> Singletons<I> {
 /// use itertools::Itertools;
 /// use malachite_base::tuples::exhaustive::exhaustive_pairs;
 ///
-/// let xss = exhaustive_pairs(['a', 'b', 'c'].iter().cloned(), 0..3).collect_vec();
+/// let xss = exhaustive_pairs(['a', 'b', 'c'].into_iter(), 0..3).collect_vec();
 /// assert_eq!(
 ///     xss,
 ///     &[('a', 0), ('a', 1), ('b', 0), ('b', 1), ('a', 2), ('b', 2), ('c', 0), ('c', 1), ('c', 2)]
@@ -264,7 +264,7 @@ pub const fn singletons<I: Iterator>(xs: I) -> Singletons<I> {
 /// use malachite_base::tuples::exhaustive::exhaustive_pairs_custom_output;
 ///
 /// let xss = exhaustive_pairs_custom_output(
-///     ['a', 'b', 'c'].iter().cloned(),
+///     ['a', 'b', 'c'].into_iter(),
 ///     0..3,
 ///     BitDistributorOutputType::normal(1),
 ///     BitDistributorOutputType::tiny(),

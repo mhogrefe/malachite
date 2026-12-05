@@ -24,7 +24,7 @@ fn demo_integer_vector_from_iter(gm: GenMode, config: &GenConfig, limit: usize) 
         println!(
             "IntegerVector::from_iter({}) = {}",
             xs.to_debug_string(),
-            xs.iter().cloned().collect::<IntegerVector>()
+            xs.into_iter().collect::<IntegerVector>()
         );
     }
 }

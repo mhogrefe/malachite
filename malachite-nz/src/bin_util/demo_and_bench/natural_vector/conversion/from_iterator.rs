@@ -24,7 +24,7 @@ fn demo_natural_vector_from_iter(gm: GenMode, config: &GenConfig, limit: usize) 
         println!(
             "NaturalVector::from_iter({}) = {}",
             xs.to_debug_string(),
-            xs.iter().cloned().collect::<NaturalVector>()
+            xs.into_iter().collect::<NaturalVector>()
         );
     }
 }

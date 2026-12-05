@@ -86,7 +86,7 @@ where
 /// use malachite_base::iterators::nonzero_values;
 ///
 /// assert_eq!(
-///     nonzero_values([-3i8, -2, -1, 0, 1, 2, 3].iter().cloned()).collect_vec(),
+///     nonzero_values([-3i8, -2, -1, 0, 1, 2, 3].into_iter()).collect_vec(),
 ///     &[-3, -2, -1, 1, 2, 3]
 /// )
 /// ```
@@ -213,8 +213,8 @@ where
 ///
 /// let empty: [u32; 0] = [];
 /// assert_eq!(first_and_last(&mut empty.iter()), None);
-/// assert_eq!(first_and_last(&mut [1].iter().cloned()), Some((1, 1)));
-/// assert_eq!(first_and_last(&mut [1, 2, 3].iter().cloned()), Some((1, 3)));
+/// assert_eq!(first_and_last(&mut [1].into_iter()), Some((1, 1)));
+/// assert_eq!(first_and_last(&mut [1, 2, 3].into_iter()), Some((1, 3)));
 /// ```
 #[inline]
 pub fn first_and_last<I: Iterator>(xs: &mut I) -> Option<(I::Item, I::Item)>

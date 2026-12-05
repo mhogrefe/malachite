@@ -205,19 +205,13 @@ impl BitConvertible for Integer {
     /// // 105 = 1101001b
     /// assert_eq!(
     ///     Integer::from_bits_asc(
-    ///         [true, false, false, true, false, true, true, false]
-    ///             .iter()
-    ///             .cloned()
+    ///         [true, false, false, true, false, true, true, false].into_iter()
     ///     ),
     ///     105
     /// );
     /// // -105 = 10010111 in two's complement, with a leading true bit to indicate sign
     /// assert_eq!(
-    ///     Integer::from_bits_asc(
-    ///         [true, true, true, false, true, false, false, true]
-    ///             .iter()
-    ///             .cloned()
-    ///     ),
+    ///     Integer::from_bits_asc([true, true, true, false, true, false, false, true].into_iter()),
     ///     -105
     /// );
     /// ```
@@ -274,18 +268,14 @@ impl BitConvertible for Integer {
     /// // 105 = 1101001b
     /// assert_eq!(
     ///     Integer::from_bits_desc(
-    ///         [false, true, true, false, true, false, false, true]
-    ///             .iter()
-    ///             .cloned()
+    ///         [false, true, true, false, true, false, false, true].into_iter()
     ///     ),
     ///     105
     /// );
     /// // -105 = 10010111 in two's complement, with a leading true bit to indicate sign
     /// assert_eq!(
     ///     Integer::from_bits_desc(
-    ///         [true, false, false, true, false, true, true, true]
-    ///             .iter()
-    ///             .cloned()
+    ///         [true, false, false, true, false, true, true, true].into_iter()
     ///     ),
     ///     -105
     /// );

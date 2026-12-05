@@ -45,7 +45,7 @@ impl<I: Iterator> Iterator for ExhaustiveSomes<I> {
 /// use malachite_base::options::exhaustive::exhaustive_somes;
 ///
 /// assert_eq!(
-///     exhaustive_somes([1, 2, 3].iter().cloned()).collect_vec(),
+///     exhaustive_somes([1, 2, 3].into_iter()).collect_vec(),
 ///     &[Some(1), Some(2), Some(3)]
 /// );
 /// ```
@@ -74,7 +74,7 @@ pub const fn exhaustive_somes<I: Iterator>(xs: I) -> ExhaustiveSomes<I> {
 /// use malachite_base::options::exhaustive::exhaustive_options;
 ///
 /// assert_eq!(
-///     exhaustive_options([1, 2, 3].iter().cloned()).collect_vec(),
+///     exhaustive_options([1, 2, 3].into_iter()).collect_vec(),
 ///     &[None, Some(1), Some(2), Some(3)]
 /// );
 /// ```

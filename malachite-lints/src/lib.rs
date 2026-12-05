@@ -34,6 +34,7 @@ mod duplicate_const;
 mod factor_out_assignment;
 mod fully_qualified_path;
 mod hoist_shifts;
+mod iter_cloned_into_iter;
 mod let_tuple_underscore_to_field;
 mod long_lines;
 mod manual_float_from_primitive;
@@ -631,6 +632,7 @@ pub fn register_lints(sess: &rustc_session::Session, lint_store: &mut rustc_lint
         compare_with_primitive::COMPARE_WITH_PRIMITIVE,
         duplicate_const::DUPLICATE_CONST,
         hoist_shifts::HOIST_SHIFTS,
+        iter_cloned_into_iter::ITER_CLONED_INTO_ITER,
         let_tuple_underscore_to_field::LET_TUPLE_UNDERSCORE_TO_FIELD,
         long_lines::LONG_LINES,
         manual_float_from_primitive::MANUAL_FLOAT_FROM_PRIMITIVE,
@@ -701,6 +703,9 @@ pub fn register_lints(sess: &rustc_session::Session, lint_store: &mut rustc_lint
     }));
     lint_store.register_late_lint_pass(Box::new(|_| {
         Box::new(collapse_adjacent_ifs::CollapseAdjacentIfs)
+    }));
+    lint_store.register_late_lint_pass(Box::new(|_| {
+        Box::new(iter_cloned_into_iter::IterClonedIntoIter)
     }));
     lint_store
         .register_late_lint_pass(Box::new(|_| Box::new(div_mod_projection::DivModProjection)));

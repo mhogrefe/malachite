@@ -358,11 +358,8 @@ pub fn random_vec_permutations<T: Clone>(seed: Seed, xs: Vec<T>) -> RandomVecPer
 /// use itertools::Itertools;
 /// use malachite_base::vecs::exhaustive::lex_vecs_length_2;
 ///
-/// let xss = lex_vecs_length_2(
-///     ['a', 'b', 'c'].iter().cloned(),
-///     ['x', 'y', 'z'].iter().cloned(),
-/// )
-/// .collect_vec();
+/// let xss =
+///     lex_vecs_length_2(['a', 'b', 'c'].into_iter(), ['x', 'y', 'z'].into_iter()).collect_vec();
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
 ///     &[
@@ -392,7 +389,7 @@ pub fn random_vec_permutations<T: Clone>(seed: Seed, xs: Vec<T>) -> RandomVecPer
 /// // iterator 1, and the third also from iterator 0.
 /// let xss = lex_vecs_fixed_length_2_inputs(
 ///     exhaustive_ascii_chars(),
-///     ['x', 'y', 'z'].iter().cloned(),
+///     ['x', 'y', 'z'].into_iter(),
 ///     &[0, 1, 0],
 /// );
 /// let xss_prefix = xss.take(20).collect_vec();
@@ -432,11 +429,8 @@ pub fn random_vec_permutations<T: Clone>(seed: Seed, xs: Vec<T>) -> RandomVecPer
 /// use itertools::Itertools;
 /// use malachite_base::vecs::exhaustive::exhaustive_vecs_length_2;
 ///
-/// let xss = exhaustive_vecs_length_2(
-///     ['a', 'b', 'c'].iter().cloned(),
-///     ['x', 'y', 'z'].iter().cloned(),
-/// )
-/// .collect_vec();
+/// let xss = exhaustive_vecs_length_2(['a', 'b', 'c'].into_iter(), ['x', 'y', 'z'].into_iter())
+///     .collect_vec();
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
 ///     &[
@@ -469,7 +463,7 @@ pub fn random_vec_permutations<T: Clone>(seed: Seed, xs: Vec<T>) -> RandomVecPer
 /// // that way from the first few `Vec`s).
 /// let xss = exhaustive_vecs_fixed_length_2_inputs(
 ///     exhaustive_ascii_chars(),
-///     ['x', 'y', 'z'].iter().cloned(),
+///     ['x', 'y', 'z'].into_iter(),
 ///     &[
 ///         (BitDistributorOutputType::normal(1), 0),
 ///         (BitDistributorOutputType::normal(1), 1),

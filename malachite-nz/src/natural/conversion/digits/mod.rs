@@ -50,20 +50,20 @@ pub mod factoradic_digits;
 /// use malachite_nz::natural::Natural;
 ///
 /// assert_eq!(
-///     Natural::from_digits_asc(&64u64, [0, 0, 0].iter().cloned()).to_debug_string(),
+///     Natural::from_digits_asc(&64u64, [0, 0, 0].into_iter()).to_debug_string(),
 ///     "Some(0)"
 /// );
 /// assert_eq!(
-///     Natural::from_digits_asc(&3u64, [0, 1, 1, 0, 0, 1, 1, 2, 0, 0, 2].iter().cloned())
+///     Natural::from_digits_asc(&3u64, [0, 1, 1, 0, 0, 1, 1, 2, 0, 0, 2].into_iter())
 ///         .to_debug_string(),
 ///     "Some(123456)"
 /// );
 /// assert_eq!(
-///     Natural::from_digits_asc(&8u16, [3, 7, 1].iter().cloned()).to_debug_string(),
+///     Natural::from_digits_asc(&8u16, [3, 7, 1].into_iter()).to_debug_string(),
 ///     "Some(123)"
 /// );
 /// assert_eq!(
-///     Natural::from_digits_asc(&8u16, [3, 10, 1].iter().cloned()).to_debug_string(),
+///     Natural::from_digits_asc(&8u16, [3, 10, 1].into_iter()).to_debug_string(),
 ///     "None"
 /// );
 /// ```
@@ -75,20 +75,20 @@ pub mod factoradic_digits;
 /// use malachite_nz::natural::Natural;
 ///
 /// assert_eq!(
-///     Natural::from_digits_desc(&64u64, [0, 0, 0].iter().cloned()).to_debug_string(),
+///     Natural::from_digits_desc(&64u64, [0, 0, 0].into_iter()).to_debug_string(),
 ///     "Some(0)"
 /// );
 /// assert_eq!(
-///     Natural::from_digits_desc(&3u64, [2, 0, 0, 2, 1, 1, 0, 0, 1, 1, 0].iter().cloned())
+///     Natural::from_digits_desc(&3u64, [2, 0, 0, 2, 1, 1, 0, 0, 1, 1, 0].into_iter())
 ///         .to_debug_string(),
 ///     "Some(123456)"
 /// );
 /// assert_eq!(
-///     Natural::from_digits_desc(&8u16, [1, 7, 3].iter().cloned()).to_debug_string(),
+///     Natural::from_digits_desc(&8u16, [1, 7, 3].into_iter()).to_debug_string(),
 ///     "Some(123)"
 /// );
 /// assert_eq!(
-///     Natural::from_digits_desc(&8u16, [3, 10, 1].iter().cloned()).to_debug_string(),
+///     Natural::from_digits_desc(&8u16, [3, 10, 1].into_iter()).to_debug_string(),
 ///     "None"
 /// );
 /// ```
@@ -190,19 +190,19 @@ pub mod power_of_2_digit_iterable;
 /// use malachite_nz::natural::Natural;
 ///
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_asc(6, [0u64, 0, 0].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_asc(6, [0u64, 0, 0].into_iter()).to_debug_string(),
 ///     "Some(0)"
 /// );
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_asc(6, [2u64, 0].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_asc(6, [2u64, 0].into_iter()).to_debug_string(),
 ///     "Some(2)"
 /// );
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_asc(3, [3u16, 7, 1].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_asc(3, [3u16, 7, 1].into_iter()).to_debug_string(),
 ///     "Some(123)"
 /// );
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_asc(3, [100u8].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_asc(3, [100u8].into_iter()).to_debug_string(),
 ///     "None"
 /// );
 /// ```
@@ -214,19 +214,19 @@ pub mod power_of_2_digit_iterable;
 /// use malachite_nz::natural::Natural;
 ///
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_desc(6, [0u64, 0, 0].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_desc(6, [0u64, 0, 0].into_iter()).to_debug_string(),
 ///     "Some(0)"
 /// );
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_desc(6, [0u64, 2].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_desc(6, [0u64, 2].into_iter()).to_debug_string(),
 ///     "Some(2)"
 /// );
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_desc(3, [1u16, 7, 3].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_desc(3, [1u16, 7, 3].into_iter()).to_debug_string(),
 ///     "Some(123)"
 /// );
 /// assert_eq!(
-///     Natural::from_power_of_2_digits_desc(3, [100u8].iter().cloned()).to_debug_string(),
+///     Natural::from_power_of_2_digits_desc(3, [100u8].into_iter()).to_debug_string(),
 ///     "None"
 /// );
 /// ```

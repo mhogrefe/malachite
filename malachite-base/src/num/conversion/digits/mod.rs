@@ -32,18 +32,18 @@
 /// use malachite_base::num::conversion::traits::FactoradicDigits;
 ///
 /// assert_eq!(
-///     u8::from_factoradic_digits_asc([1, 2, 3].iter().cloned()),
+///     u8::from_factoradic_digits_asc([1, 2, 3].into_iter()),
 ///     Some(23)
 /// );
 /// assert_eq!(
-///     u32::from_factoradic_digits_asc([1, 0, 1, 4, 3, 0, 0].iter().cloned()),
+///     u32::from_factoradic_digits_asc([1, 0, 1, 4, 3, 0, 0].into_iter()),
 ///     Some(463)
 /// );
 ///
 /// // The coefficient of 1! must be at most 1
-/// assert!(u8::from_factoradic_digits_asc([2].iter().cloned()).is_none());
+/// assert!(u8::from_factoradic_digits_asc([2].into_iter()).is_none());
 /// // 6! = 720 doesn't fit in a u8
-/// assert!(u8::from_factoradic_digits_asc([0, 0, 0, 0, 0, 1].iter().cloned()).is_none());
+/// assert!(u8::from_factoradic_digits_asc([0, 0, 0, 0, 0, 1].into_iter()).is_none());
 /// ```
 ///
 /// # from_factoradic_digits_desc
@@ -51,18 +51,18 @@
 /// use malachite_base::num::conversion::traits::FactoradicDigits;
 ///
 /// assert_eq!(
-///     u8::from_factoradic_digits_desc([3, 2, 1].iter().cloned()),
+///     u8::from_factoradic_digits_desc([3, 2, 1].into_iter()),
 ///     Some(23)
 /// );
 /// assert_eq!(
-///     u32::from_factoradic_digits_desc([0, 0, 3, 4, 1, 0, 1].iter().cloned()),
+///     u32::from_factoradic_digits_desc([0, 0, 3, 4, 1, 0, 1].into_iter()),
 ///     Some(463)
 /// );
 ///
 /// // The coefficient of 1! must be at most 1
-/// assert!(u8::from_factoradic_digits_desc([2].iter().cloned()).is_none());
+/// assert!(u8::from_factoradic_digits_desc([2].into_iter()).is_none());
 /// // 6! = 720 doesn't fit in a u8
-/// assert!(u8::from_factoradic_digits_desc([1, 0, 0, 0, 0, 0].iter().cloned()).is_none());
+/// assert!(u8::from_factoradic_digits_desc([1, 0, 0, 0, 0, 0].into_iter()).is_none());
 /// ```
 pub mod factoradic_digits;
 /// [`Digits`](super::traits::Digits), a trait for extracting digits from numbers and constructing
@@ -96,44 +96,38 @@ pub mod factoradic_digits;
 /// ```
 /// use malachite_base::num::conversion::traits::Digits;
 ///
+/// assert_eq!(u8::from_digits_asc(&64, [0u64, 0, 0].into_iter()), Some(0));
 /// assert_eq!(
-///     u8::from_digits_asc(&64, [0u64, 0, 0].iter().cloned()),
-///     Some(0)
-/// );
-/// assert_eq!(
-///     u32::from_digits_asc(&3, [0u64, 1, 1, 0, 0, 1, 1, 2, 0, 0, 2].iter().cloned()),
+///     u32::from_digits_asc(&3, [0u64, 1, 1, 0, 0, 1, 1, 2, 0, 0, 2].into_iter()),
 ///     Some(123456)
 /// );
 /// assert_eq!(
-///     u32::from_digits_asc(&8, [3u16, 7, 1].iter().cloned()),
+///     u32::from_digits_asc(&8, [3u16, 7, 1].into_iter()),
 ///     Some(123)
 /// );
 ///
-/// assert!(u64::from_digits_asc(&64, [1u8; 1000].iter().cloned()).is_none());
-/// assert!(u64::from_digits_asc(&2, [2u8].iter().cloned()).is_none());
-/// assert!(u8::from_digits_asc(&1000, [1u16, 2, 3].iter().cloned()).is_none());
+/// assert!(u64::from_digits_asc(&64, [1u8; 1000].into_iter()).is_none());
+/// assert!(u64::from_digits_asc(&2, [2u8].into_iter()).is_none());
+/// assert!(u8::from_digits_asc(&1000, [1u16, 2, 3].into_iter()).is_none());
 /// ```
 ///
 /// # from_digits_desc
 /// ```
 /// use malachite_base::num::conversion::traits::Digits;
 ///
+/// assert_eq!(u8::from_digits_desc(&64, [0u64, 0, 0].into_iter()), Some(0));
 /// assert_eq!(
-///     u8::from_digits_desc(&64, [0u64, 0, 0].iter().cloned()),
-///     Some(0)
-/// );
-/// assert_eq!(
-///     u32::from_digits_desc(&3, [2u64, 0, 0, 2, 1, 1, 0, 0, 1, 1, 0].iter().cloned()),
+///     u32::from_digits_desc(&3, [2u64, 0, 0, 2, 1, 1, 0, 0, 1, 1, 0].into_iter()),
 ///     Some(123456)
 /// );
 /// assert_eq!(
-///     u32::from_digits_desc(&8, [1u16, 7, 3].iter().cloned()),
+///     u32::from_digits_desc(&8, [1u16, 7, 3].into_iter()),
 ///     Some(123)
 /// );
 ///
-/// assert!(u64::from_digits_desc(&64, [1u8; 1000].iter().cloned()).is_none());
-/// assert!(u64::from_digits_desc(&2, [2u8].iter().cloned()).is_none());
-/// assert!(u8::from_digits_desc(&1000, [1u16, 2, 3].iter().cloned()).is_none());
+/// assert!(u64::from_digits_desc(&64, [1u8; 1000].into_iter()).is_none());
+/// assert!(u64::from_digits_desc(&2, [2u8].into_iter()).is_none());
+/// assert!(u8::from_digits_desc(&1000, [1u16, 2, 3].into_iter()).is_none());
 /// ```
 pub mod general_digits;
 /// [`PowerOf2DigitIterable`](super::traits::PowerOf2DigitIterable), a trait for producing
@@ -200,20 +194,20 @@ pub mod power_of_2_digit_iterable;
 /// use malachite_base::num::conversion::traits::PowerOf2Digits;
 ///
 /// assert_eq!(
-///     u8::from_power_of_2_digits_asc(6, [0u64, 0, 0].iter().cloned()),
+///     u8::from_power_of_2_digits_asc(6, [0u64, 0, 0].into_iter()),
 ///     Some(0)
 /// );
 /// assert_eq!(
-///     u16::from_power_of_2_digits_asc(6, [2u64, 0].iter().cloned()),
+///     u16::from_power_of_2_digits_asc(6, [2u64, 0].into_iter()),
 ///     Some(2)
 /// );
 /// assert_eq!(
-///     u32::from_power_of_2_digits_asc(3, [3u16, 7, 1].iter().cloned()),
+///     u32::from_power_of_2_digits_asc(3, [3u16, 7, 1].into_iter()),
 ///     Some(123)
 /// );
 ///
-/// assert!(u8::from_power_of_2_digits_asc(4, [1u64; 100].iter().cloned()).is_none());
-/// assert!(u8::from_power_of_2_digits_asc(1, [2u64].iter().cloned()).is_none());
+/// assert!(u8::from_power_of_2_digits_asc(4, [1u64; 100].into_iter()).is_none());
+/// assert!(u8::from_power_of_2_digits_asc(1, [2u64].into_iter()).is_none());
 /// ```
 ///
 /// # from_power_of_2_digits_desc
@@ -221,19 +215,19 @@ pub mod power_of_2_digit_iterable;
 /// use malachite_base::num::conversion::traits::PowerOf2Digits;
 ///
 /// assert_eq!(
-///     u8::from_power_of_2_digits_desc(6, [0u64, 0, 0].iter().cloned()),
+///     u8::from_power_of_2_digits_desc(6, [0u64, 0, 0].into_iter()),
 ///     Some(0)
 /// );
 /// assert_eq!(
-///     u16::from_power_of_2_digits_desc(6, [0u64, 2].iter().cloned()),
+///     u16::from_power_of_2_digits_desc(6, [0u64, 2].into_iter()),
 ///     Some(2)
 /// );
 /// assert_eq!(
-///     u32::from_power_of_2_digits_desc(3, [1u16, 7, 3].iter().cloned()),
+///     u32::from_power_of_2_digits_desc(3, [1u16, 7, 3].into_iter()),
 ///     Some(123)
 /// );
 ///
-/// assert!(u8::from_power_of_2_digits_desc(4, [1u64; 100].iter().cloned()).is_none());
-/// assert!(u8::from_power_of_2_digits_desc(1, [2u64].iter().cloned()).is_none());
+/// assert!(u8::from_power_of_2_digits_desc(4, [1u64; 100].into_iter()).is_none());
+/// assert!(u8::from_power_of_2_digits_desc(1, [2u64].into_iter()).is_none());
 /// ```
 pub mod power_of_2_digits;

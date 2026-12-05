@@ -24,7 +24,7 @@ fn demo_rational_vector_from_iter(gm: GenMode, config: &GenConfig, limit: usize)
         println!(
             "RationalVector::from_iter({}) = {}",
             xs.to_debug_string(),
-            xs.iter().cloned().collect::<RationalVector>()
+            xs.into_iter().collect::<RationalVector>()
         );
     }
 }

@@ -454,27 +454,27 @@ impl PowerOf2Digits<Self> for Natural {
     /// use malachite_base::strings::ToDebugString;
     /// use malachite_nz::natural::Natural;
     ///
-    /// let digits = &[Natural::ZERO, Natural::ZERO, Natural::ZERO];
+    /// let digits = [Natural::ZERO, Natural::ZERO, Natural::ZERO];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_asc(6, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_asc(6, digits.into_iter()).to_debug_string(),
     ///     "Some(0)"
     /// );
     ///
-    /// let digits = &[Natural::TWO, Natural::ZERO];
+    /// let digits = [Natural::TWO, Natural::ZERO];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_asc(6, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_asc(6, digits.into_iter()).to_debug_string(),
     ///     "Some(2)"
     /// );
     ///
-    /// let digits = &[Natural::from(3u32), Natural::from(7u32), Natural::ONE];
+    /// let digits = [Natural::from(3u32), Natural::from(7u32), Natural::ONE];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_asc(3, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_asc(3, digits.into_iter()).to_debug_string(),
     ///     "Some(123)"
     /// );
     ///
-    /// let digits = &[Natural::from(100u32)];
+    /// let digits = [Natural::from(100u32)];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_asc(3, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_asc(3, digits.into_iter()).to_debug_string(),
     ///     "None"
     /// );
     /// ```
@@ -567,27 +567,27 @@ impl PowerOf2Digits<Self> for Natural {
     /// use malachite_base::strings::ToDebugString;
     /// use malachite_nz::natural::Natural;
     ///
-    /// let digits = &[Natural::ZERO, Natural::ZERO, Natural::ZERO];
+    /// let digits = [Natural::ZERO, Natural::ZERO, Natural::ZERO];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_desc(6, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_desc(6, digits.into_iter()).to_debug_string(),
     ///     "Some(0)"
     /// );
     ///
-    /// let digits = &[Natural::ZERO, Natural::TWO];
+    /// let digits = [Natural::ZERO, Natural::TWO];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_desc(6, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_desc(6, digits.into_iter()).to_debug_string(),
     ///     "Some(2)"
     /// );
     ///
-    /// let digits = &[Natural::ONE, Natural::from(7u32), Natural::from(3u32)];
+    /// let digits = [Natural::ONE, Natural::from(7u32), Natural::from(3u32)];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_desc(3, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_desc(3, digits.into_iter()).to_debug_string(),
     ///     "Some(123)"
     /// );
     ///
-    /// let digits = &[Natural::from(100u32)];
+    /// let digits = [Natural::from(100u32)];
     /// assert_eq!(
-    ///     Natural::from_power_of_2_digits_desc(3, digits.iter().cloned()).to_debug_string(),
+    ///     Natural::from_power_of_2_digits_desc(3, digits.into_iter()).to_debug_string(),
     ///     "None"
     /// );
     /// ```

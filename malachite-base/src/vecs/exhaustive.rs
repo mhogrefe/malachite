@@ -1139,8 +1139,8 @@ impl<T: Clone, I: Iterator<Item = u64>, J: Clone + Iterator<Item = T>> Iterator
 /// use malachite_base::nevers::nevers;
 /// use malachite_base::vecs::exhaustive::shortlex_vecs_from_length_iterator;
 ///
-/// let xss = shortlex_vecs_from_length_iterator([2, 1, 2].iter().cloned(), exhaustive_bools())
-///     .collect_vec();
+/// let xss =
+///     shortlex_vecs_from_length_iterator([2, 1, 2].into_iter(), exhaustive_bools()).collect_vec();
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
 ///     &[
@@ -1157,8 +1157,7 @@ impl<T: Clone, I: Iterator<Item = u64>, J: Clone + Iterator<Item = T>> Iterator
 ///     ]
 /// );
 ///
-/// let xss =
-///     shortlex_vecs_from_length_iterator([0, 0, 1, 0].iter().cloned(), nevers()).collect_vec();
+/// let xss = shortlex_vecs_from_length_iterator([0, 0, 1, 0].into_iter(), nevers()).collect_vec();
 /// // Stops after first empty ys
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
@@ -1548,7 +1547,7 @@ impl<T: Clone, I: Iterator<Item = u64>, J: Clone + Iterator<Item = T>, G: Iterat
 /// use malachite_base::nevers::nevers;
 /// use malachite_base::vecs::exhaustive::exhaustive_vecs_from_length_iterator;
 ///
-/// let xss = exhaustive_vecs_from_length_iterator([2, 1, 2].iter().cloned(), exhaustive_bools())
+/// let xss = exhaustive_vecs_from_length_iterator([2, 1, 2].into_iter(), exhaustive_bools())
 ///     .collect_vec();
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
@@ -1567,7 +1566,7 @@ impl<T: Clone, I: Iterator<Item = u64>, J: Clone + Iterator<Item = T>, G: Iterat
 /// );
 ///
 /// let xss =
-///     exhaustive_vecs_from_length_iterator([0, 0, 1, 0].iter().cloned(), nevers()).collect_vec();
+///     exhaustive_vecs_from_length_iterator([0, 0, 1, 0].into_iter(), nevers()).collect_vec();
 /// // Stops at some point after first empty ys
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
@@ -1858,8 +1857,8 @@ impl<T: Clone, I: Iterator<Item = T>, J: Iterator<Item = T>> Iterator
 /// use itertools::Itertools;
 /// use malachite_base::vecs::exhaustive::exhaustive_vecs_with_last_fixed_length;
 ///
-/// let xs = [0u8, 1].iter().cloned();
-/// let ys = [8u8, 9].iter().cloned();
+/// let xs = [0u8, 1].into_iter();
+/// let ys = [8u8, 9].into_iter();
 /// let xss = exhaustive_vecs_with_last_fixed_length(3, xs, ys).collect_vec();
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
@@ -1990,9 +1989,9 @@ impl<
 /// use malachite_base::vecs::exhaustive::exhaustive_vecs_with_last_from_length_iterator;
 ///
 /// let xss = exhaustive_vecs_with_last_from_length_iterator(
-///     [0, 1, 2, 3].iter().cloned(),
-///     [0u8, 1].iter().cloned(),
-///     [8u8, 9].iter().cloned(),
+///     [0, 1, 2, 3].into_iter(),
+///     [0u8, 1].into_iter(),
+///     [8u8, 9].into_iter(),
 /// )
 /// .collect_vec();
 /// assert_eq!(
@@ -2278,13 +2277,9 @@ pub fn exhaustive_vecs_with_last_min_length<
 /// use itertools::Itertools;
 /// use malachite_base::vecs::exhaustive::exhaustive_vecs_with_last_length_range;
 ///
-/// let xss = exhaustive_vecs_with_last_length_range(
-///     1,
-///     3,
-///     [0u8, 1].iter().cloned(),
-///     [8u8, 9].iter().cloned(),
-/// )
-/// .collect_vec();
+/// let xss =
+///     exhaustive_vecs_with_last_length_range(1, 3, [0u8, 1].into_iter(), [8u8, 9].into_iter())
+///         .collect_vec();
 /// assert_eq!(
 ///     xss.iter().map(Vec::as_slice).collect_vec().as_slice(),
 ///     &[&[8][..], &[0, 8], &[9], &[0, 9], &[1, 8], &[1, 9]]
@@ -2333,8 +2328,8 @@ pub fn exhaustive_vecs_with_last_length_range<
 /// let xss = exhaustive_vecs_with_last_length_inclusive_range(
 ///     1,
 ///     2,
-///     [0u8, 1].iter().cloned(),
-///     [8u8, 9].iter().cloned(),
+///     [0u8, 1].into_iter(),
+///     [8u8, 9].into_iter(),
 /// )
 /// .collect_vec();
 /// assert_eq!(

@@ -230,20 +230,16 @@ pub mod bit_block_access;
 /// use std::iter::empty;
 ///
 /// assert_eq!(u8::from_bits_asc(empty()), 0);
-/// assert_eq!(u16::from_bits_asc([false, true, false].iter().cloned()), 2);
+/// assert_eq!(u16::from_bits_asc([false, true, false].into_iter()), 2);
 /// assert_eq!(
-///     u32::from_bits_asc([true, true, false, true, true, true, true].iter().cloned()),
+///     u32::from_bits_asc([true, true, false, true, true, true, true].into_iter()),
 ///     123
 /// );
 ///
 /// assert_eq!(i8::from_bits_asc(empty()), 0);
-/// assert_eq!(i16::from_bits_asc([false, true, false].iter().cloned()), 2);
+/// assert_eq!(i16::from_bits_asc([false, true, false].into_iter()), 2);
 /// assert_eq!(
-///     i32::from_bits_asc(
-///         [true, false, true, false, false, false, false, true]
-///             .iter()
-///             .cloned()
-///     ),
+///     i32::from_bits_asc([true, false, true, false, false, false, false, true].into_iter()),
 ///     -123
 /// );
 /// ```
@@ -254,20 +250,16 @@ pub mod bit_block_access;
 /// use std::iter::empty;
 ///
 /// assert_eq!(u8::from_bits_desc(empty()), 0);
-/// assert_eq!(u16::from_bits_desc([false, true, false].iter().cloned()), 2);
+/// assert_eq!(u16::from_bits_desc([false, true, false].into_iter()), 2);
 /// assert_eq!(
-///     u32::from_bits_desc([true, true, true, true, false, true, true].iter().cloned()),
+///     u32::from_bits_desc([true, true, true, true, false, true, true].into_iter()),
 ///     123
 /// );
 ///
 /// assert_eq!(i8::from_bits_desc(empty()), 0);
-/// assert_eq!(i16::from_bits_desc([false, true, false].iter().cloned()), 2);
+/// assert_eq!(i16::from_bits_desc([false, true, false].into_iter()), 2);
 /// assert_eq!(
-///     i32::from_bits_desc(
-///         [true, false, false, false, false, true, false, true]
-///             .iter()
-///             .cloned()
-///     ),
+///     i32::from_bits_desc([true, false, false, false, false, true, false, true].into_iter()),
 ///     -123
 /// );
 /// ```
