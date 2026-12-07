@@ -19,13 +19,11 @@ fn test_conjugate() {
         let x = GaussianRational::from_str(s).unwrap();
 
         let conjugate = x.clone().conjugate();
-        assert!(conjugate.real.is_valid());
-        assert!(conjugate.imaginary.is_valid());
+        assert!(conjugate.is_valid());
         assert_eq!(conjugate.to_string(), out);
 
         let conjugate = (&x).conjugate();
-        assert!(conjugate.real.is_valid());
-        assert!(conjugate.imaginary.is_valid());
+        assert!(conjugate.is_valid());
         assert_eq!(conjugate.to_string(), out);
 
         let mut conjugate = x;
@@ -48,15 +46,14 @@ fn test_conjugate() {
 fn conjugate_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let conjugate = x.clone().conjugate();
-        assert!(conjugate.real.is_valid());
-        assert!(conjugate.imaginary.is_valid());
+        assert!(conjugate.is_valid());
         assert_eq!((&x).conjugate(), conjugate);
         let mut x_alt = x.clone();
         x_alt.conjugate_assign();
         assert_eq!(x_alt, conjugate);
 
-        assert_eq!(conjugate.real, x.real);
-        assert_eq!(conjugate.imaginary, -&x.imaginary);
+        assert_eq!(conjugate.real(), x.real());
+        assert_eq!(conjugate.imaginary(), -&x.imaginary());
         assert_eq!((&conjugate).conjugate(), x);
         assert_eq!(conjugate == x, x.is_real());
         assert_eq!((&conjugate).abs_squared(), (&x).abs_squared());

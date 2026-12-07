@@ -27,23 +27,19 @@ fn test_add() {
         let y = GaussianRational::from_str(t).unwrap();
 
         let result = x.clone() + y.clone();
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let result = x.clone() + &y;
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let result = &x + y.clone();
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let result = &x + &y;
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let mut result = x.clone();
@@ -66,8 +62,7 @@ fn test_add() {
 fn add_properties() {
     gaussian_rational_pair_gen().test_properties(|(x, y)| {
         let sum = x.clone() + y.clone();
-        assert!(sum.real.is_valid());
-        assert!(sum.imaginary.is_valid());
+        assert!(sum.is_valid());
         assert_eq!(x.clone() + &y, sum);
         assert_eq!(&x + y.clone(), sum);
         assert_eq!(&x + &y, sum);
@@ -78,8 +73,8 @@ fn add_properties() {
         sum_alt += &y;
         assert_eq!(sum_alt, sum);
 
-        assert_eq!(sum.real, &x.real + &y.real);
-        assert_eq!(sum.imaginary, &x.imaginary + &y.imaginary);
+        assert_eq!(sum.real(), &x.real() + &y.real());
+        assert_eq!(sum.imaginary(), &x.imaginary() + &y.imaginary());
         assert_eq!(&y + &x, sum);
         assert_eq!(&sum - &y, x);
         assert_eq!(&sum - &x, y);
@@ -110,18 +105,15 @@ fn test_sum() {
     let test = |xs, out: &str| {
         let xs = vec_from_str::<GaussianRational>(xs).unwrap();
         let sum = GaussianRational::sum(xs.iter().cloned());
-        assert!(sum.real.is_valid());
-        assert!(sum.imaginary.is_valid());
+        assert!(sum.is_valid());
         assert_eq!(sum.to_string(), out);
 
         let sum_alt = GaussianRational::sum(xs.iter());
-        assert!(sum_alt.real.is_valid());
-        assert!(sum_alt.imaginary.is_valid());
+        assert!(sum_alt.is_valid());
         assert_eq!(sum_alt, sum);
 
         let sum_alt = gaussian_rational_sum_naive(xs.into_iter());
-        assert!(sum_alt.real.is_valid());
-        assert!(sum_alt.imaginary.is_valid());
+        assert!(sum_alt.is_valid());
         assert_eq!(sum_alt, sum);
     };
     test("[]", "0");
@@ -137,23 +129,23 @@ fn test_sum() {
 fn sum_properties() {
     gaussian_rational_vec_gen().test_properties(|xs| {
         let sum = GaussianRational::sum(xs.iter().cloned());
-        assert!(sum.real.is_valid());
-        assert!(sum.imaginary.is_valid());
+        assert!(sum.is_valid());
 
         let sum_alt = GaussianRational::sum(xs.iter());
-        assert!(sum_alt.real.is_valid());
-        assert!(sum_alt.imaginary.is_valid());
+        assert!(sum_alt.is_valid());
         assert_eq!(sum_alt, sum);
 
-        assert_eq!(sum.real, Rational::sum(xs.iter().map(|x| &x.real)));
         assert_eq!(
-            sum.imaginary,
-            Rational::sum(xs.iter().map(|x| &x.imaginary))
+            sum.real(),
+            Rational::sum(xs.iter().map(GaussianRational::real))
+        );
+        assert_eq!(
+            sum.imaginary(),
+            Rational::sum(xs.iter().map(GaussianRational::imaginary))
         );
 
         let sum_alt = gaussian_rational_sum_naive(xs.into_iter());
-        assert!(sum_alt.real.is_valid());
-        assert!(sum_alt.imaginary.is_valid());
+        assert!(sum_alt.is_valid());
         assert_eq!(sum_alt, sum);
     });
 

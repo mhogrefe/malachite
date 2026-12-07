@@ -48,9 +48,9 @@ impl TryFrom<GaussianRational> for GaussianInteger {
     /// ```
     fn try_from(x: GaussianRational) -> Result<Self, Self::Error> {
         Ok(Self {
-            real: Integer::try_from(x.real)
+            real: Integer::try_from(x.real())
                 .map_err(|_| GaussianIntegerFromGaussianRationalError)?,
-            imaginary: Integer::try_from(x.imaginary)
+            imaginary: Integer::try_from(x.imaginary())
                 .map_err(|_| GaussianIntegerFromGaussianRationalError)?,
         })
     }
@@ -95,9 +95,9 @@ impl TryFrom<&GaussianRational> for GaussianInteger {
     /// ```
     fn try_from(x: &GaussianRational) -> Result<Self, Self::Error> {
         Ok(Self {
-            real: Integer::try_from(&x.real)
+            real: Integer::try_from(&x.real())
                 .map_err(|_| GaussianIntegerFromGaussianRationalError)?,
-            imaginary: Integer::try_from(&x.imaginary)
+            imaginary: Integer::try_from(&x.imaginary())
                 .map_err(|_| GaussianIntegerFromGaussianRationalError)?,
         })
     }
@@ -129,6 +129,6 @@ impl ConvertibleFrom<&GaussianRational> for GaussianInteger {
     /// ```
     #[inline]
     fn convertible_from(x: &GaussianRational) -> bool {
-        Integer::convertible_from(&x.real) && Integer::convertible_from(&x.imaginary)
+        Integer::convertible_from(&x.real()) && Integer::convertible_from(&x.imaginary())
     }
 }

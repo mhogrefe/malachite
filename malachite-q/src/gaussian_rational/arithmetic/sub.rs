@@ -7,6 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::gaussian_rational::GaussianRational;
+use crate::gaussian_rational::arithmetic::add::add_or_sub;
 use core::ops::{Sub, SubAssign};
 
 impl Sub<Self> for GaussianRational {
@@ -103,10 +104,7 @@ impl Sub<GaussianRational> for &GaussianRational {
     /// ```
     #[inline]
     fn sub(self, other: GaussianRational) -> GaussianRational {
-        GaussianRational {
-            real: &self.real - other.real,
-            imaginary: &self.imaginary - other.imaginary,
-        }
+        add_or_sub(self, &other, true)
     }
 }
 
@@ -138,10 +136,7 @@ impl Sub<&GaussianRational> for &GaussianRational {
     /// ```
     #[inline]
     fn sub(self, other: &GaussianRational) -> GaussianRational {
-        GaussianRational {
-            real: &self.real - &other.real,
-            imaginary: &self.imaginary - &other.imaginary,
-        }
+        add_or_sub(self, other, true)
     }
 }
 
@@ -174,8 +169,7 @@ impl SubAssign<Self> for GaussianRational {
     /// ```
     #[inline]
     fn sub_assign(&mut self, other: Self) {
-        self.real -= other.real;
-        self.imaginary -= other.imaginary;
+        *self = add_or_sub(self, &other, true);
     }
 }
 
@@ -208,7 +202,6 @@ impl SubAssign<&Self> for GaussianRational {
     /// ```
     #[inline]
     fn sub_assign(&mut self, other: &Self) {
-        self.real -= &other.real;
-        self.imaginary -= &other.imaginary;
+        *self = add_or_sub(self, other, true);
     }
 }

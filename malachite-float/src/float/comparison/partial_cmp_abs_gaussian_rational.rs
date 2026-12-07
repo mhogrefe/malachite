@@ -50,11 +50,11 @@ impl PartialOrdAbs<GaussianRational> for Float {
             None
         } else if !self.is_finite() {
             Some(Greater)
-        } else if other.imaginary == 0u32 {
-            self.partial_cmp_abs(&other.real)
-        } else if other.real == 0u32 {
-            self.partial_cmp_abs(&other.imaginary)
-        } else if !self.gt_abs(&other.real) || !self.gt_abs(&other.imaginary) {
+        } else if other.imaginary() == 0u32 {
+            self.partial_cmp_abs(&other.real())
+        } else if other.real() == 0u32 {
+            self.partial_cmp_abs(&other.imaginary())
+        } else if !self.gt_abs(&other.real()) || !self.gt_abs(&other.imaginary()) {
             Some(Less)
         } else {
             Some(

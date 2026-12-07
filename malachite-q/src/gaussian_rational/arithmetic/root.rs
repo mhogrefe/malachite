@@ -6,11 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::Rational;
-use crate::gaussian_rational::arithmetic::content_and_primitive_part::{
-    scale_up_ref, scale_up_val,
-};
-use crate::gaussian_rational::{ComparableGaussianRationalRef, GaussianRational};
+use crate::gaussian_rational::{ComparableGaussianRationalRef, GaussianRational, reduce};
 use alloc::vec;
 use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::{CheckedRoot, MulIPow, PowerOf2, ShrRound};
@@ -19,15 +15,14 @@ use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::logic::traits::TrailingZeros;
 use malachite_base::rounding_modes::RoundingMode::Ceiling;
 use malachite_nz::gaussian_integer::GaussianInteger;
-use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 
-// z = S / L with S a Gaussian integer and L the LCM of the denominators. The denominator D of a
-// root w is determined by L alone: for an odd prime, its exponent in L(w^k) is k times its exponent
-// in L(w), so the odd part of D is the kth root of the odd part of L; for 2, whose Gaussian prime 1
-// + i has norm 2, the exponents relate through a ceiling, so the power of 2 in D is solved from
-// that of L. Then D^k / L is a power of two, and D w is the Gaussian integer kth root of S times
-// that power. Dividing by the positive D preserves the principal choice.
+// z = S / L with S the numerator and L the denominator, the LCM of the parts' denominators. The
+// denominator D of a root w is determined by L alone: for an odd prime, its exponent in L(w^k) is k
+// times its exponent in L(w), so the odd part of D is the kth root of the odd part of L; for 2,
+// whose Gaussian prime 1 + i has norm 2, the exponents relate through a ceiling, so the power of 2
+// in D is solved from that of L. Then D^k / L is a power of two, and D w is the Gaussian integer
+// kth root of S times that power. Dividing by the positive D preserves the principal choice.
 fn checked_root_helper(scaled: GaussianInteger, l: Natural, exp: u64) -> Option<GaussianRational> {
     // L is positive
     let l_twos = l.trailing_zeros().unwrap();
@@ -45,11 +40,7 @@ fn checked_root_helper(scaled: GaussianInteger, l: Natural, exp: u64) -> Option<
         imaginary: scaled.imaginary << shift,
     }
     .checked_root(exp)?;
-    let d = Integer::from(d_odd << d_twos);
-    Some(GaussianRational {
-        real: Rational::from_integers_ref(&root.real, &d),
-        imaginary: Rational::from_integers(root.imaginary, d),
-    })
+    Some(reduce(root, d_odd << d_twos))
 }
 
 impl CheckedRoot<u64> for GaussianRational {
@@ -64,11 +55,11 @@ impl CheckedRoot<u64> for GaussianRational {
     /// root for odd $n$, the root with positive real part (or zero real part and positive imaginary
     /// part) for $n \equiv 2 \pmod 4$, and the root in canonical unit form for $4 \mid n$.
     ///
-    /// The root is found by clearing denominators: with $L$ the LCM of the two denominators, the
-    /// denominator $D$ of a root is pinned down by $L$ alone (its odd part is the $n$th root of the
-    /// odd part of $L$, and its power of 2 follows from that of $L$), and then $Dz$ scaled by the
-    /// power of two $D^n / L$ is a Gaussian integer whose $n$th root, divided by $D$, is the
-    /// answer.
+    /// The root is found by clearing denominators: with $L$ the denominator (the LCM of the parts'
+    /// denominators), the denominator $D$ of a root is pinned down by $L$ alone (its odd part is
+    /// the $n$th root of the odd part of $L$, and its power of 2 follows from that of $L$), and
+    /// then $Dz$ scaled by the power of two $D^n / L$ is a Gaussian integer whose $n$th root,
+    /// divided by $D$, is the answer.
     ///
     /// $$
     /// f(z, n) = \begin{cases}
@@ -114,7 +105,7 @@ impl CheckedRoot<u64> for GaussianRational {
         if self == 0u32 {
             return Some(Self::ZERO);
         }
-        let (scaled, l) = scale_up_val(self);
+        let (scaled, l) = self.into_numerator_and_denominator();
         checked_root_helper(scaled, l, exp)
     }
 }
@@ -131,11 +122,11 @@ impl CheckedRoot<u64> for &GaussianRational {
     /// root for odd $n$, the root with positive real part (or zero real part and positive imaginary
     /// part) for $n \equiv 2 \pmod 4$, and the root in canonical unit form for $4 \mid n$.
     ///
-    /// The root is found by clearing denominators: with $L$ the LCM of the two denominators, the
-    /// denominator $D$ of a root is pinned down by $L$ alone (its odd part is the $n$th root of the
-    /// odd part of $L$, and its power of 2 follows from that of $L$), and then $Dz$ scaled by the
-    /// power of two $D^n / L$ is a Gaussian integer whose $n$th root, divided by $D$, is the
-    /// answer.
+    /// The root is found by clearing denominators: with $L$ the denominator (the LCM of the parts'
+    /// denominators), the denominator $D$ of a root is pinned down by $L$ alone (its odd part is
+    /// the $n$th root of the odd part of $L$, and its power of 2 follows from that of $L$), and
+    /// then $Dz$ scaled by the power of two $D^n / L$ is a Gaussian integer whose $n$th root,
+    /// divided by $D$, is the answer.
     ///
     /// $$
     /// f(z, n) = \begin{cases}
@@ -180,7 +171,7 @@ impl CheckedRoot<u64> for &GaussianRational {
         if *self == 0u32 {
             return Some(GaussianRational::ZERO);
         }
-        let (scaled, l) = scale_up_ref(self);
+        let (scaled, l) = (self.numerator.clone(), self.denominator.clone());
         checked_root_helper(scaled, l, exp)
     }
 }

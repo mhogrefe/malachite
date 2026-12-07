@@ -6,10 +6,51 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::gaussian_rational::GaussianRational;
+use crate::gaussian_rational::{GaussianRational, reduce};
 use malachite_base::num::arithmetic::traits::{
-    AbsSquared, NegAssign, Reciprocal, ReciprocalAssign,
+    AbsSquared, Reciprocal, ReciprocalAssign, UnsignedAbs,
 };
+use malachite_base::num::basic::traits::Zero;
+use malachite_nz::gaussian_integer::GaussianInteger;
+use malachite_nz::integer::Integer;
+
+// 1 / ((u + vi) / w) = w (u - vi) / (u^2 + v^2). A purely real or purely imaginary value needs no
+// GCD: since gcd(u, w) = 1, w / u is already reduced.
+pub(crate) fn reciprocal_ref(x: &GaussianRational) -> GaussianRational {
+    let u = &x.numerator.real;
+    let v = &x.numerator.imaginary;
+    assert!(
+        *u != 0u32 || *v != 0u32,
+        "Cannot take the reciprocal of zero"
+    );
+    let w = Integer::from(&x.denominator);
+    if *v == 0u32 {
+        GaussianRational {
+            numerator: GaussianInteger {
+                real: if *u > 0u32 { w } else { -w },
+                imaginary: Integer::ZERO,
+            },
+            denominator: u.unsigned_abs(),
+        }
+    } else if *u == 0u32 {
+        GaussianRational {
+            numerator: GaussianInteger {
+                real: Integer::ZERO,
+                imaginary: if *v > 0u32 { -w } else { w },
+            },
+            denominator: v.unsigned_abs(),
+        }
+    } else {
+        let norm = (&x.numerator).abs_squared().unsigned_abs();
+        reduce(
+            GaussianInteger {
+                real: u * &w,
+                imaginary: -(v * w),
+            },
+            norm,
+        )
+    }
+}
 
 impl Reciprocal for GaussianRational {
     type Output = Self;
@@ -94,28 +135,7 @@ impl Reciprocal for &GaussianRational {
     /// ```
     #[inline]
     fn reciprocal(self) -> GaussianRational {
-        assert!(
-            self.real != 0u32 || self.imaginary != 0u32,
-            "Cannot take the reciprocal of zero"
-        );
-        // Purely real and purely imaginary values reduce to a single Rational reciprocal.
-        if self.imaginary == 0u32 {
-            GaussianRational {
-                real: (&self.real).reciprocal(),
-                imaginary: self.imaginary.clone(),
-            }
-        } else if self.real == 0u32 {
-            GaussianRational {
-                real: self.real.clone(),
-                imaginary: -(&self.imaginary).reciprocal(),
-            }
-        } else {
-            let norm = self.abs_squared();
-            GaussianRational {
-                real: (&self.real) / &norm,
-                imaginary: -(&self.imaginary) / norm,
-            }
-        }
+        reciprocal_ref(self)
     }
 }
 
@@ -149,21 +169,6 @@ impl ReciprocalAssign for GaussianRational {
     /// assert_eq!(x.to_string(), "1/2-i/2");
     /// ```
     fn reciprocal_assign(&mut self) {
-        assert!(
-            self.real != 0u32 || self.imaginary != 0u32,
-            "Cannot take the reciprocal of zero"
-        );
-        // Purely real and purely imaginary values reduce to a single Rational reciprocal.
-        if self.imaginary == 0u32 {
-            self.real.reciprocal_assign();
-        } else if self.real == 0u32 {
-            self.imaginary.reciprocal_assign();
-            self.imaginary.neg_assign();
-        } else {
-            let norm = AbsSquared::abs_squared(&*self);
-            self.real /= &norm;
-            self.imaginary /= norm;
-            self.imaginary.neg_assign();
-        }
+        *self = reciprocal_ref(self);
     }
 }

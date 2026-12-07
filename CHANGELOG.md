@@ -61,6 +61,22 @@ documented by git history.
   smallest binade: a subnormal value was scaled by $2^{s - e_{\min}}$, where $s$ is its
   sci-exponent and $e_{\min}$ the type's minimum exponent. For `f32` and the range
   $[2^{-140}, 2^{-139})$, every value was out of range. Their outputs for such ranges change.
+- `GaussianRational` is now stored as a `GaussianInteger` numerator over a positive `Natural`
+  denominator, $(u + vi)/w$ with $\gcd(u, v, w) = 1$, instead of as two `Rational`s. Its public
+  `real` and `imaginary` fields are replaced by accessors:
+  - `real()` and `imaginary()` compute the parts as `Rational`s, `into_real_and_imaginary()` takes
+    them by value, and `from_real_and_imaginary()` builds a `GaussianRational` from them;
+  - `numerator_ref()`, `denominator_ref()`, `into_numerator_and_denominator()`, and
+    `from_numerator_and_denominator()` give the new representation directly; and
+  - `mutate_numerator`, `mutate_denominator`, and `mutate_numerator_and_denominator` change it in
+    place, as for `Rational`, reducing afterwards.
+
+  Multiplication, division, and reciprocals reduce once with a single GCD chain instead of
+  reducing each part, and squares, powers, and shifts need no GCD at all. `HeightRef` is no longer
+  implemented, since the parts are no longer stored; `Height` is. The serde form changes from
+  `{"real": ..., "imaginary": ...}` to `{"numerator": ..., "denominator": ...}`, with the
+  numerator in `GaussianInteger`'s form, and deserialization rejects an unreduced value or a zero
+  denominator.
 
 ### malachite-base
 

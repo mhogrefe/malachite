@@ -39,7 +39,7 @@ fn significant_bits_properties() {
         let bits = x.significant_bits();
         assert_eq!(
             bits,
-            x.real.significant_bits() + x.imaginary.significant_bits()
+            x.real().significant_bits() + x.imaginary().significant_bits()
         );
         assert!(bits >= 2);
         assert_eq!((-&x).significant_bits(), bits);

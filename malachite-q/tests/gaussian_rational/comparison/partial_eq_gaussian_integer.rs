@@ -37,7 +37,7 @@ fn partial_eq_gaussian_integer_properties() {
         let eq = x == y;
         assert_eq!(y == x, eq);
         assert_eq!(x == GaussianRational::from(&y), eq);
-        assert_eq!(eq, x.real == y.real && x.imaginary == y.imaginary);
+        assert_eq!(eq, x.real() == y.real && x.imaginary() == y.imaginary);
     });
 
     gaussian_integer_pair_gen().test_properties(|(x, y)| {

@@ -94,8 +94,8 @@ fn try_from_gaussian_rational_properties() {
         assert_eq!(og.is_ok(), x.is_gaussian_integer());
         assert_eq!(GaussianInteger::convertible_from(&x), og.is_ok());
         if let Ok(g) = og {
-            assert_eq!(g.real, Integer::exact_from(&x.real));
-            assert_eq!(g.imaginary, Integer::exact_from(&x.imaginary));
+            assert_eq!(g.real, Integer::exact_from(&x.real()));
+            assert_eq!(g.imaginary, Integer::exact_from(&x.imaginary()));
             assert_eq!(g.to_string(), x.to_string());
             assert_eq!(GaussianRational::from(g), x);
         }

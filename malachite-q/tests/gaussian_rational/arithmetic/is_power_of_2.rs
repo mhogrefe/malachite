@@ -50,14 +50,14 @@ fn is_power_of_2_properties() {
         let is_power = x.is_power_of_2();
         if is_power {
             assert!(x.is_real());
-            assert!(x.real > 0u32);
+            assert!(x.real() > 0u32);
         }
         assert_eq!((&x).conjugate().is_power_of_2(), is_power);
         assert!(!(-&x).is_power_of_2() || !is_power);
     });
 
     gaussian_rational_gen_var_1().test_properties(|x| {
-        assert_eq!(x.is_power_of_2(), x.real.is_power_of_2());
+        assert_eq!(x.is_power_of_2(), x.real().is_power_of_2());
     });
 
     gaussian_rational_gen_var_2().test_properties(|x| {

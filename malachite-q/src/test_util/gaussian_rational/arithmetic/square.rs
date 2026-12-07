@@ -13,8 +13,8 @@ use malachite_base::num::arithmetic::traits::{MulAddMul, MulSubMul};
 // with both operands equal. `x * x` would not do here: the multiplication operator detects aliased
 // operands and delegates to the squaring algorithm under test.
 pub fn gaussian_rational_square_naive(x: &GaussianRational) -> GaussianRational {
-    GaussianRational {
-        real: (&x.real).mul_sub_mul(&x.real, &x.imaginary, &x.imaginary),
-        imaginary: (&x.real).mul_add_mul(&x.imaginary, &x.imaginary, &x.real),
-    }
+    GaussianRational::from_real_and_imaginary(
+        (&x.real()).mul_sub_mul(&x.real(), &x.imaginary(), &x.imaginary()),
+        (&x.real()).mul_add_mul(&x.imaginary(), &x.imaginary(), &x.real()),
+    )
 }

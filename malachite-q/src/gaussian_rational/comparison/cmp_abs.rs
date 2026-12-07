@@ -80,14 +80,14 @@ impl OrdAbs for GaussianRational {
     /// ```
     fn cmp_abs(&self, other: &Self) -> Ordering {
         if let Some(o) = combine(
-            self.real.cmp_abs(&other.real),
-            self.imaginary.cmp_abs(&other.imaginary),
+            self.real().cmp_abs(&other.real()),
+            self.imaginary().cmp_abs(&other.imaginary()),
         ) {
             return o;
         }
         if let Some(o) = combine(
-            self.real.cmp_abs(&other.imaginary),
-            self.imaginary.cmp_abs(&other.real),
+            self.real().cmp_abs(&other.imaginary()),
+            self.imaginary().cmp_abs(&other.real()),
         ) {
             return o;
         }

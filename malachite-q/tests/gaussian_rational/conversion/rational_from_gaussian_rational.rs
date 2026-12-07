@@ -95,7 +95,7 @@ fn try_from_gaussian_rational_properties() {
         assert_eq!(on.is_ok(), x.is_real());
         assert_eq!(Rational::convertible_from(&x), on.is_ok());
         if let Ok(n) = on {
-            assert_eq!(n, x.real);
+            assert_eq!(n, x.real());
             assert_eq!(GaussianRational::from(n), x);
         }
     });

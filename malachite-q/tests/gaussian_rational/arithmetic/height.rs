@@ -8,7 +8,7 @@
 
 use core::cmp::max;
 use core::str::FromStr;
-use malachite_base::num::arithmetic::traits::{Height, HeightRef};
+use malachite_base::num::arithmetic::traits::Height;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_q::gaussian_rational::GaussianRational;
 use malachite_q::test_util::generators::gaussian_rational_gen;
@@ -18,7 +18,6 @@ fn test_height() {
     let test = |s, height: u32, bits| {
         let g = GaussianRational::from_str(s).unwrap();
         assert_eq!(g.to_height(), height);
-        assert_eq!(*g.height_ref(), height);
         assert_eq!(g.clone().into_height(), height);
         assert_eq!(g.height_significant_bits(), bits);
     };
@@ -36,27 +35,21 @@ fn test_height() {
 fn height_properties() {
     gaussian_rational_gen().test_properties(|g| {
         let height = g.to_height();
-        // The four ways of asking agree.
-        assert_eq!(*g.height_ref(), height);
+        // The three ways of asking agree.
         assert_eq!(g.clone().into_height(), height);
         assert_eq!(g.height_significant_bits(), height.significant_bits());
 
         // The height is the larger of the two parts' heights.
-        assert_eq!(height, max(g.real.to_height(), g.imaginary.to_height()));
+        assert_eq!(height, max(g.real().to_height(), g.imaginary().to_height()));
 
         // It is never zero: every part is a `Rational`, whose denominator is at least 1.
         assert_ne!(height, 0u32);
 
         // Negating either part, or swapping them, leaves the height alone.
-        let negated = GaussianRational {
-            real: -&g.real,
-            imaginary: -&g.imaginary,
-        };
+        let negated = GaussianRational::from_real_and_imaginary(-&g.real(), -&g.imaginary());
         assert_eq!(negated.to_height(), height);
-        let swapped = GaussianRational {
-            real: g.imaginary.clone(),
-            imaginary: g.real.clone(),
-        };
+        let swapped =
+            GaussianRational::from_real_and_imaginary(g.imaginary().clone(), g.real().clone());
         assert_eq!(swapped.to_height(), height);
     });
 }

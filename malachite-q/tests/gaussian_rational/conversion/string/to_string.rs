@@ -47,12 +47,12 @@ fn to_string_properties() {
     });
 
     gaussian_rational_gen_var_1().test_properties(|x| {
-        assert_eq!(x.to_string(), x.real.to_string());
+        assert_eq!(x.to_string(), x.real().to_string());
     });
 
     gaussian_rational_gen_var_2().test_properties(|x| {
         let s = x.to_string();
-        if x.imaginary == 0u32 {
+        if x.imaginary() == 0u32 {
             assert_eq!(s, "0");
         } else {
             assert!(s.contains('i'));

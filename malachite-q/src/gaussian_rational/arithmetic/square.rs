@@ -10,58 +10,19 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::Rational;
-use crate::gaussian_rational::GaussianRational;
+use crate::gaussian_rational::{GaussianRational, reduce_twos};
 use core::mem::take;
 use malachite_base::num::arithmetic::traits::{Square, SquareAssign};
-use malachite_base::num::basic::traits::Zero;
 
-// The general tier of fmpzi_sqr from fmpzi/sqr.c, FLINT 3.6.0, adapted to rational parts: the real
-// part is $a^2 - b^2$ and the imaginary part is $2ab$, so two of the three multiplications are
-// squarings. Squaring a [`Rational`] is especially cheap because a reduced fraction's square is
-// already reduced, so no GCDs are computed; the naive product `x * x` computes four general
-// products, each with cross-GCD reductions. fmpzi_sqr's size-based three-squarings tier is not
-// used: it trades a multiplication for additions, and for [`Rational`]s addition is not cheaper
-// than multiplication.
+// The numerator is squared as a Gaussian integer, which takes fmpzi_sqr's route of two squarings
+// and one product, and so is the denominator. A common factor of the two squares can only be a
+// power of 2, so no GCD is needed: see `reduce_twos`.
 fn square_val(x: GaussianRational) -> GaussianRational {
-    if x.imaginary == 0u32 {
-        return GaussianRational {
-            real: x.real.square(),
-            imaginary: Rational::ZERO,
-        };
-    }
-    if x.real == 0u32 {
-        return GaussianRational {
-            real: -x.imaginary.square(),
-            imaginary: Rational::ZERO,
-        };
-    }
-    // Each part appears in exactly two products: it is borrowed by its first use and consumed by
-    // its last.
-    let real = (&x.real).square() - (&x.imaginary).square();
-    GaussianRational {
-        real,
-        imaginary: (x.real * x.imaginary) << 1u32,
-    }
+    reduce_twos(x.numerator.square(), x.denominator.square())
 }
 
 fn square_ref(x: &GaussianRational) -> GaussianRational {
-    if x.imaginary == 0u32 {
-        return GaussianRational {
-            real: (&x.real).square(),
-            imaginary: Rational::ZERO,
-        };
-    }
-    if x.real == 0u32 {
-        return GaussianRational {
-            real: -(&x.imaginary).square(),
-            imaginary: Rational::ZERO,
-        };
-    }
-    GaussianRational {
-        real: (&x.real).square() - (&x.imaginary).square(),
-        imaginary: (&x.real * &x.imaginary) << 1u32,
-    }
+    reduce_twos((&x.numerator).square(), (&x.denominator).square())
 }
 
 impl Square for GaussianRational {

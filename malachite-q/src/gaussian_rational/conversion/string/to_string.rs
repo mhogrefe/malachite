@@ -68,32 +68,32 @@ impl Display for GaussianRational {
     ///     "-5i/6"
     /// );
     ///
-    /// let g = GaussianRational {
-    ///     real: Rational::from_signeds(2, 3),
-    ///     imaginary: Rational::from_signeds(-5, 6),
-    /// };
+    /// let g = GaussianRational::from_real_and_imaginary(
+    ///     Rational::from_signeds(2, 3),
+    ///     Rational::from_signeds(-5, 6),
+    /// );
     /// assert_eq!(g.to_string(), "2/3-5i/6");
-    /// let g = GaussianRational {
-    ///     real: Rational::from(1),
-    ///     imaginary: Rational::from_signeds(-1, 2),
-    /// };
+    /// let g = GaussianRational::from_real_and_imaginary(
+    ///     Rational::from(1),
+    ///     Rational::from_signeds(-1, 2),
+    /// );
     /// assert_eq!(g.to_string(), "1-i/2");
     /// ```
     fn fmt(&self, f: &mut Formatter) -> Result {
-        if self.imaginary == 0u32 {
-            return Display::fmt(&self.real, f);
+        if self.numerator.imaginary == 0u32 {
+            return Display::fmt(&self.real(), f);
         }
-        if self.real != 0u32 {
-            Display::fmt(&self.real, f)?;
-            if self.imaginary > 0u32 {
+        if self.numerator.real != 0u32 {
+            Display::fmt(&self.real(), f)?;
+            if self.imaginary() > 0u32 {
                 f.write_char('+')?;
             } else {
                 f.write_char('-')?;
             }
-        } else if self.imaginary < 0u32 {
+        } else if self.imaginary() < 0u32 {
             f.write_char('-')?;
         }
-        fmt_unsigned_imaginary_term(&self.imaginary, f)
+        fmt_unsigned_imaginary_term(&self.imaginary(), f)
     }
 }
 

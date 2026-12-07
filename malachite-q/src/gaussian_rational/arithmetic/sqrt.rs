@@ -6,11 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::Rational;
-use crate::gaussian_rational::arithmetic::content_and_primitive_part::{
-    scale_up_ref, scale_up_val,
-};
-use crate::gaussian_rational::{ComparableGaussianRationalRef, GaussianRational};
+use crate::gaussian_rational::{ComparableGaussianRationalRef, GaussianRational, reduce};
 use alloc::vec;
 use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::CheckedSqrt;
@@ -23,16 +19,13 @@ use malachite_nz::natural::Natural;
 // integer that is a square of a Gaussian rational is a square of a Gaussian integer; the root
 // sqrt(S L) / L is principal because L is positive.
 fn checked_sqrt_helper(scaled: GaussianInteger, l: Natural) -> Option<GaussianRational> {
-    let l = Integer::from(l);
+    let l_int = Integer::from(&l);
     let root = GaussianInteger {
-        real: scaled.real * &l,
-        imaginary: scaled.imaginary * &l,
+        real: scaled.real * &l_int,
+        imaginary: scaled.imaginary * l_int,
     }
     .checked_sqrt()?;
-    Some(GaussianRational {
-        real: Rational::from_integers_ref(&root.real, &l),
-        imaginary: Rational::from_integers(root.imaginary, l),
-    })
+    Some(reduce(root, l))
 }
 
 impl CheckedSqrt for GaussianRational {
@@ -46,9 +39,9 @@ impl CheckedSqrt for GaussianRational {
     /// is zero, whose imaginary part is non-negative. That is the root whose argument lies in
     /// $(-\pi/2, \pi/2]$.
     ///
-    /// The root is found by clearing denominators: with $L$ the LCM of the two denominators and $S
-    /// = Lz$ a Gaussian integer, $z$ is a square in $\mathbb{Q}(i)$ exactly when $SL$ is a square
-    /// in $\mathbb{Z}\[i\]$, and then $\sqrt{z} = \sqrt{SL} / L$.
+    /// The root is found by clearing denominators: with $L$ the denominator (the LCM of the parts'
+    /// denominators) and $S = Lz$ a Gaussian integer, $z$ is a square in $\mathbb{Q}(i)$ exactly
+    /// when $SL$ is a square in $\mathbb{Z}\[i\]$, and then $\sqrt{z} = \sqrt{SL} / L$.
     ///
     /// $$
     /// f(z) = \begin{cases}
@@ -87,7 +80,7 @@ impl CheckedSqrt for GaussianRational {
         if self == 0u32 {
             return Some(Self::ZERO);
         }
-        let (scaled, l) = scale_up_val(self);
+        let (scaled, l) = self.into_numerator_and_denominator();
         checked_sqrt_helper(scaled, l)
     }
 }
@@ -103,9 +96,9 @@ impl CheckedSqrt for &GaussianRational {
     /// is zero, whose imaginary part is non-negative. That is the root whose argument lies in
     /// $(-\pi/2, \pi/2]$.
     ///
-    /// The root is found by clearing denominators: with $L$ the LCM of the two denominators and $S
-    /// = Lz$ a Gaussian integer, $z$ is a square in $\mathbb{Q}(i)$ exactly when $SL$ is a square
-    /// in $\mathbb{Z}\[i\]$, and then $\sqrt{z} = \sqrt{SL} / L$.
+    /// The root is found by clearing denominators: with $L$ the denominator (the LCM of the parts'
+    /// denominators) and $S = Lz$ a Gaussian integer, $z$ is a square in $\mathbb{Q}(i)$ exactly
+    /// when $SL$ is a square in $\mathbb{Z}\[i\]$, and then $\sqrt{z} = \sqrt{SL} / L$.
     ///
     /// $$
     /// f(z) = \begin{cases}
@@ -143,7 +136,7 @@ impl CheckedSqrt for &GaussianRational {
         if *self == 0u32 {
             return Some(GaussianRational::ZERO);
         }
-        let (scaled, l) = scale_up_ref(self);
+        let (scaled, l) = (self.numerator.clone(), self.denominator.clone());
         checked_sqrt_helper(scaled, l)
     }
 }

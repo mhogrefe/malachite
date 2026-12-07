@@ -13,8 +13,8 @@ use malachite_q::gaussian_rational::GaussianRational;
 #[test]
 fn test_constants() {
     let test = |c: GaussianRational, real, imaginary, s| {
-        assert_eq!(c.real, real);
-        assert_eq!(c.imaginary, imaginary);
+        assert_eq!(c.real(), real);
+        assert_eq!(c.imaginary(), imaginary);
         assert_eq!(c.to_string(), s);
     };
     test(GaussianRational::ZERO, 0, 0, "0");
@@ -22,8 +22,8 @@ fn test_constants() {
     test(GaussianRational::TWO, 2, 0, "2");
     test(GaussianRational::NEGATIVE_ONE, -1, 0, "-1");
     let half = GaussianRational::ONE_HALF;
-    assert_eq!(half.real, Rational::ONE_HALF);
-    assert_eq!(half.imaginary, 0);
+    assert_eq!(half.real(), Rational::ONE_HALF);
+    assert_eq!(half.imaginary(), 0);
     assert_eq!(half.to_string(), "1/2");
     test(GaussianRational::I, 0, 1, "i");
     test(GaussianRational::NEGATIVE_I, 0, -1, "-i");

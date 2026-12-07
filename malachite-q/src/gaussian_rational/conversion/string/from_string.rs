@@ -96,24 +96,24 @@ impl FromStr for GaussianRational {
     fn from_str(s: &str) -> Result<Self, ()> {
         let Some(i_index) = s.find('i') else {
             // No imaginary term: the whole string is the real part.
-            return Ok(Self {
-                real: Rational::from_str(s)?,
-                imaginary: Rational::ZERO,
-            });
+            return Ok(Self::from_real_and_imaginary(
+                Rational::from_str(s)?,
+                Rational::ZERO,
+            ));
         };
         // The sign joining the real and imaginary terms is the last '+' or '-' before the 'i',
         // except at the start of the string, where it is the imaginary term's own sign. Signs
         // within a component (a denominator's '+') come with `Rational`'s syntax and are left in
         // place; any other stray sign is left inside a component, whose parse then fails.
         match s[..i_index].rfind(['+', '-']).filter(|&k| k != 0) {
-            None => Ok(Self {
-                real: Rational::ZERO,
-                imaginary: parse_imaginary_term(s)?,
-            }),
-            Some(k) => Ok(Self {
-                real: Rational::from_str(&s[..k])?,
-                imaginary: parse_imaginary_term(&s[k..])?,
-            }),
+            None => Ok(Self::from_real_and_imaginary(
+                Rational::ZERO,
+                parse_imaginary_term(s)?,
+            )),
+            Some(k) => Ok(Self::from_real_and_imaginary(
+                Rational::from_str(&s[..k])?,
+                parse_imaginary_term(&s[k..])?,
+            )),
         }
     }
 }

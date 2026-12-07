@@ -46,8 +46,8 @@ impl TryFrom<&GaussianRational> for BigExponentFloat {
     /// );
     /// ```
     fn try_from(x: &GaussianRational) -> Result<Self, Self::Error> {
-        if x.imaginary == 0u32 {
-            Self::try_from(&x.real).map_err(|_| BigExponentFloatFromGaussianRationalError)
+        if x.imaginary() == 0u32 {
+            Self::try_from(&x.real()).map_err(|_| BigExponentFloatFromGaussianRationalError)
         } else {
             Err(BigExponentFloatFromGaussianRationalError)
         }
@@ -117,6 +117,6 @@ impl ConvertibleFrom<&GaussianRational> for BigExponentFloat {
     /// ```
     #[inline]
     fn convertible_from(x: &GaussianRational) -> bool {
-        x.imaginary == 0u32 && Self::convertible_from(&x.real)
+        x.imaginary() == 0u32 && Self::convertible_from(&x.real())
     }
 }

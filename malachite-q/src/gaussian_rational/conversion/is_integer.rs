@@ -31,6 +31,6 @@ impl IsInteger for &GaussianRational {
     /// ```
     #[inline]
     fn is_integer(self) -> bool {
-        self.imaginary == 0u32 && self.real.is_integer()
+        self.numerator.imaginary == 0u32 && self.real().is_integer()
     }
 }

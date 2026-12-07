@@ -54,6 +54,6 @@ impl IsPowerOf2 for GaussianRational {
     /// ```
     #[inline]
     fn is_power_of_2(&self) -> bool {
-        self.imaginary == 0u32 && self.real.is_power_of_2()
+        self.numerator.imaginary == 0u32 && self.real().is_power_of_2()
     }
 }

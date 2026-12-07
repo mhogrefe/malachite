@@ -29,11 +29,11 @@ macro_rules! impl_unsigned {
             /// # Examples
             /// See [here](super::partial_cmp_abs_primitive_int#partial_cmp_abs).
             fn partial_cmp_abs(&self, other: &$t) -> Option<Ordering> {
-                if self.imaginary == 0u32 {
-                    self.real.partial_cmp_abs(other)
-                } else if self.real == 0u32 {
-                    self.imaginary.partial_cmp_abs(other)
-                } else if !self.real.lt_abs(other) || !self.imaginary.lt_abs(other) {
+                if self.numerator.imaginary == 0u32 {
+                    self.real().partial_cmp_abs(other)
+                } else if self.numerator.real == 0u32 {
+                    self.imaginary().partial_cmp_abs(other)
+                } else if !self.real().lt_abs(other) || !self.imaginary().lt_abs(other) {
                     Some(Greater)
                 } else {
                     Some(
@@ -84,11 +84,11 @@ macro_rules! impl_signed {
             /// # Examples
             /// See [here](super::partial_cmp_abs_primitive_int#partial_cmp_abs).
             fn partial_cmp_abs(&self, other: &$t) -> Option<Ordering> {
-                if self.imaginary == 0u32 {
-                    self.real.partial_cmp_abs(other)
-                } else if self.real == 0u32 {
-                    self.imaginary.partial_cmp_abs(other)
-                } else if !self.real.lt_abs(other) || !self.imaginary.lt_abs(other) {
+                if self.numerator.imaginary == 0u32 {
+                    self.real().partial_cmp_abs(other)
+                } else if self.numerator.real == 0u32 {
+                    self.imaginary().partial_cmp_abs(other)
+                } else if !self.real().lt_abs(other) || !self.imaginary().lt_abs(other) {
                     Some(Greater)
                 } else {
                     Some(

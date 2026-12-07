@@ -24,8 +24,7 @@ fn test_mul_i_pow() {
         let mut mut_x = x.clone();
         mut_x.mul_i_pow_assign(k);
         assert_eq!(mut_x.to_string(), out);
-        assert!(mut_x.real.is_valid());
-        assert!(mut_x.imaginary.is_valid());
+        assert!(mut_x.is_valid());
 
         assert_eq!(x.clone().mul_i_pow(k).to_string(), out);
         assert_eq!((&x).mul_i_pow(k).to_string(), out);
@@ -70,13 +69,11 @@ fn mul_i_pow_properties() {
     gaussian_rational_unsigned_pair_gen::<u64>().test_properties(|(x, k)| {
         let mut mut_x = x.clone();
         mut_x.mul_i_pow_assign(k);
-        assert!(mut_x.real.is_valid());
-        assert!(mut_x.imaginary.is_valid());
+        assert!(mut_x.is_valid());
         let y = mut_x;
 
         let y_alt = (&x).mul_i_pow(k);
-        assert!(y_alt.real.is_valid());
-        assert!(y_alt.imaginary.is_valid());
+        assert!(y_alt.is_valid());
         assert_eq!(y_alt, y);
         assert_eq!(x.clone().mul_i_pow(k), y);
 

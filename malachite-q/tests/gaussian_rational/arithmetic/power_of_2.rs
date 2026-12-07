@@ -39,24 +39,22 @@ fn test_power_of_2() {
 fn power_of_2_properties() {
     unsigned_gen_var_5::<u64>().test_properties(|pow| {
         let x = GaussianRational::power_of_2(pow);
-        assert!(x.real.is_valid());
-        assert!(x.imaginary.is_valid());
+        assert!(x.is_valid());
 
         assert!(x.is_real());
-        assert_eq!(x.imaginary, Rational::ZERO);
-        assert_eq!(x.real, Rational::power_of_2(pow));
+        assert_eq!(x.imaginary(), Rational::ZERO);
+        assert_eq!(x.real(), Rational::power_of_2(pow));
         assert_eq!(x, GaussianRational::from(Rational::power_of_2(pow)));
         assert!(x.is_power_of_2());
     });
 
     signed_gen_var_5::<i64>().test_properties(|pow| {
         let x = GaussianRational::power_of_2(pow);
-        assert!(x.real.is_valid());
-        assert!(x.imaginary.is_valid());
+        assert!(x.is_valid());
 
         assert!(x.is_real());
-        assert_eq!(x.imaginary, Rational::ZERO);
-        assert_eq!(x.real, Rational::power_of_2(pow));
+        assert_eq!(x.imaginary(), Rational::ZERO);
+        assert_eq!(x.real(), Rational::power_of_2(pow));
         assert_eq!(x, GaussianRational::from(Rational::power_of_2(pow)));
         assert!(x.is_power_of_2());
         if pow >= 0 {

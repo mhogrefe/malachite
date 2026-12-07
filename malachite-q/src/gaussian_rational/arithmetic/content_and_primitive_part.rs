@@ -8,49 +8,17 @@
 
 use crate::Rational;
 use crate::gaussian_rational::GaussianRational;
-use malachite_base::num::arithmetic::traits::{
-    Content, ContentAndPrimitivePart, DivExact, PrimitivePart,
-};
+use malachite_base::num::arithmetic::traits::{Content, ContentAndPrimitivePart, PrimitivePart};
 use malachite_base::num::basic::traits::Zero;
-use malachite_base::num::number_theory::traits::Lcm;
 use malachite_nz::gaussian_integer::GaussianInteger;
-use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 
-// Scales the parts up by the LCM of their denominators, which makes a Gaussian integer whose
-// content is coprime to that LCM: a prime dividing the LCM to its full power in one denominator
-// cannot divide that part's scaled numerator.
-pub(super) fn scale_up_ref(x: &GaussianRational) -> (GaussianInteger, Natural) {
-    let l = x.real.denominator_ref().lcm(x.imaginary.denominator_ref());
-    let real = Integer::from_sign_and_abs(
-        x.real >= 0u32,
-        x.real.numerator_ref() * (&l).div_exact(x.real.denominator_ref()),
-    );
-    let imaginary = Integer::from_sign_and_abs(
-        x.imaginary >= 0u32,
-        x.imaginary.numerator_ref() * (&l).div_exact(x.imaginary.denominator_ref()),
-    );
-    (GaussianInteger { real, imaginary }, l)
-}
-
-pub(super) fn scale_up_val(x: GaussianRational) -> (GaussianInteger, Natural) {
-    let real_sign = x.real >= 0u32;
-    let imaginary_sign = x.imaginary >= 0u32;
-    let (real_n, real_d) = x.real.into_numerator_and_denominator();
-    let (imaginary_n, imaginary_d) = x.imaginary.into_numerator_and_denominator();
-    let l = (&real_d).lcm(&imaginary_d);
-    let real = Integer::from_sign_and_abs(real_sign, real_n * (&l).div_exact(real_d));
-    let imaginary =
-        Integer::from_sign_and_abs(imaginary_sign, imaginary_n * (&l).div_exact(imaginary_d));
-    (GaussianInteger { real, imaginary }, l)
-}
-
+// The numerator's content g is coprime to the denominator, so g / w is already reduced.
 fn content_and_primitive_part_helper(
     scaled: GaussianInteger,
     l: Natural,
 ) -> (Rational, GaussianInteger) {
     let (g, primitive) = scaled.content_and_primitive_part();
-    // g and l are coprime, so this reduction is a formality.
     (Rational::from_naturals(g, l), primitive)
 }
 
@@ -102,7 +70,7 @@ impl ContentAndPrimitivePart for GaussianRational {
         if self == 0u32 {
             return (Rational::ZERO, GaussianInteger::ZERO);
         }
-        let (scaled, l) = scale_up_val(self);
+        let (scaled, l) = self.into_numerator_and_denominator();
         content_and_primitive_part_helper(scaled, l)
     }
 }
@@ -148,7 +116,7 @@ impl ContentAndPrimitivePart for &GaussianRational {
         if *self == 0u32 {
             return (Rational::ZERO, GaussianInteger::ZERO);
         }
-        let (scaled, l) = scale_up_ref(self);
+        let (scaled, l) = (self.numerator.clone(), self.denominator.clone());
         content_and_primitive_part_helper(scaled, l)
     }
 }
@@ -193,7 +161,7 @@ impl Content for GaussianRational {
         if self == 0u32 {
             return Rational::ZERO;
         }
-        let (scaled, l) = scale_up_val(self);
+        let (scaled, l) = self.into_numerator_and_denominator();
         Rational::from_naturals(scaled.content(), l)
     }
 }
@@ -237,7 +205,7 @@ impl Content for &GaussianRational {
         if *self == 0u32 {
             return Rational::ZERO;
         }
-        let (scaled, l) = scale_up_ref(self);
+        let (scaled, l) = (self.numerator.clone(), self.denominator.clone());
         Rational::from_naturals(scaled.content(), l)
     }
 }

@@ -41,6 +41,6 @@ impl SignificantBits for &GaussianRational {
     /// ```
     #[inline]
     fn significant_bits(self) -> u64 {
-        self.real.significant_bits() + self.imaginary.significant_bits()
+        self.real().significant_bits() + self.imaginary().significant_bits()
     }
 }

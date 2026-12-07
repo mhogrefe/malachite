@@ -37,11 +37,11 @@ macro_rules! impl_float {
                     None
                 } else if !other.is_finite() {
                     Some(Less)
-                } else if self.imaginary == 0u32 {
-                    self.real.partial_cmp_abs(other)
-                } else if self.real == 0u32 {
-                    self.imaginary.partial_cmp_abs(other)
-                } else if !self.real.lt_abs(other) || !self.imaginary.lt_abs(other) {
+                } else if self.numerator.imaginary == 0u32 {
+                    self.real().partial_cmp_abs(other)
+                } else if self.numerator.real == 0u32 {
+                    self.imaginary().partial_cmp_abs(other)
+                } else if !self.real().lt_abs(other) || !self.imaginary().lt_abs(other) {
                     Some(Greater)
                 } else {
                     Some(

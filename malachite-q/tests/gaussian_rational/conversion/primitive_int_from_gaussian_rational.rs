@@ -115,9 +115,9 @@ where
     gaussian_rational_gen().test_properties(|x| {
         let ot = T::try_from(&x);
         assert_eq!(T::convertible_from(&x), ot.is_ok());
-        assert_eq!(ot.is_ok(), x.is_real() && T::convertible_from(&x.real));
+        assert_eq!(ot.is_ok(), x.is_real() && T::convertible_from(&x.real()));
         if let Ok(t) = ot {
-            assert_eq!(t, T::try_from(&x.real).ok().unwrap());
+            assert_eq!(t, T::try_from(&x.real()).ok().unwrap());
             assert_eq!(GaussianRational::from(t), x);
         }
     });
@@ -135,9 +135,9 @@ where
     gaussian_rational_gen().test_properties(|x| {
         let ot = T::try_from(&x);
         assert_eq!(T::convertible_from(&x), ot.is_ok());
-        assert_eq!(ot.is_ok(), x.is_real() && T::convertible_from(&x.real));
+        assert_eq!(ot.is_ok(), x.is_real() && T::convertible_from(&x.real()));
         if let Ok(t) = ot {
-            assert_eq!(t, T::try_from(&x.real).ok().unwrap());
+            assert_eq!(t, T::try_from(&x.real()).ok().unwrap());
             assert_eq!(GaussianRational::from(t), x);
         }
     });

@@ -25,34 +25,28 @@ fn test_div() {
         let mut n = u.clone();
         n /= v.clone();
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let mut n = u.clone();
         n /= &v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = u.clone() / v.clone();
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = &u / v.clone();
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = u.clone() / &v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = &u / &v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         assert_eq!(gaussian_rational_div_naive(&u, &v).to_string(), out);
     };
@@ -197,27 +191,21 @@ fn div_properties() {
         let quotient_val_ref = x.clone() / &y;
         let quotient_ref_val = &x / y.clone();
         let quotient = &x / &y;
-        assert!(quotient_val_val.real.is_valid());
-        assert!(quotient_val_val.imaginary.is_valid());
-        assert!(quotient_val_ref.real.is_valid());
-        assert!(quotient_val_ref.imaginary.is_valid());
-        assert!(quotient_ref_val.real.is_valid());
-        assert!(quotient_ref_val.imaginary.is_valid());
-        assert!(quotient.real.is_valid());
-        assert!(quotient.imaginary.is_valid());
+        assert!(quotient_val_val.is_valid());
+        assert!(quotient_val_ref.is_valid());
+        assert!(quotient_ref_val.is_valid());
+        assert!(quotient.is_valid());
         assert_eq!(quotient_val_val, quotient);
         assert_eq!(quotient_val_ref, quotient);
         assert_eq!(quotient_ref_val, quotient);
 
         let mut mut_x = x.clone();
         mut_x /= y.clone();
-        assert!(mut_x.real.is_valid());
-        assert!(mut_x.imaginary.is_valid());
+        assert!(mut_x.is_valid());
         assert_eq!(mut_x, quotient);
         let mut mut_x = x.clone();
         mut_x /= &y;
-        assert!(mut_x.real.is_valid());
-        assert!(mut_x.imaginary.is_valid());
+        assert!(mut_x.is_valid());
         assert_eq!(mut_x, quotient);
 
         assert_eq!(gaussian_rational_div_naive(&x, &y), quotient);

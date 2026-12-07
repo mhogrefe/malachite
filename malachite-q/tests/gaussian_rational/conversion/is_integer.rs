@@ -32,7 +32,10 @@ fn test_is_integer() {
 fn is_integer_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let is_integer = x.is_integer();
-        assert_eq!(is_integer, x.imaginary == 0u32 && (&x.real).is_integer());
+        assert_eq!(
+            is_integer,
+            x.imaginary() == 0u32 && (&x.real()).is_integer()
+        );
         assert_eq!(is_integer, x.is_gaussian_integer() && x.is_real());
     });
 }

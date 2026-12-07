@@ -21,13 +21,11 @@ fn test_square() {
         let x = GaussianRational::from_str(s).unwrap();
 
         let square = x.clone().square();
-        assert!(square.real.is_valid());
-        assert!(square.imaginary.is_valid());
+        assert!(square.is_valid());
         assert_eq!(square.to_string(), out);
 
         let square = (&x).square();
-        assert!(square.real.is_valid());
-        assert!(square.imaginary.is_valid());
+        assert!(square.is_valid());
         assert_eq!(square.to_string(), out);
 
         let mut square = x;
@@ -47,8 +45,7 @@ fn test_square() {
 fn square_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let square = x.clone().square();
-        assert!(square.real.is_valid());
-        assert!(square.imaginary.is_valid());
+        assert!(square.is_valid());
         assert_eq!((&x).square(), square);
         let mut x_alt = x.clone();
         x_alt.square_assign();

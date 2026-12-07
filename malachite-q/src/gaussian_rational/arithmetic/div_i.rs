@@ -7,8 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::gaussian_rational::GaussianRational;
-use core::mem::swap;
-use malachite_base::num::arithmetic::traits::{DivI, DivIAssign, NegAssign};
+use malachite_base::num::arithmetic::traits::{DivI, DivIAssign};
 
 impl DivI for GaussianRational {
     type Output = Self;
@@ -99,7 +98,6 @@ impl DivIAssign for GaussianRational {
     /// assert_eq!(x.to_string(), "-2/3-i/2");
     /// ```
     fn div_i_assign(&mut self) {
-        swap(&mut self.real, &mut self.imaginary);
-        self.imaginary.neg_assign();
+        self.numerator.div_i_assign();
     }
 }

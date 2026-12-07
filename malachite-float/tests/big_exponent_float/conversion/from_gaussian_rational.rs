@@ -37,7 +37,7 @@ fn try_from_gaussian_rational_properties() {
             assert!(x.is_valid());
             assert_eq!(
                 format!("{x:#x}"),
-                format!("{:#x}", BigExponentFloat::try_from(&z.real).unwrap())
+                format!("{:#x}", BigExponentFloat::try_from(&z.real()).unwrap())
             );
         }
     });

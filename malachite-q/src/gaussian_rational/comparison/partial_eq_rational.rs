@@ -30,7 +30,11 @@ impl PartialEq<Rational> for GaussianRational {
     /// assert!(GaussianRational::from_str("22/7+i").unwrap() != Rational::from_signeds(22, 7));
     /// ```
     fn eq(&self, other: &Rational) -> bool {
-        self.imaginary == 0u32 && self.real == *other
+        // When the imaginary part is zero, u / w is already in lowest terms.
+        self.numerator.imaginary == 0u32
+            && self.denominator == other.denominator
+            && self.numerator.real.unsigned_abs_ref() == &other.numerator
+            && (self.numerator.real >= 0u32) == other.sign
     }
 }
 
@@ -55,6 +59,9 @@ impl PartialEq<GaussianRational> for Rational {
     /// assert!(Rational::from_signeds(22, 7) != GaussianRational::from_str("22/7+i").unwrap());
     /// ```
     fn eq(&self, other: &GaussianRational) -> bool {
-        other.imaginary == 0u32 && other.real == *self
+        other.numerator.imaginary == 0u32
+            && other.denominator == self.denominator
+            && other.numerator.real.unsigned_abs_ref() == &self.numerator
+            && (other.numerator.real >= 0u32) == self.sign
     }
 }

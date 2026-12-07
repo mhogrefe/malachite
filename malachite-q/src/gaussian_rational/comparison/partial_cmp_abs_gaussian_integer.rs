@@ -56,14 +56,14 @@ impl PartialOrdAbs<GaussianInteger> for GaussianRational {
     /// ```
     fn partial_cmp_abs(&self, other: &GaussianInteger) -> Option<Ordering> {
         if let Some(o) = combine(
-            self.real.partial_cmp_abs(&other.real)?,
-            self.imaginary.partial_cmp_abs(&other.imaginary)?,
+            self.real().partial_cmp_abs(&other.real)?,
+            self.imaginary().partial_cmp_abs(&other.imaginary)?,
         ) {
             return Some(o);
         }
         if let Some(o) = combine(
-            self.real.partial_cmp_abs(&other.imaginary)?,
-            self.imaginary.partial_cmp_abs(&other.real)?,
+            self.real().partial_cmp_abs(&other.imaginary)?,
+            self.imaginary().partial_cmp_abs(&other.real)?,
         ) {
             return Some(o);
         }

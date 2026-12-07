@@ -21,19 +21,16 @@ fn test_reciprocal() {
         let x = GaussianRational::from_str(s).unwrap();
 
         let reciprocal = x.clone().reciprocal();
-        assert!(reciprocal.real.is_valid());
-        assert!(reciprocal.imaginary.is_valid());
+        assert!(reciprocal.is_valid());
         assert_eq!(reciprocal.to_string(), out);
 
         let reciprocal = (&x).reciprocal();
-        assert!(reciprocal.real.is_valid());
-        assert!(reciprocal.imaginary.is_valid());
+        assert!(reciprocal.is_valid());
         assert_eq!(reciprocal.to_string(), out);
 
         let mut x = x;
         x.reciprocal_assign();
-        assert!(x.real.is_valid());
-        assert!(x.imaginary.is_valid());
+        assert!(x.is_valid());
         assert_eq!(x.to_string(), out);
     };
     test("1", "1");
@@ -75,8 +72,7 @@ fn reciprocal_assign_fail() {
 fn reciprocal_properties() {
     gaussian_rational_gen_var_3().test_properties(|x| {
         let reciprocal = x.clone().reciprocal();
-        assert!(reciprocal.real.is_valid());
-        assert!(reciprocal.imaginary.is_valid());
+        assert!(reciprocal.is_valid());
         assert_eq!((&x).reciprocal(), reciprocal);
         let mut x_alt = x.clone();
         x_alt.reciprocal_assign();

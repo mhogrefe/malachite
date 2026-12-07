@@ -21,7 +21,7 @@ fn test_partial_eq_gaussian_rational() {
         let x = parse_big_exponent_float_hex(s_hex);
         assert_eq!(x.to_string(), s);
         let y = GaussianRational::from_str(y).unwrap();
-        let out = y.imaginary == 0u32 && x == y.real;
+        let out = y.imaginary() == 0u32 && x == y.real();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
@@ -168,6 +168,6 @@ fn partial_eq_gaussian_rational_properties() {
 
     big_exponent_float_gen().test_properties(|x| {
         let y = GaussianRational::from_str("1000000000000000000000000000000/7").unwrap();
-        assert_eq!(x == y, x == y.real);
+        assert_eq!(x == y, x == y.real());
     });
 }

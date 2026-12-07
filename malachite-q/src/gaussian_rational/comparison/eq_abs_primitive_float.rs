@@ -30,11 +30,11 @@ macro_rules! impl_float {
             /// # Examples
             /// See [here](super::eq_abs_primitive_float#eq_abs).
             fn eq_abs(&self, other: &$t) -> bool {
-                if self.imaginary == 0u32 {
-                    self.real.eq_abs(other)
-                } else if self.real == 0u32 {
-                    self.imaginary.eq_abs(other)
-                } else if !self.real.lt_abs(other) || !self.imaginary.lt_abs(other) {
+                if self.numerator.imaginary == 0u32 {
+                    self.real().eq_abs(other)
+                } else if self.numerator.real == 0u32 {
+                    self.imaginary().eq_abs(other)
+                } else if !self.real().lt_abs(other) || !self.imaginary().lt_abs(other) {
                     false
                 } else if let Ok(y) = Rational::try_from(*other) {
                     self.abs_squared() == y.abs_squared()

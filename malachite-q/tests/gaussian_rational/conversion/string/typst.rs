@@ -59,17 +59,17 @@ fn test_gaussian_rational_to_typst() {
     );
     // a real term, then the imaginary one with a joining sign
     test(
-        GaussianRational {
-            real: Rational::from_signeds(2, 3),
-            imaginary: Rational::from_signeds(-5, 6),
-        },
+        GaussianRational::from_real_and_imaginary(
+            Rational::from_signeds(2, 3),
+            Rational::from_signeds(-5, 6),
+        ),
         "frac(2, 3)-frac(5i, 6)",
     );
     test(
-        GaussianRational {
-            real: Rational::from_signeds(2, 3),
-            imaginary: Rational::from_signeds(5, 6),
-        },
+        GaussianRational::from_real_and_imaginary(
+            Rational::from_signeds(2, 3),
+            Rational::from_signeds(5, 6),
+        ),
         "frac(2, 3)+frac(5i, 6)",
     );
 }

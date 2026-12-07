@@ -26,29 +26,35 @@ pub fn gaussian_rational_checked_roots_naive(
     if *z == 0u32 {
         return vec![GaussianRational::ZERO];
     }
-    let l = Integer::from(z.real.denominator_ref().lcm(z.imaginary.denominator_ref()));
+    let l = Integer::from(
+        z.real()
+            .denominator_ref()
+            .lcm(z.imaginary().denominator_ref()),
+    );
     let l_pow = (&l).pow(exp);
     let scaled = GaussianInteger {
         real: Integer::from_sign_and_abs(
-            z.real >= 0u32,
-            z.real.numerator_ref()
+            z.real() >= 0u32,
+            z.real().numerator_ref()
                 * (&l_pow)
-                    .div_exact(Integer::from(z.real.denominator_ref()))
+                    .div_exact(Integer::from(z.real().denominator_ref()))
                     .unsigned_abs(),
         ),
         imaginary: Integer::from_sign_and_abs(
-            z.imaginary >= 0u32,
-            z.imaginary.numerator_ref()
+            z.imaginary() >= 0u32,
+            z.imaginary().numerator_ref()
                 * (&l_pow)
-                    .div_exact(Integer::from(z.imaginary.denominator_ref()))
+                    .div_exact(Integer::from(z.imaginary().denominator_ref()))
                     .unsigned_abs(),
         ),
     };
     gaussian_integer_checked_roots_naive(&scaled, exp)
         .into_iter()
-        .map(|root| GaussianRational {
-            real: Rational::from_integers_ref(&root.real, &l),
-            imaginary: Rational::from_integers_ref(&root.imaginary, &l),
+        .map(|root| {
+            GaussianRational::from_real_and_imaginary(
+                Rational::from_integers_ref(&root.real, &l),
+                Rational::from_integers_ref(&root.imaginary, &l),
+            )
         })
         .collect()
 }

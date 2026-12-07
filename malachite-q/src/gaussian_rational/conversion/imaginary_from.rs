@@ -42,10 +42,8 @@ where
     ///     "-5i/6"
     /// );
     /// ```
+    #[inline]
     fn imaginary_from(x: T) -> Self {
-        Self {
-            real: Rational::ZERO,
-            imaginary: Rational::from(x),
-        }
+        Self::from_real_and_imaginary(Rational::ZERO, Rational::from(x))
     }
 }

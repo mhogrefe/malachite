@@ -37,7 +37,7 @@ impl PartialEq<GaussianInteger> for GaussianRational {
     /// );
     /// ```
     fn eq(&self, other: &GaussianInteger) -> bool {
-        self.real == other.real && self.imaginary == other.imaginary
+        self.denominator == 1u32 && self.numerator == *other
     }
 }
 
@@ -69,6 +69,6 @@ impl PartialEq<GaussianRational> for GaussianInteger {
     /// );
     /// ```
     fn eq(&self, other: &GaussianRational) -> bool {
-        other.real == self.real && other.imaginary == self.imaginary
+        other.denominator == 1u32 && other.numerator == *self
     }
 }

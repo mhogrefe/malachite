@@ -36,9 +36,9 @@ pub fn gaussian_rational_bit_bucketer(var_name: &str) -> Bucketer<'_, GaussianRa
     Bucketer {
         bucketing_function: &|x| {
             usize::exact_from(
-                x.real
+                x.real()
                     .significant_bits()
-                    .max(x.imaginary.significant_bits()),
+                    .max(x.imaginary().significant_bits()),
             )
         },
         bucketing_label: format!(
@@ -125,9 +125,9 @@ pub fn pair_gaussian_rational_gaussian_integer_max_bit_bucketer<'a>(
     Bucketer {
         bucketing_function: &|(x, y)| {
             usize::exact_from(
-                x.real
+                x.real()
                     .significant_bits()
-                    .max(x.imaginary.significant_bits())
+                    .max(x.imaginary().significant_bits())
                     .max(y.real.significant_bits())
                     .max(y.imaginary.significant_bits()),
             )
@@ -143,9 +143,9 @@ pub fn pair_gaussian_rational_integer_max_bit_bucketer<'a>(
     Bucketer {
         bucketing_function: &|(x, y)| {
             usize::exact_from(
-                x.real
+                x.real()
                     .significant_bits()
-                    .max(x.imaginary.significant_bits())
+                    .max(x.imaginary().significant_bits())
                     .max(y.significant_bits()),
             )
         },
@@ -160,9 +160,9 @@ pub fn pair_gaussian_rational_natural_max_bit_bucketer<'a>(
     Bucketer {
         bucketing_function: &|(x, y)| {
             usize::exact_from(
-                x.real
+                x.real()
                     .significant_bits()
-                    .max(x.imaginary.significant_bits())
+                    .max(x.imaginary().significant_bits())
                     .max(y.significant_bits()),
             )
         },
@@ -177,9 +177,9 @@ pub fn pair_gaussian_rational_rational_max_bit_bucketer<'a>(
     Bucketer {
         bucketing_function: &|(x, y)| {
             usize::exact_from(
-                x.real
+                x.real()
                     .significant_bits()
-                    .max(x.imaginary.significant_bits())
+                    .max(x.imaginary().significant_bits())
                     .max(y.significant_bits()),
             )
         },
@@ -193,9 +193,9 @@ pub fn pair_1_gaussian_rational_bit_bucketer<T>(
     Bucketer {
         bucketing_function: &|(x, _)| {
             usize::exact_from(
-                x.real
+                x.real()
                     .significant_bits()
-                    .max(x.imaginary.significant_bits()),
+                    .max(x.imaginary().significant_bits()),
             )
         },
         bucketing_label: format!(
@@ -209,9 +209,9 @@ pub fn pair_gaussian_rational_max_bit_bucketer<'a>(
     y_name: &'a str,
 ) -> Bucketer<'a, (GaussianRational, GaussianRational)> {
     fn bits(x: &GaussianRational) -> u64 {
-        x.real
+        x.real()
             .significant_bits()
-            .max(x.imaginary.significant_bits())
+            .max(x.imaginary().significant_bits())
     }
     Bucketer {
         bucketing_function: &|(x, y)| usize::exact_from(max(bits(x), bits(y))),
@@ -394,7 +394,7 @@ pub fn vec_gaussian_rational_sum_bits_bucketer<'a>() -> Bucketer<'a, Vec<Gaussia
         bucketing_function: &|xs| {
             usize::exact_from(
                 xs.iter()
-                    .map(|x| x.real.significant_bits() + x.imaginary.significant_bits())
+                    .map(|x| x.real().significant_bits() + x.imaginary().significant_bits())
                     .sum::<u64>(),
             )
         },

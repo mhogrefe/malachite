@@ -73,8 +73,8 @@ impl Neg for &GaussianRational {
     /// ```
     fn neg(self) -> GaussianRational {
         GaussianRational {
-            real: -&self.real,
-            imaginary: -&self.imaginary,
+            numerator: -&self.numerator,
+            denominator: self.denominator.clone(),
         }
     }
 }
@@ -100,7 +100,6 @@ impl NegAssign for GaussianRational {
     /// assert_eq!(x.to_string(), "-2+3i");
     /// ```
     fn neg_assign(&mut self) {
-        self.real.neg_assign();
-        self.imaginary.neg_assign();
+        self.numerator.neg_assign();
     }
 }

@@ -33,8 +33,7 @@ fn test_pow() {
         let mut mut_x = x.clone();
         mut_x.pow_assign(exp);
         assert_eq!(mut_x.to_string(), out);
-        assert!(mut_x.real.is_valid());
-        assert!(mut_x.imaginary.is_valid());
+        assert!(mut_x.is_valid());
 
         assert_eq!(x.clone().pow(exp).to_string(), out);
         assert_eq!((&x).pow(exp).to_string(), out);
@@ -104,7 +103,7 @@ fn principal(x: GaussianRational, exp: u64) -> GaussianRational {
     match TrailingZeros::trailing_zeros(exp) {
         0 => x,
         1 => {
-            if (&x.real, &x.imaginary) > (&Rational::ZERO, &Rational::ZERO) {
+            if (&x.real(), &x.imaginary()) > (&Rational::ZERO, &Rational::ZERO) {
                 x
             } else {
                 -x
@@ -130,18 +129,15 @@ fn pow_properties() {
         &config,
         |(x, exp)| {
             let power = (&x).pow(exp);
-            assert!(power.real.is_valid());
-            assert!(power.imaginary.is_valid());
+            assert!(power.is_valid());
 
             let power_alt = x.clone().pow(exp);
-            assert!(power_alt.real.is_valid());
-            assert!(power_alt.imaginary.is_valid());
+            assert!(power_alt.is_valid());
             assert_eq!(power_alt, power);
 
             let mut power_alt = x.clone();
             power_alt.pow_assign(exp);
-            assert!(power_alt.real.is_valid());
-            assert!(power_alt.imaginary.is_valid());
+            assert!(power_alt.is_valid());
             assert_eq!(power_alt, power);
 
             // the oracles reduce after every multiplication, so the slower one is kept to small
@@ -224,18 +220,15 @@ fn pow_properties() {
                 return;
             }
             let power = (&x).pow(exp);
-            assert!(power.real.is_valid());
-            assert!(power.imaginary.is_valid());
+            assert!(power.is_valid());
 
             let power_alt = x.clone().pow(exp);
-            assert!(power_alt.real.is_valid());
-            assert!(power_alt.imaginary.is_valid());
+            assert!(power_alt.is_valid());
             assert_eq!(power_alt, power);
 
             let mut power_alt = x.clone();
             power_alt.pow_assign(exp);
-            assert!(power_alt.real.is_valid());
-            assert!(power_alt.imaginary.is_valid());
+            assert!(power_alt.is_valid());
             assert_eq!(power_alt, power);
 
             if exp.unsigned_abs() <= 8 {

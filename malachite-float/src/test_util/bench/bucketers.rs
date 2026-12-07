@@ -1015,8 +1015,8 @@ pub fn pair_float_gaussian_rational_max_complexity_bucketer<'a>(
         bucketing_function: &|(x, y)| {
             usize::exact_from(
                 x.complexity()
-                    .max(y.real.significant_bits())
-                    .max(y.imaginary.significant_bits()),
+                    .max(y.real().significant_bits())
+                    .max(y.imaginary().significant_bits()),
             )
         },
         bucketing_label: format!("max({x_name}.complexity(), {y_name}.significant_bits())"),

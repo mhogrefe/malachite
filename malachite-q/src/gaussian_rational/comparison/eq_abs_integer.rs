@@ -42,13 +42,13 @@ impl EqAbs<Integer> for GaussianRational {
     /// assert_eq!(x.eq_abs(&Integer::from(2)), false);
     /// ```
     fn eq_abs(&self, other: &Integer) -> bool {
-        if self.imaginary == 0u32 {
-            self.real.eq_abs(other)
-        } else if self.real == 0u32 {
-            self.imaginary.eq_abs(other)
+        if self.numerator.imaginary == 0u32 {
+            self.real().eq_abs(other)
+        } else if self.numerator.real == 0u32 {
+            self.imaginary().eq_abs(other)
         } else {
-            self.real.lt_abs(other)
-                && self.imaginary.lt_abs(other)
+            self.real().lt_abs(other)
+                && self.imaginary().lt_abs(other)
                 && self.abs_squared() == other.abs_squared()
         }
     }

@@ -13,18 +13,18 @@ use malachite_base::num::conversion::traits::ConvertibleFrom;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct PrimitiveFloatFromGaussianRationalError;
 
-fn try_from_helper<'a, T: TryFrom<&'a Rational>>(
-    x: &'a GaussianRational,
+fn try_from_helper<T: for<'a> TryFrom<&'a Rational>>(
+    x: &GaussianRational,
 ) -> Result<T, PrimitiveFloatFromGaussianRationalError> {
-    if x.imaginary == 0u32 {
-        T::try_from(&x.real).map_err(|_| PrimitiveFloatFromGaussianRationalError)
+    if x.numerator.imaginary == 0u32 {
+        T::try_from(&x.real()).map_err(|_| PrimitiveFloatFromGaussianRationalError)
     } else {
         Err(PrimitiveFloatFromGaussianRationalError)
     }
 }
 
 fn convertible_from_helper<T: for<'a> ConvertibleFrom<&'a Rational>>(x: &GaussianRational) -> bool {
-    x.imaginary == 0u32 && T::convertible_from(&x.real)
+    x.numerator.imaginary == 0u32 && T::convertible_from(&x.real())
 }
 
 macro_rules! float_impls {

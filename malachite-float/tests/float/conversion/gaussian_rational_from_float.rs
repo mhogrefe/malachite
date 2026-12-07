@@ -84,8 +84,8 @@ fn try_from_float_properties() {
         assert_eq!(og.is_ok(), x.is_finite());
         assert_eq!(GaussianRational::convertible_from(&x), og.is_ok());
         if let Ok(g) = og {
-            assert_eq!(g.imaginary, 0u32);
-            assert_eq!(g.real, Rational::exact_from(&x));
+            assert_eq!(g.imaginary(), 0u32);
+            assert_eq!(g.real(), Rational::exact_from(&x));
             assert_eq!(Float::exact_from(&g), x);
         }
     });

@@ -73,7 +73,7 @@ pub fn exhaustive_imaginary_gaussian_rationals() -> ExhaustiveGaussianRationalsF
 pub(crate) fn gaussian_rational_from_pair(
     (imaginary, real): (Rational, Rational),
 ) -> GaussianRational {
-    GaussianRational { real, imaginary }
+    GaussianRational::from_real_and_imaginary(real, imaginary)
 }
 
 /// Generates all [`GaussianRational`]s, the real and imaginary parts interleaved fairly by a bit

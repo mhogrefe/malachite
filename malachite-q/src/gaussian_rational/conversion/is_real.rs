@@ -31,6 +31,6 @@ impl IsReal for &GaussianRational {
     /// ```
     #[inline]
     fn is_real(self) -> bool {
-        self.imaginary == 0u32
+        self.numerator.imaginary == 0u32
     }
 }

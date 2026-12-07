@@ -42,8 +42,8 @@ impl TryFrom<GaussianRational> for Rational {
     /// );
     /// ```
     fn try_from(x: GaussianRational) -> Result<Self, Self::Error> {
-        if x.imaginary == 0u32 {
-            Ok(x.real)
+        if x.numerator.imaginary == 0u32 {
+            Ok(x.real())
         } else {
             Err(RationalFromGaussianRationalError)
         }
@@ -83,8 +83,8 @@ impl TryFrom<&GaussianRational> for Rational {
     /// );
     /// ```
     fn try_from(x: &GaussianRational) -> Result<Self, Self::Error> {
-        if x.imaginary == 0u32 {
-            Ok(x.real.clone())
+        if x.numerator.imaginary == 0u32 {
+            Ok(x.real().clone())
         } else {
             Err(RationalFromGaussianRationalError)
         }
@@ -116,6 +116,6 @@ impl ConvertibleFrom<&GaussianRational> for Rational {
     /// ```
     #[inline]
     fn convertible_from(x: &GaussianRational) -> bool {
-        x.imaginary == 0u32
+        x.numerator.imaginary == 0u32
     }
 }

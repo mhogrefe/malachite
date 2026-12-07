@@ -37,7 +37,7 @@ fn is_gaussian_integer_properties() {
     gaussian_rational_gen().test_properties(|x| {
         assert_eq!(
             x.is_gaussian_integer(),
-            (&x.real).is_integer() && (&x.imaginary).is_integer()
+            (&x.real()).is_integer() && (&x.imaginary()).is_integer()
         );
     });
 

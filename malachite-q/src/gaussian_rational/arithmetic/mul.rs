@@ -6,30 +6,21 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::gaussian_rational::GaussianRational;
+use crate::gaussian_rational::{GaussianRational, reduce};
 use core::iter::Product;
 use core::mem::take;
 use core::ops::{Mul, MulAssign};
 use malachite_base::iterators::balanced_fold;
-use malachite_base::num::arithmetic::traits::{MulAddMul, MulSubMul, Square};
+use malachite_base::num::arithmetic::traits::Square;
 use malachite_base::num::basic::traits::One;
 
-// Each part of each operand appears in exactly two products, so an owned part is borrowed by its
-// first use and consumed by its last, letting the products reuse the operands' storage.
+// The product of the numerators over the product of the denominators, reduced once.
 pub(super) fn mul_val_val(x: GaussianRational, y: GaussianRational) -> GaussianRational {
-    let real = (&x.real).mul_sub_mul(&y.real, &x.imaginary, &y.imaginary);
-    GaussianRational {
-        real,
-        imaginary: x.real.mul_add_mul(y.imaginary, x.imaginary, y.real),
-    }
+    reduce(x.numerator * y.numerator, x.denominator * y.denominator)
 }
 
 pub(super) fn mul_val_ref(x: GaussianRational, y: &GaussianRational) -> GaussianRational {
-    let real = (&x.real).mul_sub_mul(&y.real, &x.imaginary, &y.imaginary);
-    GaussianRational {
-        real,
-        imaginary: x.real.mul_add_mul(&y.imaginary, x.imaginary, &y.real),
-    }
+    reduce(x.numerator * &y.numerator, x.denominator * &y.denominator)
 }
 
 impl Mul<Self> for GaussianRational {
@@ -167,10 +158,10 @@ impl Mul<&GaussianRational> for &GaussianRational {
         if core::ptr::eq(self, other) {
             return self.square();
         }
-        GaussianRational {
-            real: (&self.real).mul_sub_mul(&other.real, &self.imaginary, &other.imaginary),
-            imaginary: (&self.real).mul_add_mul(&other.imaginary, &self.imaginary, &other.real),
-        }
+        reduce(
+            &self.numerator * &other.numerator,
+            &self.denominator * &other.denominator,
+        )
     }
 }
 

@@ -51,11 +51,11 @@ impl PartialOrdAbs<GaussianRational> for BigExponentFloat {
             None
         } else if !self.is_finite() {
             Some(Greater)
-        } else if other.imaginary == 0u32 {
-            self.partial_cmp_abs(&other.real)
-        } else if other.real == 0u32 {
-            self.partial_cmp_abs(&other.imaginary)
-        } else if !self.gt_abs(&other.real) || !self.gt_abs(&other.imaginary) {
+        } else if other.imaginary() == 0u32 {
+            self.partial_cmp_abs(&other.real())
+        } else if other.real() == 0u32 {
+            self.partial_cmp_abs(&other.imaginary())
+        } else if !self.gt_abs(&other.real()) || !self.gt_abs(&other.imaginary()) {
             Some(Less)
         } else {
             // Now `self` is finite and larger than both parts in absolute value, so its exponent is
@@ -63,8 +63,8 @@ impl PartialOrdAbs<GaussianRational> for BigExponentFloat {
             // has an exponent above b + 1, it is at least 2^(b + 1) and wins. Otherwise its
             // exponent is bounded above as well, and the squares are compared exactly.
             let b = core::cmp::max(
-                other.real.floor_log_base_2_abs(),
-                other.imaginary.floor_log_base_2_abs(),
+                other.real().floor_log_base_2_abs(),
+                other.imaginary().floor_log_base_2_abs(),
             ) + 1;
             if *self.get_exponent().unwrap() > b + 1 {
                 Some(Greater)

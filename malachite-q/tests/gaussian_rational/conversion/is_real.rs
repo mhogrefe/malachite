@@ -29,6 +29,6 @@ fn test_is_real() {
 #[test]
 fn is_real_properties() {
     gaussian_rational_gen().test_properties(|x| {
-        assert_eq!(x.is_real(), x.imaginary == 0u32);
+        assert_eq!(x.is_real(), x.imaginary() == 0u32);
     });
 }

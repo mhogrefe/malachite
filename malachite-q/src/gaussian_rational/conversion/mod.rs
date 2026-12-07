@@ -7,8 +7,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 /// An implementation of [`Clone`] for
-/// [`GaussianRational`](crate::gaussian_rational::GaussianRational), with a `clone_from`
-/// that reuses memory.
+/// [`GaussianRational`](crate::gaussian_rational::GaussianRational), with a `clone_from` that
+/// reuses memory.
 pub mod clone;
 /// Implementations of [`From`] for converting values to a
 /// [`GaussianRational`](crate::gaussian_rational::GaussianRational).
@@ -58,6 +58,9 @@ pub mod from;
 /// assert_eq!(GaussianRational::convertible_from(f64::INFINITY), false);
 /// ```
 pub mod from_primitive_float;
+/// A function for creating a [`GaussianRational`](crate::gaussian_rational::GaussianRational) from
+/// its real and imaginary parts.
+pub mod from_real_and_imaginary;
 /// Implementations of traits for converting a
 /// [`GaussianRational`](crate::gaussian_rational::GaussianRational) to a
 /// [`GaussianInteger`](malachite_nz::gaussian_integer::GaussianInteger).
@@ -95,6 +98,9 @@ pub mod is_integer;
 /// A [`GaussianRational`](crate::gaussian_rational::GaussianRational) is a real number if and only
 /// if its imaginary part is zero.
 pub mod is_real;
+/// Functions for mutating the numerator and denominator of a
+/// [`GaussianRational`](crate::gaussian_rational::GaussianRational).
+pub mod mutate_numerator_and_denominator;
 /// Implementations of traits for converting a
 /// [`GaussianRational`](crate::gaussian_rational::GaussianRational) to a
 /// [`Natural`](malachite_nz::natural::Natural).
@@ -232,5 +238,11 @@ pub mod primitive_int_from_gaussian_rational;
 /// The traits are [`TryFrom`] and
 /// [`ConvertibleFrom`](malachite_base::num::conversion::traits::ConvertibleFrom).
 pub mod rational_from_gaussian_rational;
+/// Implementations of traits for serialization and deserialization using
+/// [serde](https://serde.rs/).
+pub mod serde;
 /// Conversions to and from strings.
 pub mod string;
+/// Functions for getting the real and imaginary parts of a
+/// [`GaussianRational`](crate::gaussian_rational::GaussianRational).
+pub mod to_real_and_imaginary;

@@ -44,11 +44,11 @@ impl PartialOrdAbs<Integer> for GaussianRational {
     /// assert!(x.lt_abs(&Integer::from(-2)));
     /// ```
     fn partial_cmp_abs(&self, other: &Integer) -> Option<Ordering> {
-        if self.imaginary == 0u32 {
-            self.real.partial_cmp_abs(other)
-        } else if self.real == 0u32 {
-            self.imaginary.partial_cmp_abs(other)
-        } else if !self.real.lt_abs(other) || !self.imaginary.lt_abs(other) {
+        if self.numerator.imaginary == 0u32 {
+            self.real().partial_cmp_abs(other)
+        } else if self.numerator.real == 0u32 {
+            self.imaginary().partial_cmp_abs(other)
+        } else if !self.real().lt_abs(other) || !self.imaginary().lt_abs(other) {
             Some(Greater)
         } else {
             self.abs_squared().partial_cmp(&other.abs_squared())

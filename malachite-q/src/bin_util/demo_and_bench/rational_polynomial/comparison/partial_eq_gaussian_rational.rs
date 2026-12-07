@@ -85,7 +85,7 @@ fn benchmark_rational_polynomial_partial_eq_gaussian_rational_algorithms(
             (
                 "converting the GaussianRational to a polynomial",
                 &mut |(p, g)| {
-                    no_out!(g.imaginary == 0u32 && p == RationalPolynomial::from(g.real));
+                    no_out!(g.imaginary() == 0u32 && p == RationalPolynomial::from(g.real()));
                 },
             ),
         ],

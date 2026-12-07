@@ -35,7 +35,7 @@ impl PartialEq<GaussianRational> for BigExponentFloat {
     /// ```
     #[inline]
     fn eq(&self, other: &GaussianRational) -> bool {
-        other.imaginary == 0u32 && *self == other.real
+        other.imaginary() == 0u32 && *self == other.real()
     }
 }
 

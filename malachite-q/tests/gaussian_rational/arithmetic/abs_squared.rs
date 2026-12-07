@@ -30,8 +30,7 @@ fn test_abs_squared() {
         // identically.
         let mut squared = x;
         squared.abs_squared_assign();
-        assert!(squared.real.is_valid());
-        assert!(squared.imaginary.is_valid());
+        assert!(squared.is_valid());
         assert_eq!(squared.to_string(), out);
     };
     test("0", "0");
@@ -52,20 +51,21 @@ fn abs_squared_properties() {
         assert_eq!((&x).abs_squared(), abs_squared);
         let mut x_alt = x.clone();
         x_alt.abs_squared_assign();
-        assert_eq!(x_alt.real, abs_squared);
-        assert_eq!(x_alt.imaginary, 0u32);
-        assert_eq!((&x.real).square() + (&x.imaginary).square(), abs_squared);
-        let conjugate = GaussianRational {
-            real: x.real.clone(),
-            imaginary: -&x.imaginary,
-        };
+        assert_eq!(x_alt.real(), abs_squared);
+        assert_eq!(x_alt.imaginary(), 0u32);
+        assert_eq!(
+            (&x.real()).square() + (&x.imaginary()).square(),
+            abs_squared
+        );
+        let conjugate =
+            GaussianRational::from_real_and_imaginary(x.real().clone(), -&x.imaginary());
         assert_eq!(conjugate.abs_squared(), abs_squared);
         assert!(abs_squared >= 0u32);
         assert_eq!(abs_squared == 0u32, x == 0u32);
     });
 
     gaussian_rational_gen_var_1().test_properties(|x| {
-        assert_eq!((&x).abs_squared(), (&x.real).abs_squared());
+        assert_eq!((&x).abs_squared(), (&x.real()).abs_squared());
     });
 
     gaussian_integer_gen().test_properties(|x| {

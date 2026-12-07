@@ -6,44 +6,19 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::Rational;
-use crate::gaussian_rational::GaussianRational;
+use crate::gaussian_rational::{GaussianRational, reduce_twos};
 use core::mem::take;
-use malachite_base::num::arithmetic::traits::{
-    ContentAndPrimitivePart, MulIPow, Pow, PowAssign, Reciprocal, Square,
-};
+use malachite_base::num::arithmetic::traits::{Pow, PowAssign, Reciprocal, Square};
 use malachite_base::num::basic::traits::One;
-use malachite_nz::integer::Integer;
 
-// A purely real or purely imaginary base is a real power times a unit. Any other base is split into
-// content and primitive part, which are raised separately: the content as two `Natural` powers and
-// the primitive part as a `GaussianInteger` power, with no rational reductions along the way, and
-// then the two are recombined with one reduction per part. Square-and-multiply on
-// `GaussianRational`s would instead reduce after every multiplication.
-
-// The base has two nonzero parts and `exp` is at least 3.
-fn pow_general(x: &GaussianRational, exp: u64) -> GaussianRational {
-    let (content, primitive) = x.content_and_primitive_part();
-    let (g, l) = content.into_numerator_and_denominator();
-    let g_pow = Integer::from(g.pow(exp));
-    let l_pow = Integer::from(l.pow(exp));
-    let primitive_pow = primitive.pow(exp);
-    let real_numerator = primitive_pow.real * &g_pow;
-    GaussianRational {
-        real: Rational::from_integers_ref(&real_numerator, &l_pow),
-        imaginary: Rational::from_integers(primitive_pow.imaginary * g_pow, l_pow),
-    }
-}
-
+// The numerator is raised as a Gaussian integer and the denominator as a natural. A common factor
+// of the two powers can only be a power of 2, so no GCD is needed: see `reduce_twos`.
 fn pow_val(x: GaussianRational, exp: u64) -> GaussianRational {
     match exp {
         0 => GaussianRational::ONE,
         1 => x,
         2 => x.square(),
-        _ if x.imaginary == 0u32 => GaussianRational::from(x.real.pow(exp)),
-        // (bi)^n = b^n i^n
-        _ if x.real == 0u32 => GaussianRational::from(x.imaginary.pow(exp)).mul_i_pow(exp),
-        _ => pow_general(&x, exp),
+        _ => reduce_twos(x.numerator.pow(exp), x.denominator.pow(exp)),
     }
 }
 
@@ -52,10 +27,7 @@ fn pow_ref(x: &GaussianRational, exp: u64) -> GaussianRational {
         0 => GaussianRational::ONE,
         1 => x.clone(),
         2 => x.square(),
-        _ if x.imaginary == 0u32 => GaussianRational::from((&x.real).pow(exp)),
-        // (bi)^n = b^n i^n
-        _ if x.real == 0u32 => GaussianRational::from((&x.imaginary).pow(exp)).mul_i_pow(exp),
-        _ => pow_general(x, exp),
+        _ => reduce_twos((&x.numerator).pow(exp), (&x.denominator).pow(exp)),
     }
 }
 

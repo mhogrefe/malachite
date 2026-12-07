@@ -20,13 +20,11 @@ fn test_canonicalize_unit() {
         let x = GaussianRational::from_str(s).unwrap();
 
         let y = x.clone().canonicalize_unit();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!(y.to_string(), out);
 
         let y = (&x).canonicalize_unit();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!(y.to_string(), out);
 
         let mut y = x;
@@ -49,8 +47,7 @@ fn test_canonicalize_unit() {
 fn canonicalize_unit_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let y = x.clone().canonicalize_unit();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!((&x).canonicalize_unit(), y);
         let mut x_alt = x.clone();
         x_alt.canonicalize_unit_assign();

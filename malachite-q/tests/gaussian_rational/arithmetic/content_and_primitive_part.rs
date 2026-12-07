@@ -58,10 +58,10 @@ fn test_content_and_primitive_part() {
 }
 
 fn scale(x: &GaussianInteger, c: &Rational) -> GaussianRational {
-    GaussianRational {
-        real: Rational::from(x.real.clone()) * c,
-        imaginary: Rational::from(x.imaginary.clone()) * c,
-    }
+    GaussianRational::from_real_and_imaginary(
+        Rational::from(x.real.clone()) * c,
+        Rational::from(x.imaginary.clone()) * c,
+    )
 }
 
 #[test]
@@ -110,10 +110,7 @@ fn content_and_primitive_part_properties() {
 
     gaussian_rational_rational_pair_gen().test_properties(|(x, c)| {
         let (content, primitive) = (&x).content_and_primitive_part();
-        let scaled = GaussianRational {
-            real: &x.real * &c,
-            imaginary: &x.imaginary * &c,
-        };
+        let scaled = GaussianRational::from_real_and_imaginary(&x.real() * &c, &x.imaginary() * &c);
         let (scaled_content, scaled_primitive) = scaled.content_and_primitive_part();
         assert_eq!(scaled_content, content * (&c).abs());
         if c != 0u32 && x != 0u32 {

@@ -30,15 +30,15 @@ impl Clone for GaussianRational {
     #[inline]
     fn clone(&self) -> Self {
         Self {
-            real: self.real.clone(),
-            imaginary: self.imaginary.clone(),
+            numerator: self.numerator.clone(),
+            denominator: self.denominator.clone(),
         }
     }
 
     /// Copies a [`GaussianRational`] into `self`, reusing `self`'s memory where possible.
     ///
-    /// The real and imaginary parts are copied with their own `clone_from`s, which reuse
-    /// `self`'s memory where they can.
+    /// The real and imaginary parts are copied with their own `clone_from`s, which reuse `self`'s
+    /// memory where they can.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -59,7 +59,7 @@ impl Clone for GaussianRational {
     /// ```
     #[inline]
     fn clone_from(&mut self, source: &Self) {
-        self.real.clone_from(&source.real);
-        self.imaginary.clone_from(&source.imaginary);
+        self.numerator.clone_from(&source.numerator);
+        self.denominator.clone_from(&source.denominator);
     }
 }

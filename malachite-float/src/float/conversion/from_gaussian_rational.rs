@@ -47,8 +47,8 @@ impl TryFrom<GaussianRational> for Float {
     /// assert_eq!(Float::try_from(x), Err(FloatFromGaussianRationalError));
     /// ```
     fn try_from(x: GaussianRational) -> Result<Self, Self::Error> {
-        if x.imaginary == 0u32 {
-            Self::try_from(x.real).map_err(|_| FloatFromGaussianRationalError)
+        if x.imaginary() == 0u32 {
+            Self::try_from(x.real()).map_err(|_| FloatFromGaussianRationalError)
         } else {
             Err(FloatFromGaussianRationalError)
         }
@@ -89,8 +89,8 @@ impl TryFrom<&GaussianRational> for Float {
     /// assert_eq!(Float::try_from(&x), Err(FloatFromGaussianRationalError));
     /// ```
     fn try_from(x: &GaussianRational) -> Result<Self, Self::Error> {
-        if x.imaginary == 0u32 {
-            Self::try_from(&x.real).map_err(|_| FloatFromGaussianRationalError)
+        if x.imaginary() == 0u32 {
+            Self::try_from(&x.real()).map_err(|_| FloatFromGaussianRationalError)
         } else {
             Err(FloatFromGaussianRationalError)
         }
@@ -127,6 +127,6 @@ impl ConvertibleFrom<&GaussianRational> for Float {
     /// ```
     #[inline]
     fn convertible_from(x: &GaussianRational) -> bool {
-        x.imaginary == 0u32 && Self::convertible_from(&x.real)
+        x.imaginary() == 0u32 && Self::convertible_from(&x.real())
     }
 }

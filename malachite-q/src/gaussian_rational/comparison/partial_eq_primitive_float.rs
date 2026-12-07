@@ -28,7 +28,7 @@ macro_rules! impl_float {
             /// See [here](super::partial_eq_primitive_float#partial_eq).
             #[inline]
             fn eq(&self, other: &$t) -> bool {
-                self.imaginary == 0u32 && self.real == *other
+                self.numerator.imaginary == 0u32 && self.real() == *other
             }
         }
 

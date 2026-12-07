@@ -44,7 +44,7 @@ fn partial_eq_gaussian_rational_properties() {
         assert_eq!(g == p, eq);
         // Only a GaussianRational with no imaginary part can equal a polynomial, and then exactly
         // when its real part does.
-        assert_eq!(eq, g.imaginary == 0u32 && p == g.real);
+        assert_eq!(eq, g.imaginary() == 0u32 && p == g.real());
     });
 
     gaussian_rational_gen().test_properties(|g| {

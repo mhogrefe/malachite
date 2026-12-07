@@ -125,7 +125,7 @@ pub fn exhaustive_gaussian_rational_pair_gen() -> It<(GaussianRational, Gaussian
 pub fn exhaustive_gaussian_rational_pair_gen_var_1() -> It<(GaussianRational, GaussianRational)> {
     Box::new(exhaustive_pairs(
         exhaustive_gaussian_rationals(),
-        exhaustive_gaussian_rationals().filter(|x| x.real != 0u32 || x.imaginary != 0u32),
+        exhaustive_gaussian_rationals().filter(|x| *x != 0u32),
     ))
 }
 
@@ -147,7 +147,7 @@ pub fn exhaustive_gaussian_rational_gen_var_2() -> It<GaussianRational> {
 }
 
 pub fn exhaustive_gaussian_rational_gen_var_3() -> It<GaussianRational> {
-    Box::new(exhaustive_gaussian_rationals().filter(|x| x.real != 0u32 || x.imaginary != 0u32))
+    Box::new(exhaustive_gaussian_rationals().filter(|x| *x != 0u32))
 }
 
 pub fn exhaustive_gaussian_rational_gen_var_4() -> It<GaussianRational> {

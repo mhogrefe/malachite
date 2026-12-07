@@ -43,13 +43,13 @@ impl EqAbs<GaussianRational> for Float {
     /// assert_eq!(Float::from(2).eq_abs(&y), false);
     /// ```
     fn eq_abs(&self, other: &GaussianRational) -> bool {
-        if other.imaginary == 0u32 {
-            self.eq_abs(&other.real)
-        } else if other.real == 0u32 {
-            self.eq_abs(&other.imaginary)
+        if other.imaginary() == 0u32 {
+            self.eq_abs(&other.real())
+        } else if other.real() == 0u32 {
+            self.eq_abs(&other.imaginary())
         } else if self.is_finite() {
-            self.gt_abs(&other.real)
-                && self.gt_abs(&other.imaginary)
+            self.gt_abs(&other.real())
+                && self.gt_abs(&other.imaginary())
                 && Rational::exact_from(self).abs_squared() == other.abs_squared()
         } else {
             false

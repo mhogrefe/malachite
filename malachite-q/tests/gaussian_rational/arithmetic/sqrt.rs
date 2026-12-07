@@ -24,8 +24,7 @@ fn test_checked_sqrt() {
         let out = out.map(ToString::to_string);
         let root = x.clone().checked_sqrt();
         if let Some(root) = &root {
-            assert!(root.real.is_valid());
-            assert!(root.imaginary.is_valid());
+            assert!(root.is_valid());
         }
         assert_eq!(root.map(|r| r.to_string()), out);
         assert_eq!((&x).checked_sqrt().map(|r| r.to_string()), out);
@@ -74,7 +73,7 @@ fn test_checked_sqrts() {
 }
 
 fn principal(x: GaussianRational) -> GaussianRational {
-    if (&x.real, &x.imaginary) >= (&Rational::ZERO, &Rational::ZERO) {
+    if (&x.real(), &x.imaginary()) >= (&Rational::ZERO, &Rational::ZERO) {
         x
     } else {
         -x
@@ -86,8 +85,7 @@ fn checked_sqrt_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let root = (&x).checked_sqrt();
         if let Some(root) = &root {
-            assert!(root.real.is_valid());
-            assert!(root.imaginary.is_valid());
+            assert!(root.is_valid());
             assert_eq!(root.square(), x);
             assert_eq!(principal(root.clone()), *root);
         }
@@ -148,10 +146,8 @@ fn checked_sqrt_properties() {
         } else {
             assert_eq!(
                 root,
-                (-q).checked_sqrt().map(|r| GaussianRational {
-                    real: Rational::ZERO,
-                    imaginary: r,
-                })
+                (-q).checked_sqrt()
+                    .map(|r| GaussianRational::from_real_and_imaginary(Rational::ZERO, r))
             );
         }
     });

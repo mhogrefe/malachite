@@ -20,23 +20,19 @@ fn test_sub() {
         let y = GaussianRational::from_str(t).unwrap();
 
         let result = x.clone() - y.clone();
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let result = x.clone() - &y;
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let result = &x - y.clone();
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let result = &x - &y;
-        assert!(result.real.is_valid());
-        assert!(result.imaginary.is_valid());
+        assert!(result.is_valid());
         assert_eq!(result.to_string(), out);
 
         let mut result = x.clone();
@@ -59,8 +55,7 @@ fn test_sub() {
 fn sub_properties() {
     gaussian_rational_pair_gen().test_properties(|(x, y)| {
         let diff = x.clone() - y.clone();
-        assert!(diff.real.is_valid());
-        assert!(diff.imaginary.is_valid());
+        assert!(diff.is_valid());
         assert_eq!(x.clone() - &y, diff);
         assert_eq!(&x - y.clone(), diff);
         assert_eq!(&x - &y, diff);
@@ -71,8 +66,8 @@ fn sub_properties() {
         diff_alt -= &y;
         assert_eq!(diff_alt, diff);
 
-        assert_eq!(diff.real, &x.real - &y.real);
-        assert_eq!(diff.imaginary, &x.imaginary - &y.imaginary);
+        assert_eq!(diff.real(), &x.real() - &y.real());
+        assert_eq!(diff.imaginary(), &x.imaginary() - &y.imaginary());
         assert_eq!(-(&y - &x), diff);
         assert_eq!(&x + -&y, diff);
         assert_eq!(&diff + &y, x);

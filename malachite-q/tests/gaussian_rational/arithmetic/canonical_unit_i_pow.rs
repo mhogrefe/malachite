@@ -56,9 +56,9 @@ fn canonical_unit_i_pow_properties() {
         } else {
             // The canonical associate has a positive real part a and an imaginary part b with -a <
             // b <= a.
-            assert!(y.real > 0u32);
-            assert!(-&y.real < y.imaginary);
-            assert!(y.imaginary <= y.real);
+            assert!(y.real() > 0u32);
+            assert!(-&y.real() < y.imaginary());
+            assert!(y.imaginary() <= y.real());
             assert_eq!(y.canonical_unit_i_pow(), 0);
             // Rotating x by i^j shifts the required correction by -j.
             assert_eq!((&x).mul_i().canonical_unit_i_pow(), (k + 3) % 4);

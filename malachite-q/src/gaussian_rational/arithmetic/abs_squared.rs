@@ -8,7 +8,7 @@
 
 use crate::Rational;
 use crate::gaussian_rational::GaussianRational;
-use malachite_base::num::arithmetic::traits::{AbsSquared, AbsSquaredAssign, Square, SquareAssign};
+use malachite_base::num::arithmetic::traits::{AbsSquared, AbsSquaredAssign, Square, UnsignedAbs};
 
 impl AbsSquared for GaussianRational {
     type Output = Rational;
@@ -52,7 +52,10 @@ impl AbsSquared for GaussianRational {
     /// ```
     #[inline]
     fn abs_squared(self) -> Rational {
-        self.real.square() + self.imaginary.square()
+        Rational::from_naturals(
+            self.numerator.abs_squared().unsigned_abs(),
+            self.denominator.square(),
+        )
     }
 }
 
@@ -89,7 +92,10 @@ impl AbsSquared for &GaussianRational {
     /// ```
     #[inline]
     fn abs_squared(self) -> Rational {
-        (&self.real).square() + (&self.imaginary).square()
+        Rational::from_naturals(
+            (&self.numerator).abs_squared().unsigned_abs(),
+            (&self.denominator).square(),
+        )
     }
 }
 
@@ -121,8 +127,6 @@ impl AbsSquaredAssign for GaussianRational {
     /// assert_eq!(x.to_string(), "13");
     /// ```
     fn abs_squared_assign(&mut self) {
-        self.real.square_assign();
-        self.imaginary.square_assign();
-        self.real += core::mem::take(&mut self.imaginary);
+        *self = Self::from((&*self).abs_squared());
     }
 }

@@ -28,7 +28,7 @@ impl PartialEq<GaussianRational> for RationalPolynomial {
     /// # Examples
     /// See [here](super::partial_eq_gaussian_rational#partial_eq).
     fn eq(&self, other: &GaussianRational) -> bool {
-        other.imaginary == 0u32 && *self == other.real
+        other.numerator.imaginary == 0u32 && *self == other.real()
     }
 }
 

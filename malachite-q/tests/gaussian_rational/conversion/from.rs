@@ -20,7 +20,7 @@ use malachite_q::test_util::generators::rational_gen;
 fn test_from() {
     let test = |g: GaussianRational, out| {
         assert_eq!(g.to_string(), out);
-        assert_eq!(g.imaginary, 0);
+        assert_eq!(g.imaginary(), 0);
     };
     test(GaussianRational::from(0u8), "0");
     test(GaussianRational::from(123u8), "123");
@@ -56,21 +56,21 @@ fn test_from_gaussian_integer() {
 fn from_properties() {
     rational_gen().test_properties(|x| {
         let g = GaussianRational::from(x.clone());
-        assert_eq!(g.real, x);
-        assert_eq!(g.imaginary, 0);
+        assert_eq!(g.real(), x);
+        assert_eq!(g.imaginary(), 0);
         assert_eq!(g.to_string(), x.to_string());
     });
 
     integer_gen().test_properties(|x| {
         let g = GaussianRational::from(x.clone());
-        assert_eq!(g.real, x);
-        assert_eq!(g.imaginary, Rational::ZERO);
+        assert_eq!(g.real(), x);
+        assert_eq!(g.imaginary(), Rational::ZERO);
     });
 
     gaussian_integer_gen().test_properties(|x| {
         let g = GaussianRational::from(&x);
-        assert_eq!(g.real, x.real);
-        assert_eq!(g.imaginary, x.imaginary);
+        assert_eq!(g.real(), x.real);
+        assert_eq!(g.imaginary(), x.imaginary);
         // integer-valued Gaussian rationals display exactly like Gaussian integers
         assert_eq!(g.to_string(), x.to_string());
         assert_eq!(GaussianRational::from(x), g);

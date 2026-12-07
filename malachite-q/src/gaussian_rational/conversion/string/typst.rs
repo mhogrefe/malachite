@@ -72,10 +72,10 @@ impl ToTypst for GaussianRational {
     ///     "-frac(5i, 6)"
     /// );
     ///
-    /// let g = GaussianRational {
-    ///     real: Rational::from_signeds(2, 3),
-    ///     imaginary: Rational::from_signeds(-5, 6),
-    /// };
+    /// let g = GaussianRational::from_real_and_imaginary(
+    ///     Rational::from_signeds(2, 3),
+    ///     Rational::from_signeds(-5, 6),
+    /// );
     /// assert_eq!(g.to_typst_string(), "frac(2, 3)-frac(5i, 6)");
     /// ```
     ///
@@ -86,20 +86,20 @@ impl ToTypst for GaussianRational {
     /// | `i/2`                         | `frac(i, 2)`   |
     /// | `-5i/6`                       | `-frac(5i, 6)` |
     fn fmt_typst(&self, f: &mut Formatter) -> Result {
-        if self.imaginary == 0u32 {
-            return self.real.fmt_typst(f);
+        if self.numerator.imaginary == 0u32 {
+            return self.real().fmt_typst(f);
         }
-        if self.real != 0u32 {
-            self.real.fmt_typst(f)?;
-            if self.imaginary > 0u32 {
+        if self.numerator.real != 0u32 {
+            self.real().fmt_typst(f)?;
+            if self.imaginary() > 0u32 {
                 f.write_char('+')?;
             } else {
                 f.write_char('-')?;
             }
-        } else if self.imaginary < 0u32 {
+        } else if self.imaginary() < 0u32 {
             f.write_char('-')?;
         }
-        fmt_typst_unsigned_imaginary_term(&self.imaginary, f)
+        fmt_typst_unsigned_imaginary_term(&self.imaginary(), f)
     }
 }
 

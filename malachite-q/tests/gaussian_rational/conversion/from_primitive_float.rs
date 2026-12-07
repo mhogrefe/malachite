@@ -54,8 +54,8 @@ where
         assert_eq!(og.is_ok(), f.is_finite());
         assert_eq!(GaussianRational::convertible_from(f), og.is_ok());
         if let Ok(g) = og {
-            assert_eq!(g.imaginary, 0u32);
-            assert_eq!(g.real, Rational::exact_from(f));
+            assert_eq!(g.imaginary(), 0u32);
+            assert_eq!(g.real(), Rational::exact_from(f));
         }
     });
 }

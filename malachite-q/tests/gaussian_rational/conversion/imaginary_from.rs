@@ -19,7 +19,7 @@ use malachite_q::test_util::generators::rational_gen;
 fn test_imaginary_from() {
     let test = |g: GaussianRational, out| {
         assert_eq!(g.to_string(), out);
-        assert_eq!(g.real, 0);
+        assert_eq!(g.real(), 0);
     };
     test(GaussianRational::imaginary_from(0u8), "0");
     test(GaussianRational::imaginary_from(1u8), "i");
@@ -47,13 +47,13 @@ fn test_imaginary_from() {
 fn imaginary_from_properties() {
     rational_gen().test_properties(|x| {
         let g = GaussianRational::imaginary_from(x.clone());
-        assert_eq!(g.real, Rational::ZERO);
-        assert_eq!(g.imaginary, x);
+        assert_eq!(g.real(), Rational::ZERO);
+        assert_eq!(g.imaginary(), x);
     });
 
     integer_gen().test_properties(|x| {
         let g = GaussianRational::imaginary_from(x.clone());
-        assert_eq!(g.real, Rational::ZERO);
-        assert_eq!(g.imaginary, x);
+        assert_eq!(g.real(), Rational::ZERO);
+        assert_eq!(g.imaginary(), x);
     });
 }

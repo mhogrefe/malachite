@@ -92,10 +92,10 @@ fn try_from_gaussian_rational_properties() {
         let on = Natural::try_from(x.clone());
         assert!(on.as_ref().map_or(true, Natural::is_valid));
         assert_eq!(Natural::try_from(&x), on);
-        assert_eq!(on.is_ok(), x.is_integer() && x.real >= 0u32);
+        assert_eq!(on.is_ok(), x.is_integer() && x.real() >= 0u32);
         assert_eq!(Natural::convertible_from(&x), on.is_ok());
         if let Ok(n) = on {
-            assert_eq!(x.real, n);
+            assert_eq!(x.real(), n);
             assert_eq!(GaussianRational::from(n), x);
         }
     });

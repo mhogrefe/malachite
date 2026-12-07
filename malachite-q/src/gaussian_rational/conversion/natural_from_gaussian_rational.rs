@@ -42,8 +42,8 @@ impl TryFrom<GaussianRational> for Natural {
     /// assert_eq!(Natural::try_from(x), Err(NaturalFromGaussianRationalError));
     /// ```
     fn try_from(x: GaussianRational) -> Result<Self, Self::Error> {
-        if x.imaginary == 0u32 {
-            Self::try_from(x.real).map_err(|_| NaturalFromGaussianRationalError)
+        if x.numerator.imaginary == 0u32 {
+            Self::try_from(x.real()).map_err(|_| NaturalFromGaussianRationalError)
         } else {
             Err(NaturalFromGaussianRationalError)
         }
@@ -84,8 +84,8 @@ impl TryFrom<&GaussianRational> for Natural {
     /// assert_eq!(Natural::try_from(&x), Err(NaturalFromGaussianRationalError));
     /// ```
     fn try_from(x: &GaussianRational) -> Result<Self, Self::Error> {
-        if x.imaginary == 0u32 {
-            Self::try_from(&x.real).map_err(|_| NaturalFromGaussianRationalError)
+        if x.numerator.imaginary == 0u32 {
+            Self::try_from(&x.real()).map_err(|_| NaturalFromGaussianRationalError)
         } else {
             Err(NaturalFromGaussianRationalError)
         }
@@ -120,6 +120,6 @@ impl ConvertibleFrom<&GaussianRational> for Natural {
     /// ```
     #[inline]
     fn convertible_from(x: &GaussianRational) -> bool {
-        x.imaginary == 0u32 && Self::convertible_from(&x.real)
+        x.numerator.imaginary == 0u32 && Self::convertible_from(&x.real())
     }
 }

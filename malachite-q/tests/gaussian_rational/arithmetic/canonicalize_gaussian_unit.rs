@@ -21,13 +21,11 @@ fn test_canonicalize_gaussian_unit() {
         let x = GaussianRational::from_str(s).unwrap();
 
         let y = x.clone().canonicalize_gaussian_unit();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!(y.to_string(), out);
 
         let y = (&x).canonicalize_gaussian_unit();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!(y.to_string(), out);
 
         let mut y = x;
@@ -54,8 +52,7 @@ fn test_canonicalize_gaussian_unit() {
 fn canonicalize_gaussian_unit_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let y = x.clone().canonicalize_gaussian_unit();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!((&x).canonicalize_gaussian_unit(), y);
         let mut x_alt = x.clone();
         x_alt.canonicalize_gaussian_unit_assign();
@@ -67,8 +64,8 @@ fn canonicalize_gaussian_unit_properties() {
         assert_eq!((&y).canonicalize_gaussian_unit(), y);
         if x != 0u32 {
             // The canonical associate: positive real part, imaginary part in (-a, a].
-            assert!(y.real > 0u32);
-            assert!(-&y.real < y.imaginary && y.imaginary <= y.real);
+            assert!(y.real() > 0u32);
+            assert!(-&y.real() < y.imaginary() && y.imaginary() <= y.real());
         }
         // All four Gaussian associates canonicalize to the same value.
         assert_eq!((&x).mul_i().canonicalize_gaussian_unit(), y);

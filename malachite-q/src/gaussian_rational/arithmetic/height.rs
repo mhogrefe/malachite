@@ -8,7 +8,7 @@
 
 use crate::gaussian_rational::GaussianRational;
 use core::cmp::max;
-use malachite_base::num::arithmetic::traits::{Height, HeightRef};
+use malachite_base::num::arithmetic::traits::Height;
 use malachite_nz::natural::Natural;
 
 impl Height for GaussianRational {
@@ -48,7 +48,7 @@ impl Height for GaussianRational {
     /// ```
     #[inline]
     fn to_height(&self) -> Natural {
-        self.height_ref().clone()
+        max(self.real().into_height(), self.imaginary().into_height())
     }
 
     /// Returns the height of a [`GaussianRational`]: the larger of the heights of its real and
@@ -73,7 +73,7 @@ impl Height for GaussianRational {
     /// ```
     #[inline]
     fn into_height(self) -> Natural {
-        max(self.real.into_height(), self.imaginary.into_height())
+        max(self.real().into_height(), self.imaginary().into_height())
     }
 
     /// Returns the number of significant bits of the height of a [`GaussianRational`].
@@ -106,40 +106,8 @@ impl Height for GaussianRational {
     #[inline]
     fn height_significant_bits(&self) -> u64 {
         max(
-            self.real.height_significant_bits(),
-            self.imaginary.height_significant_bits(),
+            self.real().height_significant_bits(),
+            self.imaginary().height_significant_bits(),
         )
-    }
-}
-
-impl HeightRef for GaussianRational {
-    /// Returns a reference to the height of a [`GaussianRational`]: the larger of the heights of
-    /// its real and imaginary parts.
-    ///
-    /// Each part holds its numerator's magnitude and its denominator as [`Natural`]s, so the height
-    /// is one of those four and is already there to be lent.
-    ///
-    /// # Worst-case complexity
-    /// $T(n) = O(n)$
-    ///
-    /// $M(n) = O(1)$
-    ///
-    /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
-    ///
-    /// # Examples
-    /// ```
-    /// use core::str::FromStr;
-    /// use malachite_base::num::arithmetic::traits::HeightRef;
-    /// use malachite_q::gaussian_rational::GaussianRational;
-    ///
-    /// assert_eq!(
-    ///     *GaussianRational::from_str("1/3+i/2").unwrap().height_ref(),
-    ///     3
-    /// );
-    /// assert_eq!(*GaussianRational::from_str("0").unwrap().height_ref(), 1);
-    /// ```
-    #[inline]
-    fn height_ref(&self) -> &Natural {
-        max(self.real.height_ref(), self.imaginary.height_ref())
     }
 }

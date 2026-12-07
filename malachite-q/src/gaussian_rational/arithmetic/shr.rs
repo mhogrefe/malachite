@@ -7,6 +7,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::gaussian_rational::GaussianRational;
+use crate::gaussian_rational::arithmetic::shl::{shl_unsigned, shr_unsigned};
+use core::mem::take;
 use core::ops::{Shr, ShrAssign};
 
 macro_rules! impl_shr_unsigned {
@@ -33,10 +35,7 @@ macro_rules! impl_shr_unsigned {
             /// See [here](super::shr#shr).
             #[inline]
             fn shr(self, bits: $t) -> GaussianRational {
-                GaussianRational {
-                    real: self.real >> bits,
-                    imaginary: self.imaginary >> bits,
-                }
+                shr_unsigned(self, bits)
             }
         }
 
@@ -62,10 +61,7 @@ macro_rules! impl_shr_unsigned {
             /// See [here](super::shr#shr).
             #[inline]
             fn shr(self, bits: $t) -> GaussianRational {
-                GaussianRational {
-                    real: &self.real >> bits,
-                    imaginary: &self.imaginary >> bits,
-                }
+                shr_unsigned(self.clone(), bits)
             }
         }
 
@@ -89,8 +85,7 @@ macro_rules! impl_shr_unsigned {
             /// See [here](super::shr#shr_assign).
             #[inline]
             fn shr_assign(&mut self, bits: $t) {
-                self.real >>= bits;
-                self.imaginary >>= bits;
+                *self = shr_unsigned(take(self), bits);
             }
         }
     };
@@ -122,9 +117,10 @@ macro_rules! impl_shr_signed {
             /// See [here](super::shr#shr).
             #[inline]
             fn shr(self, bits: $t) -> GaussianRational {
-                GaussianRational {
-                    real: self.real >> bits,
-                    imaginary: self.imaginary >> bits,
+                if bits >= 0 {
+                    shr_unsigned(self, bits.unsigned_abs())
+                } else {
+                    shl_unsigned(self, bits.unsigned_abs())
                 }
             }
         }
@@ -152,9 +148,10 @@ macro_rules! impl_shr_signed {
             /// See [here](super::shr#shr).
             #[inline]
             fn shr(self, bits: $t) -> GaussianRational {
-                GaussianRational {
-                    real: &self.real >> bits,
-                    imaginary: &self.imaginary >> bits,
+                if bits >= 0 {
+                    shr_unsigned(self.clone(), bits.unsigned_abs())
+                } else {
+                    shl_unsigned(self.clone(), bits.unsigned_abs())
                 }
             }
         }
@@ -180,8 +177,12 @@ macro_rules! impl_shr_signed {
             /// See [here](super::shr#shr_assign).
             #[inline]
             fn shr_assign(&mut self, bits: $t) {
-                self.real >>= bits;
-                self.imaginary >>= bits;
+                let x = take(self);
+                *self = if bits >= 0 {
+                    shr_unsigned(x, bits.unsigned_abs())
+                } else {
+                    shl_unsigned(x, bits.unsigned_abs())
+                };
             }
         }
     };

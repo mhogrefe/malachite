@@ -35,8 +35,7 @@ fn test_checked_root() {
         let out = out.map(ToString::to_string);
         let root = x.clone().checked_root(exp);
         if let Some(root) = &root {
-            assert!(root.real.is_valid());
-            assert!(root.imaginary.is_valid());
+            assert!(root.is_valid());
         }
         assert_eq!(root.map(|r| r.to_string()), out);
         assert_eq!((&x).checked_root(exp).map(|r| r.to_string()), out);
@@ -104,7 +103,7 @@ fn principal(x: GaussianRational, exp: u64) -> GaussianRational {
     match TrailingZeros::trailing_zeros(exp) {
         0 => x,
         1 => {
-            if (&x.real, &x.imaginary) > (&Rational::ZERO, &Rational::ZERO) {
+            if (&x.real(), &x.imaginary()) > (&Rational::ZERO, &Rational::ZERO) {
                 x
             } else {
                 -x
@@ -123,8 +122,7 @@ fn checked_root_properties() {
         let root = (&x).checked_root(exp);
         assert_eq!(x.clone().checked_root(exp), root);
         if let Some(root) = &root {
-            assert!(root.real.is_valid());
-            assert!(root.imaginary.is_valid());
+            assert!(root.is_valid());
             assert_eq!(root.pow(exp), x);
             assert_eq!(principal(root.clone(), exp), *root);
         }
@@ -187,12 +185,12 @@ fn checked_root_properties() {
         if q < 0u32 && exp.even() {
             // `Rational::checked_root` refuses this case; the Gaussian root, if any, is non-real
             if let Some(root) = root {
-                assert_ne!(root.imaginary, 0);
+                assert_ne!(root.imaginary(), 0);
             }
         } else if let Some(r) = (&q).checked_root(exp) {
             assert_eq!(root, Some(GaussianRational::from(r)));
         } else if let Some(root) = root {
-            assert_ne!(root.imaginary, 0);
+            assert_ne!(root.imaginary(), 0);
         }
     });
 }

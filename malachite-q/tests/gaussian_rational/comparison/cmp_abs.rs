@@ -50,20 +50,13 @@ fn cmp_abs_properties() {
         assert_eq!(x.partial_cmp_abs(&y), Some(ord));
         assert_eq!((&x).abs_squared().cmp(&(&y).abs_squared()), ord);
         assert_eq!(y.cmp_abs(&x).reverse(), ord);
-        let swapped = GaussianRational {
-            real: x.imaginary.clone(),
-            imaginary: x.real.clone(),
-        };
+        let swapped =
+            GaussianRational::from_real_and_imaginary(x.imaginary().clone(), x.real().clone());
         assert_eq!(swapped.cmp_abs(&y), ord);
-        let negated = GaussianRational {
-            real: -&x.real,
-            imaginary: -&x.imaginary,
-        };
+        let negated = GaussianRational::from_real_and_imaginary(-&x.real(), -&x.imaginary());
         assert_eq!(negated.cmp_abs(&y), ord);
-        let conjugate = GaussianRational {
-            real: x.real.clone(),
-            imaginary: -&x.imaginary,
-        };
+        let conjugate =
+            GaussianRational::from_real_and_imaginary(x.real().clone(), -&x.imaginary());
         assert_eq!(conjugate.cmp_abs(&y), ord);
     });
 
@@ -72,10 +65,7 @@ fn cmp_abs_properties() {
     });
 
     gaussian_rational_gen_var_1().test_properties(|x| {
-        let y = GaussianRational {
-            real: x.imaginary.clone(),
-            imaginary: x.real.clone(),
-        };
+        let y = GaussianRational::from_real_and_imaginary(x.imaginary().clone(), x.real().clone());
         assert_eq!(x.cmp_abs(&y), Equal);
     });
 

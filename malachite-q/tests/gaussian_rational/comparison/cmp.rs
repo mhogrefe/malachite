@@ -89,7 +89,12 @@ fn cmp_properties() {
             ComparableGaussianRational(x.clone()).cmp(&ComparableGaussianRational(y.clone())),
             ord
         );
-        assert_eq!(x.real.cmp(&y.real).then(x.imaginary.cmp(&y.imaginary)), ord);
+        assert_eq!(
+            x.real()
+                .cmp(&y.real())
+                .then(x.imaginary().cmp(&y.imaginary())),
+            ord
+        );
         assert_eq!(
             ComparableGaussianRationalRef(&y)
                 .cmp(&ComparableGaussianRationalRef(&x))

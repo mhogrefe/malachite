@@ -46,9 +46,9 @@ impl Ord for ComparableGaussianRationalRef<'_> {
     #[inline]
     fn cmp(&self, other: &Self) -> Ordering {
         self.0
-            .real
-            .cmp(&other.0.real)
-            .then_with(|| self.0.imaginary.cmp(&other.0.imaginary))
+            .real()
+            .cmp(&other.0.real())
+            .then_with(|| self.0.imaginary().cmp(&other.0.imaginary()))
     }
 }
 

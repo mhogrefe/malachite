@@ -12,8 +12,7 @@ use malachite_q::gaussian_rational::GaussianRational;
 #[test]
 fn test_default() {
     let default = GaussianRational::default();
-    assert!(default.real.is_valid());
-    assert!(default.imaginary.is_valid());
+    assert!(default.is_valid());
     assert_eq!(default, GaussianRational::ZERO);
     assert_eq!(default.to_string(), "0");
 }

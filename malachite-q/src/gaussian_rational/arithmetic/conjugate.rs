@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::gaussian_rational::GaussianRational;
-use malachite_base::num::arithmetic::traits::{Conjugate, ConjugateAssign, NegAssign};
+use malachite_base::num::arithmetic::traits::{Conjugate, ConjugateAssign};
 
 impl Conjugate for GaussianRational {
     type Output = Self;
@@ -80,8 +80,8 @@ impl Conjugate for &GaussianRational {
     /// ```
     fn conjugate(self) -> GaussianRational {
         GaussianRational {
-            real: self.real.clone(),
-            imaginary: -&self.imaginary,
+            numerator: (&self.numerator).conjugate(),
+            denominator: self.denominator.clone(),
         }
     }
 }
@@ -109,6 +109,6 @@ impl ConjugateAssign for GaussianRational {
     /// ```
     #[inline]
     fn conjugate_assign(&mut self) {
-        self.imaginary.neg_assign();
+        self.numerator.conjugate_assign();
     }
 }

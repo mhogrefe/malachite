@@ -18,13 +18,11 @@ fn test_neg() {
         let x = GaussianRational::from_str(s).unwrap();
 
         let neg = -x.clone();
-        assert!(neg.real.is_valid());
-        assert!(neg.imaginary.is_valid());
+        assert!(neg.is_valid());
         assert_eq!(neg.to_string(), out);
 
         let neg = -&x;
-        assert!(neg.real.is_valid());
-        assert!(neg.imaginary.is_valid());
+        assert!(neg.is_valid());
         assert_eq!(neg.to_string(), out);
 
         let mut neg = x;
@@ -48,15 +46,14 @@ fn test_neg() {
 fn neg_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let neg = -x.clone();
-        assert!(neg.real.is_valid());
-        assert!(neg.imaginary.is_valid());
+        assert!(neg.is_valid());
         assert_eq!(-&x, neg);
         let mut neg_alt = x.clone();
         neg_alt.neg_assign();
         assert_eq!(neg_alt, neg);
 
-        assert_eq!(neg.real, -&x.real);
-        assert_eq!(neg.imaginary, -&x.imaginary);
+        assert_eq!(neg.real(), -&x.real());
+        assert_eq!(neg.imaginary(), -&x.imaginary());
         assert_eq!(-&neg, x);
         assert_eq!(neg == x, x == 0u32);
         assert_eq!((&neg).abs_squared(), (&x).abs_squared());

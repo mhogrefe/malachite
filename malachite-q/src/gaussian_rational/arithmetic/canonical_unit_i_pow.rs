@@ -78,11 +78,11 @@ impl CanonicalUnitIPow for GaussianRational {
     /// );
     /// ```
     fn canonical_unit_i_pow(&self) -> u64 {
-        match self.real.cmp(&self.imaginary) {
-            Equal => u64::from(self.real < 0u32) << 1,
-            Greater => u64::from(self.real.le_abs(&self.imaginary)),
+        match self.real().cmp(&self.imaginary()) {
+            Equal => u64::from(self.real() < 0u32) << 1,
+            Greater => u64::from(self.real().le_abs(&self.imaginary())),
             Less => {
-                if self.real.le_abs(&self.imaginary) {
+                if self.real().le_abs(&self.imaginary()) {
                     3
                 } else {
                     2

@@ -89,12 +89,15 @@ fn try_from_gaussian_rational_properties() {
             of.as_ref().ok().map(ComparableFloatRef),
             of_ref.as_ref().ok().map(ComparableFloatRef)
         );
-        assert_eq!(of.is_ok(), x.is_real() && Float::convertible_from(&x.real));
+        assert_eq!(
+            of.is_ok(),
+            x.is_real() && Float::convertible_from(&x.real())
+        );
         assert_eq!(Float::convertible_from(&x), of.is_ok());
         if let Ok(f) = of {
             assert_eq!(
                 ComparableFloat(f.clone()),
-                ComparableFloat(Float::exact_from(&x.real))
+                ComparableFloat(Float::exact_from(&x.real()))
             );
             assert_eq!(GaussianRational::exact_from(&f), x);
         }

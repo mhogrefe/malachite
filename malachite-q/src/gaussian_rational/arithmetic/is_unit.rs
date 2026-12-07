@@ -33,6 +33,6 @@ impl IsUnit for GaussianRational {
     /// assert_eq!(GaussianRational::ZERO.is_unit(), false);
     /// ```
     fn is_unit(&self) -> bool {
-        self.real != 0u32 || self.imaginary != 0u32
+        self.numerator.real != 0u32 || self.numerator.imaginary != 0u32
     }
 }

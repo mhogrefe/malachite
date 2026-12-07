@@ -35,7 +35,7 @@ impl PartialEq<GaussianRational> for Float {
     /// assert!(Float::from(123) != GaussianRational::from_str("123+i").unwrap());
     /// ```
     fn eq(&self, other: &GaussianRational) -> bool {
-        other.imaginary == 0u32 && *self == other.real
+        other.imaginary() == 0u32 && *self == other.real()
     }
 }
 
@@ -65,6 +65,6 @@ impl PartialEq<Float> for GaussianRational {
     /// assert!(GaussianRational::from_str("123+i").unwrap() != Float::from(123));
     /// ```
     fn eq(&self, other: &Float) -> bool {
-        self.imaginary == 0u32 && self.real == *other
+        self.imaginary() == 0u32 && self.real() == *other
     }
 }

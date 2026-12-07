@@ -27,23 +27,19 @@ fn test_mul() {
         let y = GaussianRational::from_str(t).unwrap();
 
         let product = x.clone() * y.clone();
-        assert!(product.real.is_valid());
-        assert!(product.imaginary.is_valid());
+        assert!(product.is_valid());
         assert_eq!(product.to_string(), out);
 
         let product = x.clone() * &y;
-        assert!(product.real.is_valid());
-        assert!(product.imaginary.is_valid());
+        assert!(product.is_valid());
         assert_eq!(product.to_string(), out);
 
         let product = &x * y.clone();
-        assert!(product.real.is_valid());
-        assert!(product.imaginary.is_valid());
+        assert!(product.is_valid());
         assert_eq!(product.to_string(), out);
 
         let product = &x * &y;
-        assert!(product.real.is_valid());
-        assert!(product.imaginary.is_valid());
+        assert!(product.is_valid());
         assert_eq!(product.to_string(), out);
 
         let mut product = x.clone();
@@ -68,8 +64,7 @@ fn test_mul() {
 fn mul_properties() {
     gaussian_rational_pair_gen().test_properties(|(x, y)| {
         let product = x.clone() * y.clone();
-        assert!(product.real.is_valid());
-        assert!(product.imaginary.is_valid());
+        assert!(product.is_valid());
         assert_eq!(x.clone() * &y, product);
         assert_eq!(&x * y.clone(), product);
         assert_eq!(&x * &y, product);
@@ -81,12 +76,12 @@ fn mul_properties() {
         assert_eq!(product_alt, product);
 
         assert_eq!(
-            product.real,
-            &x.real * &y.real - &x.imaginary * &y.imaginary
+            product.real(),
+            &x.real() * &y.real() - &x.imaginary() * &y.imaginary()
         );
         assert_eq!(
-            product.imaginary,
-            &x.real * &y.imaginary + &x.imaginary * &y.real
+            product.imaginary(),
+            &x.real() * &y.imaginary() + &x.imaginary() * &y.real()
         );
         assert_eq!(&y * &x, product);
         assert_eq!(-&x * &y, -&product);
@@ -107,8 +102,8 @@ fn mul_properties() {
         assert_eq!(&x * GaussianRational::NEGATIVE_ONE, -&x);
         // Multiplication by i rotates by a quarter turn.
         let rotated = &x * GaussianRational::I;
-        assert_eq!(rotated.real, -&x.imaginary);
-        assert_eq!(rotated.imaginary, x.real.clone());
+        assert_eq!(rotated.real(), -&x.imaginary());
+        assert_eq!(rotated.imaginary(), x.real().clone());
         // x times its conjugate is its squared absolute value.
         assert_eq!(
             &x * (&x).conjugate(),
@@ -135,18 +130,15 @@ fn test_product() {
     let test = |xs, out: &str| {
         let xs = vec_from_str::<GaussianRational>(xs).unwrap();
         let product = GaussianRational::product(xs.iter().cloned());
-        assert!(product.real.is_valid());
-        assert!(product.imaginary.is_valid());
+        assert!(product.is_valid());
         assert_eq!(product.to_string(), out);
 
         let product_alt = GaussianRational::product(xs.iter());
-        assert!(product_alt.real.is_valid());
-        assert!(product_alt.imaginary.is_valid());
+        assert!(product_alt.is_valid());
         assert_eq!(product_alt, product);
 
         let product_alt = gaussian_rational_product_naive(xs.into_iter());
-        assert!(product_alt.real.is_valid());
-        assert!(product_alt.imaginary.is_valid());
+        assert!(product_alt.is_valid());
         assert_eq!(product_alt, product);
     };
     test("[]", "1");
@@ -163,12 +155,10 @@ fn test_product() {
 fn product_properties() {
     gaussian_rational_vec_gen().test_properties(|xs| {
         let product = GaussianRational::product(xs.iter().cloned());
-        assert!(product.real.is_valid());
-        assert!(product.imaginary.is_valid());
+        assert!(product.is_valid());
 
         let product_alt = GaussianRational::product(xs.iter());
-        assert!(product_alt.real.is_valid());
-        assert!(product_alt.imaginary.is_valid());
+        assert!(product_alt.is_valid());
         assert_eq!(product_alt, product);
 
         // Conjugation distributes over products.
@@ -183,8 +173,7 @@ fn product_properties() {
         );
 
         let product_alt = gaussian_rational_product_naive(xs.into_iter());
-        assert!(product_alt.real.is_valid());
-        assert!(product_alt.imaginary.is_valid());
+        assert!(product_alt.is_valid());
         assert_eq!(product_alt, product);
     });
 

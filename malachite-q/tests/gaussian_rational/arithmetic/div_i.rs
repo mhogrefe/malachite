@@ -17,13 +17,11 @@ fn test_div_i() {
         let x = GaussianRational::from_str(s).unwrap();
 
         let y = x.clone().div_i();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!(y.to_string(), out);
 
         let y = (&x).div_i();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!(y.to_string(), out);
 
         let mut y = x;
@@ -44,15 +42,14 @@ fn test_div_i() {
 fn div_i_properties() {
     gaussian_rational_gen().test_properties(|x| {
         let y = x.clone().div_i();
-        assert!(y.real.is_valid());
-        assert!(y.imaginary.is_valid());
+        assert!(y.is_valid());
         assert_eq!((&x).div_i(), y);
         let mut x_alt = x.clone();
         x_alt.div_i_assign();
         assert_eq!(x_alt, y);
 
-        assert_eq!(y.real, x.imaginary);
-        assert_eq!(y.imaginary, -&x.real);
+        assert_eq!(y.real(), x.imaginary());
+        assert_eq!(y.imaginary(), -&x.real());
         assert_eq!(y, -(&x).mul_i());
         assert_eq!((&y).mul_i(), x);
         assert_eq!((&y).div_i(), -&x);

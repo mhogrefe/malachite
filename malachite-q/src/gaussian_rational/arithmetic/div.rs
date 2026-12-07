@@ -7,82 +7,37 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::gaussian_rational::GaussianRational;
-use crate::gaussian_rational::arithmetic::mul::{mul_val_ref, mul_val_val};
-use core::mem::take;
+use crate::gaussian_rational::arithmetic::add::scale;
+use crate::gaussian_rational::reduce;
 use core::ops::{Div, DivAssign};
-use malachite_base::num::arithmetic::traits::{CheckedDiv, Reciprocal};
+use malachite_base::num::arithmetic::traits::{AbsSquared, CheckedDiv, UnsignedAbs};
+use malachite_nz::gaussian_integer::GaussianInteger;
 
-// A purely real divisor divides both parts; a purely imaginary divisor $di$ satisfies $(a +
-// bi)/(di) = (b - ai)/d$, a division of both parts followed by a clockwise quarter turn. Otherwise
-// the quotient is the product with the divisor's reciprocal, computed with the fused multiplication
-// kernels.
-fn div_val_val(x: GaussianRational, y: GaussianRational) -> GaussianRational {
-    if y.imaginary == 0u32 {
-        assert!(y.real != 0u32, "division by zero");
-        GaussianRational {
-            real: x.real / &y.real,
-            imaginary: x.imaginary / y.real,
-        }
-    } else if y.real == 0u32 {
-        GaussianRational {
-            real: x.imaginary / &y.imaginary,
-            imaginary: -(x.real / y.imaginary),
-        }
-    } else {
-        mul_val_val(x, y.reciprocal())
-    }
-}
-
-fn div_val_ref(x: GaussianRational, y: &GaussianRational) -> GaussianRational {
-    if y.imaginary == 0u32 {
-        assert!(y.real != 0u32, "division by zero");
-        GaussianRational {
-            real: x.real / &y.real,
-            imaginary: x.imaginary / &y.real,
-        }
-    } else if y.real == 0u32 {
-        GaussianRational {
-            real: x.imaginary / &y.imaginary,
-            imaginary: -(x.real / &y.imaginary),
-        }
-    } else {
-        mul_val_val(x, y.reciprocal())
-    }
-}
-
-fn div_ref_val(x: &GaussianRational, y: GaussianRational) -> GaussianRational {
-    if y.imaginary == 0u32 {
-        assert!(y.real != 0u32, "division by zero");
-        GaussianRational {
-            real: &x.real / &y.real,
-            imaginary: &x.imaginary / y.real,
-        }
-    } else if y.real == 0u32 {
-        GaussianRational {
-            real: &x.imaginary / &y.imaginary,
-            imaginary: -(&x.real / y.imaginary),
-        }
-    } else {
-        // Multiplication is commutative, so the owned reciprocal can take the consuming slot.
-        mul_val_ref(y.reciprocal(), x)
-    }
-}
-
+// x / y = x.n conj(y.n) y.d / (x.d |y.n|^2), reduced once. A purely real divisor needs no conjugate
+// product: x / y = x.n y.d / (x.d y.n), with the sign of y.n moved to the numerator.
 fn div_ref_ref(x: &GaussianRational, y: &GaussianRational) -> GaussianRational {
-    if y.imaginary == 0u32 {
-        assert!(y.real != 0u32, "division by zero");
-        GaussianRational {
-            real: &x.real / &y.real,
-            imaginary: &x.imaginary / &y.real,
-        }
-    } else if y.real == 0u32 {
-        GaussianRational {
-            real: &x.imaginary / &y.imaginary,
-            imaginary: -(&x.real / &y.imaginary),
-        }
-    } else {
-        mul_val_ref(y.reciprocal(), x)
+    let (c, d) = (&y.numerator.real, &y.numerator.imaginary);
+    assert!(*c != 0u32 || *d != 0u32, "division by zero");
+    if *d == 0u32 {
+        let n = scale(&x.numerator, &y.denominator);
+        let n = if *c > 0u32 {
+            n
+        } else {
+            GaussianInteger {
+                real: -n.real,
+                imaginary: -n.imaginary,
+            }
+        };
+        return reduce(n, &x.denominator * c.unsigned_abs_ref());
     }
+    let conjugate = GaussianInteger {
+        real: c.clone(),
+        imaginary: -d,
+    };
+    reduce(
+        scale(&(&x.numerator * conjugate), &y.denominator),
+        &x.denominator * (&y.numerator).abs_squared().unsigned_abs(),
+    )
 }
 
 impl Div<Self> for GaussianRational {
@@ -119,7 +74,7 @@ impl Div<Self> for GaussianRational {
     /// ```
     #[inline]
     fn div(self, other: Self) -> Self {
-        div_val_val(self, other)
+        div_ref_ref(&self, &other)
     }
 }
 
@@ -158,7 +113,7 @@ impl Div<&Self> for GaussianRational {
     /// ```
     #[inline]
     fn div(self, other: &Self) -> Self {
-        div_val_ref(self, other)
+        div_ref_ref(&self, other)
     }
 }
 
@@ -197,7 +152,7 @@ impl Div<GaussianRational> for &GaussianRational {
     /// ```
     #[inline]
     fn div(self, other: GaussianRational) -> GaussianRational {
-        div_ref_val(self, other)
+        div_ref_ref(self, &other)
     }
 }
 
@@ -269,7 +224,7 @@ impl DivAssign<Self> for GaussianRational {
     /// ```
     #[inline]
     fn div_assign(&mut self, other: Self) {
-        *self = div_val_val(take(self), other);
+        *self = div_ref_ref(self, &other);
     }
 }
 
@@ -303,7 +258,7 @@ impl DivAssign<&Self> for GaussianRational {
     /// ```
     #[inline]
     fn div_assign(&mut self, other: &Self) {
-        *self = div_val_ref(take(self), other);
+        *self = div_ref_ref(self, other);
     }
 }
 
@@ -344,10 +299,10 @@ impl CheckedDiv<Self> for GaussianRational {
     /// ```
     #[inline]
     fn checked_div(self, other: Self) -> Option<Self> {
-        if other.real == 0u32 && other.imaginary == 0u32 {
+        if other.numerator == 0u32 {
             None
         } else {
-            Some(div_val_val(self, other))
+            Some(div_ref_ref(&self, &other))
         }
     }
 }
@@ -390,10 +345,10 @@ impl CheckedDiv<&Self> for GaussianRational {
     /// ```
     #[inline]
     fn checked_div(self, other: &Self) -> Option<Self> {
-        if other.real == 0u32 && other.imaginary == 0u32 {
+        if other.numerator == 0u32 {
             None
         } else {
-            Some(div_val_ref(self, other))
+            Some(div_ref_ref(&self, other))
         }
     }
 }
@@ -436,10 +391,10 @@ impl CheckedDiv<GaussianRational> for &GaussianRational {
     /// ```
     #[inline]
     fn checked_div(self, other: GaussianRational) -> Option<GaussianRational> {
-        if other.real == 0u32 && other.imaginary == 0u32 {
+        if other.numerator == 0u32 {
             None
         } else {
-            Some(div_ref_val(self, other))
+            Some(div_ref_ref(self, &other))
         }
     }
 }
@@ -481,7 +436,7 @@ impl CheckedDiv<&GaussianRational> for &GaussianRational {
     /// ```
     #[inline]
     fn checked_div(self, other: &GaussianRational) -> Option<GaussianRational> {
-        if other.real == 0u32 && other.imaginary == 0u32 {
+        if other.numerator == 0u32 {
             None
         } else {
             Some(div_ref_ref(self, other))

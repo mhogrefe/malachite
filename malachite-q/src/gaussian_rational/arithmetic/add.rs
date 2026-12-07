@@ -6,11 +6,75 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::gaussian_rational::GaussianRational;
+use crate::gaussian_rational::{GaussianRational, reduce_with};
 use core::iter::Sum;
 use core::ops::{Add, AddAssign};
 use malachite_base::iterators::balanced_fold;
+use malachite_base::num::arithmetic::traits::DivExact;
 use malachite_base::num::basic::traits::Zero;
+use malachite_base::num::number_theory::traits::Gcd;
+use malachite_nz::gaussian_integer::GaussianInteger;
+use malachite_nz::integer::Integer;
+use malachite_nz::natural::Natural;
+
+// `z * k` for a Gaussian integer `z` and a natural `k`.
+pub(crate) fn scale(z: &GaussianInteger, k: &Natural) -> GaussianInteger {
+    let k = Integer::from(k);
+    GaussianInteger {
+        real: &z.real * &k,
+        imaginary: &z.imaginary * &k,
+    }
+}
+
+// `x + y`, or `x - y` if `subtract` is true. With `g` the GCD of the denominators, the sum is `(x.n
+// (y.d / g) ± y.n (x.d / g)) / (x.d y.d / g)`. Any factor it can still share is a factor of `g`,
+// so when `g` is 1 the sum is already reduced, as for `Rational`s.
+pub(crate) fn add_or_sub(
+    x: &GaussianRational,
+    y: &GaussianRational,
+    subtract: bool,
+) -> GaussianRational {
+    let g = (&x.denominator).gcd(&y.denominator);
+    if g == 1u32 {
+        let a = scale(&x.numerator, &y.denominator);
+        let b = scale(&y.numerator, &x.denominator);
+        let numerator = if subtract {
+            GaussianInteger {
+                real: a.real - b.real,
+                imaginary: a.imaginary - b.imaginary,
+            }
+        } else {
+            GaussianInteger {
+                real: a.real + b.real,
+                imaginary: a.imaginary + b.imaginary,
+            }
+        };
+        return if numerator == 0u32 {
+            GaussianRational::ZERO
+        } else {
+            GaussianRational {
+                numerator,
+                denominator: &x.denominator * &y.denominator,
+            }
+        };
+    }
+    let wx = (&x.denominator).div_exact(&g);
+    let wy = (&y.denominator).div_exact(&g);
+    let a = scale(&x.numerator, &wy);
+    let b = scale(&y.numerator, &wx);
+    let numerator = if subtract {
+        GaussianInteger {
+            real: a.real - b.real,
+            imaginary: a.imaginary - b.imaginary,
+        }
+    } else {
+        GaussianInteger {
+            real: a.real + b.real,
+            imaginary: a.imaginary + b.imaginary,
+        }
+    };
+    reduce_with(numerator, &x.denominator * wy, g)
+}
 
 impl Add<Self> for GaussianRational {
     type Output = Self;
@@ -106,10 +170,7 @@ impl Add<GaussianRational> for &GaussianRational {
     /// ```
     #[inline]
     fn add(self, other: GaussianRational) -> GaussianRational {
-        GaussianRational {
-            real: &self.real + other.real,
-            imaginary: &self.imaginary + other.imaginary,
-        }
+        add_or_sub(self, &other, false)
     }
 }
 
@@ -141,10 +202,7 @@ impl Add<&GaussianRational> for &GaussianRational {
     /// ```
     #[inline]
     fn add(self, other: &GaussianRational) -> GaussianRational {
-        GaussianRational {
-            real: &self.real + &other.real,
-            imaginary: &self.imaginary + &other.imaginary,
-        }
+        add_or_sub(self, other, false)
     }
 }
 
@@ -177,8 +235,7 @@ impl AddAssign<Self> for GaussianRational {
     /// ```
     #[inline]
     fn add_assign(&mut self, other: Self) {
-        self.real += other.real;
-        self.imaginary += other.imaginary;
+        *self = add_or_sub(self, &other, false);
     }
 }
 
@@ -211,8 +268,7 @@ impl AddAssign<&Self> for GaussianRational {
     /// ```
     #[inline]
     fn add_assign(&mut self, other: &Self) {
-        self.real += &other.real;
-        self.imaginary += &other.imaginary;
+        *self = add_or_sub(self, other, false);
     }
 }
 

@@ -8,7 +8,7 @@
 
 use crate::Rational;
 use crate::gaussian_rational::GaussianRational;
-use malachite_base::num::basic::traits::Zero;
+use malachite_base::num::basic::traits::{One, Zero};
 use malachite_nz::gaussian_integer::GaussianInteger;
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
@@ -28,10 +28,7 @@ macro_rules! impl_from_purely_real {
                 /// # Examples
                 /// See [here](super::from#from).
                 fn from(x: $t) -> Self {
-                    Self {
-                        real: Rational::from(x),
-                        imaginary: Rational::ZERO,
-                    }
+                    Self::from_real_and_imaginary(Rational::from(x), Rational::ZERO)
                 }
             }
         )*
@@ -58,10 +55,11 @@ impl From<GaussianInteger> for GaussianRational {
     /// let g = GaussianInteger::from_str("2-3i").unwrap();
     /// assert_eq!(GaussianRational::from(g).to_string(), "2-3i");
     /// ```
+    #[inline]
     fn from(x: GaussianInteger) -> Self {
         Self {
-            real: Rational::from(x.real),
-            imaginary: Rational::from(x.imaginary),
+            numerator: x,
+            denominator: Natural::ONE,
         }
     }
 }
@@ -87,10 +85,11 @@ impl From<&GaussianInteger> for GaussianRational {
     /// let g = GaussianInteger::from_str("2-3i").unwrap();
     /// assert_eq!(GaussianRational::from(&g).to_string(), "2-3i");
     /// ```
+    #[inline]
     fn from(x: &GaussianInteger) -> Self {
         Self {
-            real: Rational::from(&x.real),
-            imaginary: Rational::from(&x.imaginary),
+            numerator: x.clone(),
+            denominator: Natural::ONE,
         }
     }
 }

@@ -36,18 +36,15 @@ where
         let mut n = u.clone();
         n <<= v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = u.clone() << v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = &u << v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
     };
     test("0", 0, "0");
     test("0", 10, "0");
@@ -78,18 +75,15 @@ where
         let mut n = u.clone();
         n <<= v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = u.clone() << v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
 
         let n = &u << v;
         assert_eq!(n.to_string(), out);
-        assert!(n.real.is_valid());
-        assert!(n.imaginary.is_valid());
+        assert!(n.is_valid());
     };
     test("0", 0, "0");
     test("0", 10, "0");
@@ -120,21 +114,18 @@ where
     gaussian_rational_unsigned_pair_gen_var_1::<T>().test_properties(|(n, u)| {
         let mut mut_n = n.clone();
         mut_n <<= u;
-        assert!(mut_n.real.is_valid());
-        assert!(mut_n.imaginary.is_valid());
+        assert!(mut_n.is_valid());
         let shifted = mut_n;
 
         let shifted_alt = &n << u;
-        assert!(shifted_alt.real.is_valid());
-        assert!(shifted_alt.imaginary.is_valid());
+        assert!(shifted_alt.is_valid());
         assert_eq!(shifted_alt, shifted);
         let shifted_alt = n.clone() << u;
-        assert!(shifted_alt.real.is_valid());
-        assert!(shifted_alt.imaginary.is_valid());
+        assert!(shifted_alt.is_valid());
         assert_eq!(shifted_alt, shifted);
 
-        assert_eq!(shifted.real, &n.real << u);
-        assert_eq!(shifted.imaginary, &n.imaginary << u);
+        assert_eq!(shifted.real(), &n.real() << u);
+        assert_eq!(shifted.imaginary(), &n.imaginary() << u);
         assert!(shifted.ge_abs(&n));
         assert_eq!(-&n << u, -(&n << u));
         assert_eq!((&n).conjugate() << u, (&n << u).conjugate());
@@ -172,21 +163,18 @@ where
     gaussian_rational_signed_pair_gen_var_1::<T>().test_properties(|(n, i)| {
         let mut mut_n = n.clone();
         mut_n <<= i;
-        assert!(mut_n.real.is_valid());
-        assert!(mut_n.imaginary.is_valid());
+        assert!(mut_n.is_valid());
         let shifted = mut_n;
 
         let shifted_alt = &n << i;
-        assert!(shifted_alt.real.is_valid());
-        assert!(shifted_alt.imaginary.is_valid());
+        assert!(shifted_alt.is_valid());
         assert_eq!(shifted_alt, shifted);
         let shifted_alt = n.clone() << i;
-        assert!(shifted_alt.real.is_valid());
-        assert!(shifted_alt.imaginary.is_valid());
+        assert!(shifted_alt.is_valid());
         assert_eq!(shifted_alt, shifted);
 
-        assert_eq!(shifted.real, &n.real << i);
-        assert_eq!(shifted.imaginary, &n.imaginary << i);
+        assert_eq!(shifted.real(), &n.real() << i);
+        assert_eq!(shifted.imaginary(), &n.imaginary() << i);
         if i >= T::ZERO {
             assert_eq!(&n << i.unsigned_abs(), shifted);
             assert!(shifted.ge_abs(&n));

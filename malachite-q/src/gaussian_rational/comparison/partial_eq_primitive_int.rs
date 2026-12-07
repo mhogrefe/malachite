@@ -20,7 +20,9 @@ macro_rules! impl_unsigned {
             /// See [here](super::partial_eq_primitive_int#partial_eq).
             #[inline]
             fn eq(&self, other: &$t) -> bool {
-                self.imaginary == 0u32 && self.real == *other
+                self.denominator == 1u32
+                    && self.numerator.imaginary == 0u32
+                    && self.numerator.real == *other
             }
         }
 
@@ -53,7 +55,9 @@ macro_rules! impl_signed {
             /// See [here](super::partial_eq_primitive_int#partial_eq).
             #[inline]
             fn eq(&self, other: &$t) -> bool {
-                self.imaginary == 0u32 && self.real == *other
+                self.denominator == 1u32
+                    && self.numerator.imaginary == 0u32
+                    && self.numerator.real == *other
             }
         }
 

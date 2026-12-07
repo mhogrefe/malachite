@@ -61,14 +61,14 @@ impl EqAbs<GaussianInteger> for GaussianRational {
     /// ```
     fn eq_abs(&self, other: &GaussianInteger) -> bool {
         if let Some(o) = combine(
-            self.real.partial_cmp_abs(&other.real).unwrap(),
-            self.imaginary.partial_cmp_abs(&other.imaginary).unwrap(),
+            self.real().partial_cmp_abs(&other.real).unwrap(),
+            self.imaginary().partial_cmp_abs(&other.imaginary).unwrap(),
         ) {
             return o == Equal;
         }
         if let Some(o) = combine(
-            self.real.partial_cmp_abs(&other.imaginary).unwrap(),
-            self.imaginary.partial_cmp_abs(&other.real).unwrap(),
+            self.real().partial_cmp_abs(&other.imaginary).unwrap(),
+            self.imaginary().partial_cmp_abs(&other.real).unwrap(),
         ) {
             return o == Equal;
         }
