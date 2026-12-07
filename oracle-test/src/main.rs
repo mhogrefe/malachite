@@ -1028,6 +1028,319 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     ("demo_natural_mul_ref_val", "az_nat_mul"),
     ("demo_natural_mul_ref_ref", "az_nat_mul"),
     ("demo_natural_square", "az_nat_square"),
+    ("demo_natural_checked_sub", "az_nat_checked_sub"),
+    ("demo_natural_checked_sub_val_ref", "az_nat_checked_sub"),
+    ("demo_natural_checked_sub_ref_val", "az_nat_checked_sub"),
+    ("demo_natural_checked_sub_ref_ref", "az_nat_checked_sub"),
+    ("demo_natural_abs_squared", "az_nat_abs_squared"),
+    ("demo_natural_abs_squared_ref", "az_nat_abs_squared"),
+    ("demo_natural_abs_squared_assign", "az_nat_abs_squared"),
+    ("demo_natural_add_mul_assign", "az_nat_add_mul"),
+    ("demo_natural_add_mul_assign_val_ref", "az_nat_add_mul"),
+    ("demo_natural_add_mul_assign_ref_val", "az_nat_add_mul"),
+    ("demo_natural_add_mul_assign_ref_ref", "az_nat_add_mul"),
+    ("demo_natural_add_mul", "az_nat_add_mul"),
+    ("demo_natural_add_mul_val_val_ref", "az_nat_add_mul"),
+    ("demo_natural_add_mul_val_ref_val", "az_nat_add_mul"),
+    ("demo_natural_add_mul_val_ref_ref", "az_nat_add_mul"),
+    ("demo_natural_add_mul_ref_ref_ref", "az_nat_add_mul"),
+    ("demo_natural_add_mul_shl", "az_nat_add_mul_shl"),
+    ("demo_natural_add_mul_shl_ref", "az_nat_add_mul_shl"),
+    ("demo_natural_add_mul_shl_assign", "az_nat_add_mul_shl"),
+    ("demo_natural_sub_mul_assign", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul_assign_val_ref", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul_assign_ref_val", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul_assign_ref_ref", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul_val_val_ref", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul_val_ref_val", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul_val_ref_ref", "az_nat_sub_mul"),
+    ("demo_natural_sub_mul_ref_ref_ref", "az_nat_sub_mul"),
+    ("demo_natural_checked_sub_mul", "az_nat_checked_sub_mul"),
+    (
+        "demo_natural_checked_sub_mul_val_val_ref",
+        "az_nat_checked_sub_mul",
+    ),
+    (
+        "demo_natural_checked_sub_mul_val_ref_val",
+        "az_nat_checked_sub_mul",
+    ),
+    (
+        "demo_natural_checked_sub_mul_val_ref_ref",
+        "az_nat_checked_sub_mul",
+    ),
+    (
+        "demo_natural_checked_sub_mul_ref_ref_ref",
+        "az_nat_checked_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_val_val_ref",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_val_ref_val",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_val_ref_ref",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_ref_ref_ref",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_assign",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_assign_val_ref",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_assign_ref_val",
+        "az_nat_saturating_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_sub_mul_assign_ref_ref",
+        "az_nat_saturating_sub_mul",
+    ),
+    ("demo_natural_mul_add_mul", "az_nat_mul_add_mul"),
+    (
+        "demo_natural_mul_add_mul_val_val_val_ref",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_val_val_ref_val",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_val_val_ref_ref",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_val_ref_val_val",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_val_ref_val_ref",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_val_ref_ref_val",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_val_ref_ref_ref",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_ref_ref_ref_ref",
+        "az_nat_mul_add_mul",
+    ),
+    ("demo_natural_mul_add_mul_assign", "az_nat_mul_add_mul"),
+    (
+        "demo_natural_mul_add_mul_assign_val_val_ref",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_assign_val_ref_val",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_assign_val_ref_ref",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_assign_ref_val_val",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_assign_ref_val_ref",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_assign_ref_ref_val",
+        "az_nat_mul_add_mul",
+    ),
+    (
+        "demo_natural_mul_add_mul_assign_ref_ref_ref",
+        "az_nat_mul_add_mul",
+    ),
+    ("demo_natural_mul_sub_mul", "az_nat_mul_sub_mul"),
+    (
+        "demo_natural_mul_sub_mul_val_val_val_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_val_val_ref_val",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_val_val_ref_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_val_ref_val_val",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_val_ref_val_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_val_ref_ref_val",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_val_ref_ref_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_ref_ref_ref_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    ("demo_natural_mul_sub_mul_assign", "az_nat_mul_sub_mul"),
+    (
+        "demo_natural_mul_sub_mul_assign_val_val_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_assign_val_ref_val",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_assign_val_ref_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_assign_ref_val_val",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_assign_ref_val_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_assign_ref_ref_val",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_mul_sub_mul_assign_ref_ref_ref",
+        "az_nat_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_val_val_val_ref",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_val_val_ref_val",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_val_val_ref_ref",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_val_ref_val_val",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_val_ref_val_ref",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_val_ref_ref_val",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_val_ref_ref_ref",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    (
+        "demo_natural_checked_mul_sub_mul_ref_ref_ref_ref",
+        "az_nat_checked_mul_sub_mul",
+    ),
+    ("demo_natural_average", "az_nat_average"),
+    ("demo_natural_average_assign", "az_nat_average"),
+    ("demo_natural_average_round", "az_nat_average_round"),
+    ("demo_natural_average_round_assign", "az_nat_average_round"),
+    (
+        "demo_natural_saturating_mul_sub_mul",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_val_val_val_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_val_val_ref_val",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_val_val_ref_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_val_ref_val_val",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_val_ref_val_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_val_ref_ref_val",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_val_ref_ref_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_ref_ref_ref_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign_val_val_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign_val_ref_val",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign_val_ref_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign_ref_val_val",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign_ref_val_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign_ref_ref_val",
+        "az_nat_saturating_mul_sub_mul",
+    ),
+    (
+        "demo_natural_saturating_mul_sub_mul_assign_ref_ref_ref",
+        "az_nat_saturating_mul_sub_mul",
+    ),
     ("demo_natural_square_ref", "az_nat_square"),
     ("demo_natural_pow", "az_nat_pow"),
     ("demo_natural_pow_ref", "az_nat_pow"),
@@ -1072,6 +1385,112 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
         "az_nat_shr_round_with_ordering",
     ),
     ("demo_natural_shr_round_signed_ref_i64", "az_nat_shr_round"),
+    ("demo_natural_shl_round_i8", "az_nat_shl_round"),
+    ("demo_natural_shl_round_i64", "az_nat_shl_round"),
+    ("demo_natural_shl_round_ref_i8", "az_nat_shl_round"),
+    ("demo_natural_shl_round_ref_i64", "az_nat_shl_round"),
+    ("demo_natural_shl_round_assign_i8", "az_nat_shl_round"),
+    ("demo_natural_shl_round_assign_i64", "az_nat_shl_round"),
+    ("demo_natural_mul_shr_round", "az_nat_mul_shr_round"),
+    ("demo_natural_mul_shr_round_ref_ref", "az_nat_mul_shr_round"),
+    ("demo_natural_mul_shr_round_assign", "az_nat_mul_shr_round"),
+    (
+        "demo_natural_round_to_multiple_assign",
+        "az_nat_round_to_multiple",
+    ),
+    (
+        "demo_natural_round_to_multiple_assign_ref",
+        "az_nat_round_to_multiple",
+    ),
+    ("demo_natural_round_to_multiple", "az_nat_round_to_multiple"),
+    (
+        "demo_natural_round_to_multiple_val_ref",
+        "az_nat_round_to_multiple",
+    ),
+    (
+        "demo_natural_round_to_multiple_ref_val",
+        "az_nat_round_to_multiple",
+    ),
+    (
+        "demo_natural_round_to_multiple_ref_ref",
+        "az_nat_round_to_multiple",
+    ),
+    (
+        "demo_natural_round_to_multiple_of_power_of_2_assign",
+        "az_nat_round_to_multiple_of_power_of_2",
+    ),
+    (
+        "demo_natural_round_to_multiple_of_power_of_2",
+        "az_nat_round_to_multiple_of_power_of_2",
+    ),
+    (
+        "demo_natural_round_to_multiple_of_power_of_2_ref",
+        "az_nat_round_to_multiple_of_power_of_2",
+    ),
+    ("demo_natural_checked_div", "az_nat_checked_div"),
+    ("demo_natural_checked_div_val_ref", "az_nat_checked_div"),
+    ("demo_natural_checked_div_ref_val", "az_nat_checked_div"),
+    ("demo_natural_checked_div_ref_ref", "az_nat_checked_div"),
+    (
+        "demo_natural_ceiling_div_assign_neg_mod",
+        "az_nat_ceiling_div_neg_mod",
+    ),
+    (
+        "demo_natural_ceiling_div_assign_neg_mod_ref",
+        "az_nat_ceiling_div_neg_mod",
+    ),
+    (
+        "demo_natural_ceiling_div_neg_mod",
+        "az_nat_ceiling_div_neg_mod",
+    ),
+    (
+        "demo_natural_ceiling_div_neg_mod_val_ref",
+        "az_nat_ceiling_div_neg_mod",
+    ),
+    (
+        "demo_natural_ceiling_div_neg_mod_ref_val",
+        "az_nat_ceiling_div_neg_mod",
+    ),
+    (
+        "demo_natural_ceiling_div_neg_mod_ref_ref",
+        "az_nat_ceiling_div_neg_mod",
+    ),
+    ("demo_natural_neg_mod_assign", "az_nat_neg_mod"),
+    ("demo_natural_neg_mod_assign_ref", "az_nat_neg_mod"),
+    ("demo_natural_neg_mod", "az_nat_neg_mod"),
+    ("demo_natural_neg_mod_val_ref", "az_nat_neg_mod"),
+    ("demo_natural_neg_mod_ref_val", "az_nat_neg_mod"),
+    ("demo_natural_neg_mod_ref_ref", "az_nat_neg_mod"),
+    ("demo_natural_div_exact_assign", "az_nat_div_exact"),
+    ("demo_natural_div_exact_assign_ref", "az_nat_div_exact"),
+    ("demo_natural_div_exact", "az_nat_div_exact"),
+    ("demo_natural_div_exact_val_ref", "az_nat_div_exact"),
+    ("demo_natural_div_exact_ref_val", "az_nat_div_exact"),
+    ("demo_natural_div_exact_ref_ref", "az_nat_div_exact"),
+    ("demo_natural_sign", "az_nat_sign"),
+    ("demo_natural_abs_diff", "az_nat_abs_diff"),
+    ("demo_natural_abs_diff_val_ref", "az_nat_abs_diff"),
+    ("demo_natural_abs_diff_ref_val", "az_nat_abs_diff"),
+    ("demo_natural_abs_diff_ref_ref", "az_nat_abs_diff"),
+    ("demo_natural_abs_diff_assign", "az_nat_abs_diff"),
+    ("demo_natural_abs_diff_assign_ref", "az_nat_abs_diff"),
+    ("demo_natural_is_unit", "az_nat_is_unit"),
+    ("demo_natural_conjugate", "az_nat_conjugate"),
+    ("demo_natural_conjugate_ref", "az_nat_conjugate"),
+    ("demo_natural_conjugate_assign", "az_nat_conjugate"),
+    ("demo_natural_canonicalize_unit", "az_nat_canonicalize_unit"),
+    (
+        "demo_natural_canonicalize_unit_ref",
+        "az_nat_canonicalize_unit",
+    ),
+    (
+        "demo_natural_canonicalize_unit_assign",
+        "az_nat_canonicalize_unit",
+    ),
+    (
+        "demo_natural_canonical_unit_i_pow",
+        "az_nat_canonical_unit_i_pow",
+    ),
     ("demo_natural_gcd", "az_nat_gcd"),
     ("demo_natural_gcd_val_ref", "az_nat_gcd"),
     ("demo_natural_gcd_ref_val", "az_nat_gcd"),
@@ -1537,6 +1956,58 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     ("demo_signed_eq_abs_natural_i32", "az_nat_abs_i32_rev"),
     ("demo_signed_eq_abs_natural_i64", "az_nat_abs_i64_rev"),
     ("demo_signed_eq_abs_natural_isize", "az_nat_abs_isize_rev"),
+    ("demo_natural_partial_cmp_float_f32", "az_nat_cmp_float_f32"),
+    (
+        "demo_float_partial_cmp_natural_f32",
+        "az_nat_cmp_float_f32_rev",
+    ),
+    ("demo_natural_partial_eq_float_f32", "az_nat_eq_float_f32"),
+    (
+        "demo_float_partial_eq_natural_f32",
+        "az_nat_eq_float_f32_rev",
+    ),
+    (
+        "demo_natural_partial_cmp_abs_float_f32",
+        "az_nat_cmp_abs_float_f32",
+    ),
+    (
+        "demo_float_partial_cmp_abs_natural_f32",
+        "az_nat_cmp_abs_float_f32_rev",
+    ),
+    (
+        "demo_natural_eq_abs_primitive_float_f32",
+        "az_nat_eq_abs_float_f32",
+    ),
+    (
+        "demo_primitive_float_eq_abs_natural_f32",
+        "az_nat_eq_abs_float_f32_rev",
+    ),
+    ("demo_natural_partial_cmp_float_f64", "az_nat_cmp_float_f64"),
+    (
+        "demo_float_partial_cmp_natural_f64",
+        "az_nat_cmp_float_f64_rev",
+    ),
+    ("demo_natural_partial_eq_float_f64", "az_nat_eq_float_f64"),
+    (
+        "demo_float_partial_eq_natural_f64",
+        "az_nat_eq_float_f64_rev",
+    ),
+    (
+        "demo_natural_partial_cmp_abs_float_f64",
+        "az_nat_cmp_abs_float_f64",
+    ),
+    (
+        "demo_float_partial_cmp_abs_natural_f64",
+        "az_nat_cmp_abs_float_f64_rev",
+    ),
+    (
+        "demo_natural_eq_abs_primitive_float_f64",
+        "az_nat_eq_abs_float_f64",
+    ),
+    (
+        "demo_primitive_float_eq_abs_natural_f64",
+        "az_nat_eq_abs_float_f64_rev",
+    ),
     ("demo_natural_to_string_with_width", "az_nat_format"),
     ("demo_natural_to_binary_string_with_width", "az_nat_format"),
     (
@@ -2767,6 +3238,88 @@ const AZURITE_MOD_POWER_OF_2_STAGES: &[(&str, &str)] = &[
 // one. The modes follow the rows of the "Malachite for Azurite Users: Integers Modulo a Natural"
 // mapping page.
 const AZURITE_MOD_STAGES: &[(&str, &str)] = &[
+    ("demo_natural_mod_add_mul", "az_zmod_add_mul"),
+    ("demo_natural_mod_add_mul_ref", "az_zmod_add_mul"),
+    ("demo_natural_mod_add_mul_assign", "az_zmod_add_mul"),
+    ("demo_natural_mod_sub_mul", "az_zmod_sub_mul"),
+    ("demo_natural_mod_sub_mul_ref", "az_zmod_sub_mul"),
+    ("demo_natural_mod_sub_mul_assign", "az_zmod_sub_mul"),
+    ("demo_natural_mod_add_mul_shl", "az_zmod_add_mul_shl"),
+    ("demo_natural_mod_add_mul_shl_ref", "az_zmod_add_mul_shl"),
+    ("demo_natural_mod_add_mul_shl_assign", "az_zmod_add_mul_shl"),
+    ("demo_natural_mod_sub_mul_shl", "az_zmod_sub_mul_shl"),
+    ("demo_natural_mod_sub_mul_shl_ref", "az_zmod_sub_mul_shl"),
+    ("demo_natural_mod_sub_mul_shl_assign", "az_zmod_sub_mul_shl"),
+    ("demo_natural_mod_sum", "az_zmod_sum"),
+    ("demo_natural_mod_sum_ref", "az_zmod_sum"),
+    ("demo_natural_mod_product", "az_zmod_product"),
+    ("demo_natural_mod_product_ref", "az_zmod_product"),
+    (
+        "demo_natural_mod_power_of_2_add_mul",
+        "az_zmod_pow2_add_mul",
+    ),
+    (
+        "demo_natural_mod_power_of_2_add_mul_ref",
+        "az_zmod_pow2_add_mul",
+    ),
+    (
+        "demo_natural_mod_power_of_2_add_mul_assign",
+        "az_zmod_pow2_add_mul",
+    ),
+    (
+        "demo_natural_mod_power_of_2_sub_mul",
+        "az_zmod_pow2_sub_mul",
+    ),
+    (
+        "demo_natural_mod_power_of_2_sub_mul_ref",
+        "az_zmod_pow2_sub_mul",
+    ),
+    (
+        "demo_natural_mod_power_of_2_sub_mul_assign",
+        "az_zmod_pow2_sub_mul",
+    ),
+    (
+        "demo_natural_mod_power_of_2_add_mul_shl",
+        "az_zmod_pow2_add_mul_shl",
+    ),
+    (
+        "demo_natural_mod_power_of_2_add_mul_shl_ref",
+        "az_zmod_pow2_add_mul_shl",
+    ),
+    (
+        "demo_natural_mod_power_of_2_add_mul_shl_assign",
+        "az_zmod_pow2_add_mul_shl",
+    ),
+    (
+        "demo_natural_mod_power_of_2_sub_mul_shl",
+        "az_zmod_pow2_sub_mul_shl",
+    ),
+    (
+        "demo_natural_mod_power_of_2_sub_mul_shl_ref",
+        "az_zmod_pow2_sub_mul_shl",
+    ),
+    (
+        "demo_natural_mod_power_of_2_sub_mul_shl_assign",
+        "az_zmod_pow2_sub_mul_shl",
+    ),
+    ("demo_natural_mod_power_of_2_sum", "az_zmod_pow2_sum"),
+    ("demo_natural_mod_power_of_2_sum_ref", "az_zmod_pow2_sum"),
+    (
+        "demo_natural_mod_power_of_2_product",
+        "az_zmod_pow2_product",
+    ),
+    (
+        "demo_natural_mod_power_of_2_product_ref",
+        "az_zmod_pow2_product",
+    ),
+    ("demo_natural_mod_div_list", "az_zmod_div_list"),
+    ("demo_natural_mod_div_list_val_val_ref", "az_zmod_div_list"),
+    ("demo_natural_mod_div_list_val_ref_val", "az_zmod_div_list"),
+    ("demo_natural_mod_div_list_val_ref_ref", "az_zmod_div_list"),
+    ("demo_natural_mod_div_list_ref_val_val", "az_zmod_div_list"),
+    ("demo_natural_mod_div_list_ref_val_ref", "az_zmod_div_list"),
+    ("demo_natural_mod_div_list_ref_ref_val", "az_zmod_div_list"),
+    ("demo_natural_mod_div_list_ref_ref_ref", "az_zmod_div_list"),
     ("demo_natural_mod_add", "az_zmod_add"),
     ("demo_natural_mod_add_val_val_ref", "az_zmod_add"),
     ("demo_natural_mod_add_val_ref_val", "az_zmod_add"),
@@ -11819,6 +12372,33 @@ fn test_against_azurite(build: bool) {
         "../malachite-nz",
         "demo_ecpp_certificate_to_pari_string",
         "az_ecpp_cert_roundtrip",
+    );
+    // FLINT's format, which `Display` writes: Azurite reads the certificate from the one-line
+    // format and must print the same text with `printFlint`.
+    check_demo_against_azurite(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_certificate_to_string",
+        "az_ecpp_cert_get_str",
+    );
+    // FromStr, against Azurite's reader of the same grammar. The demo's generator has no
+    // special_random mode.
+    check_demo_against_azurite_in_modes(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_certificate_from_str",
+        "az_ecpp_cert_set_str",
+        &MODES[..2],
+    );
+    // The prover: every certificate it generates must pass Azurite's proven checker, and every
+    // number it calls composite must be composite. Proving is slow, so fewer lines are checked.
+    check_demo_against_azurite_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_ecpp_certificate_prove",
+        "az_ecpp_prove",
+        &MODES,
+        300,
     );
     // The primitive unsigned is_probable_prime, checked against Azurite's proven primality test.
     for demo in [

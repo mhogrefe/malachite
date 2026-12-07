@@ -177,7 +177,7 @@ fn demo_natural_sub_mul_assign(gm: GenMode, config: &GenConfig, limit: usize) {
         let b_old = b.clone();
         let c_old = c.clone();
         a.sub_mul_assign(b, c);
-        println!("a := {a_old}; x.sub_mul_assign({b_old}, {c_old}); x = {a}");
+        println!("x := {a_old}; x.sub_mul_assign({b_old}, {c_old}); x = {a}");
     }
 }
 
@@ -186,7 +186,7 @@ fn demo_natural_sub_mul_assign_val_ref(gm: GenMode, config: &GenConfig, limit: u
         let a_old = a.clone();
         let b_old = b.clone();
         a.sub_mul_assign(b, &c);
-        println!("a := {a_old}; x.sub_mul_assign({b_old}, &{c}); x = {a}");
+        println!("x := {a_old}; x.sub_mul_assign({b_old}, &{c}); x = {a}");
     }
 }
 
@@ -195,7 +195,7 @@ fn demo_natural_sub_mul_assign_ref_val(gm: GenMode, config: &GenConfig, limit: u
         let a_old = a.clone();
         let c_old = c.clone();
         a.sub_mul_assign(&b, c);
-        println!("a := {a_old}; x.sub_mul_assign(&{b}, {c_old}); x = {a}");
+        println!("x := {a_old}; x.sub_mul_assign(&{b}, {c_old}); x = {a}");
     }
 }
 
@@ -203,7 +203,7 @@ fn demo_natural_sub_mul_assign_ref_ref(gm: GenMode, config: &GenConfig, limit: u
     for (mut a, b, c) in natural_triple_gen_var_7().get(gm, config).take(limit) {
         let a_old = a.clone();
         a.sub_mul_assign(&b, &c);
-        println!("a := {a_old}; x.sub_mul_assign(&{b}, &{c}); x = {a}");
+        println!("x := {a_old}; x.sub_mul_assign(&{b}, &{c}); x = {a}");
     }
 }
 

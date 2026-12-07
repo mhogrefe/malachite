@@ -11,6 +11,7 @@ use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::modular::traits::{
     BalancedMod, BalancedModAssign, DivisibleBy, ModEuclidean,
 };
+use malachite_base::oracle_row;
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::{integer_pair_gen_var_1, natural_pair_gen_var_5};
@@ -22,6 +23,11 @@ fn test_balanced_mod_natural() {
     let test = |s, t, out| {
         let x = Natural::from_str(s).unwrap();
         let y = Natural::from_str(t).unwrap();
+        oracle_row!(
+            "azurite",
+            "az_nat_balanced_mod",
+            "({x}).balanced_mod({y}) = {out}"
+        );
         assert_eq!(x.clone().balanced_mod(y.clone()).to_string(), out);
         assert_eq!(x.clone().balanced_mod(&y).to_string(), out);
         assert_eq!((&x).balanced_mod(y.clone()).to_string(), out);

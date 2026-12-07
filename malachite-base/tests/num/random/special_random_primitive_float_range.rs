@@ -1986,6 +1986,28 @@ fn test_special_random_primitive_float_range() {
     );
 }
 
+// Ranges within one subnormal binade above the smallest. Such a range was once generated with the
+// subnormal mantissas scaled by the binade's sci-exponent instead of `T::MIN_EXPONENT`, so that
+// every value lay outside the range.
+fn special_random_primitive_float_range_subnormal_helper<T: PrimitiveFloat>() {
+    for e in [T::MIN_EXPONENT + 1, T::MIN_EXPONENT + 9, T::MIN_NORMAL_EXPONENT - 1] {
+        let a = T::power_of_2(e);
+        let b = T::power_of_2(e + 1);
+        let mean = e.unsigned_abs() + 10;
+        for x in
+            special_random_primitive_float_range::<T>(EXAMPLE_SEED, a, b, mean, 1, 10, 1, 1, 1000)
+                .take(10000)
+        {
+            assert!(a <= x && x < b, "{} is not in the range", NiceFloat(x));
+        }
+    }
+}
+
+#[test]
+fn special_random_primitive_float_range_subnormal() {
+    apply_fn_to_primitive_floats!(special_random_primitive_float_range_subnormal_helper);
+}
+
 fn special_random_primitive_float_range_fail_helper<T: PrimitiveFloat>() {
     assert_panic!(special_random_primitive_float_range::<T>(
         EXAMPLE_SEED,

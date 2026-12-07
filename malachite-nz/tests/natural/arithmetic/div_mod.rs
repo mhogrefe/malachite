@@ -24053,6 +24053,13 @@ fn test_div_mod_precomputed() {
     // still reach the Barrett engine.
     fn test(x: &Natural, y: &Natural, data: &<Natural as DivModPrecomputed>::Data) {
         let expected = x.div_mod(y);
+        oracle_row!(
+            "azurite",
+            "az_nat_div_mod_precomputed",
+            "({x}).div_mod_precomputed({y}) = ({}, {})",
+            expected.0,
+            expected.1
+        );
         assert_eq!(x.div_mod_precomputed(y, data), expected, "{x} / {y}");
         let (q, r) = expected;
         assert!(r < *y);
@@ -24130,6 +24137,13 @@ fn test_div_mod_precomputed_two_limb_carry() {
     let data = Natural::precompute_div_mod_data(&d);
     let x = Natural::low_mask(Limb::WIDTH * 7);
     let expected = (&x).div_mod(&d);
+    oracle_row!(
+        "azurite",
+        "az_nat_div_mod_precomputed",
+        "({x}).div_mod_precomputed({d}) = ({}, {})",
+        expected.0,
+        expected.1
+    );
     assert_eq!((&x).div_mod_precomputed(&d, &data), expected);
     let (q, r) = expected;
     assert!(r < d);

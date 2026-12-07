@@ -1332,7 +1332,8 @@ pub fn random_negative_primitive_floats<T: PrimitiveFloat>(
 /// $[1/4, 1/2)$ is as likely to be chosen as a float in $[1, 2)$, since these subranges contain an
 /// equal number of floats.
 ///
-/// Neither positive nor negative zero are generated. `NaN` is not generated either.
+/// Neither positive nor negative zero is generated. `NaN` is generated, with the same probability
+/// as any other float.
 ///
 /// The output length is infinite.
 ///
@@ -1387,7 +1388,7 @@ impl<T: PrimitiveFloat> Iterator for RandomPrimitiveFloats<T> {
     }
 }
 
-/// Generates random finite primitive floats.
+/// Generates random primitive floats.
 ///
 /// Every float has an equal probability of being chosen. This does not mean that the distribution
 /// approximates a uniform distribution over the reals. For example, a float in $[1/4, 1/2)$ is as
@@ -1480,16 +1481,23 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomPositiveFiniteFloats<T> {
 /// Generates positive finite primitive floats.
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
-/// chosen. You can specify the mean absolute sci-exponent and precision by passing the numerators
+/// chosen. You can specify the means of the sci-exponent and precision by passing the numerators
 /// and denominators of their means.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// Neither zero nor `NaN` is generated.
@@ -1564,16 +1572,23 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomNegativeFiniteFloats<T> {
 /// Generates negative finite primitive floats.
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
-/// chosen. You can specify the mean absolute sci-exponent and precision by passing the numerators
+/// chosen. You can specify the means of the sci-exponent and precision by passing the numerators
 /// and denominators of their means.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// Neither zero nor `NaN` is generated.
@@ -1641,16 +1656,23 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomNonzeroFiniteFloats<T> {
 /// Generates finite nonzero primitive floats.
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
-/// chosen. You can specify the mean absolute sci-exponent and precision by passing the numerators
+/// chosen. You can specify the means of the sci-exponent and precision by passing the numerators
 /// and denominators of their means.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// Neither zero nor `NaN` is generated.
@@ -1702,16 +1724,23 @@ pub fn special_random_nonzero_finite_primitive_floats<T: PrimitiveFloat>(
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
 /// chosen. You can specify the numerator and denominator of the probability that a zero will be
-/// generated. You can also specify the mean absolute sci-exponent and precision by passing the
+/// generated. You can also specify the means of the sci-exponent and precision by passing the
 /// numerators and denominators of their means of the nonzero floats.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// Positive and negative zero are both generated. `NaN` is not.
@@ -1770,16 +1799,23 @@ pub fn special_random_finite_primitive_floats<T: PrimitiveFloat>(
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
 /// chosen. You can specify the numerator and denominator of the probability that positive infinity
-/// will be generated. You can also specify the mean absolute sci-exponent and precision by passing
+/// will be generated. You can also specify the means of the sci-exponent and precision by passing
 /// the numerators and denominators of their means of the finite floats.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// Neither zero nor `NaN` is generated.
@@ -1838,16 +1874,23 @@ pub fn special_random_positive_primitive_floats<T: PrimitiveFloat>(
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
 /// chosen. You can specify the numerator and denominator of the probability that negative infinity
-/// will be generated. You can also specify the mean absolute sci-exponent and precision by passing
+/// will be generated. You can also specify the means of the sci-exponent and precision by passing
 /// the numerators and denominators of their means of the finite floats.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// Neither zero nor `NaN` is generated.
@@ -1906,16 +1949,23 @@ pub fn special_random_negative_primitive_floats<T: PrimitiveFloat>(
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
 /// chosen. You can specify the numerator and denominator of the probability that an infinity will
-/// be generated. You can also specify the mean absolute sci-exponent and precision by passing the
+/// be generated. You can also specify the means of the sci-exponent and precision by passing the
 /// numerators and denominators of their means of the finite floats.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// Neither zero nor `NaN` is generated.
@@ -1974,16 +2024,23 @@ pub fn special_random_nonzero_primitive_floats<T: PrimitiveFloat>(
 ///
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
 /// chosen. You can specify the numerator and denominator of the probability that zero, infinity, or
-/// NaN will be generated. You can also specify the mean absolute sci-exponent and precision by
+/// NaN will be generated. You can also specify the means of the sci-exponent and precision by
 /// passing the numerators and denominators of their means of the finite floats.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated double geometric distribution, as by
+///   [`geometric_random_signeds`](geometric::geometric_random_signeds), whose specified mean $m$ is
+///   the mean of the non-negative sci-exponents. The mean absolute sci-exponent is higher: without
+///   truncation it is $2m(m+1)/(2m+1)$, nearly $2m$ when $m$ is small, and truncation lowers it
+///   only slightly. For `f32`, specified means of 1 and 10 give mean absolute sci-exponents of
+///   about 1.33 and 10.5.
+/// - The precision is drawn from a geometric distribution truncated at the largest precision
+///   available, so the actual mean precision is lower than the specified one, by a lot when the
+///   specified mean is close to that largest precision: for `f32`, a specified mean of 10 gives a
+///   mean precision of about 7.9.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
+/// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 1,
 ///   but they may be as high as you like.
 ///
 /// The output length is infinite.
@@ -2064,8 +2121,12 @@ fn mantissas_inclusive<T: PrimitiveFloat>(
     } else if hi.even() {
         hi -= 1;
     }
+    // The mantissas are in units of 2^(sci_exponent - MANTISSA_WIDTH) for a normal float, and of
+    // 2^MIN_EXPONENT for a subnormal one.
     if sci_exponent >= T::MIN_NORMAL_EXPONENT {
         sci_exponent -= i64::wrapping_from(T::MANTISSA_WIDTH);
+    } else {
+        sci_exponent = T::MIN_EXPONENT;
     }
     sci_exponent += i64::wrapping_from(p);
     if lo > hi {
@@ -2300,27 +2361,23 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomFloatInclusiveRange<T> {
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
 /// chosen. You can specify the numerator and denominator of the probability that any special values
 /// (positive or negative zero or infinity) are generated, provided that they are in the range. You
-/// can also specify the mean absolute sci-exponent and precision by passing the numerators and
+/// can also specify the means of the sci-exponent and precision by passing the numerators and
 /// denominators of their means of the finite floats.
 ///
-/// But note that the means are only approximate, since the distributions we are sampling are
-/// truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual mean is lower than the specified means.
-/// - However, increasing the approximate mean increases the actual means, so this still works as a
-///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater the smallest absolute of any sci-exponent of a
-///   float in the range, and the precision mean greater than 2, but they may be as high as you
-///   like.
-///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated geometric distribution on the sci-exponents of the
+///   range, as by [`geometric_random_signed_inclusive_range`], whose documentation says what the
+///   specified mean is the mean of.
+/// - The precision is not drawn directly. The specified precision mean is the mean of a
+///   geometrically distributed index, starting at 0, into the increasing list of the precisions
+///   available at the chosen sci-exponent, taken modulo the length of that list. The mean precision
+///   is therefore about one more than the specified mean, before the effect of the wrap-around;
+///   over whole binades, these functions with a specified mean of $m$ behave like the other
+///   `special_random_` float generators with $m + 1$.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater the smallest absolute value of any
-///   sci-exponent of a float in the range, and the precision mean greater than 2, but they may be
+/// - The specified sci-exponent mean must be greater than the smallest absolute value of any
+///   sci-exponent of a float in the range, and the precision mean greater than 1, but they may be
 ///   as high as you like.
 ///
 /// `NaN` is never generated.
@@ -2333,8 +2390,8 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomFloatInclusiveRange<T> {
 /// # Panics
 /// Panics if $a$ or $b$ are `NaN`, if $a$ is greater than or equal to $b$ in the `NiceFloat`
 /// ordering, if any of the denominators are zero, if the special probability is greater than 1, if
-/// the mean precision is less than 2, or if the mean sci-exponent is less than or equal to the
-/// minimum absolute value of any sci-exponent in the range.
+/// the mean precision is less than or equal to 1, or if the mean sci-exponent is less than or equal
+/// to the minimum absolute value of any sci-exponent in the range.
 ///
 /// # Examples
 /// ```
@@ -2395,17 +2452,23 @@ pub fn special_random_primitive_float_range<T: PrimitiveFloat>(
 /// Simpler floats (those with a lower absolute sci-exponent or precision) are more likely to be
 /// chosen. You can specify the numerator and denominator of the probability that any special values
 /// (positive or negative zero or infinity) are generated, provided that they are in the range. You
-/// can also specify the mean absolute sci-exponent and precision by passing the numerators and
+/// can also specify the means of the sci-exponent and precision by passing the numerators and
 /// denominators of their means of the finite floats.
 ///
-/// But note that the specified means are only approximate, since the distributions we are sampling
-/// are truncated geometric, and their exact means are somewhat annoying to deal with. The practical
-/// implications are that
-/// - The actual means are slightly lower than the specified means.
+/// But note that the specified means are only approximate. The practical implications are that
+/// - The sci-exponent is drawn from a truncated geometric distribution on the sci-exponents of the
+///   range, as by [`geometric_random_signed_inclusive_range`], whose documentation says what the
+///   specified mean is the mean of.
+/// - The precision is not drawn directly. The specified precision mean is the mean of a
+///   geometrically distributed index, starting at 0, into the increasing list of the precisions
+///   available at the chosen sci-exponent, taken modulo the length of that list. The mean precision
+///   is therefore about one more than the specified mean, before the effect of the wrap-around;
+///   over whole binades, these functions with a specified mean of $m$ behave like the other
+///   `special_random_` float generators with $m + 1$.
 /// - However, increasing the specified means increases the actual means, so this still works as a
 ///   mechanism for controlling the sci-exponent and precision.
-/// - The specified sci-exponent mean must be greater the smallest absolute value of any
-///   sci-exponent of a float in the range, and the precision mean greater than 2, but they may be
+/// - The specified sci-exponent mean must be greater than the smallest absolute value of any
+///   sci-exponent of a float in the range, and the precision mean greater than 1, but they may be
 ///   as high as you like.
 ///
 /// `NaN` is never generated.
@@ -2418,8 +2481,8 @@ pub fn special_random_primitive_float_range<T: PrimitiveFloat>(
 /// # Panics
 /// Panics if $a$ or $b$ are `NaN`, if $a$ is greater than $b$ in the `NiceFloat` ordering, if any
 /// of the denominators are zero, if the special probability is greater than 1, if the mean
-/// precision is less than 2, or if the mean sci-exponent is less than or equal to the minimum
-/// absolute value of any sci-exponent in the range.
+/// precision is less than or equal to 1, or if the mean sci-exponent is less than or equal to the
+/// minimum absolute value of any sci-exponent in the range.
 ///
 /// # Examples
 /// ```

@@ -56,6 +56,11 @@ documented by git history.
   for `EXAMPLE_SEED` is unchanged, but the generators built on it with a derived seed
   (`special_random_finite_primitive_floats`, `special_random_primitive_floats`, and their positive,
   negative, and nonzero forms) now generate different values.
+- `special_random_primitive_float_range` and `special_random_primitive_float_inclusive_range` no
+  longer generate values outside the range when it contains subnormal floats other than the
+  smallest binade: a subnormal value was scaled by $2^{s - e_{\min}}$, where $s$ is its
+  sci-exponent and $e_{\min}$ the type's minimum exponent. For `f32` and the range
+  $[2^{-140}, 2^{-139})$, every value was out of range. Their outputs for such ranges change.
 
 ### malachite-base
 
@@ -88,7 +93,10 @@ documented by git history.
   of `striped_random_signed_range` and `striped_random_signed_inclusive_range`, and the striped
   module documentation, which now gives the variance and excess kurtosis of striped integers in
   closed form and describes how signed ranges are generated. The documentation of the primitive
-  float generators no longer claims that the positive and negative ones generate a zero.
+  float generators no longer claims that the positive and negative ones generate a zero, says that
+  `random_nonzero_primitive_floats` generates `NaN`, and describes what the specified mean
+  sci-exponent and mean precision of the `special_random_` float generators are the means of, with
+  the panic condition on the mean precision corrected to "greater than 1".
 
 ### malachite-nz
 

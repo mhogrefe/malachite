@@ -708,9 +708,10 @@ pub trait ModShrAssign<RHS, M = Self> {
 /// Computes a square root of a number modulo another number $m$, returning `None` if no root is
 /// found. The input must be already reduced modulo $m$.
 ///
-/// The modulus should be an odd prime: for such moduli a root is found whenever one exists. The
-/// behavior for other moduli is deterministic and never hangs, but a root may be missed, and a
-/// returned value may fail to be a root.
+/// The returned root is the one at most $m/2$, the smaller of a root and its negation, and is
+/// checked by squaring, so a returned value is always a root. For an odd prime modulus a root is
+/// returned whenever one exists. For other moduli the function is deterministic and never hangs,
+/// but a root may be missed, and which of the roots at most $m/2$ is returned is unspecified.
 pub trait ModSqrt<M = Self> {
     type Output;
 

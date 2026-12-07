@@ -9,6 +9,7 @@
 use malachite_base::assert_panic;
 use malachite_base::num::arithmetic::traits::{MulShrRound, MulShrRoundAssign, Pow, ShrRound};
 use malachite_base::num::basic::traits::{One, Zero};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::{
@@ -25,6 +26,11 @@ fn test_mul_shr_round() {
         let u = Natural::from_str(s).unwrap();
         let v = Natural::from_str(t).unwrap();
         let expected = Natural::from_str(out).unwrap();
+        oracle_row!(
+            "azurite",
+            "az_nat_mul_shr_round",
+            "({u}).mul_shr_round({v}, {bits}, {rm}) = ({expected}, {o:?})"
+        );
 
         assert_eq!(
             u.clone().mul_shr_round(v.clone(), bits, rm),
@@ -78,6 +84,13 @@ fn test_mul_shr_round_large() {
     // definitional oracle rather than hardcoded strings.
     let test = |x: &Natural, y: &Natural, bits, rm| {
         let expected = (x * y).shr_round(bits, rm);
+        oracle_row!(
+            "azurite",
+            "az_nat_mul_shr_round",
+            "({x}).mul_shr_round({y}, {bits}, {rm}) = ({}, {:?})",
+            expected.0,
+            expected.1
+        );
         assert_eq!((x).mul_shr_round(y, bits, rm), expected);
     };
     let x = Natural::from(10u32).pow(300);
@@ -92,6 +105,22 @@ fn test_mul_shr_round_large() {
     // below bit k + 1, so cuts inside that run force the fallback.
     let m = (Natural::ONE << 2000u32) - Natural::ONE;
     for bits in [1500, 1999, 2000, 2001, 2500, 3998, 3999, 4000] {
+        for rm in [Down, Up, Nearest] {
+            test(&m, &m, bits, rm);
+        }
+    }
+    // Operands of more than 32 limbs, with cuts from just above the low limbs of the product to its
+    // top: the sizes at which Azurite's `mulShrRound` also takes its short-product path.
+    let x = Natural::from(10u32).pow(1000);
+    let y = Natural::from(3u32).pow(2000);
+    let total = 3322 + 3170;
+    for bits in [3400, 4000, 5000, 6000, total - 1, total, total + 1] {
+        for rm in [Down, Up, Floor, Ceiling, Nearest] {
+            test(&x, &y, bits, rm);
+        }
+    }
+    let m = (Natural::ONE << 2200u32) - Natural::ONE;
+    for bits in [2300, 2400, 3000, 4000, 4399, 4400, 4401] {
         for rm in [Down, Up, Nearest] {
             test(&m, &m, bits, rm);
         }
