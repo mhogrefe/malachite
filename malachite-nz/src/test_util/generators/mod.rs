@@ -6573,7 +6573,17 @@ pub fn unsigned_vec_unsigned_pair_gen_var_30() -> Generator<(Vec<Limb>, u64)> {
     )
 }
 
-// vars 31 through 32 are in malachite-base.
+// vars 31 through 34 are in malachite-base.
+
+// All `(Vec<Limb>, Limb)` where the `Vec` is nonempty and its first element is odd, and the `Limb`
+// is odd, greater than 1, and less than `Limb::MAX`.
+pub fn unsigned_vec_unsigned_pair_gen_var_35() -> Generator<(Vec<Limb>, Limb)> {
+    Generator::new(
+        &exhaustive_unsigned_vec_unsigned_pair_gen_var_35,
+        &random_unsigned_vec_unsigned_pair_gen_var_35,
+        &special_random_unsigned_vec_unsigned_pair_gen_var_35,
+    )
+}
 
 // -- (Vec<PrimitiveUnsigned>, PrimitiveUnsigned, PrimitiveUnsigned) --
 

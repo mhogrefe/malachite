@@ -4692,6 +4692,8 @@ pub fn exhaustive_unsigned_vec_unsigned_pair_gen_var_34<T: PrimitiveUnsigned>() 
     )
 }
 
+// var 35 is in malachite-nz.
+
 // -- (Vec<PrimitiveUnsigned>, PrimitiveUnsigned, PrimitiveUnsigned) --
 
 pub fn exhaustive_unsigned_vec_unsigned_unsigned_triple_gen<T: PrimitiveUnsigned>()

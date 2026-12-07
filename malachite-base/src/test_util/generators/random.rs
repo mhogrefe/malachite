@@ -6291,6 +6291,8 @@ pub fn random_unsigned_vec_unsigned_pair_gen_var_34<T: PrimitiveUnsigned>(
     )
 }
 
+// var 35 is in malachite-nz.
+
 // --(Vec<PrimitiveInt>, PrimitiveUnsigned, PrimitiveInt) --
 
 pub fn random_primitive_int_vec_unsigned_primitive_int_triple_gen_var_1<

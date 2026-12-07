@@ -24,7 +24,7 @@ pub const FIRST_SURROGATE_CODE_POINT: u32 = 0xd800;
 
 /// The [`char`] that comes just before the surrogate range.
 ///
-/// This happens to be an unassigned (as of Unicode 14.0) character in the [Hangul Jamo Extended-B
+/// This happens to be an unassigned (as of Unicode 18.0) character in the [Hangul Jamo Extended-B
 /// block](https://www.unicode.org/charts/PDF/UD7B0.pdf).
 pub const CHAR_JUST_BELOW_SURROGATES: char = '\u{d7ff}';
 

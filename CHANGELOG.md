@@ -33,6 +33,24 @@ documented by git history.
   nonsingular, now follows FLINT 3.7's `fmpz_mat_can_solve`: it solves the square system of the
   pivot rows and columns of an LU decomposition modulo a prime, and returns that system's
   denominator. The solution $X/d$ is unchanged, but $X$ and $d$ can now have a common factor there.
+- `express_as_power` (`ExpressAsPower`) for a negative `Integer` now returns the largest possible
+  odd exponent, as it already did for the signed primitive types, instead of the smallest odd prime
+  one: `-512` gives $(-2, 9)$ rather than $(-8, 3)$. The root is therefore never itself a perfect
+  power, except for $-1 = (-1)^3$.
+- `exhaustive_orderings` now generates `Equal`, `Greater`, `Less`, instead of `Equal`, `Less`,
+  `Greater`, matching the order of the signs of the exhaustive signed integer generators (zero,
+  positive, negative). `random_orderings` draws from the same array, so for a given seed it now
+  gives `Greater` where it gave `Less` and vice versa, and so does every generator built on these
+  two.
+- Three `Float` functions now return the zero their documentation specifies, where they returned
+  the opposite sign:
+  - `Rational - Float` gives $0.0$ when the difference is an exact cancellation (`1 - 1.0`), as
+    documented and as `Float - Rational` does, instead of $-0.0$.
+  - `Float::log_base_power_of_2_rational_prec[_round]` gives $0.0$ for $\log_{2^k} 1$ with negative
+    $k$, as documented and as the `Float` version does, instead of $-0.0$.
+  - `Float::atan2_with_period_rational_prec[_round]` with a period of 0 gives a zero with the sign
+    of $y$ for every $x$, like the `Float` version; it gave $0.0$ except on its exact-case paths.
+    The documentation now states this rule (it said $0.0$).
 
 ### malachite-base
 
@@ -60,6 +78,14 @@ documented by git history.
 
 ### malachite-nz
 
+- `is_power` (`IsPower`) and `express_as_power` (`ExpressAsPower`) for `Natural` and `Integer`
+  follow GMP 6.3's `mpn_perfect_power_p`, which tests each prime exponent with a root computed
+  modulo a power of 2, instead of computing a full root for each one. Following Azurite, they
+  compare powers modulo a machine word first and test for squares separately; following FLINT, they
+  reject a number as soon as a prime divides it exactly once, and stop trial division when the gcd
+  of the exponents found is prime. Up to 4,096 bits, `is_power` is about 15 to 20 times faster
+  than before on random inputs and 3 to 7 times faster on perfect powers, and `express_as_power` on
+  a large perfect square can be over 20 times faster.
 - `IsProbablePrime` for `Natural`, following FLINT's `fmpz_is_probabprime`.
 - `IsPrime` for `Natural`, which proves primality following FLINT 3.7's `fmpz_is_prime`: trial
   division, a base-2 strong probable prime test, and the $n - 1$ and $n + 1$ tests, with

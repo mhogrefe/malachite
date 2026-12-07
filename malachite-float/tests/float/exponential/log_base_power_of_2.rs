@@ -854,6 +854,7 @@ fn test_log_base_power_of_2_rational_prec() {
     test("-1", 2, 5, "NaN", "NaN", Equal);
     test("-3/5", -2, 20, "NaN", "NaN", Equal);
     test("1", 2, 10, "0.0", "0x0.0", Equal);
+    test("1", -2, 10, "0.0", "0x0.0", Equal);
     // exact cases
     test("8", 1, 10, "3.0000", "0x3.00#10", Equal); // log_2(8) = 3
     test("8", 2, 10, "1.5000", "0x1.800#10", Equal); // log_4(8) = 3/2, exact
@@ -984,6 +985,9 @@ fn test_log_base_power_of_2_rational_prec_round() {
             assert_eq!(rug_o, o);
         }
     };
+    // log_{2^k} 1 is 0.0 for a negative k too
+    test("1", -2, 10, Floor, "0.0", "0x0.0", Equal);
+    test("1", -2, 10, Exact, "0.0", "0x0.0", Equal);
     test("8", 2, 10, Floor, "1.5000", "0x1.800#10", Equal);
     test("8", 2, 10, Exact, "1.5000", "0x1.800#10", Equal);
     test("3/5", 2, 20, Floor, "-0.36848307", "-0x0.5e54e8#20", Less);

@@ -50,3 +50,5 @@ pub mod next_probable_prime;
 pub mod primes;
 #[doc(hidden)]
 pub mod remove_power;
+#[doc(hidden)]
+pub mod trial_divide;

@@ -3249,7 +3249,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p,m)=f(\pm\infty,0,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
     /// - $f(\infty,x,p,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p,m)=-\infty$ if $x\geq 0$
@@ -3258,6 +3258,8 @@ impl Float {
     /// - $f(0.0,x,p,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p,m)=0.0$ if $x<0$
+    /// - $f(y,0,p,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -3367,7 +3369,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p,m)=f(\pm\infty,0,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
     /// - $f(\infty,x,p,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p,m)=-\infty$ if $x\geq 0$
@@ -3376,6 +3378,8 @@ impl Float {
     /// - $f(0.0,x,p,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p,m)=0.0$ if $x<0$
+    /// - $f(y,0,p,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -3503,7 +3507,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p,m)=f(\pm\infty,0,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
     /// - $f(\infty,x,p,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p,m)=-\infty$ if $x\geq 0$
@@ -3512,6 +3516,8 @@ impl Float {
     /// - $f(0.0,x,p,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p,m)=0.0$ if $x<0$
+    /// - $f(y,0,p,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -3644,7 +3650,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p,m)=f(\pm\infty,0,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,p,m)=f(\pm0.0,0,p,m)=\text{NaN}$
     /// - $f(\infty,x,p,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p,m)=-\infty$ if $x\geq 0$
@@ -3653,6 +3659,8 @@ impl Float {
     /// - $f(0.0,x,p,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p,m)=0.0$ if $x<0$
+    /// - $f(y,0,p,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -3784,7 +3792,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p)=f(\pm\infty,0,p)=f(\pm0.0,0,p)=\text{NaN}$
+    /// - $f(\text{NaN},x,p)=f(\pm0.0,0,p)=\text{NaN}$
     /// - $f(\infty,x,p)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p)=-\infty$ if $x\geq 0$
@@ -3793,6 +3801,8 @@ impl Float {
     /// - $f(0.0,x,p)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p)=0.0$ if $x<0$
+    /// - $f(y,0,p)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
@@ -3854,7 +3864,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p)=f(\pm\infty,0,p)=f(\pm0.0,0,p)=\text{NaN}$
+    /// - $f(\text{NaN},x,p)=f(\pm0.0,0,p)=\text{NaN}$
     /// - $f(\infty,x,p)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p)=-\infty$ if $x\geq 0$
@@ -3863,6 +3873,8 @@ impl Float {
     /// - $f(0.0,x,p)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p)=0.0$ if $x<0$
+    /// - $f(y,0,p)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
@@ -3926,7 +3938,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p)=f(\pm\infty,0,p)=f(\pm0.0,0,p)=\text{NaN}$
+    /// - $f(\text{NaN},x,p)=f(\pm0.0,0,p)=\text{NaN}$
     /// - $f(\infty,x,p)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p)=-\infty$ if $x\geq 0$
@@ -3935,6 +3947,8 @@ impl Float {
     /// - $f(0.0,x,p)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p)=0.0$ if $x<0$
+    /// - $f(y,0,p)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
@@ -3997,7 +4011,7 @@ impl Float {
     /// If the output has a precision, it is `prec`.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,p)=f(\pm\infty,0,p)=f(\pm0.0,0,p)=\text{NaN}$
+    /// - $f(\text{NaN},x,p)=f(\pm0.0,0,p)=\text{NaN}$
     /// - $f(\infty,x,p)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,p)=-\infty$ if $x<0$
     /// - $f(-\infty,x,p)=-\infty$ if $x\geq 0$
@@ -4006,6 +4020,8 @@ impl Float {
     /// - $f(0.0,x,p)=-0.0$ if $x<0$
     /// - $f(-0.0,x,p)=-0.0$ if $x>0$
     /// - $f(-0.0,x,p)=0.0$ if $x<0$
+    /// - $f(y,0,p)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,p)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,p)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
@@ -4071,7 +4087,7 @@ impl Float {
     /// If the output has a precision, it is the precision of the [`Float`] input.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,m)=f(\pm\infty,0,m)=f(\pm0.0,0,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,m)=f(\pm0.0,0,m)=\text{NaN}$
     /// - $f(\infty,x,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,m)=-\infty$ if $x\geq 0$
@@ -4080,6 +4096,8 @@ impl Float {
     /// - $f(0.0,x,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,m)=0.0$ if $x<0$
+    /// - $f(y,0,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -4169,7 +4187,7 @@ impl Float {
     /// If the output has a precision, it is the precision of the [`Float`] input.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,m)=f(\pm\infty,0,m)=f(\pm0.0,0,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,m)=f(\pm0.0,0,m)=\text{NaN}$
     /// - $f(\infty,x,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,m)=-\infty$ if $x\geq 0$
@@ -4178,6 +4196,8 @@ impl Float {
     /// - $f(0.0,x,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,m)=0.0$ if $x<0$
+    /// - $f(y,0,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -4271,7 +4291,7 @@ impl Float {
     /// If the output has a precision, it is the precision of the [`Float`] input.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,m)=f(\pm\infty,0,m)=f(\pm0.0,0,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,m)=f(\pm0.0,0,m)=\text{NaN}$
     /// - $f(\infty,x,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,m)=-\infty$ if $x\geq 0$
@@ -4280,6 +4300,8 @@ impl Float {
     /// - $f(0.0,x,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,m)=0.0$ if $x<0$
+    /// - $f(y,0,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -4373,7 +4395,7 @@ impl Float {
     /// If the output has a precision, it is the precision of the [`Float`] input.
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x,m)=f(\pm\infty,0,m)=f(\pm0.0,0,m)=\text{NaN}$
+    /// - $f(\text{NaN},x,m)=f(\pm0.0,0,m)=\text{NaN}$
     /// - $f(\infty,x,m)=\infty$ if $x\geq 0$
     /// - $f(\infty,x,m)=-\infty$ if $x<0$
     /// - $f(-\infty,x,m)=-\infty$ if $x\geq 0$
@@ -4382,6 +4404,8 @@ impl Float {
     /// - $f(0.0,x,m)=-0.0$ if $x<0$
     /// - $f(-0.0,x,m)=-0.0$ if $x>0$
     /// - $f(-0.0,x,m)=0.0$ if $x<0$
+    /// - $f(y,0,m)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0,m)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
@@ -6697,7 +6721,7 @@ impl Div<Rational> for Float {
     ///   where $p$ is the precision of the input [`Float`].
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x)=f(\pm\infty,0)=f(\pm0.0,0)=\text{NaN}$
+    /// - $f(\text{NaN},x)=f(\pm0.0,0)=\text{NaN}$
     /// - $f(\infty,x)=\infty$ if $x\geq 0$
     /// - $f(\infty,x)=-\infty$ if $x<0$
     /// - $f(-\infty,x)=-\infty$ if $x\geq 0$
@@ -6706,6 +6730,8 @@ impl Div<Rational> for Float {
     /// - $f(0.0,x)=-0.0$ if $x<0$
     /// - $f(-0.0,x)=-0.0$ if $x>0$
     /// - $f(-0.0,x)=0.0$ if $x<0$
+    /// - $f(y,0)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
@@ -6793,7 +6819,7 @@ impl Div<&Rational> for Float {
     ///   where $p$ is the precision of the input [`Float`].
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x)=f(\pm\infty,0)=f(\pm0.0,0)=\text{NaN}$
+    /// - $f(\text{NaN},x)=f(\pm0.0,0)=\text{NaN}$
     /// - $f(\infty,x)=\infty$ if $x\geq 0$
     /// - $f(\infty,x)=-\infty$ if $x<0$
     /// - $f(-\infty,x)=-\infty$ if $x\geq 0$
@@ -6802,6 +6828,8 @@ impl Div<&Rational> for Float {
     /// - $f(0.0,x)=-0.0$ if $x<0$
     /// - $f(-0.0,x)=-0.0$ if $x>0$
     /// - $f(-0.0,x)=0.0$ if $x<0$
+    /// - $f(y,0)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
@@ -6892,7 +6920,7 @@ impl Div<Rational> for &Float {
     ///   where $p$ is the precision of the input [`Float`].
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x)=f(\pm\infty,0)=f(\pm0.0,0)=\text{NaN}$
+    /// - $f(\text{NaN},x)=f(\pm0.0,0)=\text{NaN}$
     /// - $f(\infty,x)=\infty$ if $x\geq 0$
     /// - $f(\infty,x)=-\infty$ if $x<0$
     /// - $f(-\infty,x)=-\infty$ if $x\geq 0$
@@ -6901,6 +6929,8 @@ impl Div<Rational> for &Float {
     /// - $f(0.0,x)=-0.0$ if $x<0$
     /// - $f(-0.0,x)=-0.0$ if $x>0$
     /// - $f(-0.0,x)=0.0$ if $x<0$
+    /// - $f(y,0)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
@@ -6990,7 +7020,7 @@ impl Div<&Rational> for &Float {
     ///   where $p$ is the precision of the input [`Float`].
     ///
     /// Special cases:
-    /// - $f(\text{NaN},x)=f(\pm\infty,0)=f(\pm0.0,0)=\text{NaN}$
+    /// - $f(\text{NaN},x)=f(\pm0.0,0)=\text{NaN}$
     /// - $f(\infty,x)=\infty$ if $x\geq 0$
     /// - $f(\infty,x)=-\infty$ if $x<0$
     /// - $f(-\infty,x)=-\infty$ if $x\geq 0$
@@ -6999,6 +7029,8 @@ impl Div<&Rational> for &Float {
     /// - $f(0.0,x)=-0.0$ if $x<0$
     /// - $f(-0.0,x)=-0.0$ if $x>0$
     /// - $f(-0.0,x)=0.0$ if $x<0$
+    /// - $f(y,0)=\infty$ if $y$ is finite and positive
+    /// - $f(y,0)=-\infty$ if $y$ is finite and negative
     ///
     /// Overflow and underflow:
     /// - If $f(x,y)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.

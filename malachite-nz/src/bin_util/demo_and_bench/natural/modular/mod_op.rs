@@ -31,10 +31,11 @@ use malachite_nz::natural::modular::mod_op::{
     limbs_mod_limb, limbs_mod_limb_alt_1, limbs_mod_limb_alt_2, limbs_mod_limb_any_leading_zeros,
     limbs_mod_limb_any_leading_zeros_1, limbs_mod_limb_any_leading_zeros_2,
     limbs_mod_limb_at_least_1_leading_zero, limbs_mod_limb_at_least_2_leading_zeros,
-    limbs_mod_limb_small_normalized, limbs_mod_limb_small_normalized_large,
-    limbs_mod_limb_small_small, limbs_mod_limb_small_unnormalized,
-    limbs_mod_limb_small_unnormalized_large, limbs_mod_schoolbook,
-    limbs_mod_three_limb_by_two_limb, limbs_mod_to_out,
+    limbs_mod_limb_at_least_2_leading_zeros_cps,
+    limbs_mod_limb_at_least_2_leading_zeros_precomputed, limbs_mod_limb_small_normalized,
+    limbs_mod_limb_small_normalized_large, limbs_mod_limb_small_small,
+    limbs_mod_limb_small_unnormalized, limbs_mod_limb_small_unnormalized_large,
+    limbs_mod_schoolbook, limbs_mod_three_limb_by_two_limb, limbs_mod_to_out,
 };
 use malachite_nz::platform::{DoubleLimb, Limb};
 use malachite_nz::test_util::bench::bucketers::{
@@ -59,6 +60,10 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_limbs_mod_limb_any_leading_zeros_2);
     register_demo!(runner, demo_limbs_mod_limb_at_least_1_leading_zero);
     register_demo!(runner, demo_limbs_mod_limb_at_least_2_leading_zeros);
+    register_demo!(
+        runner,
+        demo_limbs_mod_limb_at_least_2_leading_zeros_precomputed
+    );
     register_demo!(runner, demo_limbs_mod_three_limb_by_two_limb);
     register_demo!(runner, demo_limbs_mod_by_two_limb_normalized);
     register_demo!(runner, demo_limbs_mod_schoolbook);
@@ -209,6 +214,30 @@ fn demo_limbs_mod_limb_at_least_1_leading_zero(gm: GenMode, config: &GenConfig, 
             ns,
             d,
             limbs_mod_limb_at_least_1_leading_zero::<DoubleLimb, Limb>(&ns, d)
+        );
+    }
+}
+
+fn demo_limbs_mod_limb_at_least_2_leading_zeros_precomputed(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (ns, d) in unsigned_vec_unsigned_pair_gen_var_28()
+        .get(gm, config)
+        .take(limit)
+    {
+        let cps = limbs_mod_limb_at_least_2_leading_zeros_cps::<DoubleLimb, Limb>(d);
+        println!(
+            "limbs_mod_limb_at_least_2_leading_zeros_precomputed({:?}, {}, {:?}) = {}",
+            ns,
+            d << cps[1],
+            cps,
+            limbs_mod_limb_at_least_2_leading_zeros_precomputed::<DoubleLimb, Limb>(
+                &ns,
+                d << cps[1],
+                &cps
+            )
         );
     }
 }
@@ -670,6 +699,13 @@ fn benchmark_limbs_mod_limb_at_least_2_leading_zeros_algorithms(
                 no_out!(limbs_mod_limb_at_least_2_leading_zeros::<DoubleLimb, Limb>(
                     &ns, d
                 ));
+            }),
+            ("cps and precomputed", &mut |(ns, d)| {
+                let cps = limbs_mod_limb_at_least_2_leading_zeros_cps::<DoubleLimb, Limb>(d);
+                no_out!(limbs_mod_limb_at_least_2_leading_zeros_precomputed::<
+                    DoubleLimb,
+                    Limb,
+                >(&ns, d << cps[1], &cps));
             }),
         ],
     );

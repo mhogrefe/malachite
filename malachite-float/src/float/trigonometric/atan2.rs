@@ -2337,7 +2337,7 @@ impl Float {
     /// - $f(0,x,u,p,m)=0.0$ if $x \geq 0$, and $u/2$ if $x < 0$
     /// - $f(y,0,u,p,m)=\pm u/4$, with the sign of $y$, for nonzero $y$
     /// - $f(\pm x,x,u,p,m)=\pm u/8$ for positive $x$, and $\pm3u/8$ for negative $x$
-    /// - $f(y,x,0,p,m)=0.0$
+    /// - $f(y,x,0,p,m)=\pm0.0$, with the sign of $y$
     ///
     /// These are the only exact cases, and the turn fractions are exact only when $p$ is large
     /// enough to hold them. A [`Rational`] has no NaN, no infinities, and no signed zeros, so the
@@ -2455,6 +2455,11 @@ impl Float {
             };
         }
         let y_positive = *y > 0u32;
+        // Every angle measures zero units when the whole turn does, and the zero takes the sign of
+        // y, as in the `Float` version; see that version for why this departs from MPFR.
+        if u == 0 {
+            return signed_zero(!y_positive);
+        }
         // atan2u(y, 0, u) = +-u/4, with the sign of y
         if *x == 0u32 {
             return scaled_unsigned(u, 2, y_positive, prec, rm);
@@ -2467,11 +2472,6 @@ impl Float {
             } else {
                 atan2u_aux2(u, 3, y_positive, prec, rm)
             };
-        }
-        // every angle measures zero units when the whole turn does; see the `Float` version for why
-        // this departs from MPFR
-        if u == 0 {
-            return (Self::ZERO, Equal);
         }
         atan2_with_period_rational_prec_round_normal_ref(y, x, u, prec, rm)
     }
@@ -3708,7 +3708,7 @@ where
 /// - $f(0,x,u)=0.0$ if $x \geq 0$, and $u/2$ if $x < 0$
 /// - $f(y,0,u)=\pm u/4$, with the sign of $y$, for nonzero $y$
 /// - $f(\pm x,x,u)=\pm u/8$ for positive $x$, and $\pm3u/8$ for negative $x$
-/// - $f(y,x,0)=0.0$
+/// - $f(y,x,0)=\pm0.0$, with the sign of $y$
 ///
 /// Overflow is not possible, since $|f(y,x,u)| \leq u/2 < 2^{63}$. The result is subnormal, or
 /// zero, only for a positive $x$ with $|y/x|$ tiny and $u$ small.

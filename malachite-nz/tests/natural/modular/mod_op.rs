@@ -10,6 +10,7 @@ use malachite_base::num::arithmetic::traits::{CeilingDivNegMod, DivMod, PowerOf2
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, JoinHalves};
+use malachite_base::num::logic::traits::LeadingZeros;
 use malachite_base::num::modular::traits::{Mod, ModAssign, ModIsReduced, NegMod, NegModAssign};
 use malachite_base::oracle_row;
 use malachite_base::test_util::generators::common::GenConfig;
@@ -27,7 +28,8 @@ use malachite_nz::natural::modular::mod_op::{
     limbs_mod, limbs_mod_barrett, limbs_mod_by_two_limb_normalized, limbs_mod_divide_and_conquer,
     limbs_mod_limb, limbs_mod_limb_alt_1, limbs_mod_limb_alt_2, limbs_mod_limb_any_leading_zeros_1,
     limbs_mod_limb_any_leading_zeros_2, limbs_mod_limb_at_least_1_leading_zero,
-    limbs_mod_limb_at_least_2_leading_zeros, limbs_mod_limb_small_normalized,
+    limbs_mod_limb_at_least_2_leading_zeros, limbs_mod_limb_at_least_2_leading_zeros_cps,
+    limbs_mod_limb_at_least_2_leading_zeros_precomputed, limbs_mod_limb_small_normalized,
     limbs_mod_limb_small_unnormalized, limbs_mod_schoolbook, limbs_mod_three_limb_by_two_limb,
     limbs_mod_to_out,
 };
@@ -294,6 +296,89 @@ fn limbs_mod_limb_at_least_2_leading_zeros_fail_1() {
 #[should_panic]
 fn limbs_mod_limb_at_least_2_leading_zeros_fail_2() {
     limbs_mod_limb_at_least_2_leading_zeros::<DoubleLimb, Limb>(&[10, 10], 0x7fffffff);
+}
+
+#[test]
+fn test_limbs_mod_limb_at_least_2_leading_zeros_cps() {
+    let test = |d: Limb, out: [Limb; 7]| {
+        assert_eq!(
+            limbs_mod_limb_at_least_2_leading_zeros_cps::<DoubleLimb, Limb>(d),
+            out
+        );
+    };
+    #[cfg(feature = "32_bit_limbs")]
+    {
+        test(1, [4294967295, 31, 1, 0, 0, 0, 0]);
+        test(3, [1431655765, 30, 1, 1, 1, 1, 1]);
+        test(7, [613566756, 29, 4, 2, 1, 4, 2]);
+        test(10, [2576980377, 28, 6, 6, 6, 6, 6]);
+        test(123, [174592166, 25, 37, 16, 100, 10, 1]);
+        test(1000, [103079215, 22, 296, 616, 336, 456, 976]);
+        test(1073741823, [4, 2, 4, 16, 64, 256, 1024]);
+        test(1073741819, [20, 2, 20, 400, 8000, 160000, 3200000]);
+    }
+    #[cfg(not(feature = "32_bit_limbs"))]
+    {
+        test(1, [18446744073709551615, 63, 1, 0, 0, 0, 0]);
+        test(3, [6148914691236517205, 62, 1, 1, 1, 1, 1]);
+        test(7, [2635249153387078802, 61, 2, 4, 1, 2, 4]);
+        test(10, [11068046444225730969, 60, 6, 6, 6, 6, 6]);
+        test(123, [749867645272746000, 57, 16, 10, 37, 100, 1]);
+        test(1000, [442721857769029238, 54, 616, 456, 896, 936, 576]);
+        test(4611686018427387903, [4, 2, 4, 16, 64, 256, 1024]);
+        test(4611686018427387899, [20, 2, 20, 400, 8000, 160000, 3200000]);
+    }
+}
+
+#[test]
+#[should_panic]
+fn limbs_mod_limb_at_least_2_leading_zeros_cps_fail() {
+    limbs_mod_limb_at_least_2_leading_zeros_cps::<DoubleLimb, Limb>(Limb::MAX >> 1);
+}
+
+#[test]
+fn test_limbs_mod_limb_at_least_2_leading_zeros_precomputed() {
+    let test = |ns: &[Limb], d: Limb, r: Limb| {
+        let cps = limbs_mod_limb_at_least_2_leading_zeros_cps::<DoubleLimb, Limb>(d);
+        assert_eq!(
+            limbs_mod_limb_at_least_2_leading_zeros_precomputed::<DoubleLimb, Limb>(
+                ns,
+                d << cps[1],
+                &cps
+            ),
+            r
+        );
+    };
+    test(&[0, 0], 2, 0);
+    test(&[0], 2, 0);
+    // - len ≡ 1 mod 4
+    test(&[6], 2, 0);
+    test(&[6], 4, 2);
+    // - len ≡ 2 mod 4
+    test(&[6, 7], 1, 0);
+    test(&[6, 7], 2, 0);
+    // - len ≡ 3 mod 4
+    test(&[100, 101, 102], 10, 8);
+    test(&[Limb::MAX, Limb::MAX], 2, 1);
+    test(&[Limb::MAX, Limb::MAX], 3, 0);
+    // - len ≡ 0 mod 4
+    test(&[1, 2, 3, 4], 6, 1);
+    test(&[1, 2, 3, 4, 5], 6, 3);
+    #[cfg(feature = "32_bit_limbs")]
+    test(&[123, 456], 789, 636);
+    #[cfg(not(feature = "32_bit_limbs"))]
+    test(&[123, 456], 789, 207);
+}
+
+#[test]
+#[should_panic]
+fn limbs_mod_limb_at_least_2_leading_zeros_precomputed_fail() {
+    let cps = limbs_mod_limb_at_least_2_leading_zeros_cps::<DoubleLimb, Limb>(10);
+    limbs_mod_limb_at_least_2_leading_zeros_precomputed::<DoubleLimb, Limb>(
+        &[],
+        10 << cps[1],
+        &cps,
+    );
 }
 
 fn verify_limbs_mod_three_limb_by_two_limb(
@@ -12812,6 +12897,37 @@ fn limbs_mod_limb_at_least_2_leading_zeros_properties() {
         } else {
             assert_eq!(r, limbs_mod_limb::<DoubleLimb, Limb>(&ns, d));
         }
+    });
+}
+
+#[test]
+fn limbs_mod_limb_at_least_2_leading_zeros_precomputed_properties() {
+    let mut config = GenConfig::new();
+    config.insert("mean_length_n", 32);
+    config.insert("mean_stripe_n", 16 << Limb::LOG_WIDTH);
+    unsigned_vec_unsigned_pair_gen_var_28().test_properties_with_config(&config, |(ns, d)| {
+        let cps = limbs_mod_limb_at_least_2_leading_zeros_cps::<DoubleLimb, Limb>(d);
+        assert_eq!(cps[1], Limb::exact_from(LeadingZeros::leading_zeros(d)));
+        let mut power = Natural::ONE;
+        for &c in &cps[2..] {
+            power <<= Limb::WIDTH;
+            // not necessarily fully reduced mod d
+            assert!(c <= d);
+            assert_eq!(
+                Natural::from(c) % Natural::from(d),
+                &power % Natural::from(d)
+            );
+        }
+        let r = limbs_mod_limb_at_least_2_leading_zeros_precomputed::<DoubleLimb, Limb>(
+            &ns,
+            d << cps[1],
+            &cps,
+        );
+        assert_eq!(
+            r,
+            limbs_mod_limb_at_least_2_leading_zeros::<DoubleLimb, Limb>(&ns, d)
+        );
+        assert_eq!(r, Natural::from_limbs_asc(&ns) % Natural::from(d));
     });
 }
 

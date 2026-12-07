@@ -4595,6 +4595,16 @@ impl SubAssign<&Rational> for Float {
     }
 }
 
+// Computes q - x as -(x - q), given x - q and whether x is zero. An exact cancellation of a nonzero
+// x gives 0.0, as x - q does, rather than the -0.0 that negating would give.
+fn negate_difference((difference, o): (Float, Ordering), x_is_zero: bool) -> Float {
+    if o == Equal && difference == 0u32 && !x_is_zero {
+        difference
+    } else {
+        -difference
+    }
+}
+
 impl Sub<Float> for Rational {
     type Output = Float;
 
@@ -4663,7 +4673,11 @@ impl Sub<Float> for Rational {
     #[inline]
     fn sub(self, other: Float) -> Float {
         let prec = other.significant_bits();
-        -other.sub_rational_prec_round(self, prec, Nearest).0
+        let x_is_zero = other == 0u32;
+        negate_difference(
+            other.sub_rational_prec_round(self, prec, Nearest),
+            x_is_zero,
+        )
     }
 }
 
@@ -4736,7 +4750,11 @@ impl Sub<&Float> for Rational {
     #[inline]
     fn sub(self, other: &Float) -> Float {
         let prec = other.significant_bits();
-        -other.sub_rational_prec_round_ref_val(self, prec, Nearest).0
+        let x_is_zero = *other == 0u32;
+        negate_difference(
+            other.sub_rational_prec_round_ref_val(self, prec, Nearest),
+            x_is_zero,
+        )
     }
 }
 
@@ -4809,7 +4827,11 @@ impl Sub<Float> for &Rational {
     #[inline]
     fn sub(self, other: Float) -> Float {
         let prec = other.significant_bits();
-        -other.sub_rational_prec_round_val_ref(self, prec, Nearest).0
+        let x_is_zero = other == 0u32;
+        negate_difference(
+            other.sub_rational_prec_round_val_ref(self, prec, Nearest),
+            x_is_zero,
+        )
     }
 }
 
@@ -4881,6 +4903,10 @@ impl Sub<&Float> for &Rational {
     #[inline]
     fn sub(self, other: &Float) -> Float {
         let prec = other.significant_bits();
-        -other.sub_rational_prec_round_ref_ref(self, prec, Nearest).0
+        let x_is_zero = *other == 0u32;
+        negate_difference(
+            other.sub_rational_prec_round_ref_ref(self, prec, Nearest),
+            x_is_zero,
+        )
     }
 }

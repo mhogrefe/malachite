@@ -6845,7 +6845,17 @@ pub fn exhaustive_unsigned_vec_unsigned_pair_gen_var_20() -> It<(Vec<Limb>, u64)
     )
 }
 
-// var 21 is in malachite-base.
+// vars 21 through 34 are in malachite-base.
+
+pub fn exhaustive_unsigned_vec_unsigned_pair_gen_var_35() -> It<(Vec<Limb>, Limb)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_vecs_min_length(1, exhaustive_unsigneds::<Limb>()),
+            exhaustive_unsigneds::<Limb>(),
+        )
+        .filter(|(xs, k)| xs[0].odd() && k.odd() && *k != 1 && *k != Limb::MAX),
+    )
+}
 
 // -- (Vec<PrimitiveUnsigned>, PrimitiveUnsigned, PrimitiveUnsigned)
 

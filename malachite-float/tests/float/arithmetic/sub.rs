@@ -9562,18 +9562,24 @@ fn test_sub_rational() {
         assert!(diff_alt.is_valid());
         assert_eq!(ComparableFloatRef(&diff), ComparableFloatRef(&diff_alt));
 
+        // q - x is -(x - q), except that an exact cancellation gives 0.0 either way.
+        let neg_diff = if x != 0u32 && Rational::try_from(&x).is_ok_and(|r| r == y) {
+            diff.clone()
+        } else {
+            -&diff
+        };
         let diff_alt = y.clone() - x.clone();
         assert!(diff_alt.is_valid());
-        assert_eq!(ComparableFloat(-&diff), ComparableFloat(diff_alt));
+        assert_eq!(ComparableFloat(neg_diff.clone()), ComparableFloat(diff_alt));
         let diff_alt = y.clone() - &x;
         assert!(diff_alt.is_valid());
-        assert_eq!(ComparableFloat(-&diff), ComparableFloat(diff_alt));
+        assert_eq!(ComparableFloat(neg_diff.clone()), ComparableFloat(diff_alt));
         let diff_alt = &y - x.clone();
         assert!(diff_alt.is_valid());
-        assert_eq!(ComparableFloat(-&diff), ComparableFloat(diff_alt));
+        assert_eq!(ComparableFloat(neg_diff.clone()), ComparableFloat(diff_alt));
         let diff_alt = &y - &x;
         assert!(diff_alt.is_valid());
-        assert_eq!(ComparableFloat(-&diff), ComparableFloat(diff_alt));
+        assert_eq!(ComparableFloat(neg_diff), ComparableFloat(diff_alt));
 
         let mut diff_alt = x.clone();
         diff_alt -= y.clone();
@@ -12534,16 +12540,19 @@ fn sub_rational_properties_helper(x: Float, y: Rational, extreme: bool) {
     assert!(diff_alt.is_valid());
     assert_eq!(ComparableFloatRef(&diff_alt), ComparableFloatRef(&diff));
 
-    let diff_alt = -(y.clone() - x.clone());
+    // x - q is -(q - x), except that an exact cancellation gives 0.0 either way.
+    let cancels = x != 0u32 && Rational::try_from(&x).is_ok_and(|r| r == y);
+    let negate = |d: Float| if cancels { d } else { -d };
+    let diff_alt = negate(y.clone() - x.clone());
     assert!(diff_alt.is_valid());
     assert_eq!(ComparableFloatRef(&diff_alt), ComparableFloatRef(&diff));
-    let diff_alt = -(y.clone() - &x);
+    let diff_alt = negate(y.clone() - &x);
     assert!(diff_alt.is_valid());
     assert_eq!(ComparableFloatRef(&diff_alt), ComparableFloatRef(&diff));
-    let diff_alt = -(&y - x.clone());
+    let diff_alt = negate(&y - x.clone());
     assert!(diff_alt.is_valid());
     assert_eq!(ComparableFloatRef(&diff_alt), ComparableFloatRef(&diff));
-    let diff_alt = -(&y - &x);
+    let diff_alt = negate(&y - &x);
     assert!(diff_alt.is_valid());
     assert_eq!(ComparableFloatRef(&diff_alt), ComparableFloatRef(&diff));
 

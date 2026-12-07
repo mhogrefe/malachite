@@ -175,7 +175,7 @@ const SQR_MOD256: [u32; 8] =
 // The body stays separate staged tests, each with its own explanation; merging the first two into
 // one `if` would obscure the staging.
 #[cfg_attr(dylint_lib = "malachite_lints", allow(collapse_adjacent_ifs))]
-fn limbs_is_square(limbs: &[Limb]) -> bool {
+pub(crate) fn limbs_is_square(limbs: &[Limb]) -> bool {
     assert!(!limbs.is_empty());
     let idx = limbs[0] % 0x100; // mod 256
 

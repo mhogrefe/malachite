@@ -13045,6 +13045,30 @@ pub fn random_unsigned_vec_unsigned_pair_gen_var_11(config: &GenConfig) -> It<(V
     )
 }
 
+// vars 12 through 34 are in malachite-base.
+
+pub fn random_unsigned_vec_unsigned_pair_gen_var_35(config: &GenConfig) -> It<(Vec<Limb>, Limb)> {
+    Box::new(random_pairs(
+        EXAMPLE_SEED,
+        &|seed| {
+            random_vecs_min_length(
+                seed,
+                1,
+                &random_primitive_ints::<Limb>,
+                config.get_or("mean_length_n", 4),
+                config.get_or("mean_length_d", 1),
+            )
+            .map(|mut xs| {
+                xs[0] |= 1;
+                xs
+            })
+        },
+        &|seed| {
+            random_unsigned_inclusive_range(seed, 1, (Limb::MAX >> 1) - 1).map(|k| (k << 1) | 1)
+        },
+    ))
+}
+
 // -- (Vec<PrimitiveUnsigned>, PrimitiveUnsigned, PrimitiveUnsigned) --
 
 pub fn random_unsigned_vec_unsigned_unsigned_triple_gen_var_1(

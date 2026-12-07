@@ -2259,7 +2259,7 @@ impl BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity
@@ -2297,7 +2297,7 @@ impl BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity
@@ -2335,7 +2335,7 @@ impl BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity
@@ -2373,7 +2373,7 @@ impl BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity
@@ -3238,7 +3238,7 @@ impl Rem<Self> for BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity
@@ -3287,7 +3287,7 @@ impl Rem<&Self> for BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity
@@ -3328,7 +3328,7 @@ impl Rem<BigExponentFloat> for &BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity
@@ -3369,7 +3369,7 @@ impl Rem<&BigExponentFloat> for &BigExponentFloat {
     ///
     /// Special cases:
     /// - $f(\text{NaN},y)=f(x,\text{NaN})=f(\pm\infty,y)=f(x,0)=\text{NaN}$
-    /// - $f(x,\pm\infty)=x$, rounded, if $x$ is finite
+    /// - $f(x,\pm\infty)=x$ if $x$ is finite
     /// - $f(0,y)=0$ if $y$ is not `NaN` or 0
     ///
     /// # Worst-case complexity

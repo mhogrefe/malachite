@@ -4076,6 +4076,8 @@ pub fn unsigned_vec_unsigned_pair_gen_var_34<T: PrimitiveUnsigned>() -> Generato
     )
 }
 
+// var 35 is in malachite-nz.
+
 // -- (Vec<PrimitiveUnsigned>, PrimitiveUnsigned, PrimitiveUnsigned) --
 
 type T1<T> = Generator<(Vec<T>, T, T)>;

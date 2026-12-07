@@ -23,10 +23,10 @@ fn test_random_orderings() {
         (values.as_slice(), common_values.as_slice(), median),
         (
             &[
-                Less, Equal, Less, Greater, Less, Less, Equal, Less, Equal, Greater, Less, Equal,
-                Less, Greater, Greater, Equal, Less, Equal, Greater, Greater
+                Greater, Equal, Greater, Less, Greater, Greater, Equal, Greater, Equal, Less,
+                Greater, Equal, Greater, Less, Less, Equal, Greater, Equal, Less, Less
             ][..],
-            &[(Less, 333784), (Greater, 333516), (Equal, 332700)][..],
+            &[(Greater, 333784), (Less, 333516), (Equal, 332700)][..],
             (Equal, None)
         )
     );

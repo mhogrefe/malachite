@@ -33,7 +33,7 @@ pub type RandomOrderings = Copied<RandomValuesFromSlice<'static, Ordering>>;
 ///
 /// assert_eq!(
 ///     random_orderings(EXAMPLE_SEED).take(10).collect_vec(),
-///     &[Less, Equal, Less, Greater, Less, Less, Equal, Less, Equal, Greater]
+///     &[Greater, Equal, Greater, Less, Greater, Greater, Equal, Greater, Equal, Less]
 /// )
 /// ```
 #[inline]

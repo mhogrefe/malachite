@@ -112,6 +112,10 @@ pub fn rug_log_base_power_of_2_rational_prec_round(
     rm: Round,
 ) -> (rug::Float, Ordering) {
     let target_prec = u32::exact_from(prec);
+    // log_2(1) / pow would be -0.0 for a negative pow; Malachite's log_{2^k} 1 is 0.0 for every k.
+    if *x == 1u32 {
+        return (rug::Float::with_val(target_prec, 0), Equal);
+    }
     let (k, shifted) = if *x > 0u32 {
         let k = x.floor_log_base_2_abs();
         (k, x >> k)

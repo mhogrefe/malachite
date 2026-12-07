@@ -8,7 +8,7 @@
 
 use core::cmp::Ordering::{self, *};
 
-pub(crate) const ORDERINGS: [Ordering; 3] = [Equal, Less, Greater];
+pub(crate) const ORDERINGS: [Ordering; 3] = [Equal, Greater, Less];
 
 /// Converts a string to an [`Ordering`].
 ///

@@ -42,6 +42,21 @@ printf '\n[lints.cargo]\nunused_dependencies = "allow"\n' >> "$DOCTESTS/Cargo.to
     CARGO_TARGET_DIR="$ROOT/../doctest_workspace/target" \
     cargo dylint --all -- --all-targets "$@")
 rm -rf "$DOCTESTS"
+# Dylint keeps its builds in one directory per lint toolchain, so each nightly bump of
+# malachite-lints/rust-toolchain leaves the previous toolchain's builds behind (15 GB once). Remove
+# every toolchain directory except the current one.
+CHANNEL=$(sed -n 's/^channel = "\(nightly-[0-9-]*\)"$/\1/p' "$ROOT/malachite-lints/rust-toolchain")
+if [ -z "$CHANNEL" ]; then
+    echo "Could not read the lint toolchain channel; not pruning" >&2
+else
+    for dir in "$ROOT/../doctest_workspace/target/dylint/target" \
+        "$ROOT/../doctest_workspace/target/dylint/libraries"; do
+        if [ -d "$dir" ]; then
+            find "$dir" -mindepth 1 -maxdepth 1 -type d -name 'nightly-*' ! -name "$CHANNEL-*" \
+                -exec rm -rf {} +
+        fi
+    done
+fi
 echo "Running Clippy"
 # The feature and target flags per crate match build.sh and additional-lints.sh.
 case "$(basename "$P")" in

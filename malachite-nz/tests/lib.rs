@@ -882,6 +882,7 @@ pub mod natural {
         pub mod next_prime;
         pub mod next_probable_prime;
         pub mod primes;
+        pub mod trial_divide;
     }
     pub mod logic {
         pub mod and;
@@ -940,6 +941,7 @@ pub mod natural {
         pub mod mod_power_of_2_neg;
         pub mod mod_power_of_2_pow;
         pub mod mod_power_of_2_product;
+        pub mod mod_power_of_2_root_inverse;
         pub mod mod_power_of_2_shl;
         pub mod mod_power_of_2_shr;
         pub mod mod_power_of_2_sqrt;

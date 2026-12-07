@@ -22,6 +22,6 @@ fn test_orderings_increasing() {
 fn test_exhaustive_orderings() {
     assert_eq!(
         exhaustive_orderings().collect_vec(),
-        &[Equal, Less, Greater]
+        &[Equal, Greater, Less]
     );
 }

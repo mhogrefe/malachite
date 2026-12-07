@@ -41,6 +41,7 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_power_of_2_neg::register(runner);
     mod_power_of_2_pow::register(runner);
     mod_power_of_2_product::register(runner);
+    mod_power_of_2_root_inverse::register(runner);
     mod_power_of_2_shl::register(runner);
     mod_power_of_2_shr::register(runner);
     mod_power_of_2_sqrt::register(runner);
@@ -93,6 +94,7 @@ mod mod_power_of_2_mul;
 mod mod_power_of_2_neg;
 mod mod_power_of_2_pow;
 mod mod_power_of_2_product;
+mod mod_power_of_2_root_inverse;
 mod mod_power_of_2_shl;
 mod mod_power_of_2_shr;
 mod mod_power_of_2_sqrt;

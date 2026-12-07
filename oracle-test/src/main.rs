@@ -506,14 +506,7 @@ fn record_test_rows(crate_dir: &str, tests: &BTreeSet<&str>, rows: &BTreeSet<&Pa
 
 // Recorded rows that an oracle cannot check in reasonable time, as (oracle mode, row prefix). The
 // unit tests still check them; only the oracle check leaves them out, and says how many it left.
-const SLOW_TEST_ROWS: &[(&str, &str)] = &[
-    // Azurite takes over a minute on each of these: ln |Γ(x)| at a tiny negative x with a huge
-    // exponent.
-    (
-        "az_big_exponent_float_ln_abs_gamma",
-        "(-0x1.0E-274877906944).",
-    ),
-];
+const SLOW_TEST_ROWS: &[(&str, &str)] = &[];
 
 // Removes the `SLOW_TEST_ROWS` of a recorded rows file, whose name is its oracle mode.
 fn leave_out_slow_rows(file: &Path) {
@@ -1148,6 +1141,8 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     ("demo_natural_get_bits", "az_nat_get_bits"),
     ("demo_natural_get_bits_owned", "az_nat_get_bits"),
     ("demo_natural_is_square", "az_nat_is_square"),
+    ("demo_natural_is_power", "az_nat_is_power"),
+    ("demo_natural_express_as_power", "az_nat_express_as_power"),
     ("demo_float_rounding_from_natural_f32", "az_nat_to_float"),
     ("demo_float_try_from_natural_f32", "az_nat_to_float"),
     ("demo_float_exact_from_natural_f32", "az_nat_to_float"),
@@ -1848,6 +1843,8 @@ const AZURITE_INTEGER_STAGES: &[(&str, &str)] = &[
     ("demo_natural_extended_gcd_ref_val", "az_int_extended_gcd"),
     ("demo_natural_extended_gcd_ref_ref", "az_int_extended_gcd"),
     ("demo_integer_is_power_of_2", "az_int_is_power_of_2"),
+    ("demo_integer_is_power", "az_int_is_power"),
+    ("demo_integer_express_as_power", "az_int_express_as_power"),
     ("demo_integer_even", "az_int_parity"),
     ("demo_integer_odd", "az_int_parity"),
     ("demo_integer_sign", "az_int_sign"),
@@ -3958,13 +3955,15 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_float_reciprocal_gamma_round_debug",
         "az_float_reciprocal_gamma",
     ),
-    // `demo_float_ln_abs_gamma_extreme_debug` is not run against Azurite, whose `lnAbsGamma` takes
-    // about |e| bits of working precision for a negative argument near -2^e with e far below 0.
     (
         "demo_float_ln_abs_gamma_assign_debug",
         "az_float_ln_abs_gamma",
     ),
     ("demo_float_ln_abs_gamma_debug", "az_float_ln_abs_gamma"),
+    (
+        "demo_float_ln_abs_gamma_extreme_debug",
+        "az_float_ln_abs_gamma",
+    ),
     (
         "demo_float_ln_abs_gamma_prec_debug",
         "az_float_ln_abs_gamma",
@@ -8684,6 +8683,14 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "az_big_exponent_float_div_rational",
     ),
     (
+        "demo_big_exponent_float_rational_div_big_exponent_float_prec_debug",
+        "az_big_exponent_float_div_rational",
+    ),
+    (
+        "demo_big_exponent_float_rational_div_big_exponent_float_prec_round_debug",
+        "az_big_exponent_float_div_rational",
+    ),
+    (
         "demo_big_exponent_float_mul_debug",
         "az_big_exponent_float_mul",
     ),
@@ -9011,9 +9018,14 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_big_exponent_float_reciprocal_gamma_rational_prec_round_debug",
         "az_big_exponent_float_reciprocal_gamma_rational",
     ),
-    // `demo_big_exponent_float_ln_abs_gamma_prec_debug` and `_prec_round_debug` are not run against
-    // Azurite, whose `lnAbsGamma` takes about |e| bits of working precision for a negative argument
-    // near -2^e with e far below 0, which the generators produce; FLINT checks them.
+    (
+        "demo_big_exponent_float_ln_abs_gamma_prec_debug",
+        "az_big_exponent_float_ln_abs_gamma",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_gamma_prec_round_debug",
+        "az_big_exponent_float_ln_abs_gamma",
+    ),
     (
         "demo_big_exponent_float_ln_abs_gamma_rational_prec_debug",
         "az_big_exponent_float_ln_abs_gamma_rational",

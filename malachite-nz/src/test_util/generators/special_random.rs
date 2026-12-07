@@ -13895,7 +13895,40 @@ pub fn special_random_unsigned_vec_unsigned_pair_gen_var_27(
     )
 }
 
-// var 28 is in malachite-base.
+// vars 28 through 34 are in malachite-base.
+
+pub fn special_random_unsigned_vec_unsigned_pair_gen_var_35(
+    config: &GenConfig,
+) -> It<(Vec<Limb>, Limb)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_unsigned_vecs_min_length::<Limb>(
+                    seed,
+                    1,
+                    config.get_or("mean_stripe_n", Limb::WIDTH << 1),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_length_n", 4),
+                    config.get_or("mean_length_d", 1),
+                )
+                .map(|mut xs| {
+                    xs[0] |= 1;
+                    xs
+                })
+            },
+            &|seed| {
+                striped_random_unsigneds::<Limb>(
+                    seed,
+                    config.get_or("mean_stripe_n", Limb::WIDTH >> 1),
+                    config.get_or("mean_stripe_d", 1),
+                )
+                .map(|k| k | 1)
+            },
+        )
+        .filter(|(_, k)| *k != 1 && *k != Limb::MAX),
+    )
+}
 
 // -- (Vec<PrimitiveUnsigned>, PrimitiveUnsigned, PrimitiveUnsigned) --
 

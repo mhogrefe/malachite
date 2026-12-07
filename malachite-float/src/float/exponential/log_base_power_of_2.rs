@@ -1130,6 +1130,10 @@ impl Float {
             Less => return (float_nan!(), Equal),
             Greater => {}
         }
+        // If x is 1, the result is 0.0, whatever the sign of pow.
+        if *x == 1u32 {
+            return (Self::ZERO, Equal);
+        }
         // If x is 2^m, then log_2(x) = m and the result is the rational m / pow (exact when
         // representable at the target precision).
         if let Some(m) = x.checked_log_base_2() {

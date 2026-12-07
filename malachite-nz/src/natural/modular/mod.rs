@@ -155,6 +155,8 @@ pub mod mod_power_of_2_pow;
 /// Implementations of [`ModPowerOf2Product`], a trait for multiplying together the numbers in an
 /// iterator modulo $2^k$.
 pub mod mod_power_of_2_product;
+#[doc(hidden)]
+pub mod mod_power_of_2_root_inverse;
 /// Implementations of [`ModPowerOf2Shl`] and [`ModPowerOf2ShlAssign`], traits for left-shifting a
 /// number modulo $2^k$.
 ///

@@ -66,7 +66,7 @@ use malachite_base::num::arithmetic::traits::{
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::conversion::traits::{HasHalf, JoinHalves, SplitInHalf};
+use malachite_base::num::conversion::traits::{ExactInto, HasHalf, JoinHalves, SplitInHalf};
 use malachite_base::num::logic::traits::LeadingZeros;
 use malachite_base::num::modular::traits::{Mod, ModAssign, ModPowerOf2, NegMod, NegModAssign};
 use malachite_base::slices::{slice_move_left, slice_set_zero};
@@ -1458,6 +1458,124 @@ private_test_fn! {limbs_mod_limb_at_least_1_leading_zero<
     ) >> shift
 }}
 
+// Computes the values needed by `limbs_mod_limb_at_least_2_leading_zeros_precomputed` to reduce
+// numbers modulo `d`, which must have at least two leading zeros: the inverse of `d` shifted left
+// until normalized, the shift, and B ^ i mod `d` for i in 1..6.
+//
+// # Worst-case complexity
+// Constant time and additional memory.
+//
+// This is equivalent to `mpn_mod_1s_4p_cps` from `mpn/generic/mod_1_4.c`, GMP 6.3.0.
+crate_test_fn! {limbs_mod_limb_at_least_2_leading_zeros_cps<
+    DT: From<T> + HasHalf<Half = T> + PrimitiveUnsigned + JoinHalves + SplitInHalf,
+    T: PrimitiveUnsigned,
+>(
+    d: T,
+) -> [T; 7] {
+    assert!(d <= T::MAX >> 2u64);
+    let cnt = LeadingZeros::leading_zeros(d);
+    let d = d << cnt;
+    let bi = limbs_invert_limb::<DT, T>(d);
+    let b1 = d
+        .wrapping_neg()
+        .wrapping_mul((bi >> (T::WIDTH - cnt)) | T::power_of_2(cnt));
+    // NB: not fully reduced mod b
+    assert!(b1 <= d);
+    let b2 = mod_by_preinversion_special::<DT, T>(b1, T::ZERO, d, bi);
+    let b3 = mod_by_preinversion_special::<DT, T>(b2, T::ZERO, d, bi);
+    let b4 = mod_by_preinversion_special::<DT, T>(b3, T::ZERO, d, bi);
+    let b5 = mod_by_preinversion_special::<DT, T>(b4, T::ZERO, d, bi);
+    [
+        bi,
+        T::exact_from(cnt),
+        b1 >> cnt,
+        b2 >> cnt,
+        b3 >> cnt,
+        b4 >> cnt,
+        b5 >> cnt,
+    ]
+}}
+
+// Computes `ns` mod d, where `cps` holds the values computed by
+// `limbs_mod_limb_at_least_2_leading_zeros_cps` for d, and `d_shifted` is d shifted left by
+// `cps[1]`.
+//
+// # Worst-case complexity
+// $T(n) = O(n)$
+//
+// $M(n) = O(1)$
+//
+// where $T$ is time, $M$ is additional memory, and $n$ is `ns.len()`.
+//
+// This is equivalent to `mpn_mod_1s_4p` from `mpn/generic/mod_1_4.c`, GMP 6.3.0.
+crate_test_fn! {limbs_mod_limb_at_least_2_leading_zeros_precomputed<
+    DT: From<T> + HasHalf<Half = T> + PrimitiveUnsigned + JoinHalves + SplitInHalf,
+    T: PrimitiveUnsigned,
+>(
+    ns: &[T],
+    d_shifted: T,
+    cps: &[T; 7],
+) -> T {
+    let mut n = ns.len();
+    assert_ne!(n, 0);
+    let b1 = DT::from(cps[2]);
+    let b2 = DT::from(cps[3]);
+    let b3 = DT::from(cps[4]);
+    let b4 = DT::from(cps[5]);
+    let b5 = DT::from(cps[6]);
+    let (mut rh, mut rl) = match n.mod_power_of_2(2) {
+        0 => {
+            n -= 4;
+            (DT::from(ns[n + 3]) * b3)
+                .wrapping_add(DT::from(ns[n + 2]) * b2)
+                .wrapping_add(DT::from(ns[n + 1]) * b1)
+                .wrapping_add(DT::from(ns[n]))
+                .split_in_half()
+        }
+        1 => {
+            n -= 1;
+            (T::ZERO, ns[n])
+        }
+        2 => {
+            n -= 2;
+            (ns[n + 1], ns[n])
+        }
+        3 => {
+            n -= 3;
+            (DT::from(ns[n + 2]) * b2)
+                .wrapping_add(DT::from(ns[n + 1]) * b1)
+                .wrapping_add(DT::from(ns[n]))
+                .split_in_half()
+        }
+        _ => unreachable!(),
+    };
+    for chunk in ns[..n].rchunks_exact(4) {
+        // r = chunk[0]
+        //   + chunk[1] * (B mod d)
+        //   + chunk[2] * (B ^ 2 mod d)
+        //   + chunk[3] * (B ^ 3 mod d)
+        //   + rl * (B ^ 4 mod d)
+        //   + rh * (B ^ 5 mod d)
+        (rh, rl) = (DT::from(rh) * b5)
+            .wrapping_add(DT::from(rl) * b4)
+            .wrapping_add(DT::from(chunk[3]) * b3)
+            .wrapping_add(DT::from(chunk[2]) * b2)
+            .wrapping_add(DT::from(chunk[1]) * b1)
+            .wrapping_add(DT::from(chunk[0]))
+            .split_in_half();
+    }
+    let (rh, rl) = (DT::from(rh) * b1)
+        .wrapping_add(DT::from(rl))
+        .split_in_half();
+    let cnt: u64 = cps[1].exact_into();
+    mod_by_preinversion_special::<DT, T>(
+        (rh << cnt) | (rl >> (T::WIDTH - cnt)),
+        rl << cnt,
+        d_shifted,
+        cps[0],
+    ) >> cnt
+}}
+
 // # Worst-case complexity
 // $T(n) = O(n)$
 //
@@ -1466,7 +1584,7 @@ private_test_fn! {limbs_mod_limb_at_least_1_leading_zero<
 // where $T$ is time, $M$ is additional memory, and $n$ is `ns.len()`.
 //
 // This is equivalent to `mpn_mod_1s_4p_cps` combined with `mpn_mod_1s_4p` from
-// `mpn/generic/mod_1_4.c`, GMP 6.2.1.
+// `mpn/generic/mod_1_4.c`, GMP 6.3.0.
 private_test_fn! {limbs_mod_limb_at_least_2_leading_zeros<
     DT: From<T> + HasHalf<Half = T> + PrimitiveUnsigned + JoinHalves + SplitInHalf,
     T: PrimitiveUnsigned,
@@ -1474,73 +1592,13 @@ private_test_fn! {limbs_mod_limb_at_least_2_leading_zeros<
     ns: &[T],
     d: T,
 ) -> T {
-    let mut len = ns.len();
-    assert_ne!(len, 0);
-    let shift = LeadingZeros::leading_zeros(d);
-    assert!(shift >= 2);
-    let co_shift = T::WIDTH - shift;
-    let d = d << shift;
-    let d_inv = limbs_invert_limb::<DT, T>(d);
-    let base_mod_d = d
-        .wrapping_neg()
-        .wrapping_mul((d_inv >> co_shift) | T::power_of_2(shift));
-    assert!(base_mod_d <= d); // not fully reduced mod divisor
-    let base_pow_2_mod_d = mod_by_preinversion_special::<DT, T>(base_mod_d, T::ZERO, d, d_inv);
-    let base_mod_d = DT::from(base_mod_d >> shift);
-    let base_pow_3_mod_d =
-        mod_by_preinversion_special::<DT, T>(base_pow_2_mod_d, T::ZERO, d, d_inv);
-    let base_pow_2_mod_d = DT::from(base_pow_2_mod_d >> shift);
-    let base_pow_4_mod_d =
-        mod_by_preinversion_special::<DT, T>(base_pow_3_mod_d, T::ZERO, d, d_inv);
-    let base_pow_3_mod_d = DT::from(base_pow_3_mod_d >> shift);
-    let base_pow_5_mod_d = DT::from(
-        mod_by_preinversion_special::<DT, T>(base_pow_4_mod_d, T::ZERO, d, d_inv) >> shift,
-    );
-    let base_pow_4_mod_d = DT::from(base_pow_4_mod_d >> shift);
-    let (mut r_hi, mut r_lo) = match len.mod_power_of_2(2) {
-        0 => {
-            len -= 4;
-            (DT::from(ns[len + 3]) * base_pow_3_mod_d)
-                .wrapping_add(DT::from(ns[len + 2]) * base_pow_2_mod_d)
-                .wrapping_add(DT::from(ns[len + 1]) * base_mod_d)
-                .wrapping_add(DT::from(ns[len]))
-                .split_in_half()
-        }
-        1 => {
-            len -= 1;
-            (T::ZERO, ns[len])
-        }
-        2 => {
-            len -= 2;
-            (ns[len + 1], ns[len])
-        }
-        3 => {
-            len -= 3;
-            (DT::from(ns[len + 2]) * base_pow_2_mod_d)
-                .wrapping_add(DT::from(ns[len + 1]) * base_mod_d)
-                .wrapping_add(DT::from(ns[len]))
-                .split_in_half()
-        }
-        _ => unreachable!(),
-    };
-    for chunk in ns[..len].rchunks_exact(4) {
-        (r_hi, r_lo) = (DT::from(r_hi) * base_pow_5_mod_d)
-            .wrapping_add(DT::from(r_lo) * base_pow_4_mod_d)
-            .wrapping_add(DT::from(chunk[3]) * base_pow_3_mod_d)
-            .wrapping_add(DT::from(chunk[2]) * base_pow_2_mod_d)
-            .wrapping_add(DT::from(chunk[1]) * base_mod_d)
-            .wrapping_add(DT::from(chunk[0]))
-            .split_in_half();
-    }
-    let (r_hi, r_lo) = (DT::from(r_hi) * base_mod_d)
-        .wrapping_add(DT::from(r_lo))
-        .split_in_half();
-    mod_by_preinversion_special::<DT, T>(
-        (r_hi << shift) | (r_lo >> co_shift),
-        r_lo << shift,
-        d,
-        d_inv,
-    ) >> shift
+    assert_ne!(ns.len(), 0);
+    let cps = limbs_mod_limb_at_least_2_leading_zeros_cps::<DT, T>(d);
+    limbs_mod_limb_at_least_2_leading_zeros_precomputed::<DT, T>(
+        ns,
+        d << ExactInto::<u64>::exact_into(cps[1]),
+        &cps,
+    )
 }}
 
 // # Worst-case complexity

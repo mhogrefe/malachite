@@ -7,6 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::arithmetic::traits::{Parity, Pow};
+use malachite_base::num::conversion::traits::{ConvertibleFrom, ExactFrom};
 use malachite_base::num::factorization::traits::{ExpressAsPower, IsPower};
 use malachite_nz::integer::Integer;
 use malachite_nz::test_util::generators::{integer_gen, integer_unsigned_pair_gen_var_3};
@@ -25,16 +26,18 @@ fn test_is_power() {
     test("8", true);
     test("64", true);
     test("1000000000000", true);
-    // - abs == 1u32: -1 is (-1)^3, but its bit length admits no exponent to search
+    // - *abs == 1u32: -1 is (-1)^3
     test("-1", true);
-    // - a negative value can only be an odd perfect power, so the search finds nothing here
+    // - otherwise, a negative value can only be an odd perfect power
     test("-4", false);
     test("-6", false);
     test("-8", true);
     // - -16 is 2^4 in absolute value, and 4 has no odd divisor above 1
     test("-16", false);
-    // - the odd-prime search succeeds: -64 is (-4)^3
+    // - -64 is (-4)^3
     test("-64", true);
+    test("-18446744073709551616", false);
+    test("-221073919720733357899776", true);
     // -10^12 is (-10000)^3, since 10^12 = (10^4)^3
     test("-1000000000000", true);
     test("-1000000000000000000", true);
@@ -60,6 +63,16 @@ fn test_express_as_power() {
     test("-8", Some(("-2", 3)));
     test("-16", None);
     test("-64", Some(("-4", 3)));
+    // - the exponent is the largest odd one
+    test("-512", Some(("-2", 9)));
+    test("-14348907", Some(("-3", 15)));
+    test("-1000000000000", Some(("-10000", 3)));
+    test("-18446744073709551616", None);
+    test("-221073919720733357899776", Some(("-36", 15)));
+    test(
+        "-1000000042000000735000006860000036015000100842000117649",
+        Some(("-1000000014000000049", 3)),
+    );
 }
 
 #[test]
@@ -77,6 +90,19 @@ fn is_power_properties() {
                 assert!(exp.odd());
                 assert!(root < 0u32);
             }
+            // the exponent is the largest possible one (the largest odd one, if n is negative)
+            if n != 0u32 && n != 1u32 && n != -1i32 {
+                assert!(!root.is_power());
+            }
+        }
+        // the primitive implementation agrees
+        if i64::convertible_from(&n) && n != -1i32 {
+            let x = i64::exact_from(&n);
+            assert_eq!(
+                x.express_as_power(),
+                n.express_as_power()
+                    .map(|(root, exp)| (i64::exact_from(&root), exp))
+            );
         }
         // GMP agrees, negative operands included
         assert_eq!(rug::Integer::from(&n).is_perfect_power(), is_power);

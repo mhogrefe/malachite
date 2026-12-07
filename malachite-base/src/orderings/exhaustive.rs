@@ -36,7 +36,10 @@ pub fn orderings_increasing() -> ExhaustiveOrderings {
     [Less, Equal, Greater].iter().copied()
 }
 
-/// Generates all [`Ordering`]s, with `Equal` coming first.
+/// Generates all [`Ordering`]s, with `Equal` coming first, then `Greater`, then `Less`.
+///
+/// This is the order of the signs of the values that the exhaustive signed integer generators
+/// produce: zero, then positive, then negative.
 ///
 /// The output length is 3.
 ///
@@ -51,10 +54,10 @@ pub fn orderings_increasing() -> ExhaustiveOrderings {
 ///
 /// assert_eq!(
 ///     exhaustive_orderings().collect_vec(),
-///     &[Equal, Less, Greater]
+///     &[Equal, Greater, Less]
 /// );
 /// ```
 #[inline]
-pub fn exhaustive_orderings() -> Copied<Iter<'static, Ordering>> {
+pub fn exhaustive_orderings() -> ExhaustiveOrderings {
     ORDERINGS.iter().copied()
 }

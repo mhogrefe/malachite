@@ -115,9 +115,9 @@ fn test_exhaustive_union2s() {
             Union2::A('a'),
             Union2::B(Equal),
             Union2::A('b'),
-            Union2::B(Less),
-            Union2::A('c'),
             Union2::B(Greater),
+            Union2::A('c'),
+            Union2::B(Less),
         ],
     );
 }

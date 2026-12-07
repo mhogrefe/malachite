@@ -49440,7 +49440,7 @@ fn test_atan2_with_period_rational_prec_round() {
     );
     test("-1", "3/4", 8, 10, Nearest, "-1.1816", "-0x1.2e8#10", Less);
     test("-1", "3/4", 1, 10, Nearest, "-0.14771", "-0x0.25d#10", Less);
-    test("-1", "3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "3/4",
@@ -49493,7 +49493,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.5a4#10",
         Less,
     );
-    test("-1", "-3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "-3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "-3/4",
@@ -49546,7 +49546,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.32e#10",
         Greater,
     );
-    test("-1", "1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "1/3",
@@ -49599,7 +49599,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.4d2#10",
         Less,
     );
-    test("-1", "-1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "-1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "-1/3",
@@ -49643,7 +49643,7 @@ fn test_atan2_with_period_rational_prec_round() {
     );
     test("-1", "2", 8, 10, Nearest, "-0.59082", "-0x0.974#10", Less);
     test("-1", "2", 1, 10, Nearest, "-0.073853", "-0x0.12e8#10", Less);
-    test("-1", "2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "2",
@@ -49678,7 +49678,7 @@ fn test_atan2_with_period_rational_prec_round() {
     );
     test("-1", "-2", 8, 10, Nearest, "-3.4102", "-0x3.69#10", Less);
     test("-1", "-2", 1, 10, Nearest, "-0.42627", "-0x0.6d2#10", Less);
-    test("-1", "-2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "-2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "-2",
@@ -49722,7 +49722,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.0b58#10",
         Less,
     );
-    test("-1", "7/2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "7/2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "7/2",
@@ -49793,7 +49793,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.3ff#10",
         Greater,
     );
-    test("-1", "1/1000", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "1/1000", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "1/1000",
@@ -49855,7 +49855,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.0c8c#10",
         Greater,
     );
-    test("-1", "22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "22/7",
@@ -49908,7 +49908,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.738#10",
         Less,
     );
-    test("-1", "-22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1", "-22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1",
         "-22/7",
@@ -50599,7 +50599,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.1a38#10",
         Less,
     );
-    test("-3/4", "1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "1",
@@ -50661,7 +50661,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.65c#10",
         Greater,
     );
-    test("-3/4", "-1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "-1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "-1",
@@ -50867,7 +50867,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.2ef#10",
         Greater,
     );
-    test("-3/4", "1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "1/3",
@@ -50938,7 +50938,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.510#10",
         Greater,
     );
-    test("-3/4", "-1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "-1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "-1/3",
@@ -50991,7 +50991,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.0ea0#10",
         Less,
     );
-    test("-3/4", "2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "2",
@@ -51053,7 +51053,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.716#10",
         Greater,
     );
-    test("-3/4", "-2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "-2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "-2",
@@ -51115,7 +51115,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.0898#10",
         Greater,
     );
-    test("-3/4", "7/2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "7/2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "7/2",
@@ -51186,7 +51186,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.3ff#10",
         Greater,
     );
-    test("-3/4", "1/1000", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "1/1000", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "1/1000",
@@ -51257,7 +51257,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.098c#10",
         Less,
     );
-    test("-3/4", "22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "22/7",
@@ -51328,7 +51328,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.768#10",
         Less,
     );
-    test("-3/4", "-22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-3/4", "-22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-3/4",
         "-22/7",
@@ -52019,7 +52019,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.0d1c#10",
         Less,
     );
-    test("-1/3", "1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "1",
@@ -52081,7 +52081,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.72e#10",
         Greater,
     );
-    test("-1/3", "-1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "-1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "-1",
@@ -52152,7 +52152,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.1108#10",
         Greater,
     );
-    test("-1/3", "3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "3/4",
@@ -52223,7 +52223,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.6f0#10",
         Less,
     );
-    test("-1/3", "-3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "-3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "-3/4",
@@ -52420,7 +52420,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.06ba#10",
         Greater,
     );
-    test("-1/3", "2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "2",
@@ -52482,7 +52482,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.794#10",
         Greater,
     );
-    test("-1/3", "-2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "-2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "-2",
@@ -52544,7 +52544,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.03de#10",
         Greater,
     );
-    test("-1/3", "7/2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "7/2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "7/2",
@@ -52615,7 +52615,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.3fe#10",
         Greater,
     );
-    test("-1/3", "1/1000", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "1/1000", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "1/1000",
@@ -52686,7 +52686,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.044e#10",
         Greater,
     );
-    test("-1/3", "22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "22/7",
@@ -52757,7 +52757,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.7bc#10",
         Less,
     );
-    test("-1/3", "-22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-1/3", "-22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-1/3",
         "-22/7",
@@ -53313,7 +53313,7 @@ fn test_atan2_with_period_rational_prec_round() {
     );
     test("-2", "1", 8, 10, Nearest, "-1.4102", "-0x1.690#10", Less);
     test("-2", "1", 1, 10, Nearest, "-0.17627", "-0x0.2d2#10", Less);
-    test("-2", "1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "1",
@@ -53357,7 +53357,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.52e#10",
         Greater,
     );
-    test("-2", "-1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "-1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "-1",
@@ -53410,7 +53410,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.316#10",
         Greater,
     );
-    test("-2", "3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "3/4",
@@ -53463,7 +53463,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.4ea#10",
         Less,
     );
-    test("-2", "-3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "-3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "-3/4",
@@ -53525,7 +53525,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.394#10",
         Greater,
     );
-    test("-2", "1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "1/3",
@@ -53578,7 +53578,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.46c#10",
         Less,
     );
-    test("-2", "-1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "-1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "-1/3",
@@ -53685,7 +53685,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.1528#10",
         Less,
     );
-    test("-2", "7/2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "7/2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "7/2",
@@ -53756,7 +53756,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.400#10",
         Less,
     );
-    test("-2", "1/1000", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "1/1000", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "1/1000",
@@ -53818,7 +53818,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.1718#10",
         Less,
     );
-    test("-2", "22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "22/7",
@@ -53880,7 +53880,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.68e#10",
         Greater,
     );
-    test("-2", "-22/7", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-2", "-22/7", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-2",
         "-22/7",
@@ -56097,7 +56097,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.337#10",
         Greater,
     );
-    test("-22/7", "1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "1",
@@ -56159,7 +56159,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.4c8#10",
         Greater,
     );
-    test("-22/7", "-1", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "-1", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "-1",
@@ -56230,7 +56230,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.367#10",
         Greater,
     );
-    test("-22/7", "3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "3/4",
@@ -56301,7 +56301,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.498#10",
         Greater,
     );
-    test("-22/7", "-3/4", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "-3/4", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "-3/4",
@@ -56372,7 +56372,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.3bb#10",
         Greater,
     );
-    test("-22/7", "1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "1/3",
@@ -56443,7 +56443,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.444#10",
         Greater,
     );
-    test("-22/7", "-1/3", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "-1/3", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "-1/3",
@@ -56496,7 +56496,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.28f#10",
         Less,
     );
-    test("-22/7", "2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "2",
@@ -56549,7 +56549,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.572#10",
         Less,
     );
-    test("-22/7", "-2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "-2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "-2",
@@ -56620,7 +56620,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.1dd0#10",
         Less,
     );
-    test("-22/7", "7/2", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "7/2", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "7/2",
@@ -56691,7 +56691,7 @@ fn test_atan2_with_period_rational_prec_round() {
         "-0x0.400#10",
         Less,
     );
-    test("-22/7", "1/1000", 0, 10, Nearest, "0.0", "0x0.0", Equal);
+    test("-22/7", "1/1000", 0, 10, Nearest, "-0.0", "-0x0.0", Equal);
     test(
         "-22/7",
         "1/1000",
