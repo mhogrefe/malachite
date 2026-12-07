@@ -103,6 +103,9 @@ int run_fmpz_is_probabprime(const char * arg);
 int run_fmpz_is_strong_probabprime(const char * arg);
 int run_fmpz_is_prime(const char * arg);
 int run_fmpz_nextprime(const char * arg);
+/* FLINT's ecpp_cornacchia, with its partial extended GCD replaced by the exact Euclidean loop of
+   Cohen's Algorithm 1.5.3, which Malachite's cornacchia follows; see ecpp_disc.c. */
+int oracle_ecpp_cornacchia(fmpz_t t, fmpz_t v, const fmpz_t n, slong D, const fmpz_t sqrtD);
 int run_ecpp_verify(const char * arg);
 int run_ecpp_verify_step(const char * arg);
 int run_ecpp_cert_get_str(const char * arg);

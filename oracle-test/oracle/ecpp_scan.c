@@ -598,7 +598,8 @@ _corn_worker(slong w, void * varg)
 
     fmpz_init(sqrtD); fmpz_init(t); fmpz_init(v); fmpz_init(u);
 
-    if (_scan_sqrt_disc(sqrtD, s, d) && ecpp_cornacchia(t, v, s->n, d->D, sqrtD))
+    /* Malachite's Cornacchia stops its Euclidean loop exactly; see oracle_ecpp_cornacchia. */
+    if (_scan_sqrt_disc(sqrtD, s, d) && oracle_ecpp_cornacchia(t, v, s->n, d->D, sqrtD))
     {
         fmpz_add((ms + 0), s->np1, t);
         fmpz_sub((ms + 1), s->np1, t);

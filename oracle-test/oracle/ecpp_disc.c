@@ -11,7 +11,11 @@
     Diffs the number-theoretic helpers of Malachite's ECPP prover against FLINT's ecpp module:
 
     - ecpp_cornacchia: `ecpp_cornacchia(n, d, sqrt_d) = Some((t, v))` or `= None` against
-      ecpp_cornacchia.
+      oracle_ecpp_cornacchia below: FLINT's ecpp_cornacchia, except that the remainder b is found
+      with the exact Euclidean loop of Cohen's Algorithm 1.5.3 (the first remainder at most
+      floor(sqrt(4n))). FLINT finds it with fmpz_xgcd_partial, whose word-level loop occasionally
+      takes one step more, giving the next remainder and usually no solution; Malachite's
+      extended_gcd_partial stops exactly, so it finds the solution in those cases.
     - ecpp_disc_table: `ecpp_disc_table(k, dmax, hmax, omax, costmax) = <summary>` against
       ecpp_disc_table on the first k odd primes. The summary is the table's length, an FNV-1a hash
       of the fields of all its entries (D, h, g, o, q0, nfac, the prime indices, and the bits of the
@@ -123,6 +127,57 @@ expect(const char ** p, const char * s)
     return 1;
 }
 
+int
+oracle_ecpp_cornacchia(fmpz_t t, fmpz_t v, const fmpz_t n, slong D, const fmpz_t sqrtD)
+{
+    fmpz_t x0, a, b, l, r, absD;
+    int result = 0;
+    fmpz_init(x0);
+    fmpz_init(a);
+    fmpz_init(b);
+    fmpz_init(l);
+    fmpz_init(r);
+    fmpz_init_set_si(absD, -D);
+    /* x0 = sqrt(D) mod n, adjusted to have the parity of D */
+    fmpz_mod(x0, sqrtD, n);
+    if (fmpz_is_odd(x0) != (FLINT_ABS(D) % 2 == 1))
+    {
+        fmpz_sub(x0, n, x0);
+    }
+    /* Euclid on (2n, x0) until the remainder is at most l = floor(sqrt(4n)) */
+    fmpz_mul_2exp(a, n, 1);
+    fmpz_set(b, x0);
+    fmpz_mul_2exp(l, n, 2);
+    fmpz_sqrt(l, l);
+    while (fmpz_cmp(b, l) > 0)
+    {
+        fmpz_mod(r, a, b);
+        fmpz_swap(a, b);
+        fmpz_swap(b, r);
+    }
+    /* b^2 + |D| v^2 = 4n ? */
+    fmpz_mul(r, b, b);
+    fmpz_mul_2exp(l, n, 2);
+    fmpz_sub(r, l, r);
+    if (fmpz_sgn(r) > 0 && fmpz_divisible(r, absD))
+    {
+        fmpz_divexact(r, r, absD);
+        if (fmpz_is_square(r))
+        {
+            fmpz_sqrt(v, r);
+            fmpz_set(t, b);
+            result = 1;
+        }
+    }
+    fmpz_clear(x0);
+    fmpz_clear(a);
+    fmpz_clear(b);
+    fmpz_clear(l);
+    fmpz_clear(r);
+    fmpz_clear(absD);
+    return result;
+}
+
 static int
 check_ecpp_cornacchia_line(char * line, int line_number)
 {
@@ -168,7 +223,7 @@ check_ecpp_cornacchia_line(char * line, int line_number)
     }
     else
     {
-        int flint_some = ecpp_cornacchia(t, v, n, d, sqrt_d);
+        int flint_some = oracle_ecpp_cornacchia(t, v, n, d, sqrt_d);
         disc_checked += 1;
         if (flint_some != some || (some && (!fmpz_equal(t, exp_t) || !fmpz_equal(v, exp_v))))
         {

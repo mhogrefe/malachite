@@ -1021,8 +1021,25 @@ impl JacobiSymbol<&Natural> for &Natural {
 impl KroneckerSymbol<Self> for Natural {
     /// Computes the Kronecker symbol of two [`Natural`]s, taking both by value.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = 2^v m$ with $m$
+    /// odd,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol and
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity
@@ -1035,6 +1052,7 @@ impl KroneckerSymbol<Self> for Natural {
     ///
     /// # Examples
     /// ```
+    /// use malachite_base::num::basic::traits::{One, Two, Zero};
     /// use malachite_base::num::number_theory::traits::KroneckerSymbol;
     /// use malachite_nz::natural::Natural;
     ///
@@ -1058,6 +1076,8 @@ impl KroneckerSymbol<Self> for Natural {
     ///     Natural::from(11u32).kronecker_symbol(Natural::from(8u32)),
     ///     -1
     /// );
+    /// assert_eq!(Natural::ONE.kronecker_symbol(Natural::ZERO), 1);
+    /// assert_eq!(Natural::TWO.kronecker_symbol(Natural::ZERO), 0);
     /// ```
     #[inline]
     fn kronecker_symbol(self, other: Self) -> i8 {
@@ -1069,8 +1089,25 @@ impl<'a> KroneckerSymbol<&'a Self> for Natural {
     /// Computes the Kronecker symbol of two [`Natural`]s, taking the first by value and the second
     /// by reference.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = 2^v m$ with $m$
+    /// odd,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol and
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity
@@ -1117,8 +1154,25 @@ impl KroneckerSymbol<Natural> for &Natural {
     /// Computes the Kronecker symbol of two [`Natural`]s, taking the first by reference and the
     /// second by value.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = 2^v m$ with $m$
+    /// odd,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol and
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity
@@ -1164,8 +1218,25 @@ impl KroneckerSymbol<Natural> for &Natural {
 impl KroneckerSymbol<&Natural> for &Natural {
     /// Computes the Kronecker symbol of two [`Natural`]s, taking both by reference.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = 2^v m$ with $m$
+    /// odd,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol and
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity

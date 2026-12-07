@@ -77,6 +77,10 @@ documented by git history.
   `{"real": ..., "imaginary": ...}` to `{"numerator": ..., "denominator": ...}`, with the
   numerator in `GaussianInteger`'s form, and deserialization rejects an unreduced value or a zero
   denominator.
+- `Natural::approx_ln` is no longer public. It was the first estimate used by `floor_log_base`,
+  `ceiling_log_base`, and `checked_log_base`, and remains so internally. For an approximate natural
+  logarithm of a `Natural` `x`, use `Rational::from(&x).approx_log()`, which computes the same
+  value.
 
 ### malachite-base
 

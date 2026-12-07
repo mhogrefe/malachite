@@ -24,39 +24,35 @@ use malachite_base::num::exponential::traits::{
 use malachite_base::rounding_modes::RoundingMode::*;
 
 impl Natural {
-    /// Calculates the approximate natural logarithm of a nonzero [`Natural`].
-    ///
-    /// $f(x) = (1+\varepsilon)(\ln x)$, where $|\varepsilon| < 2^{-52}.$
-    ///
-    /// # Worst-case complexity
-    /// $T(n) = O(n)$
-    ///
-    /// $M(n) = O(1)$
-    ///
-    /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
-    ///
-    /// # Examples
-    /// ```
-    /// use malachite_base::num::arithmetic::traits::Pow;
-    /// use malachite_base::num::float::NiceFloat;
-    /// use malachite_nz::natural::Natural;
-    ///
-    /// assert_eq!(
-    ///     NiceFloat(Natural::from(10u32).approx_ln()),
-    ///     NiceFloat(2.3025850929940455)
-    /// );
-    /// assert_eq!(
-    ///     NiceFloat(Natural::from(10u32).pow(10000).approx_ln()),
-    ///     NiceFloat(23025.850929940454)
-    /// );
-    /// ```
-    ///
-    /// This is equivalent to `fmpz_dlog` from `fmpz/dlog.c`, FLINT 2.7.1.
-    pub fn approx_ln(&self) -> f64 {
+    // Calculates the approximate natural logarithm of a nonzero `Natural`, used as the first
+    // estimate in the logarithm functions below.
+    //
+    // $f(x) = (1+\varepsilon)(\ln x)$, where $|\varepsilon| < 3 \cdot 2^{-52}$; $f(1) = 0$ exactly.
+    //
+    // Write $x = m2^e$ with $1 \leq m < 2$. The mantissa is rounded to the nearest `f64`,
+    // `libm::log` is accurate to less than one ulp of its result (which is less than 1), and $e \ln
+    // 2$ is formed from the rounded `LN_2` with one rounded multiplication, followed by one rounded
+    // addition. The first two steps give an absolute error below $2^{-52}$ in $\ln m$; the
+    // constant, the multiplication, and the addition give a relative error below $3 \cdot 2^{-53}$
+    // in the sum. Since $\ln x \geq \ln 2$ for $x \geq 2$, $|\varepsilon| < 3 \cdot 2^{-53} +
+    // 2^{-52} / \ln 2 < 3 \cdot 2^{-52}$. Measured errors reach about $1.08 \cdot 2^{-52}$.
+    //
+    // # Worst-case complexity
+    // $T(n) = O(n)$
+    //
+    // $M(n) = O(1)$
+    //
+    // where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
+    //
+    // # Panics
+    // Panics if `self` is zero.
+    //
+    // This is equivalent to `fmpz_dlog` from `fmpz/dlog.c`, FLINT 2.7.1.
+    crate_test_fn! {approx_ln(&self) -> f64 {
         assert_ne!(*self, 0);
         let (mantissa, exponent): (f64, u64) = self.sci_mantissa_and_exponent();
         libm::log(mantissa) + (exponent as f64) * core::f64::consts::LN_2
-    }
+    }}
 }
 
 // # Worst-case complexity

@@ -524,8 +524,32 @@ impl JacobiSymbol<&Integer> for &Integer {
 impl KroneckerSymbol<Self> for Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking both by value.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
+    /// with $m$ odd and positive,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
+    ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol, $(x/1) = 1$,
+    /// $$
+    /// \left ( \frac{x}{-1} \right ) = \\begin{cases}
+    ///     -1 & \text{if} \\quad x < 0, \\\\
+    ///     1 & \text{otherwise},
+    /// \\end{cases}
+    /// $$
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = \pm 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity
@@ -538,6 +562,7 @@ impl KroneckerSymbol<Self> for Integer {
     ///
     /// # Examples
     /// ```
+    /// use malachite_base::num::basic::traits::{NegativeOne, Two, Zero};
     /// use malachite_base::num::number_theory::traits::KroneckerSymbol;
     /// use malachite_nz::integer::Integer;
     ///
@@ -551,6 +576,12 @@ impl KroneckerSymbol<Self> for Integer {
     /// assert_eq!(Integer::from(-11).kronecker_symbol(Integer::from(9)), 1);
     /// assert_eq!(Integer::from(-11).kronecker_symbol(Integer::from(8)), -1);
     /// assert_eq!(Integer::from(-11).kronecker_symbol(Integer::from(-8)), 1);
+    /// assert_eq!(
+    ///     Integer::from(-3).kronecker_symbol(Integer::NEGATIVE_ONE),
+    ///     -1
+    /// );
+    /// assert_eq!(Integer::NEGATIVE_ONE.kronecker_symbol(Integer::ZERO), 1);
+    /// assert_eq!(Integer::TWO.kronecker_symbol(Integer::ZERO), 0);
     /// ```
     #[inline]
     fn kronecker_symbol(self, other: Self) -> i8 {
@@ -562,8 +593,32 @@ impl KroneckerSymbol<&Self> for Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking the first by value and the second
     /// by reference.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
+    /// with $m$ odd and positive,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
+    ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol, $(x/1) = 1$,
+    /// $$
+    /// \left ( \frac{x}{-1} \right ) = \\begin{cases}
+    ///     -1 & \text{if} \\quad x < 0, \\\\
+    ///     1 & \text{otherwise},
+    /// \\end{cases}
+    /// $$
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = \pm 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity
@@ -600,8 +655,32 @@ impl KroneckerSymbol<Integer> for &Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking the first by reference and the
     /// second value.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
+    /// with $m$ odd and positive,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
+    ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol, $(x/1) = 1$,
+    /// $$
+    /// \left ( \frac{x}{-1} \right ) = \\begin{cases}
+    ///     -1 & \text{if} \\quad x < 0, \\\\
+    ///     1 & \text{otherwise},
+    /// \\end{cases}
+    /// $$
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = \pm 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity
@@ -637,8 +716,32 @@ impl KroneckerSymbol<Integer> for &Integer {
 impl KroneckerSymbol<&Integer> for &Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking both by reference.
     ///
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
+    /// with $m$ odd and positive,
     /// $$
-    /// f(x, y) = \left ( \frac{x}{y} \right ).
+    /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
+    ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+    /// $$
+    /// where $(x/m)$ is the Jacobi symbol, $(x/1) = 1$,
+    /// $$
+    /// \left ( \frac{x}{-1} \right ) = \\begin{cases}
+    ///     -1 & \text{if} \\quad x < 0, \\\\
+    ///     1 & \text{otherwise},
+    /// \\end{cases}
+    /// $$
+    /// $$
+    /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+    ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+    ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+    ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+    /// \\end{cases}
+    /// $$
+    /// and when $y = 0$,
+    /// $$
+    /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+    ///     1 & \text{if} \\quad x = \pm 1, \\\\
+    ///     0 & \text{otherwise}.
+    /// \\end{cases}
     /// $$
     ///
     /// # Worst-case complexity

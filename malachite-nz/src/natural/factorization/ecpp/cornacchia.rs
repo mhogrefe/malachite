@@ -25,7 +25,10 @@ use malachite_base::num::modular::traits::{DivisibleBy, Mod};
 // The cost is that of a partial extended GCD of 2n and a number at most n, plus two square roots of
 // numbers at most 4n.
 //
-// This is equivalent to `ecpp_cornacchia` from `ecpp/cornacchia.c`, FLINT 3.7.0-dev.
+// This is equivalent to `ecpp_cornacchia` from `ecpp/cornacchia.c`, FLINT 3.7.0-dev, except that
+// the Euclidean loop stops exactly at the first remainder at most l, as Cohen's algorithm requires.
+// FLINT's `fmpz_xgcd_partial` occasionally takes one more step, and then usually finds no solution
+// (or, for d = -3, a different one); `extended_gcd_partial` does not.
 pub fn cornacchia(n: &Natural, d: i64, sqrt_d: &Natural) -> Option<(Natural, Natural)> {
     let abs_d = d.unsigned_abs();
     // x0 = sqrt(d) mod n, with x0 = d mod 2, 0 < x0 <= n
@@ -35,8 +38,8 @@ pub fn cornacchia(n: &Natural, d: i64, sqrt_d: &Natural) -> Option<(Natural, Nat
     }
     // now x0 = d mod 2 provided n odd; x0 is a root of x^2 = d mod 4n
     let four_n = n << 2u32;
-    // Euclid on (2n, x0) until the remainder drops below l = floor(sqrt(4n)); Lehmer's partial gcd
-    // returns x0 itself when it is already at most l.
+    // Euclid on (2n, x0) until the remainder is at most l = floor(sqrt(4n)); the partial extended
+    // GCD stops at the first such remainder, and returns x0 itself when it is already at most l.
     let l = (&four_n).floor_sqrt();
     let b = extended_gcd_partial(n << 1u32, x0, &l).3;
     // b^2 + |d| v^2 = 4n with v > 0 ?

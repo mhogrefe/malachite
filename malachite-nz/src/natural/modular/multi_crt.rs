@@ -179,26 +179,6 @@ impl MultiCrt {
     ///
     /// # Panics
     /// Panics if `moduli` is empty.
-    ///
-    /// # Examples
-    /// (The examples are not compiled: this module is public only under the `test_build` feature,
-    /// so its paths do not resolve in an ordinary build.)
-    ///
-    /// ```rust,ignore
-    /// use malachite_nz::natural::Natural;
-    /// use malachite_nz::natural::modular::multi_crt::MultiCrt;
-    ///
-    /// let moduli = [
-    ///     Natural::from(3u32),
-    ///     Natural::from(5u32),
-    ///     Natural::from(7u32),
-    /// ];
-    /// let crt = MultiCrt::new(&moduli).unwrap();
-    /// assert_eq!(crt.modulus(), &Natural::from(105u32));
-    ///
-    /// // The moduli 4 and 6 are not coprime.
-    /// assert!(MultiCrt::new(&[Natural::from(4u32), Natural::from(6u32)]).is_none());
-    /// ```
     pub fn new(moduli: &[Natural]) -> Option<Self> {
         let r = moduli.len();
         assert_ne!(r, 0, "moduli must be nonempty");
@@ -272,15 +252,6 @@ impl MultiCrt {
     ///
     /// # Worst-case complexity
     /// Constant time and additional memory.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_nz::natural::Natural;
-    /// use malachite_nz::natural::modular::multi_crt::MultiCrt;
-    ///
-    /// let crt = MultiCrt::new(&[Natural::from(3u32), Natural::from(5u32)]).unwrap();
-    /// assert_eq!(crt.modulus(), &Natural::from(15u32));
-    /// ```
     #[inline]
     pub const fn modulus(&self) -> &Natural {
         &self.final_modulus
@@ -291,15 +262,6 @@ impl MultiCrt {
     ///
     /// # Worst-case complexity
     /// Constant time and additional memory.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_nz::natural::Natural;
-    /// use malachite_nz::natural::modular::multi_crt::MultiCrt;
-    ///
-    /// let crt = MultiCrt::new(&[Natural::from(3u32), Natural::from(5u32)]).unwrap();
-    /// assert_eq!(crt.moduli_count(), 2);
-    /// ```
     #[inline]
     pub const fn moduli_count(&self) -> usize {
         self.moduli.len()
@@ -322,27 +284,6 @@ impl MultiCrt {
     /// # Panics
     /// Panics if the number of values differs from the number of moduli, or if any value is greater
     /// than or equal to its modulus.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_base::num::basic::traits::Two;
-    /// use malachite_nz::natural::Natural;
-    /// use malachite_nz::natural::modular::multi_crt::MultiCrt;
-    ///
-    /// let moduli = [
-    ///     Natural::from(3u32),
-    ///     Natural::from(5u32),
-    ///     Natural::from(7u32),
-    /// ];
-    /// let values = [
-    ///     Natural::TWO,
-    ///     Natural::from(3u32),
-    ///     Natural::TWO,
-    /// ];
-    /// let crt = MultiCrt::new(&moduli).unwrap();
-    /// // 23 is 2 mod 3, 3 mod 5, and 2 mod 7.
-    /// assert_eq!(crt.apply(&values), Natural::from(23u32));
-    /// ```
     // The flagged divisors are indexed by the instruction's leaf, so they vary across the loop.
     #[cfg_attr(dylint_lib = "malachite_lints", allow(use_div_mod_precomputed))]
     pub fn apply(&self, values: &[Natural]) -> Natural {
@@ -391,21 +332,6 @@ impl MultiCrt {
     /// # Panics
     /// Panics if the number of values differs from the number of moduli, or if any value is greater
     /// than or equal to its modulus.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_base::num::basic::traits::Two;
-    /// use malachite_nz::integer::Integer;
-    /// use malachite_nz::natural::Natural;
-    /// use malachite_nz::natural::modular::multi_crt::MultiCrt;
-    ///
-    /// let crt = MultiCrt::new(&[Natural::from(3u32), Natural::from(5u32)]).unwrap();
-    /// // 8 is 2 mod 3 and 3 mod 5, and its balanced representative mod 15 is -7.
-    /// assert_eq!(
-    ///     crt.apply_balanced(&[Natural::TWO, Natural::from(3u32)]),
-    ///     Integer::from(-7)
-    /// );
-    /// ```
     pub fn apply_balanced(&self, values: &[Natural]) -> Integer {
         self.check_values(values);
         if self.prog.is_empty() || values.iter().all(|v| *v == values[0]) {
@@ -467,32 +393,6 @@ impl Natural {
     /// # Panics
     /// Panics if `moduli` is empty, if the number of values differs from the number of moduli, or
     /// if any value is greater than or equal to its modulus.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_base::num::basic::traits::Two;
-    /// use malachite_nz::natural::Natural;
-    ///
-    /// let moduli = [
-    ///     Natural::from(3u32),
-    ///     Natural::from(5u32),
-    ///     Natural::from(7u32),
-    /// ];
-    /// let values = [
-    ///     Natural::TWO,
-    ///     Natural::from(3u32),
-    ///     Natural::TWO,
-    /// ];
-    /// // 23 is 2 mod 3, 3 mod 5, and 2 mod 7.
-    /// assert_eq!(
-    ///     Natural::multi_crt(&moduli, &values),
-    ///     Some(Natural::from(23u32))
-    /// );
-    /// assert_eq!(
-    ///     Natural::multi_crt(&[Natural::from(4u32), Natural::from(6u32)], &values[..2]),
-    ///     None
-    /// );
-    /// ```
     ///
     /// This is fmpz_multi_CRT from fmpz/multi_CRT.c, FLINT 3.6.0, with sign = 0 and the residues
     /// required to be reduced.

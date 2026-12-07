@@ -157,7 +157,11 @@ impl EcppCertificate {
     /// );
     /// ```
     ///
-    /// This is equivalent to `ecpp_prove` from `ecpp/prove.c`, FLINT 3.7.0-dev, with one thread.
+    /// This is equivalent to `ecpp_prove` from `ecpp/prove.c`, FLINT 3.7.0-dev, with one thread,
+    /// except that its Cornacchia step stops its Euclidean loop exactly where Cohen's algorithm
+    /// says to. FLINT's occasionally takes one more step, so this function sometimes finds a curve
+    /// order that FLINT's misses (or, for $D = -3$, a different one), and its certificate can then
+    /// differ.
     pub fn prove(n: &Natural) -> EcppProof {
         let bits = n.significant_bits();
         if bits <= 64 {

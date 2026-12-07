@@ -312,19 +312,6 @@ impl CrtComb {
     ///
     /// # Panics
     /// Panics if `primes` is empty.
-    ///
-    /// # Examples
-    /// (The examples are not compiled: this module is public only under the `test_build` feature,
-    /// so its paths do not resolve in an ordinary build.)
-    ///
-    /// ```rust,ignore
-    /// use malachite_nz::natural::modular::crt_comb::CrtComb;
-    /// use malachite_nz::natural::Natural;
-    ///
-    /// let comb = CrtComb::new(&[3, 5, 7]).unwrap();
-    /// assert_eq!(comb.modulus(), &Natural::from(105u32));
-    /// assert!(CrtComb::new(&[4, 6]).is_none());
-    /// ```
     pub fn new(primes: &[Limb]) -> Option<Self> {
         let len = primes.len();
         assert_ne!(len, 0, "primes must be nonempty");
@@ -524,14 +511,6 @@ impl CrtComb {
     ///
     /// # Worst-case complexity
     /// Constant time and additional memory.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_nz::natural::modular::crt_comb::CrtComb;
-    ///
-    /// let comb = CrtComb::new(&[3, 5, 7]).unwrap();
-    /// assert_eq!(comb.prime_count(), 3);
-    /// ```
     #[inline]
     pub const fn prime_count(&self) -> usize {
         self.primes.len()
@@ -542,15 +521,6 @@ impl CrtComb {
     ///
     /// # Worst-case complexity
     /// Constant time and additional memory.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_nz::natural::modular::crt_comb::CrtComb;
-    /// use malachite_nz::natural::Natural;
-    ///
-    /// let comb = CrtComb::new(&[3, 5, 7]).unwrap();
-    /// assert_eq!(comb.modulus(), &Natural::from(105u32));
-    /// ```
     #[inline]
     pub const fn modulus(&self) -> &Natural {
         self.crt_p.modulus()
@@ -569,15 +539,6 @@ impl CrtComb {
     ///
     /// where $T$ is time, $M$ is additional memory, and $n$ is `max(x.significant_bits(),
     /// self.modulus().significant_bits())`.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_nz::natural::Natural;
-    /// use malachite_nz::natural::modular::crt_comb::CrtComb;
-    ///
-    /// let comb = CrtComb::new(&[3, 5, 7]).unwrap();
-    /// assert_eq!(comb.reduce(&Natural::from(1000u32)), &[1, 0, 6]);
-    /// ```
     ///
     /// This is fmpz_multi_mod_ui from fmpz/multi_mod.c, FLINT 3.6.0, where the input is
     /// nonnegative.
@@ -715,16 +676,6 @@ impl CrtComb {
     /// Panics if the number of residues differs from the number of moduli, or if any residue is
     /// greater than or equal to its modulus.
     ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_nz::natural::Natural;
-    /// use malachite_nz::natural::modular::crt_comb::CrtComb;
-    ///
-    /// let comb = CrtComb::new(&[3, 5, 7]).unwrap();
-    /// // 55 is 1 mod 3, 0 mod 5, and 6 mod 7.
-    /// assert_eq!(comb.combine(&[1, 0, 6]), Natural::from(55u32));
-    /// ```
-    ///
     /// This is fmpz_multi_CRT_ui from fmpz/multi_CRT.c, FLINT 3.6.0, with sign = 0.
     #[inline]
     pub fn combine(&self, residues: &[Limb]) -> Natural {
@@ -749,16 +700,6 @@ impl CrtComb {
     /// # Panics
     /// Panics if the number of residues differs from the number of moduli, or if any residue is
     /// greater than or equal to its modulus.
-    ///
-    /// # Examples
-    /// ```rust,ignore
-    /// use malachite_nz::integer::Integer;
-    /// use malachite_nz::natural::modular::crt_comb::CrtComb;
-    ///
-    /// let comb = CrtComb::new(&[3, 5, 7]).unwrap();
-    /// // 55 is 1 mod 3, 0 mod 5, and 6 mod 7, and its balanced representative mod 105 is -50.
-    /// assert_eq!(comb.combine_balanced(&[1, 0, 6]), Integer::from(-50));
-    /// ```
     ///
     /// This is fmpz_multi_CRT_ui from fmpz/multi_CRT.c, FLINT 3.6.0, with sign = 1. FLINT keeps its
     /// intermediate chunk values balanced; combining canonical chunk values and balancing at the

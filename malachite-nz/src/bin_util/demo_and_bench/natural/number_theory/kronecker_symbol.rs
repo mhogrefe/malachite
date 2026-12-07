@@ -6,7 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use malachite_base::num::number_theory::traits::{JacobiSymbol, KroneckerSymbol};
+use malachite_base::num::number_theory::traits::{JacobiSymbol, KroneckerSymbol, LegendreSymbol};
 use malachite_base::test_util::bench::bucketers::pair_vec_max_len_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -29,6 +29,10 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_natural_jacobi_symbol_val_ref);
     register_demo!(runner, demo_natural_jacobi_symbol_ref_val);
     register_demo!(runner, demo_natural_jacobi_symbol_ref_ref);
+    register_demo!(runner, demo_natural_legendre_symbol);
+    register_demo!(runner, demo_natural_legendre_symbol_val_ref);
+    register_demo!(runner, demo_natural_legendre_symbol_ref_val);
+    register_demo!(runner, demo_natural_legendre_symbol_ref_ref);
     register_demo!(runner, demo_natural_kronecker_symbol);
     register_demo!(runner, demo_natural_kronecker_symbol_val_ref);
     register_demo!(runner, demo_natural_kronecker_symbol_ref_val);
@@ -88,6 +92,54 @@ fn demo_natural_jacobi_symbol_ref_val(gm: GenMode, config: &GenConfig, limit: us
 fn demo_natural_jacobi_symbol_ref_ref(gm: GenMode, config: &GenConfig, limit: usize) {
     for (n, m) in natural_pair_gen_var_12().get(gm, config).take(limit) {
         println!("{}.jacobi_symbol({}) = {}", n, m, (&n).jacobi_symbol(&m));
+    }
+}
+
+fn demo_natural_legendre_symbol(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (n, m) in natural_pair_gen_var_12().get(gm, config).take(limit) {
+        let n_old = n.clone();
+        let m_old = m.clone();
+        println!(
+            "{}.legendre_symbol({}) = {}",
+            n_old,
+            m_old,
+            n.legendre_symbol(m)
+        );
+    }
+}
+
+fn demo_natural_legendre_symbol_val_ref(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (n, m) in natural_pair_gen_var_12().get(gm, config).take(limit) {
+        let n_old = n.clone();
+        println!(
+            "{}.legendre_symbol({}) = {}",
+            n_old,
+            m,
+            n.legendre_symbol(&m)
+        );
+    }
+}
+
+fn demo_natural_legendre_symbol_ref_val(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (n, m) in natural_pair_gen_var_12().get(gm, config).take(limit) {
+        let m_old = m.clone();
+        println!(
+            "{}.legendre_symbol({}) = {}",
+            n,
+            m_old,
+            (&n).legendre_symbol(m)
+        );
+    }
+}
+
+fn demo_natural_legendre_symbol_ref_ref(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (n, m) in natural_pair_gen_var_12().get(gm, config).take(limit) {
+        println!(
+            "{}.legendre_symbol({}) = {}",
+            n,
+            m,
+            (&n).legendre_symbol(&m)
+        );
     }
 }
 

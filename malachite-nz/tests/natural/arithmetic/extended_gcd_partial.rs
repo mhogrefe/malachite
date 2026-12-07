@@ -87,13 +87,16 @@ fn test_extended_gcd_partial() {
 fn extended_gcd_partial_properties() {
     natural_triple_gen_var_10().test_properties(|(r1, r2, l)| {
         let (co2, co1, r2_out, r1_out) = extended_gcd_partial(r2.clone(), r1.clone(), &l);
-        // the limb-level matrix step agrees with plain `Integer` arithmetic
+        // the result is that of the plain extended Euclidean algorithm
         assert_eq!(
             extended_gcd_partial_simple(r2.clone(), r1.clone(), &l),
             (co2.clone(), co1.clone(), r2_out.clone(), r1_out.clone())
         );
-        // the sequence stops at or below the bound, or at zero
+        // the sequence stops at the first remainder at or below the bound, or at zero
         assert!(r1_out == 0u32 || r1_out <= l);
+        if r1 != 0u32 && r1 > l {
+            assert!(r2_out > l);
+        }
         // remainders never grow
         assert!(r2_out <= r2 || r1 > r2);
         // the cofactor identity: co2 * r1 - co1 * r2 == ±r2_orig

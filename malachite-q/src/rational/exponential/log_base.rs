@@ -30,7 +30,12 @@ fn approx_log_helper(x: &Rational) -> f64 {
 impl Rational {
     /// Calculates the approximate natural logarithm of a positive [`Rational`].
     ///
-    /// $f(x) = (1+\varepsilon)(\log x)$, where $|\varepsilon| < 2^{-52}.$
+    /// $|f(x) - \ln x| < 2^{-51}(1 + |\ln x|)$.
+    ///
+    /// When $x \geq 2$ or $x \leq 1/2$, so that $|\ln x| \geq \ln 2$, this bounds the relative
+    /// error: $f(x) = (1+\varepsilon)(\ln x)$, where $|\varepsilon| < 5 \cdot 2^{-52}$. Closer to
+    /// 1, only the absolute bound holds, and the relative error can be large; for example, the
+    /// result for $1 + 2^{-100}$ is 0.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -39,9 +44,13 @@ impl Rational {
     ///
     /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`.
     ///
+    /// # Panics
+    /// Panics if `self` is less than or equal to zero.
+    ///
     /// # Examples
     /// ```
     /// use malachite_base::num::arithmetic::traits::{Pow, PowerOf2};
+    /// use malachite_base::num::basic::traits::One;
     /// use malachite_base::num::float::NiceFloat;
     /// use malachite_q::Rational;
     ///
@@ -60,6 +69,12 @@ impl Rational {
     /// assert_eq!(
     ///     NiceFloat(Rational::power_of_2(-1000000i64).approx_log()),
     ///     NiceFloat(-693147.1805599453)
+    /// );
+    ///
+    /// // Near 1, only the absolute error is small.
+    /// assert_eq!(
+    ///     NiceFloat((Rational::ONE + Rational::power_of_2(-100i64)).approx_log()),
+    ///     NiceFloat(0.0)
     /// );
     /// ```
     ///

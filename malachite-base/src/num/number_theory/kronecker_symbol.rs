@@ -392,8 +392,26 @@ macro_rules! impl_symbols {
         impl KroneckerSymbol<$u> for $u {
             /// Computes the Kronecker symbol of two numbers.
             ///
+            /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = 2^v m$
+            /// with $m$ odd,
             /// $$
-            /// f(x, y) = \left ( \frac{x}{y} \right ).
+            /// \left ( \frac{x}{y} \right ) =
+            ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+            /// $$
+            /// where $(x/m)$ is the Jacobi symbol and
+            /// $$
+            /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+            ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+            ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+            ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+            /// \\end{cases}
+            /// $$
+            /// and when $y = 0$,
+            /// $$
+            /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+            ///     1 & \text{if} \\quad x = 1, \\\\
+            ///     0 & \text{otherwise}.
+            /// \\end{cases}
             /// $$
             ///
             /// # Worst-case complexity
@@ -417,8 +435,32 @@ macro_rules! impl_symbols {
         impl KroneckerSymbol<$s> for $s {
             /// Computes the Kronecker symbol of two numbers.
             ///
+            /// The Kronecker symbol extends the Jacobi symbol to every denominator. If
+            /// $y = \pm 2^v m$ with $m$ odd and positive,
             /// $$
-            /// f(x, y) = \left ( \frac{x}{y} \right ).
+            /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
+            ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
+            /// $$
+            /// where $(x/m)$ is the Jacobi symbol, $(x/1) = 1$,
+            /// $$
+            /// \left ( \frac{x}{-1} \right ) = \\begin{cases}
+            ///     -1 & \text{if} \\quad x < 0, \\\\
+            ///     1 & \text{otherwise},
+            /// \\end{cases}
+            /// $$
+            /// $$
+            /// \left ( \frac{x}{2} \right ) = \\begin{cases}
+            ///     0 & \text{if} \\quad x \equiv 0 \pmod 2, \\\\
+            ///     1 & \text{if} \\quad x \equiv \pm 1 \pmod 8, \\\\
+            ///     -1 & \text{if} \\quad x \equiv \pm 3 \pmod 8;
+            /// \\end{cases}
+            /// $$
+            /// and when $y = 0$,
+            /// $$
+            /// \left ( \frac{x}{0} \right ) = \\begin{cases}
+            ///     1 & \text{if} \\quad x = \pm 1, \\\\
+            ///     0 & \text{otherwise}.
+            /// \\end{cases}
             /// $$
             ///
             /// # Worst-case complexity

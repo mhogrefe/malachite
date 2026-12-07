@@ -455,12 +455,17 @@ pub mod gcd;
 /// assert_eq!(11u8.kronecker_symbol(5), 1);
 /// assert_eq!(11u8.kronecker_symbol(9), 1);
 /// assert_eq!(11u8.kronecker_symbol(8), -1);
+/// assert_eq!(1u8.kronecker_symbol(0), 1);
+/// assert_eq!(2u8.kronecker_symbol(0), 0);
 ///
 /// assert_eq!((-7i8).kronecker_symbol(5), -1);
 /// assert_eq!((-11i8).kronecker_symbol(5), 1);
 /// assert_eq!((-11i8).kronecker_symbol(9), 1);
 /// assert_eq!((-11i8).kronecker_symbol(8), -1);
 /// assert_eq!((-11i8).kronecker_symbol(-8), 1);
+/// assert_eq!((-3i8).kronecker_symbol(-1), -1);
+/// assert_eq!((-1i8).kronecker_symbol(0), 1);
+/// assert_eq!(2i8.kronecker_symbol(0), 0);
 /// ```
 pub mod kronecker_symbol;
 /// [`Lcm`](traits::Lcm), [`LcmAssign`](traits::LcmAssign), and [`CheckedLcm`](traits::CheckedLcm),

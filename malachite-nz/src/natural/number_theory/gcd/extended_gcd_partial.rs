@@ -23,7 +23,7 @@ use crate::platform::{DoubleLimb, Limb, SignedLimb};
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::{Ordering::*, max};
-use core::mem::swap;
+use core::mem::{swap, take};
 use malachite_base::num::arithmetic::traits::{
     DivMod, Parity, SubMulAssign, UnsignedAbs, WrappingSubMul,
 };
@@ -96,22 +96,67 @@ fn integer_from_limbs(neg: bool, xs: &[Limb]) -> Integer {
     Integer::from_sign_and_abs(!neg, Natural::from_limbs_asc(xs))
 }
 
-// Lehmer extended GCD with early termination: `r1` and `r2` are successive Euclidean remainders,
-// and the algorithm runs the remainder sequence until `r1` is at most `l` (or zero), returning
-// `(co2, co1, r2, r1)`, the last two cofactors and remainders. The cofactors satisfy `co2 * r1 -
-// co1 * r2 == ±r2_orig`, and the GCD of the remainders is preserved. Each round approximates the
-// remainders by their top word and runs a word-level extended Euclidean loop with the classic
-// alternating termination test, falling back to a single big Euclidean step when no word step is
-// possible.
-//
-// This is fmpz_xgcd_partial from fmpz/xgcd_partial.c, FLINT 3.6.0, with the in-place arguments as
-// owned inputs and returned outputs. The remainders and cofactors are kept as limb vectors (with a
-// sign for the cofactors) across rounds, and each round's 2-by-2 matrix is applied with
-// multiply-by-limb and fused multiply-add-by-limb passes into a second set of buffers, so that a
-// round allocates nothing once the buffers have grown. The remainders are nonnegative, which
-// FLINT's sign fixups maintain anyway, so its final renormalization of a negative `r2` is
-// unreachable and omitted. The word-level candidate updates are computed with wrapping arithmetic
-// before the termination test, exactly reproducing the binary behavior of FLINT's signed words.
+// One full Euclidean step on the remainders `(r2, r1)` and the signed cofactors `(co2, co1)`:
+// `(r2, r1) <- (r1, r2 mod r1)` and `(co2, co1) <- (co1, co2 - q * co1)`, where `q = r2 / r1`. `r1`
+// must be nonzero.
+fn limbs_euclidean_step(
+    r2: &mut Vec<Limb>,
+    r1: &mut Vec<Limb>,
+    co2: &mut Vec<Limb>,
+    co2_neg: &mut bool,
+    co1: &mut Vec<Limb>,
+    co1_neg: &mut bool,
+) {
+    let (q, r) = Natural::from_owned_limbs_asc(take(r2)).div_mod(Natural::from_limbs_asc(r1));
+    *r2 = take(r1);
+    *r1 = r.into_limbs_asc();
+    let mut c2 = integer_from_limbs(*co2_neg, co2);
+    c2.sub_mul_assign(integer_from_limbs(*co1_neg, co1), Integer::from(q));
+    *co2_neg = *co1_neg;
+    swap(co2, co1);
+    *co1_neg = c2 < 0u32;
+    *co1 = c2.unsigned_abs().into_limbs_asc();
+}
+
+/// Runs the extended Euclidean algorithm on two successive remainders until the second is at most a
+/// bound, returning the last two remainders and their cofactors.
+///
+/// The inputs define a sequence of states $(s_k, t_k, a_k, b_k)$: $(s_0, t_0, a_0, b_0) = (0, -1,
+/// r_2, r_1)$, and while $b_k \neq 0$,
+/// $$
+/// (s_{k+1}, t_{k+1}, a_{k+1}, b_{k+1}) = (t_k, s_k - q_k t_k, b_k, a_k - q_k b_k),
+/// $$
+/// where $q_k = \lfloor a_k / b_k \rfloor$. So $a_k$ and $b_k$ are successive remainders of the
+/// Euclidean algorithm, and every state satisfies $s_k b_k - t_k a_k = \pm r_2$ and $\gcd(a_k, b_k)
+/// = \gcd(r_2, r_1)$. The function returns $(s_K, t_K, a_K, b_K)$, as `(co2, co1, r2, r1)`, where
+/// $K$ is the least $k$ with $b_k = 0$ or $b_k \leq l$. So if $r_1 = 0$ or $r_1 \leq l$, the result
+/// is $(0, -1, r_2, r_1)$, and otherwise the returned `r2` is greater than $l$ and the returned
+/// `r1` is not.
+///
+/// # Worst-case complexity
+/// $T(n) = O(n^2)$
+///
+/// $M(n) = O(n)$
+///
+/// where $T$ is time, $M$ is additional memory, and $n$ is `max(r2.significant_bits(),
+/// r1.significant_bits())`.
+///
+///
+/// This is `fmpz_xgcd_partial` from `fmpz/xgcd_partial.c`, FLINT 3.6.0, with one difference:
+/// FLINT's function sometimes returns the state one step past $K$, and this one never does. Each
+/// round approximates the remainders by their top word and runs a word-level extended Euclidean
+/// loop with Jebelean's termination test, falling back to a single full Euclidean step when no word
+/// step is possible. The loop compares approximations of the remainders with an approximation of
+/// $l$, so a round can go past $K$; when the round's new `r2` is already at most $l$, this function
+/// discards the round and finishes with full Euclidean steps, where FLINT keeps the round. That
+/// makes the result independent of the word size. The in-place arguments of FLINT's function are
+/// owned inputs and returned outputs here. The remainders and cofactors are kept as limb vectors
+/// (with a sign for the cofactors) across rounds, and each round's 2-by-2 matrix is applied with
+/// multiply-by-limb and fused multiply-add-by-limb passes into a second set of buffers, so that a
+/// round allocates nothing once the buffers have grown. The remainders are nonnegative, which
+/// FLINT's sign fixups maintain anyway, so its final renormalization of a negative `r2` is
+/// unreachable and omitted. The word-level candidate updates are computed with wrapping arithmetic
+/// before the termination test, exactly reproducing the binary behavior of FLINT's signed words.
 pub fn extended_gcd_partial(
     r2: Natural,
     r1: Natural,
@@ -165,15 +210,14 @@ pub fn extended_gcd_partial(
         }
         if i == 0 {
             // No word step was possible; take a single big Euclidean step.
-            let (q, r) = Natural::from_owned_limbs_asc(r2).div_mod(Natural::from_limbs_asc(&r1));
-            r2 = r1;
-            r1 = r.into_limbs_asc();
-            let mut c2 = integer_from_limbs(co2_neg, &co2);
-            c2.sub_mul_assign(integer_from_limbs(co1_neg, &co1), Integer::from(q));
-            co2_neg = co1_neg;
-            swap(&mut co2, &mut co1);
-            co1_neg = c2 < 0u32;
-            co1 = c2.unsigned_abs().into_limbs_asc();
+            limbs_euclidean_step(
+                &mut r2,
+                &mut r1,
+                &mut co2,
+                &mut co2_neg,
+                &mut co1,
+                &mut co1_neg,
+            );
         } else {
             // Apply the accumulated 2-by-2 word matrix to the remainders and cofactors, moving any
             // temporary negative signs from the remainders onto the cofactors. The coverage sweep
@@ -203,6 +247,25 @@ pub fn extended_gcd_partial(
                 co2_neg,
                 bb1,
             );
+            if limbs_cmp(&new_r2, &l) != Greater {
+                // The round's last step went past the first remainder at most `l`: the new `r2`,
+                // the remainder before the last one computed, is already at most `l`. The
+                // word-level test compares approximations of the remainders with an approximation
+                // of `l`, so this can happen, and FLINT's function returns this later state.
+                // Discard the round and finish with exact Euclidean steps, so that the result is
+                // the first state whose `r1` is at most `l`.
+                while !r1.is_empty() && limbs_cmp(&r1, &l) == Greater {
+                    limbs_euclidean_step(
+                        &mut r2,
+                        &mut r1,
+                        &mut co2,
+                        &mut co2_neg,
+                        &mut co1,
+                        &mut co1_neg,
+                    );
+                }
+                break;
+            }
             swap(&mut r2, &mut new_r2);
             swap(&mut r1, &mut new_r1);
             swap(&mut co2, &mut new_co2);
