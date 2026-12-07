@@ -1550,7 +1550,6 @@ impl<T: PrimitiveUnsigned> Iterator for StripedRandomUnsignedInclusiveRange<T> {
         let mut hi_template = self.hi_template;
         let mut first = true;
         let mut previous_forced = true;
-        let mut previous_bit = lo_template.get_bit(self.next_bit);
         for next_bit in (0..self.next_bit).rev() {
             let false_possible;
             let true_possible;
@@ -1578,7 +1577,6 @@ impl<T: PrimitiveUnsigned> Iterator for StripedRandomUnsignedInclusiveRange<T> {
             } else {
                 if previous_forced {
                     self.bit_source.end_block();
-                    self.bit_source.set_previous_bit(previous_bit);
                     previous_forced = false;
                 }
                 self.bit_source.next().unwrap()
@@ -1587,7 +1585,6 @@ impl<T: PrimitiveUnsigned> Iterator for StripedRandomUnsignedInclusiveRange<T> {
                 lo_template.assign_bit(next_bit, false);
                 hi_template.assign_bit(next_bit, false);
             }
-            previous_bit = bit;
         }
         Some(lo_template)
     }
@@ -1746,11 +1743,11 @@ impl<U: PrimitiveUnsigned, S: PrimitiveSigned + WrappingFrom<U>> Iterator
     }
 }
 
-/// Generates random striped signeds in the range $[a, b]$.
+/// Generates random striped signeds in the range $[a, b)$.
 ///
 /// See [here](self) for more information.
 ///
-/// The unsigneds are generated using a striped bit sequence with mean run length $m$ =
+/// The signeds are generated using a striped bit sequence with mean run length $m$ =
 /// `mean_stripe_numerator / mean_stripe_denominator`.
 ///
 /// Because the signeds are constrained to be within a certain range, the actual mean run length
@@ -1772,13 +1769,13 @@ impl<U: PrimitiveUnsigned, S: PrimitiveSigned + WrappingFrom<U>> Iterator
 /// # Examples
 /// ```
 /// use malachite_base::iterators::prefix_to_string;
-/// use malachite_base::num::random::striped::striped_random_signed_inclusive_range;
+/// use malachite_base::num::random::striped::striped_random_signed_range;
 /// use malachite_base::random::EXAMPLE_SEED;
 /// use malachite_base::strings::ToBinaryString;
 ///
 /// assert_eq!(
 ///     prefix_to_string(
-///         striped_random_signed_inclusive_range::<u8, i8>(EXAMPLE_SEED, -5, 10, 4, 1)
+///         striped_random_signed_range::<u8, i8>(EXAMPLE_SEED, -5, 11, 4, 1)
 ///             .map(|x| x.to_binary_string()),
 ///         10
 ///     ),
@@ -1806,11 +1803,11 @@ pub fn striped_random_signed_range<
     )
 }
 
-/// Generates random striped signeds in the range $[a, b)$.
+/// Generates random striped signeds in the range $[a, b]$.
 ///
 /// See [here](self) for more information.
 ///
-/// The unsigneds are generated using a striped bit sequence with mean run length $m$ =
+/// The signeds are generated using a striped bit sequence with mean run length $m$ =
 /// `mean_stripe_numerator / mean_stripe_denominator`.
 ///
 /// Because the signeds are constrained to be within a certain range, the actual mean run length
@@ -1832,13 +1829,13 @@ pub fn striped_random_signed_range<
 /// # Examples
 /// ```
 /// use malachite_base::iterators::prefix_to_string;
-/// use malachite_base::num::random::striped::striped_random_signed_range;
+/// use malachite_base::num::random::striped::striped_random_signed_inclusive_range;
 /// use malachite_base::random::EXAMPLE_SEED;
 /// use malachite_base::strings::ToBinaryString;
 ///
 /// assert_eq!(
 ///     prefix_to_string(
-///         striped_random_signed_range::<u8, i8>(EXAMPLE_SEED, -5, 11, 4, 1)
+///         striped_random_signed_inclusive_range::<u8, i8>(EXAMPLE_SEED, -5, 10, 4, 1)
 ///             .map(|x| x.to_binary_string()),
 ///         10
 ///     ),

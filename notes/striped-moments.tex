@@ -239,11 +239,11 @@ not telescope.
 \section{Striped generators: independent transitions}
 
 The generators that motivated the question do not fix $k$. A \emph{striped} generator with mean
-run length $m \ge 2$ draws $b_0$ uniformly and then repeats the previous bit with probability
+run length $m > 1$ draws $b_0$ uniformly and then repeats the previous bit with probability
 $1 - \theta$, where $\theta = 1/m$; that is, the $s_j$ of Section 1 are i.i.d.\ with
 $\Pr[s_j = -1] = \theta$. Set
 \[
-\beta \;=\; \E[s_j] \;=\; 1 - 2\theta \;=\; 1 - \frac{2}{m} .
+\beta \;=\; \E[s_j] \;=\; 1 - 2\theta \;=\; 1 - \frac{2}{m} \;\in\; (-1, 1) .
 \]
 The analysis of Theorem \ref{thm:main} goes through verbatim with the marker $t$ replaced by
 expectation: the recursion for $\E[Y^p]$ has the triangular matrix

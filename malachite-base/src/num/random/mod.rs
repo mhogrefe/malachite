@@ -25,7 +25,7 @@ use crate::num::random::geometric::{
     geometric_random_signed_inclusive_range, geometric_random_unsigned_inclusive_range,
     geometric_random_unsigneds,
 };
-use crate::random::{EXAMPLE_SEED, Seed};
+use crate::random::Seed;
 use crate::rounding_modes::RoundingMode::*;
 use crate::vecs::{RandomValuesFromVec, random_values_from_vec};
 use alloc::vec::Vec;
@@ -1110,7 +1110,7 @@ pub fn random_primitive_float_inclusive_range<T: PrimitiveFloat>(
 /// $[1/4, 1/2)$ is as likely to be chosen as a float in $[1, 2)$, since these subranges contain an
 /// equal number of floats.
 ///
-/// Positive zero is generated; negative zero is not. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1147,7 +1147,7 @@ pub fn random_positive_finite_primitive_floats<T: PrimitiveFloat>(
 /// $(-1/2, 1/4]$ is as likely to be chosen as a float in $(-2, -1]$, since these subranges contain
 /// an equal number of floats.
 ///
-/// Negative zero is generated; positive zero is not. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1258,7 +1258,7 @@ pub fn random_finite_primitive_floats<T: PrimitiveFloat>(
 /// $[1/4, 1/2)$ is as likely to be chosen as a float in $[1, 2)$, since these subranges contain an
 /// equal number of floats.
 ///
-/// Positive zero is generated; negative zero is not. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1295,7 +1295,7 @@ pub fn random_positive_primitive_floats<T: PrimitiveFloat>(
 /// $(-1/2, -1/4]$ is as likely to be chosen as a float in $(-2, -1]$, since these subranges contain
 /// an equal number of floats.
 ///
-/// Negative zero is generated; positive zero is not. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1492,8 +1492,7 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomPositiveFiniteFloats<T> {
 /// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
 ///   but they may be as high as you like.
 ///
-/// Positive zero is generated; negative zero is not. `NaN` is not generated either. TODO: don't
-/// generate any zeros!
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1530,7 +1529,7 @@ pub fn special_random_positive_finite_primitive_floats<T: PrimitiveFloat>(
     SpecialRandomPositiveFiniteFloats {
         seed: seed.fork("precisions"),
         sci_exponents: geometric_random_signed_inclusive_range(
-            EXAMPLE_SEED.fork("exponents"),
+            seed.fork("exponents"),
             T::MIN_EXPONENT,
             T::MAX_EXPONENT,
             mean_sci_exponent_numerator,
@@ -1577,7 +1576,7 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomNegativeFiniteFloats<T> {
 /// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
 ///   but they may be as high as you like.
 ///
-/// Negative zero is generated; positive zero is not. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1654,7 +1653,7 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomNonzeroFiniteFloats<T> {
 /// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
 ///   but they may be as high as you like.
 ///
-/// Neither positive not negative zero is generated. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1783,7 +1782,7 @@ pub fn special_random_finite_primitive_floats<T: PrimitiveFloat>(
 /// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
 ///   but they may be as high as you like.
 ///
-/// Positive zero is generated; negative zero is not. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1851,7 +1850,7 @@ pub fn special_random_positive_primitive_floats<T: PrimitiveFloat>(
 /// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
 ///   but they may be as high as you like.
 ///
-/// Negative zero is generated; positive zero is not. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -1919,7 +1918,7 @@ pub fn special_random_negative_primitive_floats<T: PrimitiveFloat>(
 /// - The specified sci-exponent mean must be greater than 0 and the precision mean greater than 2,
 ///   but they may be as high as you like.
 ///
-/// Neither negative not positive zero is generated. `NaN` is not generated either.
+/// Neither zero nor `NaN` is generated.
 ///
 /// The output length is infinite.
 ///
@@ -2813,7 +2812,7 @@ pub mod geometric;
 ///
 /// # Details
 ///
-/// A random striped sequence with parameter $m \geq 1$ is an infinite sequence of bits, defined as
+/// A random striped sequence with parameter $m > 1$ is an infinite sequence of bits, defined as
 /// follows. The first bit is 0 or 1 with equal probability. Every subsequent bit has a $1/m$
 /// probability of being different than the preceding bit. Notice that every sequence has an equal
 /// probability as its negation. Also, if $m > 1$, any sequence has a nonzero probability of
@@ -2842,15 +2841,28 @@ pub mod geometric;
 /// * $P_m(\lfloor 2^W/3 \rfloor) = P_m(\lfloor 2^{W+1}/3 \rfloor) = 1/(2m^{W-1})$. If $m>2$, this
 ///   is the minimum probability achieved; if $m<2$, the maximum.
 /// * Because of these distributions' symmetry, their mean is $(2^W-1)/2$ and their skewness is 0.
-///   It's hard to say anything about their standard deviations or excess kurtoses, although these
-///   can be computed quickly for specific values of $m$ when $W$ is 8 or 16.
+/// * Their variance is known in closed form. Let $\beta = 1 - 2/m$ and $G = \sum_{k=0}^{W-1}
+///   (2\beta)^k$. Then the variance is $((2+\beta)(4^W-1) - 6\beta G)/(12(2-\beta))$; for $m = 4$
+///   it is $(5 \cdot 4^W - 6W - 5)/36$. As $W$ grows, the variance divided by $4^W$ tends to
+///   $(2+\beta)/(12(2-\beta))$, and the excess kurtosis tends to
+///   $3(2-\beta)(6+\beta)(8+7\beta)/(5(8-\beta)(2+\beta)^2) - 3$.
 ///
 /// We can similarly generate random striped signed integers of width $W$. The sign bit is chosen
 /// uniformly, and the remaining $W-1$ are taken from a striped sequence.
 ///
 /// To generate striped integers from a range, the integers are constructed one bit at a time. Some
 /// bits are forced; they must be 0 or 1 in order for the final integer to be within the specified
-/// range. If a bit is _not_ forced, it is different from the preceding bit with probability $1/m$.
+/// range. If a bit is _not_ forced, it is different from the preceding bit with probability $1/m$,
+/// except that the first bit, and a bit that follows a forced bit, is 0 or 1 with equal
+/// probability.
+///
+/// A signed range is generated as follows. If $a \geq 0$, the value is taken from the unsigned
+/// range $[a, b]$. If $b < 0$, it is the negative of a value from the unsigned range $[-b, -a]$, so
+/// the stripes are in the magnitude rather than in the two's complement bits, unlike
+/// [`striped_random_signeds`](striped::striped_random_signeds) and
+/// [`striped_random_negative_signeds`](striped::striped_random_negative_signeds). If $a < 0 \leq
+/// b$, the sign is chosen with equal probability, whatever the sizes of the two halves; for
+/// example, the range $[-1, 1000]$ gives $-1$ half of the time.
 pub mod striped;
 
 // Returns a uniformly random permutation of `0..n`, by a Fisher–Yates shuffle, together with its

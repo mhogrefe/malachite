@@ -578,11 +578,14 @@ pub fn geometric_random_positive_unsigneds<T: PrimitiveUnsigned>(
 /// The probabilities can drop more quickly or more slowly depending on a parameter $m_u$, called
 /// the unadjusted mean. It is equal to `abs_um_numerator / abs_um_denominator`. The unadjusted mean
 /// is what the mean generated value would be if the distribution were not truncated, and were
-/// restricted to non-negative values. If $m_u$ is significantly lower than `T::MAX`, which is
-/// usually the case, then it is very close to the actual mean of the distribution restricted to
-/// positive values. The higher $m_u$ is, the more gently the probabilities drop; the lower it is,
-/// the more quickly they drop. $m_u$ must be greater than zero. It may be arbitrarily high, but
-/// note that the iteration time increases linearly with `abs_um_numerator + abs_um_denominator`.
+/// restricted to non-negative values: in that limit, the non-negative values have the distribution
+/// of [`geometric_random_unsigneds`] with the same $m_u$. If $m_u$ is significantly lower than
+/// `T::MAX`, which is usually the case, then it is very close to the actual mean of the
+/// distribution restricted to non-negative values. The mean of the absolute values is larger: in
+/// the same limit it is $2m_u(m_u+1)/(2m_u+1)$, since $P(0)$ is not doubled as $P(\pm n)$ is. The
+/// higher $m_u$ is, the more gently the probabilities drop; the lower it is, the more quickly they
+/// drop. $m_u$ must be greater than zero. It may be arbitrarily high, but note that the iteration
+/// time increases linearly with `abs_um_numerator + abs_um_denominator`.
 ///
 /// Here is a more precise characterization of this distribution. Let its support $S \subset \Z$
 /// equal $[-2^{W-1}, 2^{W-1})$, where $W$ is the width of the type. Then we have
@@ -591,11 +594,11 @@ pub fn geometric_random_positive_unsigneds<T: PrimitiveUnsigned>(
 /// $$
 /// Whenever $n \geq 0$ and $n, n + 1 \in S$,
 /// $$
-/// \frac{P(n)}{P(n+1)} = \frac{m_u}{m_u - 1},
+/// \frac{P(n)}{P(n+1)} = \frac{m_u + 1}{m_u},
 /// $$
 /// and whenever $n \leq 0$ and $n, n - 1 \in S$,
 /// $$
-/// \frac{P(n)}{P(n-1)} = \frac{m_u}{m_u - 1}.
+/// \frac{P(n)}{P(n-1)} = \frac{m_u + 1}{m_u}.
 /// $$
 ///
 /// As a corollary, $P(n) = P(-n)$ whenever $n, -n \in S$.
@@ -1000,7 +1003,7 @@ pub fn geometric_random_negative_signeds<T: PrimitiveSigned>(
 /// $$
 /// P(n) = \\begin{cases}
 ///     \frac{(1-p)^{|n|}p}{(1-p)^{2^{W-1}}(p-2)-2p+2} &
-///         \text{if} \\quad -2^{W-1} \leq n < 0 \\ \mathrm{or} \\ 0 < n < -2^{W-1}, \\\\
+///         \text{if} \\quad -2^{W-1} \leq n < 0 \\ \mathrm{or} \\ 0 < n < 2^{W-1}, \\\\
 ///     0 & \\text{otherwise},
 /// \\end{cases}
 /// $$
@@ -1052,7 +1055,7 @@ pub fn geometric_random_nonzero_signeds<T: PrimitiveSigned>(
 ///
 /// and whenever $n, n + 1 \in S$,
 /// $$
-/// \frac{P(n)}{P(n+1)} = \frac{m_u + 1}{m_u}.
+/// \frac{P(n)}{P(n+1)} = \frac{m_u - a + 1}{m_u - a}.
 /// $$
 ///
 /// The output length is infinite.
@@ -1137,7 +1140,7 @@ pub fn geometric_random_unsigned_range<T: PrimitiveUnsigned>(
 ///
 /// and whenever $n, n + 1 \in S$,
 /// $$
-/// \frac{P(n)}{P(n+1)} = \frac{m_u + 1}{m_u}.
+/// \frac{P(n)}{P(n+1)} = \frac{m_u - a + 1}{m_u - a}.
 /// $$
 ///
 /// The output length is infinite.
@@ -1208,10 +1211,14 @@ pub fn geometric_random_unsigned_inclusive_range<T: PrimitiveUnsigned>(
 /// The probabilities can drop more quickly or more slowly depending on a parameter $m_u$, called
 /// the unadjusted mean. It is equal to `abs_um_numerator / abs_um_denominator`. The unadjusted mean
 /// is what the mean of the absolute values of the generated values would be if the distribution
-/// were not truncated. If $m_u$ is significantly lower than $b$, then it is very close to the
-/// actual mean of the absolute values. The higher $m_u$ is, the more gently the probabilities drop;
-/// the lower it is, the more quickly they drop. $m_u$ must be greater than $a$. It may be
-/// arbitrarily high, but note that the iteration time increases linearly with `abs_um_numerator +
+/// were not truncated, when $a \geq 0$ or $b \leq 1$. When the range includes both positive and
+/// negative values, it is instead what the mean of the non-negative values would be, as for
+/// [`geometric_random_signeds`]; the mean of the absolute values of the untruncated distribution is
+/// then $2m_u(m_u+1)/(2m_u+1)$. If $m_u$ is significantly lower than $\max(|a|, |b|)$, then these
+/// are very close to the actual means. The higher $m_u$ is, the more gently the probabilities drop;
+/// the lower it is, the more quickly they drop. $m_u$ must be greater than $a$ if $a \geq 0$,
+/// greater than $1 - b$ if $b \leq 1$, and greater than 0 otherwise. It may be arbitrarily high,
+/// but note that the iteration time increases linearly with `abs_um_numerator +
 /// abs_um_denominator`.
 ///
 /// Here is a more precise characterization of this distribution. Let its support $S \subset \Z$
@@ -1231,7 +1238,7 @@ pub fn geometric_random_unsigned_inclusive_range<T: PrimitiveUnsigned>(
 /// $$
 /// and whenever $n, n + \operatorname{sgn}(n) \in S \setminus \\{0\\}$,
 /// $$
-/// \frac{P(n)}{P(n+\operatorname{sgn}(n))} = \frac{m_u + 1}{m_u}.
+/// \frac{P(n)}{P(n+\operatorname{sgn}(n))} = \frac{m_u - c + 1}{m_u - c}.
 /// $$
 ///
 /// As a corollary, $P(n) = P(-n)$ whenever $n, -n \in S$.
@@ -1329,10 +1336,14 @@ pub fn geometric_random_signed_range<T: PrimitiveSigned>(
 /// The probabilities can drop more quickly or more slowly depending on a parameter $m_u$, called
 /// the unadjusted mean. It is equal to `abs_um_numerator / abs_um_denominator`. The unadjusted mean
 /// is what the mean of the absolute values of the generated values would be if the distribution
-/// were not truncated. If $m_u$ is significantly lower than $b$, then it is very close to the
-/// actual mean of the absolute values. The higher $m_u$ is, the more gently the probabilities drop;
-/// the lower it is, the more quickly they drop. $m_u$ must be greater than $a$. It may be
-/// arbitrarily high, but note that the iteration time increases linearly with `abs_um_numerator +
+/// were not truncated, when $a \geq 0$ or $b \leq 1$. When the range includes both positive and
+/// negative values, it is instead what the mean of the non-negative values would be, as for
+/// [`geometric_random_signeds`]; the mean of the absolute values of the untruncated distribution is
+/// then $2m_u(m_u+1)/(2m_u+1)$. If $m_u$ is significantly lower than $\max(|a|, |b|)$, then these
+/// are very close to the actual means. The higher $m_u$ is, the more gently the probabilities drop;
+/// the lower it is, the more quickly they drop. $m_u$ must be greater than $a$ if $a \geq 0$,
+/// greater than $1 - b$ if $b \leq 1$, and greater than 0 otherwise. It may be arbitrarily high,
+/// but note that the iteration time increases linearly with `abs_um_numerator +
 /// abs_um_denominator`.
 ///
 /// Here is a more precise characterization of this distribution. Let its support $S \subset \Z$
@@ -1352,7 +1363,7 @@ pub fn geometric_random_signed_range<T: PrimitiveSigned>(
 /// $$
 /// and whenever $n, n + \operatorname{sgn}(n) \in S \setminus \\{0\\}$,
 /// $$
-/// \frac{P(n)}{P(n+\operatorname{sgn}(n))} = \frac{m_u + 1}{m_u}.
+/// \frac{P(n)}{P(n+\operatorname{sgn}(n))} = \frac{m_u - c + 1}{m_u - c}.
 /// $$
 ///
 /// As a corollary, $P(n) = P(-n)$ whenever $n, -n \in S$.

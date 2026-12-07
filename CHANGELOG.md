@@ -51,6 +51,11 @@ documented by git history.
   - `Float::atan2_with_period_rational_prec[_round]` with a period of 0 gives a zero with the sign
     of $y$ for every $x$, like the `Float` version; it gave $0.0$ except on its exact-case paths.
     The documentation now states this rule (it said $0.0$).
+- `special_random_positive_finite_primitive_floats` now seeds its exponents from its `seed`
+  argument; it used a fixed seed, so every seed gave the same sequence of exponents. Its output
+  for `EXAMPLE_SEED` is unchanged, but the generators built on it with a derived seed
+  (`special_random_finite_primitive_floats`, `special_random_primitive_floats`, and their positive,
+  negative, and nonzero forms) now generate different values.
 
 ### malachite-base
 
@@ -75,6 +80,15 @@ documented by git history.
   greater than a number. They are implemented for the primitive unsigned types, following FLINT
   3.7's `n_nextprime`; the plain versions panic if the result is not representable, and the
   checked ones return `None`. `PrimitiveUnsigned` now has all six as supertraits.
+
+- Corrected documentation of the random generators, found by formalizing their distributions in
+  Azurite: the probability ratios of `geometric_random_signeds` and of the geometric range
+  generators, the support of `geometric_random_nonzero_signeds`, the meaning of the unadjusted
+  mean and the panic conditions of the signed geometric ranges, the swapped summaries and examples
+  of `striped_random_signed_range` and `striped_random_signed_inclusive_range`, and the striped
+  module documentation, which now gives the variance and excess kurtosis of striped integers in
+  closed form and describes how signed ranges are generated. The documentation of the primitive
+  float generators no longer claims that the positive and negative ones generate a zero.
 
 ### malachite-nz
 
