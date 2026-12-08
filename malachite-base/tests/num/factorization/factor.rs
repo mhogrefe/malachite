@@ -42,61 +42,31 @@ where
             assert_eq!(factors_alt, out);
         }
     };
-    // - in n_factor_trial_range_u32
-    // - p * p > n in n_factor_trial_range_u32
-    // - cofactor == 1 in u32::factor
-    // - in n_factor_trial_range_u64
-    // - p * p > n in n_factor_trial_range_u64
-    // - cofactor == 1 in u64::factor
+    // - x == 1 in factor_by_trial_division
     test(1, &[]);
-    // - cofactor != 1 in u32::factor
-    // - cofactor.is_prime() in u32::factor
-    // - cofactor != 1 in u64::factor
-    // - cofactor.is_prime() in u64::factor
+    // - x.even() in factor_by_trial_division
+    // - x == 1 after removing 2s in factor_by_trial_division
     test(2, &[(2, 1)]);
+    // - x is a small odd prime in factor_by_trial_division
     test(3, &[(3, 1)]);
-    // - p * p <= n in n_factor_trial_range_u32
-    // - in n_remove2_precomp_u32
-    // - p == 2 in n_remove2_precomp_u32
-    // - exp != 0 in n_remove2_precomp_u32
-    // - exp != 0 in n_factor_trial_range_u32
-    // - p * p <= n in n_factor_trial_range_u64
-    // - in n_remove2_precomp_u64
-    // - p == 2 in n_remove2_precomp_u64
-    // - exp != 0 in n_remove2_precomp_u64
-    // - exp != 0 in n_factor_trial_range_u64
     test(4, &[(2, 2)]);
-    // - exp == 0 in n_remove2_precomp_u32
-    // - exp == 0 in n_factor_trial_range_u32
-    // - exp == 0 in n_remove2_precomp_u64
-    // - exp == 0 in n_factor_trial_range_u64
     test(5, &[(5, 1)]);
     test(6, &[(2, 1), (3, 1)]);
     test(7, &[(7, 1)]);
     test(8, &[(2, 3)]);
-    // - p != 2 in n_remove2_precomp_u32
-    // - in n_divrem2_precomp_u32
-    // - a >= n in n_divrem2_precomp_u32
-    // - !n.get_highest_bit() in n_divrem2_precomp_u32
-    // - n != 1 in n_divrem2_precomp_u32
-    // - 0 <= r < n first time in n_divrem2_precomp_u32
-    // - r == 0 in n_remove2_precomp_u32
-    // - p != 2 in n_remove2_precomp_u64
-    // - in n_divrem2_precomp_u64
-    // - a >= n in n_divrem2_precomp_u64
-    // - !n.get_highest_bit() in n_divrem2_precomp_u64
-    // - n != 1 in n_divrem2_precomp_u64
-    // - 0 <= r < n first time in n_divrem2_precomp_u64
-    // - r == 0 in n_remove2_precomp_u64
+    // - x is divisible by the trial prime in remove_odd_trial_prime
+    // - x is divisible by the square of the trial prime in remove_odd_trial_prime
+    // - x == 1 in remove_odd_trial_prime
+    // - factorization complete after removing 3s in factor_by_trial_division
     test(9, &[(3, 2)]);
     test(10, &[(2, 1), (5, 1)]);
 
-    // - r != 0 in n_remove2_precomp_u32
-    // - r != 0 in n_remove2_precomp_u64
+    // - x is a small odd prime in remove_odd_trial_prime
     test(u64::power_of_2(4) - 1, &[(3, 1), (5, 1)]);
     test(u64::power_of_2(5) - 1, &[(31, 1)]);
     test(u64::power_of_2(6) - 1, &[(3, 2), (7, 1)]);
     test(u64::power_of_2(7) - 1, &[(127, 1)]);
+    // - factorization complete in the first trial loop in factor_by_trial_division
     test(u64::power_of_2(8) - 1, &[(3, 1), (5, 1), (17, 1)]);
     test(u64::power_of_2(9) - 1, &[(7, 1), (73, 1)]);
     test(u64::power_of_2(10) - 1, &[(3, 1), (11, 1), (31, 1)]);
@@ -109,6 +79,7 @@ where
         u64::power_of_2(16) - 1,
         &[(3, 1), (5, 1), (17, 1), (257, 1)],
     );
+    // - x is prime after the first trial loop in factor_by_trial_division
     test(u64::power_of_2(17) - 1, &[(131071, 1)]);
     test(u64::power_of_2(18) - 1, &[(3, 3), (7, 1), (19, 1), (73, 1)]);
     test(u64::power_of_2(19) - 1, &[(524287, 1)]);
@@ -126,11 +97,8 @@ where
         u64::power_of_2(24) - 1,
         &[(3, 2), (5, 1), (7, 1), (13, 1), (17, 1), (241, 1)],
     );
+    // - factorization complete in the second trial loop in factor_by_trial_division
     test(u64::power_of_2(25) - 1, &[(31, 1), (601, 1), (1801, 1)]);
-    // - r >= n first time in n_divrem2_precomp_u32
-    // - r >= n second time in n_divrem2_precomp_u32
-    // - r >= n first time in n_divrem2_precomp_u64
-    // - r >= n second time in n_divrem2_precomp_u64
     test(u64::power_of_2(26) - 1, &[(3, 1), (2731, 1), (8191, 1)]);
     test(u64::power_of_2(27) - 1, &[(7, 1), (73, 1), (262657, 1)]);
     test(
@@ -143,6 +111,7 @@ where
         &[(3, 2), (7, 1), (11, 1), (31, 1), (151, 1), (331, 1)],
     );
     test(u64::power_of_2(31) - 1, &[(2147483647, 1)]);
+    // - x <= p * p in the first trial loop in factor_by_trial_division
     test(
         u64::power_of_2(32) - 1,
         &[(3, 1), (5, 1), (17, 1), (257, 1), (65537, 1)],
@@ -151,26 +120,7 @@ where
         u64::power_of_2(33) - 1,
         &[(7, 1), (23, 1), (89, 1), (599479, 1)],
     );
-    // - !cofactor.is_prime() in u64::factor
-    // - factor >= cutoff in u64::factor
-    // - in n_factor_power235_u64
-    // - t != 0 first time in n_factor_power235_u64
-    // - t != 0 second time in n_factor_power235_u64
-    // - t == 0 third time in n_factor_power235_u64
-    // - cofactor == 0 in u64::factor
-    // - factor >= cutoff && !factor.is_prime() in u64::factor
-    // - in n_factor_one_line_u64
-    // - in n_is_square_u64
-    // - IS_SQUARE_MOD64[(x % 64) as usize] != 0 in n_is_square_u64
-    // - IS_SQUARE_MOD63[(x % 63) as usize] == 0 in n_is_square_u64
-    // - !n_is_square_u64(mmod) in n_factor_one_line_u64
-    // - IS_SQUARE_MOD63[(x % 63) as usize] != 0 in n_is_square_u64
-    // - IS_SQUARE_MOD65[(x % 65) as usize] == 0 in n_is_square_u64
-    // - IS_SQUARE_MOD64[(x % 64) as usize] == 0 in n_is_square_u64
-    // - IS_SQUARE_MOD65[(x % 65) as usize] != 0 in n_is_square_u64
-    // - n_is_square_u64(mmod) in n_factor_one_line_u64
-    // - found factor in u64::factor
-    // - factor < cutoff in u64::factor
+    // - x <= p * p in the second trial loop in factor_by_trial_division
     test(u64::power_of_2(34) - 1, &[(3, 1), (43691, 1), (131071, 1)]);
     test(
         u64::power_of_2(35) - 1,
@@ -181,6 +131,18 @@ where
         &[(3, 3), (5, 1), (7, 1), (13, 1), (19, 1), (37, 1), (73, 1), (109, 1)],
     );
     test(u64::power_of_2(37) - 1, &[(223, 1), (616318177, 1)]);
+    // - in factor_power23_u64
+    // - t == 0 third time in factor_power23_u64
+    // - in factor_one_line_u64
+    // - mmod is a square in factor_one_line_u64
+    // - factor != 1 in factor_one_line_u64
+    // - in factor_composite_after_trial_u64
+    // - n < FACTOR_ONE_LINE_MAX in factor_composite_after_trial_u64
+    // - the one-line method finds a factor in factor_composite_after_trial_u64
+    // - in factor_after_trial_u64
+    // - factor >= cutoff in factor_after_trial_u64
+    // - factor is composite in factor_after_trial_u64
+    // - factor < cutoff in factor_after_trial_u64
     test(u64::power_of_2(38) - 1, &[(3, 1), (174763, 1), (524287, 1)]);
     test(
         u64::power_of_2(39) - 1,
@@ -207,7 +169,13 @@ where
         u64::power_of_2(45) - 1,
         &[(7, 1), (31, 1), (73, 1), (151, 1), (631, 1), (23311, 1)],
     );
-    // - t == 0 first time in n_factor_power235_u64
+    // - t == 0 first time in factor_power23_u64
+    // - in pollard_brent_single_helper
+    // - !j in pollard_brent_single_helper
+    // - in u64_factor_pollard_brent_single
+    // - ctx.norm >= 2 in u64_factor_pollard_brent_single
+    // - 1 < factor < n in u64_factor_pollard_brent_single
+    // - n > FACTOR_POLLARD_BRENT_MIN and rho finds a factor in factor_composite_after_trial_u64
     test(
         u64::power_of_2(46) - 1,
         &[(3, 1), (47, 1), (178481, 1), (2796203, 1)],
@@ -233,72 +201,23 @@ where
         u64::power_of_2(52) - 1,
         &[(3, 1), (5, 1), (53, 1), (157, 1), (1613, 1), (2731, 1), (8191, 1)],
     );
-    // - in n_factor_pp1_wrapper_u64
-    // - bits >= 31 in n_factor_pp1_wrapper_u64
-    // - in n_factor_squfof_u64
-    // - in ll_factor_squfof_u64
-    // - n_hi == 0 in ll_factor_squfof_u64
-    // - q != 0 && num != 0 in ll_factor_squfof_u64
-    // - q > l in ll_factor_squfof_u64
-    // - i.even() in ll_factor_squfof_u64
-    // - !n_is_square_u64(q) in ll_factor_squfof_u64
-    // - i.odd() in ll_factor_squfof_u64
-    // - q <= l in ll_factor_squfof_u64
-    // - q.odd() && q > l2 in ll_factor_squfof_u64
-    // - q.odd() && q <= l2 in ll_factor_squfof_u64
-    // - q.odd() && q <= l2 && qupto < 50 in ll_factor_squfof_u64
-    // - q.even() first time in ll_factor_squfof_u64
-    // - q.even() && qupto < 50 in ll_factor_squfof_u64
-    // - n_is_square_u64(q) in ll_factor_squfof_u64
-    // - qupto != 0 in ll_factor_squfof_u64
-    // - r != qarr[j] in ll_factor_squfof_u64
-    // - done in ll_factor_squfof_u64
-    // - !finished_loop in ll_factor_squfof_u64 first time
-    // - sqrt_hi == 0 in ll_factor_squfof_u64
-    // - p != pnext in ll_factor_squfof_u64
-    // - p == pnext in ll_factor_squfof_u64
-    // - !finished_loop in ll_factor_squfof_u64 second time
-    // - q.even() second time in ll_factor_squfof_u64
-    // - factor != 0 first time in n_factor_squfof_u64
-    // - !finished_loop in n_factor_squfof_u64
     test(
         u64::power_of_2(53) - 1,
         &[(6361, 1), (69431, 1), (20394401, 1)],
     );
-    // - t == 0 second time in n_factor_power235_u64
+    // - t == 0 second time in factor_power23_u64
     test(
         u64::power_of_2(54) - 1,
         &[(3, 4), (7, 1), (19, 1), (73, 1), (87211, 1), (262657, 1)],
     );
-    // - -n <= r < 0 in n_divrem2_precomp_u64
     test(
         u64::power_of_2(55) - 1,
         &[(23, 1), (31, 1), (89, 1), (881, 1), (3191, 1), (201961, 1)],
     );
-    // - 0 <= r < n second time in n_divrem2_precomp_u64
     test(
         u64::power_of_2(56) - 1,
         &[(3, 1), (5, 1), (17, 1), (29, 1), (43, 1), (113, 1), (127, 1), (15790321, 1)],
     );
-    // - r < -n in n_divrem2_precomp_u64
-    // - r < 0 in n_divrem2_precomp_u64
-    // - t != 0 third time in n_factor_power235_u64
-    // - t.even() in n_factor_power235_u64
-    // - t & 2 == 0 in n_factor_power235_u64
-    // - t & 4 == 0 in n_factor_power235_u64
-    // - in n_factor_pp1_u64
-    // - n.odd() in n_factor_pp1_u64
-    // - pr < sqrt in n_factor_pp1_u64 first time
-    // - in n_pp1_pow_ui_u64
-    // - exp & bit == 0 in n_pp1_pow_ui_u64
-    // - exp & bit != 0 in n_pp1_pow_ui_u64
-    // - pr >= sqrt in n_factor_pp1_u64 first time
-    // - in n_pp1_factor_u64
-    // - norm != 0 in n_pp1_factor_u64
-    // - x != 0 in n_pp1_factor_u64
-    // - factor != 0 first time in n_factor_pp1_u64
-    // - factor != 1 first time in n_factor_pp1_u64
-    // - factor != 0 in n_factor_pp1_wrapper_u64
     test(
         u64::power_of_2(57) - 1,
         &[(7, 1), (32377, 1), (524287, 1), (1212847, 1)],
@@ -307,7 +226,7 @@ where
         u64::power_of_2(58) - 1,
         &[(3, 1), (59, 1), (233, 1), (1103, 1), (2089, 1), (3033169, 1)],
     );
-    // - factor < cutoff || factor.is_prime() in u64::factor
+    // - factor < cutoff or factor is prime, after the power check, in factor_after_trial_u64
     test(u64::power_of_2(59) - 1, &[(179951, 1), (3203431780337, 1)]);
     test(
         u64::power_of_2(60) - 1,
@@ -326,12 +245,7 @@ where
         ],
     );
     test(u64::power_of_2(61) - 1, &[(2305843009213693951, 1)]);
-    // - t.odd() in n_factor_power235_u64
-    // - n != y.square() in n_factor_power235_u64
-    // - t & 4 != 0 in n_factor_power235_u64
-    // - n != y.pow(5) in n_factor_power235_u64
-    // - t & 2 != 0 in n_factor_power235_u64
-    // - n != y.pow(3) in n_factor_power235_u64
+    // - t.odd() in factor_power23_u64
     test(
         u64::power_of_2(62) - 1,
         &[(3, 1), (715827883, 1), (2147483647, 1)],
@@ -431,9 +345,6 @@ where
         u64::power_of_2(47) + 1,
         &[(3, 1), (283, 1), (165768537521, 1)],
     );
-    // - r == qarr[j] in ll_factor_squfof_u64
-    // - !done in ll_factor_squfof_u64
-    // - r != 1 in ll_factor_squfof_u64
     test(
         u64::power_of_2(48) + 1,
         &[(193, 1), (65537, 1), (22253377, 1)],
@@ -466,11 +377,11 @@ where
         u64::power_of_2(55) + 1,
         &[(3, 1), (11, 2), (683, 1), (2971, 1), (48912491, 1)],
     );
+    // - n is prime in factor_after_trial_u64
     test(
         u64::power_of_2(56) + 1,
         &[(257, 1), (5153, 1), (54410972897, 1)],
     );
-    // - q.odd() in ll_factor_squfof_u64
     test(
         u64::power_of_2(57) + 1,
         &[(3, 2), (571, 1), (174763, 1), (160465489, 1)],
@@ -524,11 +435,6 @@ where
         9999999999999999,
         &[(3, 2), (11, 1), (17, 1), (73, 1), (101, 1), (137, 1), (5882353, 1)],
     );
-    // - x == 0 in n_pp1_factor_u64
-    // - factor == 0 first time in n_factor_pp1_u64
-    // - pr >= b1 in n_factor_pp1_u64
-    // - factor == 0 in n_factor_pp1_wrapper_u64
-    // - qupto == 0 in ll_factor_squfof_u64
     test(99999999999999999, &[(3, 2), (2071723, 1), (5363222357, 1)]);
     test(
         999999999999999999,
@@ -573,26 +479,11 @@ where
 
     test(13 * 13, &[(13, 2)]);
     test(251 * 251, &[(251, 2)]);
-    // - !cofactor.is_prime() in u32::factor
-    // - factor >= cutoff in u32::factor
-    // - in n_factor_power235_u32
-    // - t != 0 first time in n_factor_power235_u32
-    // - t != 0 second time in n_factor_power235_u32
-    // - t != 0 third time in n_factor_power235_u32
-    // - t.odd() in n_factor_power235_u32
-    // - n == y.square() in n_factor_power235_u32
-    // - cofactor != 0 in u32::factor
-    // - factor < cutoff || factor.is_prime() in u32::factor
-    // - n == y.square() in n_factor_power235_u64
-    // - cofactor != 0 in u64::factor
     test(65521 * 65521, &[(65521, 2)]);
+    // - n is a square in factor_power23_u64
+    // - factor is a square or cube in factor_after_trial_u64
     test(4294967291 * 4294967291, &[(4294967291, 2)]);
 
-    // - t == 0 second time in n_factor_power235_u32
-    // - cofactor == 0 in u32::factor
-    // - factor >= cutoff && !factor.is_prime() in u32::factor
-    // - found factor in u32::factor
-    // - factor < cutoff in u32::factor
     test(2624473402, &[(2, 1), (36107, 1), (36343, 1)]);
     test(
         9255318658858690055,
@@ -602,82 +493,111 @@ where
         17556177092145474537,
         &[(3, 4), (37, 1), (1663, 1), (125399, 1), (28090333, 1)],
     );
-    // - pr < b1 in n_factor_pp1_u64
-    // - pr < sqrt in n_factor_pp1_u64 second time
-    // - factor != 0 second time in n_factor_pp1_u64
-    // - factor == 1 second time in n_factor_pp1_u64
-    // - pr >= sqrt in n_factor_pp1_u64 second time
-    // - factor != 1 second time in n_factor_pp1_u64
     test(
         9037524565425377627,
         &[(63793, 1), (3293177, 1), (43019107, 1)],
     );
-    // - t == 0 third time in n_factor_power235_u32
     test(2989205357, &[(53783, 1), (55579, 1)]);
-    // - t == 0 first time in n_factor_power235_u32
     test(3703249699, &[(33107, 1), (111857, 1)]);
-    // - t.even() in n_factor_power235_u32
-    // - t & 2 == 0 in n_factor_power235_u32
-    // - t & 4 == 0 in n_factor_power235_u32
     test(3763227521, &[(38317, 1), (98213, 1)]);
-    // - t & 2 != 0 in n_factor_power235_u32
-    // - n != y.pow(3) in n_factor_power235_u32
     test(2574439811, &[(40961, 1), (62851, 1)]);
-    // - n != y.square() in n_factor_power235_u32
     test(3819439849, &[(56659, 1), (67411, 1)]);
-    // - factor == 1 first time in n_factor_pp1_u64
+    // - ctx.norm < 2 in u64_factor_pollard_brent_single
     test(
         13303824785927286386,
         &[(2, 1), (41681503, 1), (159589072231, 1)],
     );
-    // - norm == 0 in n_pp1_factor_u64
     test(10520651756201345771, &[(3995749, 1), (2632961118479, 1)]);
-    // - finished_loop in ll_factor_squfof_u64 first time
-    // - factor == 0 first time in n_factor_squfof_u64
-    // - factor == 0 second time in n_factor_squfof_u64
-    // - factor != 0 second time in n_factor_squfof_u64
-    // - rem != 0 in n_factor_squfof_u64
-    // - factor != 1 && factor != n in n_factor_squfof_u64
+    // - iter > max_iters in pollard_brent_single_helper
     test(3090502153497041509, &[(1036310063, 1), (2982217643, 1)]);
-    // - rem == 0 in n_factor_squfof_u64
-    // - factor == 1 || factor == n in n_factor_squfof_u64
     test(
         9489796947312579142,
         &[(2, 1), (7, 2), (2968261, 1), (32623365239, 1)],
     );
-    // - n_hi != 0 in ll_factor_squfof_u64
-    // - in limbs_sqrt_rem_to_out_u64
-    // - xs_hi != 0 in limbs_sqrt_rem_to_out_u64
-    // - xs_hi != 0 && shift != 0 in limbs_sqrt_rem_to_out_u64
     test(
         11309902016914315274,
         &[(2, 1), (1662217, 1), (3402053407261, 1)],
     );
-    // - t & 4 != 0 in n_factor_power235_u32
-    // - n != y.pow(5) in n_factor_power235_u32
     test(764502619, &[(27509, 1), (27791, 1)]);
-    // - bits < 31 in n_factor_pp1_wrapper_u64
-    // - q == 0 || num == 0 in ll_factor_squfof_u64
     test(568345381095148801, &[(27457, 4)]);
-    // - n == y.pow(3) in n_factor_power235_u64
     test(20699471212993, &[(27457, 3)]);
-    // - r == 1 in ll_factor_squfof_u64
     test(
         17600775324697324735,
         &[(5, 1), (6862897, 1), (512925527651, 1)],
     );
-    // - factor == 0 second time in n_factor_pp1_u64
     test(7716102188277442009, &[(155049901, 1), (49765282909, 1)]);
-    // - q.even() && qupto >= 50 in ll_factor_squfof_u64
     test(
         11711972945807393444,
         &[(2, 2), (17, 1), (16481, 1), (2530543, 1), (4129751, 1)],
     );
-    // - q.odd() && q <= l2 && qupto >= 50 in ll_factor_squfof_u64
+    // - factor == n in pollard_brent_single_helper
     test(
         5117728824117767206,
         &[(2, 1), (255121, 1), (1219831, 1), (8222453, 1)],
     );
+
+    // FLINT 3.7.0-dev dispatcher: corners of trial division, rho, one-line, and SQUFOF
+    test(4294967291, &[(4294967291, 1)]);
+    test(4293001441, &[(65521, 2)]);
+    test(4292870399, &[(65519, 1), (65521, 1)]);
+    test(4294967295, &[(3, 1), (5, 1), (17, 1), (257, 1), (65537, 1)]);
+    test(4295098369, &[(65537, 2)]);
+    // - t & 2 != 0 in factor_power23_u64
+    // - n == y.pow(3) in factor_power23_u64
+    test(281487861809153, &[(65537, 3)]);
+    test(18446744073709551557, &[(18446744073709551557, 1)]);
+    test(
+        18446744073709551615,
+        &[(3, 1), (5, 1), (17, 1), (257, 1), (641, 1), (65537, 1), (6700417, 1)],
+    );
+    test(18446744030759878681, &[(4294967291, 2)]);
+    test(281479271350267, &[(65537, 1), (4294967291, 1)]);
+    test(274877906945, &[(5, 1), (229, 1), (457, 1), (525313, 1)]);
+    test(
+        1125899906842625,
+        &[(5, 3), (41, 1), (101, 1), (8101, 1), (268501, 1)],
+    );
+    test(
+        4611686018427387905,
+        &[(5, 1), (5581, 1), (8681, 1), (49477, 1), (384773, 1)],
+    );
+    test(12157665459056928801, &[(3, 40)]);
+    test(281522223382549, &[(65537, 1), (65539, 1), (65543, 1)]);
+    test(6775432907, &[(78919, 1), (85853, 1)]);
+    test(127151700271, &[(343411, 1), (370261, 1)]);
+    test(379121894339, &[(552971, 1), (685609, 1)]);
+    test(414117412802273, &[(18511811, 1), (22370443, 1)]);
+    test(51056552875336189, &[(212138149, 1), (240675961, 1)]);
+    test(7368561922778760883, &[(2702567591, 1), (2726504213, 1)]);
+    test(104528044123, &[(123269, 1), (847967, 1)]);
+    test(172945732056384389, &[(283009, 1), (728843, 1), (838447, 1)]);
+    test(15985676583308561, &[(206047, 2), (376529, 1)]);
+    test(3327553183, &[(51257, 1), (64919, 1)]);
+
+    // FLINT 3.7.0-dev dispatcher: rho fails, and the one-line method, or SQUFOF, finds a factor
+    // - factor == 1 || factor == n in u64_factor_pollard_brent_single
+    test(734381324917, &[(568709, 1), (1291313, 1)]);
+    // - in ll_factor_squfof_u64
+    // - n_hi == 0 in ll_factor_squfof_u64
+    // - q <= l in ll_factor_squfof_u64
+    // - q <= l && q.odd() && q <= l2 in ll_factor_squfof_u64
+    // - i.odd() || !q.is_square() in ll_factor_squfof_u64
+    // - r != q for every q in qarr in ll_factor_squfof_u64
+    // - sqrt_hi == 0 in ll_factor_squfof_u64
+    // - p == pnext in ll_factor_squfof_u64
+    // - !finished_loop && q.odd() in ll_factor_squfof_u64
+    // - in u64_factor_squfof
+    // - factor != 0 at the start of a pass in u64_factor_squfof
+    // - iin >= inn in factor_one_line_u64
+    // - SQUFOF is reached in factor_composite_after_trial_u64
+    test(37349772859409, &[(3063491, 1), (12191899, 1)]);
+    // - in limbs_sqrt_rem_to_out_u64
+    // - n_hi != 0 in ll_factor_squfof_u64
+    // - qupto == 0 in ll_factor_squfof_u64
+    // - finished_loop first time in ll_factor_squfof_u64
+    // - !finished_loop && q.even() in ll_factor_squfof_u64
+    // - factor != 0 after a pass with a multiplier in u64_factor_squfof
+    test(13796584479930371767, &[(3425672027, 1), (4027409621, 1)]);
 
     // primorials
     test(210, &[(2, 1), (3, 1), (5, 1), (7, 1)]);

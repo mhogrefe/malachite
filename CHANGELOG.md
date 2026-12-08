@@ -106,6 +106,11 @@ documented by git history.
   supertrait.
 - `is_prime` on the primitive unsigned types follows FLINT 3.7's `n_is_prime`. It is about 1.5 to 3
   times faster than before on random inputs, and 2 to 5.5 times faster on primes.
+- `factor` (`Factor`) on the primitive unsigned types follows FLINT 3.7's `n_factor`: trial
+  division by all primes below $2^{16}$, which completes the factorization of a `u32`, then, for a
+  `u64`, a primality test and Pollard–Brent rho ahead of the one-line method and SQUFOF; the old
+  $p + 1$ stage is gone. It is about 6 to 17 times faster than before on random inputs, up to 34
+  times faster on primes, and 1.8 to 6 times faster on products of two large primes.
 - The prime iterators of the `Primes` trait read the primes below $2^{20}$ from a precomputed
   table instead of sieving for them, and `primes()` no longer re-sieves from the start each time it
   passes a power of 2 below $2^{20}$. Generating the first 4,160 primes is about 4.5 times faster,

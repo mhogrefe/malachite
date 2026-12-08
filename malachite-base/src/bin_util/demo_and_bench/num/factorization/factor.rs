@@ -7,6 +7,9 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
+use malachite_base::num::factorization::factor::{
+    u64_factor_pollard_brent_single, u64_factor_squfof,
+};
 use malachite_base::num::factorization::traits::Factor;
 use malachite_base::test_util::bench::bucketers::primitive_int_direct_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
@@ -22,6 +25,8 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_u32_factor);
     register_demo!(runner, demo_u64_factor);
     register_demo!(runner, demo_usize_factor);
+    register_demo!(runner, demo_u64_factor_pollard_brent_single);
+    register_demo!(runner, demo_u64_factor_squfof);
 
     register_bench!(runner, benchmark_u8_factor_algorithms);
     register_bench!(runner, benchmark_u16_factor_algorithms);
@@ -80,6 +85,24 @@ fn demo_u64_factor(gm: GenMode, config: &GenConfig, limit: usize) {
 fn demo_usize_factor(gm: GenMode, config: &GenConfig, limit: usize) {
     for u in unsigned_gen_var_1::<usize>().get(gm, config).take(limit) {
         demo_factor_helper(u);
+    }
+}
+
+fn demo_u64_factor_pollard_brent_single(gm: GenMode, config: &GenConfig, limit: usize) {
+    for n in unsigned_gen_var_1::<u64>().get(gm, config).take(limit) {
+        println!(
+            "u64_factor_pollard_brent_single({n}, 1, 1, 32768) = {:?}",
+            u64_factor_pollard_brent_single(n, 1, 1, 32768)
+        );
+    }
+}
+
+fn demo_u64_factor_squfof(gm: GenMode, config: &GenConfig, limit: usize) {
+    for n in unsigned_gen_var_1::<u64>().get(gm, config).take(limit) {
+        println!(
+            "u64_factor_squfof({n}, 50000) = {}",
+            u64_factor_squfof(n, 50000)
+        );
     }
 }
 

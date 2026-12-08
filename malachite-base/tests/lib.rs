@@ -448,6 +448,8 @@ pub mod num {
         pub mod checked_next_prime;
         pub mod checked_next_probable_prime;
         pub mod factor;
+        pub mod factor_pollard_brent_single;
+        pub mod factor_squfof;
         pub mod is_lucas_probable_prime;
         pub mod is_power;
         pub mod is_prime;

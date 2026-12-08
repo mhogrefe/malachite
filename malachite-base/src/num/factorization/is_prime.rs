@@ -44,17 +44,17 @@ use crate::num::logic::traits::{BitAccess, SignificantBits};
 use crate::num::modular::traits::{ModAdd, ModAddAssign, ModMulPrecomputed, ModPowerOf2};
 
 // This is SMALL_ODDPRIME_LIMIT from ulong_extras/is_prime.c, FLINT 3.7.0-dev.
-const SMALL_ODD_PRIME_LIMIT: u64 = 32768;
+pub(crate) const SMALL_ODD_PRIME_LIMIT: u64 = 32768;
 
 #[cfg(feature = "std")]
 #[inline]
-fn sqrt_f64(x: f64) -> f64 {
+pub(crate) fn sqrt_f64(x: f64) -> f64 {
     x.sqrt()
 }
 
 #[cfg(not(feature = "std"))]
 #[inline]
-fn sqrt_f64(x: f64) -> f64 {
+pub(crate) fn sqrt_f64(x: f64) -> f64 {
     libm::sqrt(x)
 }
 
@@ -262,7 +262,7 @@ pub(crate) struct RedcContext {
     pub(crate) n: u64,
     // the inverse of n as computed by `precompute_mod_mul_data`
     n_preinverse: u64,
-    norm: u32,
+    pub(crate) norm: u32,
     // -1 / n mod R
     n_redc: u64,
 }
@@ -331,7 +331,7 @@ pub(crate) fn redc_mul(a: u64, b: u64, ctx: &RedcContext) -> u64 {
 //
 // This is nmod_redc_fast_mul from nmod.h, FLINT 3.7.0-dev.
 #[inline]
-fn redc_fast_mul(a: u64, b: u64, ctx: &RedcContext) -> u64 {
+pub(crate) fn redc_fast_mul(a: u64, b: u64, ctx: &RedcContext) -> u64 {
     let x = u128::from(a) * u128::from(b);
     let m = (x as u64).wrapping_mul(ctx.n_redc);
     ((u128::from(ctx.n) * u128::from(m) + x) >> 64) as u64
@@ -456,7 +456,7 @@ pub(crate) fn is_strong_probable_prime_redc(
 // Tests whether an odd n < 2^15 is prime.
 //
 // This is n_is_oddprime_small2 from ulong_extras/is_prime.c, FLINT 3.7.0-dev.
-fn is_odd_prime_small(n: u64) -> bool {
+pub(crate) fn is_odd_prime_small(n: u64) -> bool {
     let q = n >> 1;
     (ODD_PRIME_LOOKUP[(q >> 6) as usize] >> q.mod_power_of_2(6)).odd()
 }
@@ -477,7 +477,7 @@ fn is_mod_30_prime_small(n: u32) -> bool {
 //
 // This is n_is_prime_odd_no_trial from ulong_extras/is_prime.c, FLINT 3.7.0-dev, where FLINT_BITS
 // is 64.
-fn is_prime_odd_no_trial(n: u64) -> bool {
+pub(crate) fn is_prime_odd_no_trial(n: u64) -> bool {
     if let Ok(n) = u32::try_from(n) {
         if u64::from(n) < SMALL_ODD_PRIME_LIMIT {
             is_odd_prime_small(u64::from(n))

@@ -27,6 +27,9 @@ typedef struct
 static const oracle_mode modes[] = {
     {"n_primitive_root_prime", run_n_primitive_root_prime},
     {"n_is_prime", run_n_is_prime},
+    {"n_factor", run_n_factor},
+    {"n_factor_pollard_brent_single", run_n_factor_pollard_brent_single},
+    {"n_factor_SQUFOF", run_n_factor_SQUFOF},
     {"fmpz_is_probabprime", run_fmpz_is_probabprime},
     {"fmpz_is_strong_probabprime", run_fmpz_is_strong_probabprime},
     {"fmpz_is_prime", run_fmpz_is_prime},

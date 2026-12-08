@@ -14508,6 +14508,15 @@ fn test_against_azurite(build: bool) {
     ] {
         check_demo_against_azurite(&oracle, "../malachite-nz", demo, "az_nat_is_prime");
     }
+    for demo in [
+        "demo_u8_factor",
+        "demo_u16_factor",
+        "demo_u32_factor",
+        "demo_u64_factor",
+        "demo_usize_factor",
+    ] {
+        check_demo_against_azurite(&oracle, "../malachite-base", demo, "az_nat_factor");
+    }
     // The APR-CL test, which settles every input.
     for demo in [
         "demo_u128_is_prime_aprcl",
@@ -17611,6 +17620,28 @@ fn test_against_flint(build: bool) {
     ] {
         check_demo_against_flint(&oracle, "../malachite-base", demo_name, "n_is_prime");
     }
+
+    for demo_name in [
+        "demo_u8_factor",
+        "demo_u16_factor",
+        "demo_u32_factor",
+        "demo_u64_factor",
+        "demo_usize_factor",
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-base", demo_name, "n_factor");
+    }
+    check_demo_against_flint(
+        &oracle,
+        "../malachite-base",
+        "demo_u64_factor_pollard_brent_single",
+        "n_factor_pollard_brent_single",
+    );
+    check_demo_against_flint(
+        &oracle,
+        "../malachite-base",
+        "demo_u64_factor_squfof",
+        "n_factor_SQUFOF",
+    );
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.
