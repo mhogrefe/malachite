@@ -163,7 +163,8 @@ fn test_str_to_typst() {
     test("a\nb", r#""a\nb""#);
     test("a\tb", r#""a\tb""#);
     test("a\rb", r#""a\rb""#);
-    test("a\u{b}b", r#""a\u{b}b""#);
+    test("a\u{b}b", r#""a b""#);
+    test("a\0b", r#""a\\u{0}b""#);
     // Typst applies no ligature to `--`, and preserves a run of spaces, so both stand as they are
     test("--flag", r#""--flag""#);
     test("a  b", r#""a  b""#);
@@ -202,8 +203,9 @@ fn str_to_typst_properties() {
         assert_strings_closed(&typst);
         assert_delimiters_balanced(&typst);
         assert_scripts_separated(&typst);
-        // A raw newline would end the math block it is written in.
-        assert!(!typst.contains('\n'));
+        // No control character is written raw: a newline would end the math block it is written
+        // in, and the others would be invisible.
+        assert!(!typst.chars().any(char::is_control));
         // A fragment never opens with a bare script, which Typst rejects for want of a base.
         assert!(!typst.starts_with('^') && !typst.starts_with('_'));
         // The `String` implementation agrees with the `&str` one.

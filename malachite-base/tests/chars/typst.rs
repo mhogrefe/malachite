@@ -42,8 +42,14 @@ fn test_char_to_typst() {
     test('\n', r#""\n""#);
     test('\r', r#""\r""#);
     test('\t', r#""\t""#);
-    test('\u{b}', r#""\u{b}""#);
-    test('\0', r#""\u{0}""#);
+    // vertical tab and form feed are whitespace, and become spaces
+    test('\u{b}', r#"" ""#);
+    test('\u{c}', r#"" ""#);
+    // any other control character is shown as a visible escape
+    test('\0', r#""\\u{0}""#);
+    test('\u{1b}', r#""\\u{1b}""#);
+    test('\u{7f}', r#""\\u{7f}""#);
+    test('\u{9f}', r#""\\u{9f}""#);
     // Typst reads Unicode natively, so nothing else needs a spelling of its own
     test('α', r#""α""#);
     test('∞', r#""∞""#);
@@ -76,8 +82,9 @@ fn char_to_typst_properties() {
         assert_strings_closed(&s);
         assert_delimiters_balanced(&s);
         assert_scripts_separated(&s);
-        // A raw newline would end the math block it is written in.
-        assert!(!s.contains('\n'));
+        // No control character is written raw: a newline would end the math block it is written
+        // in, and the others would be invisible.
+        assert!(!s.chars().any(char::is_control));
         // A fragment never opens with a bare script, which Typst rejects for want of a base.
         assert!(!s.starts_with('^') && !s.starts_with('_'));
         frags.push(s);

@@ -81,6 +81,17 @@ documented by git history.
   `ceiling_log_base`, and `checked_log_base`, and remains so internally. For an approximate natural
   logarithm of a `Natural` `x`, use `Rational::from(&x).approx_log()`, which computes the same
   value.
+- `ToLatex` and `ToTypst` for `char`, `&str`, and `String` change their output for a few characters.
+  A control character other than whitespace is now shown by both as the visible text `\u{…}`, the
+  escape Rust uses: `ToLatex` wrote it raw (so that NUL produced a literal NUL byte inside
+  `\text{}`) and now gives `\text{\textbackslash{}u\{0\}}` for `'\0'`, and `ToTypst` wrote a string
+  escape that Typst typesets as the invisible character itself, and now gives `"\\u{0}"`. `ToTypst`
+  also writes vertical tab and form feed as spaces, as `ToLatex` does; tab, newline, and carriage
+  return stay whitespace in both, as Typst's escapes and as LaTeX spaces. In `ToLatex`'s character
+  table, three characters spelled with math-only macros but marked as text-mode are now written
+  outside the `\text{}` group: U+025B ɛ (`\varepsilon`), U+0390 ΐ (`\acute{\ddot{\iota}}`), and
+  U+03D2 ϒ (`\Upsilon`). And U+02D9 ˙ (dot above), which was spelled `\textperiodcentered` like
+  U+00B7 · (middle dot), is now `\.{}`.
 
 ### malachite-base
 

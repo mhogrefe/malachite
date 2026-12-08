@@ -159,6 +159,13 @@ fn test_char_to_latex() {
     test('·', r"\text{{\textperiodcentered}}");
     // a character with no LaTeX spelling is written literally
     test('漢', r"\text{漢}");
+    // a control character is written as a visible escape
+    test('\0', r"\text{\textbackslash{}u\{0\}}");
+    test('\u{1b}', r"\text{\textbackslash{}u\{1b\}}");
+    test('\u{7f}', r"\text{\textbackslash{}u\{7f\}}");
+    test('\u{9f}', r"\text{\textbackslash{}u\{9f\}}");
+    // whitespace control characters are spaces
+    test('\t', r"\text{\ }");
     // a superscript or subscript is math-mode, and gets an empty base to attach to
     test('¹', r"{}^1");
     test('²', r"{}^2");
@@ -187,7 +194,8 @@ fn char_to_latex_properties() {
         }
         // A fragment never opens with a bare superscript or subscript, which would have no base.
         assert!(!s.starts_with('^') && !s.starts_with('_'));
-        // A raw newline could become a paragraph break, which is an error in math mode.
-        assert!(!s.contains('\n'));
+        // No control character is written raw: a newline could become a paragraph break, which is
+        // an error in math mode, and the others are not something an engine can typeset.
+        assert!(!s.chars().any(char::is_control));
     });
 }

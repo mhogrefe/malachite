@@ -153,6 +153,13 @@ pub(crate) fn fmt_latex_chars<I: Iterator<Item = char>>(cs: I, f: &mut Formatter
                     last = Some(' ');
                     continue;
                 }
+                if c.is_control() {
+                    // A raw control character is not something a LaTeX engine can typeset, so it is
+                    // written as the escape Rust and Typst would use, `\u{…}`, as visible text.
+                    write!(f, "\\textbackslash{{}}u\\{{{:x}\\}}", u32::from(c))?;
+                    last = Some('}');
+                    continue;
+                }
                 if let Some(p) = last
                     && forms_ligature(p, c)
                 {
@@ -180,7 +187,11 @@ impl ToLatex for char {
     /// `\alpha`. Every other character is wrapped in a `\text{...}` group, where it is typeset as
     /// itself, with LaTeX's special characters escaped: `'%'` becomes `\text{\%}`. A character with
     /// no LaTeX spelling at all is written literally inside the group, which needs an engine and a
-    /// font that can render it.
+    /// font that can render it. A whitespace control character (tab, newline, carriage return,
+    /// vertical tab, or form feed) becomes a space, since math mode has no line breaks or tabs. Any
+    /// other control character, which no engine can typeset, is written instead as the escape Rust
+    /// would use, as visible text: `'\0'` becomes `\text{\textbackslash{}u\{0\}}`, which renders
+    /// as `\u{0}`, as it does in [`ToTypst`](crate::strings::typst::ToTypst).
     ///
     /// A superscript or subscript character is math-mode, and is given an empty base to attach to,
     /// since on its own it has none: `'²'` becomes `{}^2`.

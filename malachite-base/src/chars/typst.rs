@@ -32,7 +32,9 @@ fn script(c: char) -> Option<(char, &'static str)> {
 // Typst reads Unicode natively, and a quoted string renders its contents as text, so almost every
 // string is one string literal and nothing else. Only `\` and `"` have to be escaped, and only
 // control characters have to be spelled rather than written, since a raw one in a string literal is
-// at best invisible.
+// at best invisible. Tab, newline, and carriage return keep Typst's escapes and render as
+// whitespace; vertical tab and form feed become spaces; and any other control character is shown as
+// the visible text `\u{…}`.
 //
 // The superscript and subscript characters are the exception. A text font often lacks the
 // Superscripts and Subscripts block, so a literal `⁰` may not render at all, and a run of them is
@@ -87,7 +89,13 @@ pub(crate) fn fmt_typst_chars<I: Iterator<Item = char>>(cs: I, f: &mut Formatter
             '\n' => f.write_str("\\n")?,
             '\r' => f.write_str("\\r")?,
             '\t' => f.write_str("\\t")?,
-            _ if c.is_control() => write!(f, "\\u{{{:x}}}", u32::from(c))?,
+            // Vertical tab and form feed are whitespace, as they are to `ToLatex`, and Typst has
+            // no escape for them, so they become spaces.
+            '\u{b}' | '\u{c}' => f.write_char(' ')?,
+            // Any other control character would be typeset as itself, which is invisible, so its
+            // escape is written as visible text instead: the string gets a backslash, then
+            // `u{…}`, the same `\u{…}` that `ToLatex` writes.
+            _ if c.is_control() => write!(f, "\\\\u{{{:x}}}", u32::from(c))?,
             _ => f.write_char(c)?,
         }
     }
@@ -106,7 +114,10 @@ impl ToTypst for char {
     ///
     /// The character is written inside a quoted string, where Typst typesets it as itself. Typst
     /// reads Unicode natively, so a character needs no spelling of its own; only `\` and `"`, and
-    /// the control characters, are written as escapes.
+    /// the control characters, are written as escapes. Tab, newline, and carriage return stay
+    /// whitespace, and vertical tab and form feed become spaces. Any other control character, which
+    /// would be invisible, is shown as the escape Rust would use: `'\0'` becomes `"\\u{0}"`,
+    /// which renders as `\u{0}`, as it does in [`ToLatex`](crate::strings::latex::ToLatex).
     ///
     /// A superscript or subscript character is the exception: it becomes a real script, and is
     /// given an empty base to attach to, since on its own it has none. `'²'` becomes `""^(2)`.

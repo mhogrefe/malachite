@@ -67,6 +67,9 @@ fn test_str_to_latex() {
     test("x¹₂³", r"\text{x}^1{}_2{}^3");
     // a script attaches to whatever precedes it, and gets an empty base when nothing does
     test("α¹", r"\alpha^1");
+    // control characters are visible escapes, and whitespace ones are spaces
+    test("a\0b", r"\text{a\textbackslash{}u\{0\}b}");
+    test("a\tb", r"\text{a\ b}");
     test(" ¹", r"\text{ }^1");
     test("¹", r"{}^1");
     test("⁰⁰", r"{}^{00}");
@@ -82,8 +85,9 @@ fn str_to_latex_properties() {
         assert_specials_escaped(&latex);
         assert_braces_balanced(&latex);
         assert_scripts_separated(&latex);
-        // A raw newline could become a paragraph break, which is an error in math mode.
-        assert!(!latex.contains('\n'));
+        // No control character is written raw: a newline could become a paragraph break, which is
+        // an error in math mode, and the others are not something an engine can typeset.
+        assert!(!latex.chars().any(char::is_control));
         // A fragment never opens with a bare superscript or subscript, which would have no base.
         assert!(!latex.starts_with('^') && !latex.starts_with('_'));
         // The `String` implementation agrees with the `&str` one.

@@ -13,6 +13,7 @@ pub(crate) fn register(runner: &mut Runner) {
     basic::register(runner);
     comparison::register(runner);
     conversion::register(runner);
+    exhaustive::register(runner);
     exponential::register(runner);
     factorization::register(runner);
     modular::register(runner);
@@ -23,6 +24,7 @@ mod arithmetic;
 mod basic;
 mod comparison;
 mod conversion;
+mod exhaustive;
 mod exponential;
 mod factorization;
 mod modular;

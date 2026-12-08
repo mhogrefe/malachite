@@ -117,8 +117,10 @@ impl ToTypst for &str {
     /// Writes a string slice as a Typst math-mode fragment.
     ///
     /// The fragment depicts the string: it is one quoted string, which Typst typesets as text, with
-    /// `\` and `"` escaped and control characters spelled rather than written. Typst reads Unicode
-    /// natively, so no character needs a spelling of its own, and `"100% α"` comes out as itself.
+    /// `\` and `"` escaped and control characters spelled rather than written: tab, newline, and
+    /// carriage return stay whitespace, vertical tab and form feed become spaces, and any other
+    /// control character is shown as the visible text `\u{…}`. Typst reads Unicode natively, so no
+    /// character needs a spelling of its own, and `"100% α"` comes out as itself.
     /// No quotation marks beyond the string literal's own are added; the fragment is the string's
     /// content and nothing else.
     ///
@@ -170,8 +172,10 @@ impl ToTypst for String {
     /// This is the same as the [`&str`] implementation.
     ///
     /// The fragment depicts the string: it is one quoted string, which Typst typesets as text, with
-    /// `\` and `"` escaped and control characters spelled rather than written. Typst reads Unicode
-    /// natively, so no character needs a spelling of its own, and `"100% α"` comes out as itself.
+    /// `\` and `"` escaped and control characters spelled rather than written: tab, newline, and
+    /// carriage return stay whitespace, vertical tab and form feed become spaces, and any other
+    /// control character is shown as the visible text `\u{…}`. Typst reads Unicode natively, so no
+    /// character needs a spelling of its own, and `"100% α"` comes out as itself.
     /// No quotation marks beyond the string literal's own are added; the fragment is the string's
     /// content and nothing else.
     ///
