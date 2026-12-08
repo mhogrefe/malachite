@@ -29,8 +29,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 // This file is generated; see the note in `chars::latex`. Each entry maps a `char` to the LaTeX
-// that depicts it, together with whether that LaTeX is math-mode (936 entries, written outside a
-// `\text{}` group) or text-mode (617 entries, written inside one).
+// that depicts it, together with whether that LaTeX is math-mode (939 entries, written outside a
+// `\text{}` group) or text-mode (614 entries, written inside one).
 pub(crate) static LATEX_TABLE: [(char, bool, &str); 1553] = [
     ('\u{22}', false, "''"),
     ('\u{23}', false, "\\#"),
@@ -275,7 +275,7 @@ pub(crate) static LATEX_TABLE: [(char, bool, &str); 1553] = [
     ('\u{228}', false, "\\c{E}"),
     ('\u{229}', false, "\\c{e}"),
     ('\u{259}', false, "\\textschwa"),
-    ('\u{25B}', false, "\\varepsilon"),
+    ('\u{25B}', true, "\\varepsilon"),
     ('\u{278}', false, "\\textphi"),
     ('\u{294}', false, "\\textglotstop"),
     ('\u{29E}', false, "\\textturnk"),
@@ -284,7 +284,7 @@ pub(crate) static LATEX_TABLE: [(char, bool, &str); 1553] = [
     ('\u{2C6}', false, "\\textasciicircum"),
     ('\u{2C7}', false, "\\textasciicaron"),
     ('\u{2D8}', false, "\\textasciibreve"),
-    ('\u{2D9}', false, "\\textperiodcentered"),
+    ('\u{2D9}', false, "\\.{}"),
     ('\u{2DA}', false, "\\r{}"),
     ('\u{2DB}', false, "\\k{}"),
     ('\u{2DC}', false, "\\textasciitilde"),
@@ -298,7 +298,7 @@ pub(crate) static LATEX_TABLE: [(char, bool, &str); 1553] = [
     ('\u{38C}', false, "\\'{}O"),
     ('\u{38E}', false, "\\'{}Y"),
     ('\u{38F}', true, "\\acute{\\Omega}"),
-    ('\u{390}', false, "\\acute{\\ddot{\\iota}}"),
+    ('\u{390}', true, "\\acute{\\ddot{\\iota}}"),
     ('\u{391}', false, "A"),
     ('\u{392}', false, "B"),
     ('\u{393}', true, "\\Gamma"),
@@ -361,7 +361,7 @@ pub(crate) static LATEX_TABLE: [(char, bool, &str); 1553] = [
     ('\u{3CD}', true, "\\acute\\upsilon"),
     ('\u{3CE}', true, "\\acute\\omega"),
     ('\u{3D1}', true, "\\vartheta"),
-    ('\u{3D2}', false, "\\Upsilon"),
+    ('\u{3D2}', true, "\\Upsilon"),
     ('\u{3D5}', true, "\\phi"),
     ('\u{3D6}', true, "\\varpi"),
     ('\u{3F0}', true, "\\varkappa"),

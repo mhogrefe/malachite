@@ -148,8 +148,15 @@ fn test_char_to_latex() {
     test('≤', r"\leq");
     test('±', r"\pm");
     test('<', "<");
+    // math macros stand outside the text group even when they spell a non-Greek character
+    test('ɛ', r"\varepsilon");
+    test('ΐ', r"\acute{\ddot{\iota}}");
+    test('ϒ', r"\Upsilon");
     // an accented letter keeps its text-mode spelling
     test('é', r"\text{{\'e}}");
+    // a spacing accent is the accent over an empty group; the dot above is not the middle dot
+    test('˙', r"\text{\.{}}");
+    test('·', r"\text{{\textperiodcentered}}");
     // a character with no LaTeX spelling is written literally
     test('漢', r"\text{漢}");
     // a superscript or subscript is math-mode, and gets an empty base to attach to
