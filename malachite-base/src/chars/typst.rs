@@ -89,8 +89,8 @@ pub(crate) fn fmt_typst_chars<I: Iterator<Item = char>>(cs: I, f: &mut Formatter
             '\n' => f.write_str("\\n")?,
             '\r' => f.write_str("\\r")?,
             '\t' => f.write_str("\\t")?,
-            // Vertical tab and form feed are whitespace, as they are to `ToLatex`, and Typst has
-            // no escape for them, so they become spaces.
+            // Vertical tab and form feed are whitespace, as they are to `ToLatex`, and Typst has no
+            // escape for them, so they become spaces.
             '\u{b}' | '\u{c}' => f.write_char(' ')?,
             // Any other control character would be typeset as itself, which is invisible, so its
             // escape is written as visible text instead: the string gets a backslash, then
@@ -116,8 +116,8 @@ impl ToTypst for char {
     /// reads Unicode natively, so a character needs no spelling of its own; only `\` and `"`, and
     /// the control characters, are written as escapes. Tab, newline, and carriage return stay
     /// whitespace, and vertical tab and form feed become spaces. Any other control character, which
-    /// would be invisible, is shown as the escape Rust would use: `'\0'` becomes `"\\u{0}"`,
-    /// which renders as `\u{0}`, as it does in [`ToLatex`](crate::strings::latex::ToLatex).
+    /// would be invisible, is shown as the escape Rust would use: `'\0'` becomes `"\\u{0}"`, which
+    /// renders as `\u{0}`, as it does in [`ToLatex`](crate::strings::latex::ToLatex).
     ///
     /// A superscript or subscript character is the exception: it becomes a real script, and is
     /// given an empty base to attach to, since on its own it has none. `'²'` becomes `""^(2)`.

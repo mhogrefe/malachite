@@ -291,6 +291,8 @@ pub mod primes;
 /// assert_eq!(4294967291u32.primitive_root_prime(), 2);
 /// ```
 pub mod primitive_root_prime;
+#[doc(hidden)]
+pub mod qsieve;
 /// [`RemovePower`](traits::RemovePower) and [`RemovePowerAssign`](traits::RemovePowerAssign),
 /// traits for dividing out the largest power of a factor.
 ///

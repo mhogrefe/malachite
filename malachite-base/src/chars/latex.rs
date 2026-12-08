@@ -190,8 +190,8 @@ impl ToLatex for char {
     /// font that can render it. A whitespace control character (tab, newline, carriage return,
     /// vertical tab, or form feed) becomes a space, since math mode has no line breaks or tabs. Any
     /// other control character, which no engine can typeset, is written instead as the escape Rust
-    /// would use, as visible text: `'\0'` becomes `\text{\textbackslash{}u\{0\}}`, which renders
-    /// as `\u{0}`, as it does in [`ToTypst`](crate::strings::typst::ToTypst).
+    /// would use, as visible text: `'\0'` becomes `\text{\textbackslash{}u\{0\}}`, which renders as
+    /// `\u{0}`, as it does in [`ToTypst`](crate::strings::typst::ToTypst).
     ///
     /// A superscript or subscript character is math-mode, and is given an empty base to attach to,
     /// since on its own it has none: `'²'` becomes `{}^2`.

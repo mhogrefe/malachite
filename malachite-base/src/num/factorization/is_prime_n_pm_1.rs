@@ -35,13 +35,13 @@ use core::f64::consts::LN_2;
 
 #[cfg(feature = "std")]
 #[inline]
-fn ln_f64(x: f64) -> f64 {
+pub(crate) fn ln_f64(x: f64) -> f64 {
     x.ln()
 }
 
 #[cfg(not(feature = "std"))]
 #[inline]
-fn ln_f64(x: f64) -> f64 {
+pub(crate) fn ln_f64(x: f64) -> f64 {
     libm::log(x)
 }
 

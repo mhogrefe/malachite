@@ -111,6 +111,12 @@ documented by git history.
   `u64`, a primality test and Pollard–Brent rho ahead of the one-line method and SQUFOF; the old
   $p + 1$ stage is gone. It is about 6 to 17 times faster than before on random inputs, up to 34
   times faster on primes, and 1.8 to 6 times faster on products of two large primes.
+- `Factor` for `u128`, following FLINT 3.7's `fmpz_factor` for inputs of at most two limbs: trial
+  division by the primes below $2^{16}$; then, for a composite of at least $2^{64}$ that is not a
+  perfect power, Pollard–Brent rho, elliptic curve factorization from 118 bits, and SQUFOF up to 72
+  bits, with the self-initializing quadratic sieve, with single large primes and block Lanczos
+  linear algebra, completing the factorization. `PrimitiveUnsigned` now has `Factor` as a
+  supertrait, with factorizations that iterate over `(Self, u8)` pairs.
 - The prime iterators of the `Primes` trait read the primes below $2^{20}$ from a precomputed
   table instead of sieving for them, and `primes()` no longer re-sieves from the start each time it
   passes a power of 2 below $2^{20}$. Generating the first 4,160 primes is about 4.5 times faster,

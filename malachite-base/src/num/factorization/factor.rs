@@ -16,22 +16,28 @@
 // Lesser General Public License (LGPL as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::fail_on_untested_path;
 use crate::num::arithmetic::sqrt::sqrt_rem_2_newton;
 use crate::num::arithmetic::traits::{
-    DivMod, FloorRoot, FloorSqrt, Parity, SqrtRem, Square, WrappingAddAssign, WrappingAddMul,
+    DivMod, FloorRoot, Parity, SqrtRem, Square, WrappingAddAssign, WrappingAddMul,
     WrappingMulAssign, WrappingSquare, XMulYToZZ, XXDivModYToQR, XXSubYYToZZ,
 };
 use crate::num::basic::integers::{PrimitiveInt, USIZE_IS_U32};
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
+use crate::num::conversion::traits::{ExactFrom, SplitInHalf, WrappingFrom};
 use crate::num::factorization::is_prime::{
-    SMALL_ODD_PRIME_LIMIT, is_odd_prime_small, is_prime_odd_no_trial, redc_context, redc_fast_mul,
-    redc_mul, sqrt_f64,
+    RedcContext128, SMALL_ODD_PRIME_LIMIT, is_odd_prime_small, is_prime_odd_no_trial, redc_context,
+    redc_context_128, redc_fast_mul, redc_mul, redc_mul_128, sqrt_f64, to_redc_128,
 };
 use crate::num::factorization::primes::SMALL_PRIMES;
-use crate::num::factorization::traits::{Factor, IsSquare};
-use crate::num::logic::traits::LeadingZeros;
+use crate::num::factorization::qsieve::factor::u128_qsieve_factor;
+use crate::num::factorization::traits::{ExpressAsPower, Factor, IsPrime, Primes, RemovePower};
+use crate::num::logic::traits::{BitAccess, LeadingZeros, SignificantBits};
+use crate::num::modular::traits::{
+    ModAdd, ModAddAssign, ModInverse, ModPowerOf2, ModSub, ModSubAssign,
+};
 use crate::num::number_theory::traits::Gcd;
-use core::cmp::min;
+use core::cmp::{max, min};
 use core::mem::swap;
 
 pub(crate) const MAX_FACTORS_IN_U8: usize = 4;
@@ -39,6 +45,7 @@ pub(crate) const MAX_FACTORS_IN_U16: usize = 6;
 pub(crate) const MAX_FACTORS_IN_U32: usize = 9;
 pub(crate) const MAX_FACTORS_IN_U64: usize = 15;
 pub(crate) const MAX_FACTORS_IN_USIZE: usize = 15;
+pub(crate) const MAX_FACTORS_IN_U128: usize = 26;
 
 /// A struct that contains the prime factorization of an integer. See implementations of the
 /// [`Factor`] trait for more information.
@@ -128,6 +135,7 @@ type FactorsU16 = Factors<u16, MAX_FACTORS_IN_U16>;
 type FactorsU32 = Factors<u32, MAX_FACTORS_IN_U32>;
 type FactorsU64 = Factors<u64, MAX_FACTORS_IN_U64>;
 type FactorsUsize = Factors<usize, MAX_FACTORS_IN_USIZE>;
+type FactorsU128 = Factors<u128, MAX_FACTORS_IN_U128>;
 
 const POWER235_MOD63: [u8; 63] = [
     7, 7, 4, 0, 5, 4, 0, 5, 6, 5, 4, 4, 0, 4, 4, 0, 5, 4, 5, 4, 4, 0, 5, 4, 0, 5, 4, 6, 7, 4, 0, 4,
@@ -193,10 +201,14 @@ fn floor_sqrt_float(a: u64) -> u64 {
     s
 }
 
-// Returns the square root of x if x is a perfect square. The rounded floating-point root is exact
-// because x = (floor(sqrt(m)) + 1)^2 - m for some m < 2^64, so x <= 2 sqrt(m) + 1 < 2^34.
+// Returns the square root of x if x is a perfect square, for x < 2^57. The rounded floating-point
+// root of a square is exact, since the error in the conversion of x and in the square root is far
+// below 1/2; a non-square is never accepted, since the root is checked by squaring. In Hart's
+// one-line method, x = (floor(sqrt(m)) + 1)^2 - m for some m < 2^64, so x <= 2 sqrt(m) + 1 < 2^34;
+// in SQUFOF, x < 2 sqrt(N) < 2^57, where N < 2^112 is the multiplied input.
 //
-// This is n_is_square_and_get_sqrt from ulong_extras/factor_one_line.c, FLINT 3.7.0-dev.
+// This is n_is_square_and_get_sqrt from ulong_extras/factor_one_line.c and
+// ulong_extras/factor_SQUFOF.c, FLINT 3.7.0-dev.
 #[inline]
 fn square_and_sqrt(x: u64) -> Option<u64> {
     let s = (sqrt_f64(x as f64) + 0.5) as u64;
@@ -241,20 +253,28 @@ fn factor_one_line_u64(mut n: u64, iters: usize) -> u64 {
     0
 }
 
-// Returns the floor of the square root of xs_hi * 2^64 + xs_lo, the remainder, and whether the
-// remainder is nonzero. Requires 0 < xs_hi < 2^62, so that the root is less than 2^63 and the
-// remainder, at most twice the root, fits in one limb.
+// Returns the floor of the square root of xs_hi * 2^64 + xs_lo, the low limb of the remainder, and
+// the number of limbs of the remainder (0, 1, or 2). Requires xs_hi != 0.
 //
 // This is equivalent to `mpn_sqrtrem` from `mpn/generic/sqrtrem.c`, GMP 6.2.1, where `rp` is not
-// `NULL`, `Limb == u64`, and the input has two limbs whose high limb is nonzero and less than 2^62.
-fn limbs_sqrt_rem_to_out_u64(xs_hi: u64, xs_lo: u64) -> (u64, u64, bool) {
-    debug_assert!(xs_hi != 0 && xs_hi >> 62 == 0);
-    let two_shift = (LeadingZeros::leading_zeros(xs_hi) >> 1) << 1;
-    let shift = two_shift >> 1;
-    let hi = (xs_hi << two_shift) | (xs_lo >> (u64::WIDTH - two_shift));
-    let sqrt = sqrt_rem_2_newton::<u64, i64>(hi, xs_lo << two_shift).0 >> shift;
-    let rem = xs_lo.wrapping_sub(sqrt.wrapping_square());
-    (sqrt, rem, rem != 0)
+// `NULL`, `Limb == u64`, and the input has two limbs whose high limb is nonzero.
+fn limbs_sqrt_rem_to_out_u64(xs_hi: u64, xs_lo: u64) -> (u64, u64, usize) {
+    debug_assert_ne!(xs_hi, 0);
+    let shift = LeadingZeros::leading_zeros(xs_hi) >> 1;
+    if shift == 0 {
+        let (sqrt, rem_hi, rem_lo) = sqrt_rem_2_newton::<u64, i64>(xs_hi, xs_lo);
+        (
+            sqrt,
+            rem_lo,
+            if rem_hi { 2 } else { usize::from(rem_lo != 0) },
+        )
+    } else {
+        let two_shift = shift << 1;
+        let hi = (xs_hi << two_shift) | (xs_lo >> (u64::WIDTH - two_shift));
+        let sqrt = sqrt_rem_2_newton::<u64, i64>(hi, xs_lo << two_shift).0 >> shift;
+        let rem = xs_lo.wrapping_sub(sqrt.wrapping_square());
+        (sqrt, rem, usize::from(rem != 0))
+    }
 }
 
 const FACTOR_SQUFOF_ITERS: usize = 50_000;
@@ -263,14 +283,13 @@ const FACTOR_ONE_LINE_ITERS: usize = 40_000;
 // Shanks' square forms factorization of n = n_hi * 2^64 + n_lo: expands the continued fraction of
 // sqrt(n) looking for a square form, then reverses from it. Returns a factor of n, possibly
 // trivial, or 0 if either stage takes more than `max_iters` steps or no usable square form is
-// found. Requires n_hi < 2^62. Takes O(max_iters) time.
+// found. Takes O(max_iters) time.
 //
 // This is _ll_factor_SQUFOF when FLINT64 is true, from ulong_extras/factor_SQUFOF.c, FLINT
 // 3.7.0-dev.
 fn ll_factor_squfof_u64(n_hi: u64, n_lo: u64, max_iters: usize) -> u64 {
     let (mut sqrt_lo, mut rem_lo, num) = if n_hi != 0 {
-        let (sqrt_lo, rem_lo, nonzero) = limbs_sqrt_rem_to_out_u64(n_hi, n_lo);
-        (sqrt_lo, rem_lo, usize::from(nonzero))
+        limbs_sqrt_rem_to_out_u64(n_hi, n_lo)
     } else {
         let (sqrt_lo, rem_lo) = n_lo.sqrt_rem();
         (sqrt_lo, rem_lo, usize::from(sqrt_lo != 0))
@@ -281,7 +300,7 @@ fn ll_factor_squfof_u64(n_hi: u64, n_lo: u64, max_iters: usize) -> u64 {
     if q == 0 || num == 0 {
         return sqroot;
     }
-    let l = 1 + ((p << 1).floor_sqrt() << 1);
+    let l = 1 + (floor_sqrt_float(p << 1) << 1);
     let l2 = l >> 1;
     let mut qupto = 0;
     let mut qlast = 1u64;
@@ -310,10 +329,13 @@ fn ll_factor_squfof_u64(n_hi: u64, n_lo: u64, max_iters: usize) -> u64 {
         qlast = q;
         q = t;
         p = pnext;
-        if i.odd() || !q.is_square() {
+        if i.odd() {
             continue;
         }
-        r = q.floor_sqrt();
+        let Some(sqrt) = square_and_sqrt(q) else {
+            continue;
+        };
+        r = sqrt;
         if qupto == 0 {
             finished_loop = false;
             break;
@@ -342,6 +364,13 @@ fn ll_factor_squfof_u64(n_hi: u64, n_lo: u64, max_iters: usize) -> u64 {
     (rem_hi, rem_lo) = u64::x_mul_y_to_zz(p, p);
     let sqrt_hi;
     (sqrt_hi, sqrt_lo) = u64::xx_sub_yy_to_zz(n_hi, n_lo, rem_hi, rem_lo);
+    // FLINT divides with udiv_qrnnd, which requires the quotient to fit in a limb; when it does
+    // not, which can only happen for inputs much larger than the 72 bits that FLINT applies SQUFOF
+    // to, its result is undefined (a trap on x86-64, an arbitrary value elsewhere). Report failure
+    // instead.
+    if sqrt_hi >= qlast {
+        return 0;
+    }
     q = if sqrt_hi != 0 {
         let norm = LeadingZeros::leading_zeros(qlast);
         u64::xx_div_mod_y_to_qr(
@@ -380,10 +409,23 @@ fn ll_factor_squfof_u64(n_hi: u64, n_lo: u64, max_iters: usize) -> u64 {
 // multiplier is never 1 or n; one found without a multiplier is returned unchecked, as in FLINT.
 // Takes O(iters) time per attempt, with at most 171 multipliers.
 //
-// This is n_factor_SQUFOF when FLINT64 is true, from ulong_extras/factor_SQUFOF.c, FLINT
-// 3.7.0-dev.
+// This is n_factor_SQUFOF when FLINT64 is true, from ulong_extras/factor_SQUFOF.c, FLINT 3.7.0-dev.
 crate_test_fn! {u64_factor_squfof(n: u64, iters: usize) -> u64 {
-    let mut factor = ll_factor_squfof_u64(0, n, iters);
+    ll_factor_squfof(0, n, iters)
+}}
+
+// The bound on the multipliers, in bits, so that the multiplied n stays within two limbs.
+//
+// This is MAX_MULTIPLIER_BITS from ulong_extras/factor_SQUFOF.c, FLINT 3.7.0-dev.
+const MAX_MULTIPLIER_BITS: u64 = 16;
+
+// This is n_ll_factor_SQUFOF when FLINT64 is true, from ulong_extras/factor_SQUFOF.c, FLINT
+// 3.7.0-dev.
+fn ll_factor_squfof(n_hi: u64, n_lo: u64, iters: usize) -> u64 {
+    let mut factor = ll_factor_squfof_u64(n_hi, n_lo, iters);
+    if n_hi >= const { 1 << (u64::WIDTH - MAX_MULTIPLIER_BITS) } {
+        return 0;
+    }
     let mut finished_loop = true;
     for &p in &SMALL_PRIMES[1..] {
         if factor != 0 {
@@ -391,19 +433,25 @@ crate_test_fn! {u64_factor_squfof(n: u64, iters: usize) -> u64 {
             break;
         }
         let multiplier = u64::from(p);
-        let (multn_1, multn_0) = u64::x_mul_y_to_zz(multiplier, n);
+        let (mut multn_1, multn_0) = u64::x_mul_y_to_zz(multiplier, n_lo);
+        multn_1.wrapping_add_assign(multiplier.wrapping_mul(n_hi));
         factor = ll_factor_squfof_u64(multn_1, multn_0, iters);
         if factor != 0 {
             let (quot, rem) = factor.div_mod(multiplier);
             if rem == 0 {
                 factor = quot;
             }
-            if factor == 1 || factor == n {
+            if factor == 1 || (factor == n_lo && n_hi == 0) {
                 factor = 0;
             }
         }
     }
     if finished_loop { 0 } else { factor }
+}
+
+crate_test_fn! {u128_factor_squfof(n: u128, iters: usize) -> u64 {
+    let (n_hi, n_lo) = n.split_in_half();
+    ll_factor_squfof(n_hi, n_lo, iters)
 }}
 
 // The number of primes less than 2^16. Trial division by all of them factors a `u32` completely.
@@ -454,12 +502,6 @@ static TRIAL_PRIMES: [u16; FACTOR_TRIAL_PRIMES] = trial_primes();
 // For each odd prime p less than 2^16, the inverse of p modulo 2^32 and the floor of (2^32 - 1) /
 // p: n is divisible by p exactly when n times the inverse, modulo 2^32, is at most the floor. The
 // entry for 2 is unused.
-//
-// The suggested in-place and fused forms are trait methods, which a const fn cannot call.
-#[cfg_attr(
-    dylint_lib = "malachite_lints",
-    allow(use_assign_variant, use_fused_mul)
-)]
 const fn trial_inverses_32() -> [(u32, u32); FACTOR_TRIAL_PRIMES] {
     let primes = trial_primes();
     let mut inverses = [(0, 0); FACTOR_TRIAL_PRIMES];
@@ -486,12 +528,6 @@ static TRIAL_INVERSES_32: [(u32, u32); FACTOR_TRIAL_PRIMES] = trial_inverses_32(
 // For each odd prime p less than 2^16, the inverse of p modulo 2^64 and the floor of (2^64 - 1) /
 // p: n is divisible by p exactly when n times the inverse, modulo 2^64, is at most the floor. The
 // entry for 2 is unused.
-//
-// The suggested in-place and fused forms are trait methods, which a const fn cannot call.
-#[cfg_attr(
-    dylint_lib = "malachite_lints",
-    allow(use_assign_variant, use_fused_mul)
-)]
 const fn trial_inverses_64() -> [(u64, u64); FACTOR_TRIAL_PRIMES] {
     let primes = trial_primes();
     let mut inverses = [(0, 0); FACTOR_TRIAL_PRIMES];
@@ -515,8 +551,59 @@ const fn trial_inverses_64() -> [(u64, u64); FACTOR_TRIAL_PRIMES] {
 // FLINT 3.7.0-dev, where FLINT_BITS is 64, computed rather than listed.
 static TRIAL_INVERSES_64: [(u64, u64); FACTOR_TRIAL_PRIMES] = trial_inverses_64();
 
-// The word types that trial division by the primes less than 2^16 applies to, with their tables
-// of inverses.
+// For each odd prime p less than 2^16, 2^32, 2^64, and 2^96 modulo p. The entry for 2 is unused.
+const fn trial_word_powers() -> [[u16; 3]; FACTOR_TRIAL_PRIMES] {
+    let primes = trial_primes();
+    let mut powers = [[0; 3]; FACTOR_TRIAL_PRIMES];
+    let mut i = 1;
+    while i < FACTOR_TRIAL_PRIMES {
+        let p = primes[i] as u64;
+        let m1 = (1 << 32) % p;
+        let m2 = m1 * m1 % p;
+        let m3 = m2 * m1 % p;
+        powers[i] = [m1 as u16, m2 as u16, m3 as u16];
+        i += 1;
+    }
+    powers
+}
+
+static TRIAL_WORD_POWERS: [[u16; 3]; FACTOR_TRIAL_PRIMES] = trial_word_powers();
+
+// Is x divisible by the trial prime p with the given TRIAL_WORD_POWERS and TRIAL_INVERSES_64
+// entries? x is congruent modulo p to y = w_0 + w_1 m_1 + w_2 m_2 + w_3 m_3, where the w_k are the
+// 32-bit words of x and m_k = 2^(32 k) mod p < 2^16, so y < 2^50, and the divisibility of y is
+// tested with the inverse of p modulo 2^64.
+#[inline]
+fn u128_divisible_by_trial_prime(
+    x: u128,
+    [m1, m2, m3]: [u16; 3],
+    (inv1, inv2): (u64, u64),
+) -> bool {
+    let w = |k: u64| u64::wrapping_from(x >> (k << 5)).mod_power_of_2(32);
+    let y = w(0) + w(1) * u64::from(m1) + w(2) * u64::from(m2) + w(3) * u64::from(m3);
+    y.wrapping_mul(inv1) <= inv2
+}
+
+// Finds the first prime among the primes less than 2^16 with indices in [start, stop) (2 has index
+// 0, so start must be positive) that divides x, returning its index and the prime.
+//
+// FLINT's window can extend past the primes less than 2^16, but not for an input of at most two
+// limbs: the window only advances past a prime that is found, by at most 1000 primes, so reaching
+// index 6542 takes at least six primes found, at indices of at least 541, 1541, ..., 5541. Their
+// product exceeds 2^86, and the search only continues while the remaining cofactor is at least
+// 2^64, which would make the input more than 2^150.
+fn u128_trial_divide(x: u128, start: usize, stop: usize) -> Option<(usize, u64)> {
+    let stop = stop.min(FACTOR_TRIAL_PRIMES);
+    let k = TRIAL_WORD_POWERS[start..stop]
+        .iter()
+        .zip(&TRIAL_INVERSES_64[start..stop])
+        .position(|(&m, &inv)| u128_divisible_by_trial_prime(x, m, inv))?;
+    let i = start + k;
+    Some((i, u64::from(TRIAL_PRIMES[i])))
+}
+
+// The word types that trial division by the primes less than 2^16 applies to, with their tables of
+// inverses.
 trait TrialDivisionWord: PrimitiveUnsigned {
     fn trial_inverse(i: usize) -> (Self, Self);
 }
@@ -672,8 +759,8 @@ crate_test_fn! {u64_factor_pollard_brent_single(
 // # Panics
 // Panics if every method fails, as FLINT throws; no input tested so far does.
 //
-// This is n_factor_composite_after_trial from ulong_extras/factor.c, FLINT 3.7.0-dev, where
-// FLINT64 is true and USE_PP1 is 0.
+// This is n_factor_composite_after_trial from ulong_extras/factor.c, FLINT 3.7.0-dev, where FLINT64
+// is true and USE_PP1 is 0.
 fn factor_composite_after_trial_u64(n: u64) -> u64 {
     if n > FACTOR_POLLARD_BRENT_MIN
         && let Some(f) = u64_factor_pollard_brent_single(n, 1, 1, FACTOR_POLLARD_BRENT_ITERS)
@@ -815,6 +902,417 @@ fn factor_u64(x: u64) -> FactorsU64 {
     let mut factors = FactorsU64::new();
     if let Some(cofactor) = factor_by_trial_division(&mut factors, x) {
         factor_after_trial_u64(&mut factors, cofactor, FACTOR_TRIAL_CUTOFF);
+    }
+    factors
+}
+
+// The state of FLINT's default random number generator: two linear congruential generators.
+//
+// This is flint_rand_struct from flint.h, FLINT 3.7.0-dev, with only the fields that n_randlimb
+// uses.
+crate_test_struct! {FlintRandomState {
+    randval: u64,
+    randval2: u64,
+}}
+
+impl Default for FlintRandomState {
+    #[inline]
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl FlintRandomState {
+    // This is flint_rand_init from flint.h, FLINT 3.7.0-dev, where FLINT64 is true.
+    pub const fn new() -> Self {
+        Self {
+            randval: 13845646450878251009,
+            randval2: 13142370077570254774,
+        }
+    }
+
+    // This is _n_randlimb from ulong_extras.h, FLINT 3.7.0-dev, where FLINT64 is true.
+    pub const fn next_limb(&mut self) -> u64 {
+        self.randval = self
+            .randval
+            .wrapping_mul(13282407956253574709)
+            .wrapping_add(286824421);
+        self.randval2 = self
+            .randval2
+            .wrapping_mul(7557322358563246341)
+            .wrapping_add(286824421);
+        (self.randval >> 32) + ((self.randval2 >> 32) << 32)
+    }
+
+    // This is _n_randint from ulong_extras.h, FLINT 3.7.0-dev.
+    pub fn next_below(&mut self, limit: u64) -> u64 {
+        if limit & limit.wrapping_sub(1) == 0 {
+            self.next_limb() & limit.wrapping_sub(1)
+        } else {
+            u64::x_mul_y_to_zz(self.next_limb(), limit).0
+        }
+    }
+}
+
+crate_test_fn! {u128_factor_pollard_brent(n: u128, max_tries: u64, max_iters: u64) -> Option<u128> {
+    // This is n_ll_factor_rho from ulong_extras/ll_factor_rho.c, FLINT 3.7.0-dev.
+    if n >> u64::WIDTH == 0 || n.even() {
+        return None;
+    }
+    let ctx = redc_context_128(n);
+    let one = ctx.one;
+    'tries: for try_i in 0..max_tries {
+        let c = to_redc_128(u128::from(try_i + 1), &ctx);
+        let mut y = one;
+        let mut q = one;
+        let mut r = 1;
+        while r <= max_iters {
+            let x = y;
+            for _ in 0..r {
+                y = redc_mul_128(y, y, &ctx).mod_add(c, n);
+            }
+            let mut k = 0;
+            while k < r {
+                let lim = min(128, r - k);
+                for _ in 0..lim {
+                    y = redc_mul_128(y, y, &ctx).mod_add(c, n);
+                    let d = x.abs_diff(y);
+                    // d == 0 means the cycle closed with no factor split
+                    if d == 0 {
+                        fail_on_untested_path("u128_factor_pollard_brent, d == 0");
+                        continue 'tries;
+                    }
+                    q = redc_mul_128(q, d, &ctx);
+                }
+                if q == 0 {
+                    continue 'tries;
+                }
+                // q is a nonzero residue modulo n, so the gcd divides q and is less than n.
+                let g = n.gcd(q);
+                if g != 1 {
+                    return Some(g);
+                }
+                k += 128;
+            }
+            r <<= 1;
+        }
+    }
+    None
+}}
+
+// Doubles (X : Z) on the Montgomery curve with (A + 2) / 4 = a24.
+//
+// This is ll_xz_double from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev.
+fn ll_xz_double(x: u128, z: u128, a24: u128, ctx: &RedcContext128) -> (u128, u128) {
+    let n = ctx.n;
+    let u = x.mod_add(z, n);
+    let u = redc_mul_128(u, u, ctx);
+    let v = x.mod_sub(z, n);
+    let v = redc_mul_128(v, v, ctx);
+    let x2 = redc_mul_128(u, v, ctx);
+    let w = u.mod_sub(v, n);
+    let u = redc_mul_128(w, a24, ctx).mod_add(v, n);
+    (x2, redc_mul_128(w, u, ctx))
+}
+
+// Computes (X1 : Z1) + (X2 : Z2), whose difference is (X0 : Z0).
+//
+// This is ll_xz_add from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev.
+fn ll_xz_add(
+    (x1, z1): (u128, u128),
+    (x2, z2): (u128, u128),
+    (x0, z0): (u128, u128),
+    ctx: &RedcContext128,
+) -> (u128, u128) {
+    let n = ctx.n;
+    let u = redc_mul_128(x2.mod_sub(z2, n), x1.mod_add(z1, n), ctx);
+    let mut v = redc_mul_128(x1.mod_sub(z1, n), x2.mod_add(z2, n), ctx);
+    let w = u.mod_add(v, n);
+    v.mod_sub_assign(u, n);
+    let w = redc_mul_128(w, w, ctx);
+    let v = redc_mul_128(v, v, ctx);
+    (redc_mul_128(z0, w, ctx), redc_mul_128(x0, v, ctx))
+}
+
+// Computes k (X : Z) by the Montgomery ladder.
+//
+// This is ll_xz_mul from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev.
+fn ll_xz_mul(x: u128, z: u128, k: u64, a24: u128, ctx: &RedcContext128) -> (u128, u128) {
+    if k == 0 {
+        return (0, 0);
+    }
+    let mut p1 = (x, z);
+    if k == 1 {
+        return p1;
+    }
+    let mut p2 = ll_xz_double(x, z, a24, ctx);
+    // invariant: p2 - p1 = (X : Z)
+    for i in (0..k.significant_bits() - 1).rev() {
+        if k.get_bit(i) {
+            p1 = ll_xz_add(p1, p2, (x, z), ctx);
+            p2 = ll_xz_double(p2.0, p2.1, a24, ctx);
+        } else {
+            p2 = ll_xz_add(p1, p2, (x, z), ctx);
+            p1 = ll_xz_double(p1.0, p1.1, a24, ctx);
+        }
+    }
+    p1
+}
+
+// Returns gcd(v, n) if it is a proper divisor of n.
+//
+// This is ll_gcd_factor from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev.
+fn ll_gcd_factor(v: u128, n: u128) -> Option<u128> {
+    if v == 0 {
+        return None;
+    }
+    let g = n.gcd(v);
+    if g == 1 || g == n { None } else { Some(g) }
+}
+
+// The primorial step of ECM's stage 2.
+//
+// This is LL_ECM_P from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev.
+const LL_ECM_P: u64 = 210;
+
+// The largest odd j with a precomputed multiple j Q0 in ECM's stage 2, half of P, and the length of
+// a row of the stage 2 table of primes, as a u64 and as a usize.
+const LL_ECM_MAXJ: u64 = (LL_ECM_P + 1) >> 1;
+const LL_ECM_HALF_P: u64 = LL_ECM_P >> 1;
+const LL_ECM_ROW: u64 = LL_ECM_MAXJ + 1;
+const LL_ECM_ROW_USIZE: usize = LL_ECM_ROW as usize;
+
+// The number of odd multiples j Q0, j <= (P + 1) / 2, that ECM's stage 2 precomputes.
+const LL_ECM_NJ: usize = ((LL_ECM_P as usize + 1) >> 2) + 1;
+
+// Runs ECM stages 1 and 2 on the curve with Suyama parameter sigma. tab marks, for each i in [mmin,
+// mmax] and odd j <= (P + 1) / 2, whether i P - j or i P + j is a prime in (B1, B2].
+//
+// This is ll_ecm_curve from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev.
+fn ll_ecm_curve(
+    sigma: u64,
+    b1: u64,
+    ctx: &RedcContext128,
+    tab: &[bool],
+    mmin: u64,
+    mmax: u64,
+) -> Option<u128> {
+    let n = ctx.n;
+    // Suyama's parametrization, in Montgomery form throughout:
+    // - u = sigma^2 - 5, v = 4 sigma,
+    // - x0 = u^3, z0 = v^3,
+    // - a24 = (A + 2) / 4 = (v - u)^3 (3u + v) / (16 u^3 v).
+    // Only the final division needs an inversion.
+    let sig = to_redc_128(u128::from(sigma), ctx);
+    let c5 = to_redc_128(5, ctx);
+    let c3 = to_redc_128(3, ctx);
+    let c16 = to_redc_128(16, ctx);
+    let u = redc_mul_128(sig, sig, ctx).mod_sub(c5, n);
+    let mut v = sig.mod_add(sig, n);
+    v.mod_add_assign(v, n);
+    let mut x = redc_mul_128(redc_mul_128(u, u, ctx), u, ctx);
+    let mut z = redc_mul_128(redc_mul_128(v, v, ctx), v, ctx);
+    let t = v.mod_sub(u, n);
+    let num = redc_mul_128(redc_mul_128(t, t, ctx), t, ctx);
+    let t = redc_mul_128(u, c3, ctx).mod_add(v, n);
+    let num = redc_mul_128(num, t, ctx);
+    let den = redc_mul_128(redc_mul_128(c16, x, ctx), v, ctx);
+    // Leave Montgomery form: den / R is the ordinary residue.
+    let den_ordinary = redc_mul_128(den, 1, ctx);
+    if den_ordinary == 0 {
+        // a degenerate curve; skip it
+        return None;
+    }
+    let a24 = if let Some(inverse) = den_ordinary.mod_inverse(n) {
+        // back into Montgomery form, and combine
+        redc_mul_128(num, to_redc_128(inverse, ctx), ctx)
+    } else {
+        // den shares a factor with n
+        let g = n.gcd(den_ordinary);
+        return if g == n { None } else { Some(g) };
+    };
+    // stage 1
+    for p in u64::primes().take_while(|&p| p <= b1) {
+        let mut q = p;
+        while q <= b1 / p {
+            q *= p;
+        }
+        (x, z) = ll_xz_mul(x, z, q, a24, ctx);
+    }
+    if let Some(f) = ll_gcd_factor(z, n) {
+        return Some(f);
+    }
+    if z == 0 {
+        // the point at infinity; nothing more to learn
+        return None;
+    }
+    // stage 2 arr[j >> 1] = j Q0 for odd j
+    let mut arr = [(0, 0); LL_ECM_NJ];
+    arr[0] = (x, z);
+    let q0_2 = ll_xz_double(x, z, a24, ctx);
+    arr[1] = ll_xz_add(q0_2, arr[0], arr[0], ctx);
+    for j in 2..LL_ECM_NJ {
+        arr[j] = ll_xz_add(arr[j - 1], q0_2, arr[j - 2], ctx);
+    }
+    let q = ll_xz_mul(x, z, LL_ECM_P, a24, ctx);
+    let mut r = ll_xz_mul(q.0, q.1, mmin, a24, ctx);
+    let mut qd = ll_xz_mul(q.0, q.1, mmin - 1, a24, ctx);
+    let mut g = [ctx.one; 4];
+    let mut gi = 0;
+    for i in mmin..=mmax {
+        let start = usize::exact_from(i - mmin) * LL_ECM_ROW_USIZE;
+        let trow = &tab[start..start + LL_ECM_ROW_USIZE];
+        for j in (1..LL_ECM_ROW_USIZE).step_by(2) {
+            if !trow[j] {
+                continue;
+            }
+            let (ax, az) = arr[j >> 1];
+            let a = redc_mul_128(r.0, az, ctx).mod_sub(redc_mul_128(r.1, ax, ctx), n);
+            g[gi] = redc_mul_128(g[gi], a, ctx);
+            gi = (gi + 1).mod_power_of_2(2);
+        }
+        let s = r;
+        r = ll_xz_add(r, q, qd, ctx);
+        qd = s;
+    }
+    let g01 = redc_mul_128(g[0], g[1], ctx);
+    let g23 = redc_mul_128(g[2], g[3], ctx);
+    ll_gcd_factor(redc_mul_128(g01, g23, ctx), n)
+}
+
+crate_test_fn! {u128_factor_ecm(
+    n: u128,
+    curves: u64,
+    b1: u64,
+    b2: u64,
+    state: &mut FlintRandomState
+) -> Option<u128> {
+    // This is n_ll_factor_ecm from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev. FLINT computes
+    // mmax with a wrapping subtraction, which for B2 < P / 2 would make the table enormous; this
+    // version saturates instead.
+    if n >> u64::WIDTH == 0 || n.even() || b1 < 2 {
+        return None;
+    }
+    let b2 = if b2 < b1 { 100 * b1 } else { b2 };
+    let mmin = max(1, (b1 + LL_ECM_HALF_P) / LL_ECM_P);
+    let mmax = max(mmin, b2.saturating_sub(LL_ECM_HALF_P).div_ceil(LL_ECM_P));
+    // Mark the (i, j) pairs for which i P - j or i P + j is a prime in (B1, B2]. Walking the primes
+    // is cheaper than sieving to B2, and the table is built once for all curves.
+    let mut tab = vec![false; usize::exact_from((mmax - mmin + 1) * LL_ECM_ROW)];
+    for p in u64::primes().take_while(|&p| p <= b2) {
+        if p <= b1 {
+            continue;
+        }
+        // the nearest multiple of P
+        let i = (p + LL_ECM_HALF_P) / LL_ECM_P;
+        if i < mmin || i > mmax {
+            continue;
+        }
+        let j = p.abs_diff(i * LL_ECM_P);
+        if j <= LL_ECM_MAXJ && j.odd() {
+            tab[usize::exact_from((i - mmin) * LL_ECM_ROW + j)] = true;
+        }
+    }
+    let ctx = redc_context_128(n);
+    for _ in 0..curves {
+        let sigma = 6 + state.next_below(1 << 30);
+        if let Some(f) = ll_ecm_curve(sigma, b1, &ctx, &tab, mmin, mmax) {
+            return Some(f);
+        }
+    }
+    None
+}}
+
+// Records the factorization of n^exp, for n < 2^64.
+fn insert_u64_factorization(factors: &mut FactorsU128, n: u64, exp: u8) {
+    for (p, e) in factor_u64(n) {
+        factors.insert(u128::from(p), e * exp);
+    }
+}
+
+// Records the factorization of n^exp, for n > 1 with no prime factor less than 2^16 other than ones
+// the u64 code handles: for n < 2^64, the u64 factorization is used. Larger composites are split as
+// fmpz_factor_no_trial splits a cofactor of at most two limbs: Pollard-Brent rho, then ECM with 4
+// curves from 118 bits on, then SQUFOF up to 72 bits, and then the quadratic sieve.
+//
+// This is fmpz_factor_no_trial from fmpz_factor/factor_no_trial.c, FLINT 3.7.0-dev, for at most two
+// limbs, without the call to _fmpz_factor_smooth.
+fn factor_no_trial_u128(factors: &mut FactorsU128, n: u128, exp: u8) {
+    if let Ok(n) = u64::try_from(n) {
+        insert_u64_factorization(factors, n, exp);
+        return;
+    }
+    if n.is_prime() {
+        factors.insert(n, exp);
+        return;
+    }
+    if let Some((root, e)) = n.express_as_power() {
+        factor_no_trial_u128(factors, root, exp * u8::exact_from(e));
+        return;
+    }
+    let bits = n.significant_bits();
+    let rho_iters = if bits <= 72 { 2048 } else { 8192 };
+    // Rho only reaches factors of around 25 bits. Above ~118 bits a few ECM curves pay for
+    // themselves on any cofactor whose smallest factor is in the 26-45 bit range.
+    let mut f = u128_factor_pollard_brent(n, 1, rho_iters);
+    if f.is_none() && bits >= 118 {
+        f = u128_factor_ecm(n, 4, 1000, 100000, &mut FlintRandomState::new());
+    }
+    if f.is_none() && bits <= 72 {
+        let squfof_iters = if bits <= 69 { 50000 } else { 150000 };
+        let g = u128_factor_squfof(n, squfof_iters);
+        if g != 0 {
+            f = Some(u128::from(g));
+        }
+    }
+    let Some(f) = f else {
+        // the quadratic sieve, whose factors are factored in turn
+        for (p, e) in u128_qsieve_factor(n) {
+            factor_no_trial_u128(factors, p, exp * u8::exact_from(e));
+        }
+        return;
+    };
+    // Unlike FLINT's factor lists, `Factors::insert` merges equal primes, so the two parts need not
+    // be coprime.
+    let (t, expf) = n.remove_power(f);
+    factor_no_trial_u128(factors, f, exp * u8::exact_from(expf));
+    if t != 1 {
+        factor_no_trial_u128(factors, t, exp);
+    }
+}
+
+// This is fmpz_factor from fmpz_factor/factor.c, FLINT 3.7.0-dev, for at most two limbs.
+fn factor_u128(n: u128) -> FactorsU128 {
+    assert_ne!(n, 0);
+    let mut factors = FactorsU128::new();
+    if let Ok(n) = u64::try_from(n) {
+        insert_u64_factorization(&mut factors, n, 1);
+        return factors;
+    }
+    let zeros = n.trailing_zeros();
+    let mut x = n >> zeros;
+    if zeros != 0 {
+        factors.insert(2, u8::exact_from(zeros));
+    }
+    let mut trial_start = 1;
+    let mut trial_stop = 1000;
+    while x >> u64::WIDTH != 0 {
+        // This is flint_mpn_factor_trial from mpn_extras/factor_trial.c, FLINT 3.7.0-dev.
+        if let Some((i, p)) = u128_trial_divide(x, trial_start, trial_stop) {
+            let exp;
+            (x, exp) = x.remove_power(u128::from(p));
+            factors.insert(u128::from(p), u8::exact_from(exp));
+            // Continue using only trial division whilst it is successful. This allows quickly
+            // factoring huge highly composite numbers such as factorials.
+            trial_start = i + 1;
+            trial_stop = trial_start + 1000;
+        } else {
+            factor_no_trial_u128(&mut factors, x, 1);
+            return factors;
+        }
+    }
+    if x != 1 {
+        insert_u64_factorization(&mut factors, u64::exact_from(x), 1);
     }
     factors
 }
@@ -1055,8 +1553,8 @@ impl Factor for u64 {
     /// trial division by the primes less than $2^{16}$ and perfect-power detection, a remaining
     /// composite is split by Pollard–Brent rho or Hart's one-line method, each with a bounded
     /// number of iterations, or else by SQUFOF, whose (heuristic) running time is
-    /// $O(\sqrt\[4\]{x})$ for input $x$; all working state is in fixed-size arrays, so no memory
-    /// is allocated.
+    /// $O(\sqrt\[4\]{x})$ for input $x$; all working state is in fixed-size arrays, so no memory is
+    /// allocated.
     ///
     /// # Panics
     /// Panics if `self` is 0.
@@ -1129,5 +1627,73 @@ impl Factor for usize {
             }
         }
         factors
+    }
+}
+
+impl Factor for u128 {
+    type FACTORS = FactorsU128;
+
+    /// Returns the prime factorization of a `u128`. The return value is iterable, and produces
+    /// pairs $(p,e)$ of type `(u128, u8)`, where the $p$ is prime and $e$ is the exponent of $p$.
+    /// The primes are in ascending order.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = \exp(O(\sqrt{n \log n}))$
+    ///
+    /// $M(n) = \exp(O(\sqrt{n \log n}))$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`: after
+    /// trial division by the primes less than $2^{16}$, a value less than $2^{64}$ is factored as a
+    /// [`u64`]. A larger composite that is not a perfect power is split by Pollard–Brent rho,
+    /// elliptic curve factorization (from 118 bits), or SQUFOF (up to 72 bits), each with a bounded
+    /// number of steps, or else by the self-initializing quadratic sieve. The sieve's (heuristic)
+    /// running time is at most $\exp((1 + \varepsilon)\sqrt{\ln x \ln \ln x})$ for every positive
+    /// $\varepsilon$ and large enough input $x$; in terms of $n$, that is $\exp((\sqrt{\ln 2} +
+    /// \varepsilon)\sqrt{n \ln n})$. Its memory, taken by the factor base, the relations, and the
+    /// matrix, is around the square root of that.
+    ///
+    /// # Panics
+    /// Panics if `self` is 0.
+    ///
+    /// # Examples
+    /// ```
+    /// use itertools::Itertools;
+    /// use malachite_base::num::factorization::traits::Factor;
+    ///
+    /// assert_eq!(
+    ///     340282366920938463463374607431768211297u128
+    ///         .factor()
+    ///         .into_iter()
+    ///         .collect_vec(),
+    ///     &[(340282366920938463463374607431768211297, 1)]
+    /// );
+    /// assert_eq!(
+    ///     u128::MAX.factor().into_iter().collect_vec(),
+    ///     &[
+    ///         (3, 1),
+    ///         (5, 1),
+    ///         (17, 1),
+    ///         (257, 1),
+    ///         (641, 1),
+    ///         (65537, 1),
+    ///         (274177, 1),
+    ///         (6700417, 1),
+    ///         (67280421310721, 1)
+    ///     ]
+    /// );
+    /// assert_eq!(
+    ///     193434157622206251566810029741581937417u128
+    ///         .factor()
+    ///         .into_iter()
+    ///         .collect_vec(),
+    ///     &[(10533270660228016693, 1), (18364111571971979269, 1)]
+    /// );
+    /// ```
+    ///
+    /// This is fmpz_factor from fmpz_factor/factor.c, FLINT 3.7.0-dev, for inputs of at most two
+    /// limbs, without the call to _fmpz_factor_smooth.
+    #[inline]
+    fn factor(&self) -> FactorsU128 {
+        factor_u128(*self)
     }
 }

@@ -82,8 +82,8 @@ fn char_to_typst_properties() {
         assert_strings_closed(&s);
         assert_delimiters_balanced(&s);
         assert_scripts_separated(&s);
-        // No control character is written raw: a newline would end the math block it is written
-        // in, and the others would be invisible.
+        // No control character is written raw: a newline would end the math block it is written in,
+        // and the others would be invisible.
         assert!(!s.chars().any(char::is_control));
         // A fragment never opens with a bare script, which Typst rejects for want of a base.
         assert!(!s.starts_with('^') && !s.starts_with('_'));

@@ -737,9 +737,9 @@ impl<T: PrimitiveUnsigned> ModLuDecomposition<T> for UnsignedMatrix<T> {
     /// assert_eq!(u.to_string(), "[1, 2, 3; 0, 5, 5]");
     /// ```
     ///
-    /// This is equivalent to `nmod_mat_lu` from `nmod_mat/lu.c`, FLINT 3.7.0-dev,
-    /// except that $L$ and $U$ are returned as separate matrices rather than packed into one, and
-    /// that it panics if an element is not reduced.
+    /// This is equivalent to `nmod_mat_lu` from `nmod_mat/lu.c`, FLINT 3.7.0-dev, except that $L$
+    /// and $U$ are returned as separate matrices rather than packed into one, and that it panics if
+    /// an element is not reduced.
     #[inline]
     fn mod_lu_decomposition(self, m: T) -> (Vec<u64>, Self, Self) {
         mod_lu_decomposition_helper(self, m)
@@ -797,9 +797,9 @@ impl<T: PrimitiveUnsigned> ModLuDecomposition<T> for &UnsignedMatrix<T> {
     /// assert_eq!(u.to_string(), "[1, 2, 3; 0, 5, 5]");
     /// ```
     ///
-    /// This is equivalent to `nmod_mat_lu` from `nmod_mat/lu.c`, FLINT 3.7.0-dev,
-    /// except that $L$ and $U$ are returned as separate matrices rather than packed into one, and
-    /// that it panics if an element is not reduced.
+    /// This is equivalent to `nmod_mat_lu` from `nmod_mat/lu.c`, FLINT 3.7.0-dev, except that $L$
+    /// and $U$ are returned as separate matrices rather than packed into one, and that it panics if
+    /// an element is not reduced.
     #[inline]
     fn mod_lu_decomposition(self, m: T) -> (Vec<u64>, UnsignedMatrix<T>, UnsignedMatrix<T>) {
         mod_lu_decomposition_helper(self.clone(), m)

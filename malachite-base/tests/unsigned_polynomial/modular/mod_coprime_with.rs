@@ -9,7 +9,7 @@
 use core::str::FromStr;
 use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::{Factor, IsPrime};
+use malachite_base::num::factorization::traits::IsPrime;
 use malachite_base::num::modular::traits::ModMul;
 use malachite_base::polynomial::Polynomial;
 use malachite_base::polynomial::modular::traits::{CheckedModGcd, ModCoprimeWith, ModGcd};
@@ -42,10 +42,7 @@ fn verify<T: PrimitiveUnsigned>(
     coprime
 }
 
-fn test_mod_coprime_with_helper<T: PrimitiveUnsigned + Factor>()
-where
-    T::FACTORS: IntoIterator<Item = (T, u8)>,
-{
+fn test_mod_coprime_with_helper<T: PrimitiveUnsigned>() {
     let test = |p, q, m: u8, out| {
         let p = UnsignedPolynomial::<T>::from_str(p).unwrap();
         let q = UnsignedPolynomial::<T>::from_str(q).unwrap();
@@ -168,10 +165,7 @@ fn mod_coprime_with_properties_helper<T: PrimitiveUnsigned>() {
     });
 }
 
-fn mod_coprime_with_naive_properties_helper<T: PrimitiveUnsigned + Factor>()
-where
-    T::FACTORS: IntoIterator<Item = (T, u8)>,
-{
+fn mod_coprime_with_naive_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_polynomial_unsigned_polynomial_unsigned_triple_gen_var_2::<T>().test_properties(
         |(p, q, m)| {
             assert_eq!(verify(&p, &q, m), mod_coprime_with_naive(&p, &q, m));

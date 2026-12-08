@@ -119,10 +119,10 @@ impl ToTypst for &str {
     /// The fragment depicts the string: it is one quoted string, which Typst typesets as text, with
     /// `\` and `"` escaped and control characters spelled rather than written: tab, newline, and
     /// carriage return stay whitespace, vertical tab and form feed become spaces, and any other
-    /// control character is shown as the visible text `\u{…}`. Typst reads Unicode natively, so no
-    /// character needs a spelling of its own, and `"100% α"` comes out as itself.
-    /// No quotation marks beyond the string literal's own are added; the fragment is the string's
-    /// content and nothing else.
+    /// control character is shown as the visible text `\u{…}`. Typst reads Unicode natively, so
+    /// no character needs a spelling of its own, and `"100% α"` comes out as itself. No quotation
+    /// marks beyond the string literal's own are added; the fragment is the string's content and
+    /// nothing else.
     ///
     /// A run of superscript or subscript characters is the exception, and becomes a single script:
     /// `"2¹⁰"` is two raised to the tenth rather than the two characters, which a text font may
@@ -174,10 +174,10 @@ impl ToTypst for String {
     /// The fragment depicts the string: it is one quoted string, which Typst typesets as text, with
     /// `\` and `"` escaped and control characters spelled rather than written: tab, newline, and
     /// carriage return stay whitespace, vertical tab and form feed become spaces, and any other
-    /// control character is shown as the visible text `\u{…}`. Typst reads Unicode natively, so no
-    /// character needs a spelling of its own, and `"100% α"` comes out as itself.
-    /// No quotation marks beyond the string literal's own are added; the fragment is the string's
-    /// content and nothing else.
+    /// control character is shown as the visible text `\u{…}`. Typst reads Unicode natively, so
+    /// no character needs a spelling of its own, and `"100% α"` comes out as itself. No quotation
+    /// marks beyond the string literal's own are added; the fragment is the string's content and
+    /// nothing else.
     ///
     /// A run of superscript or subscript characters is the exception, and becomes a single script:
     /// `"2¹⁰"` is two raised to the tenth rather than the two characters, which a text font may

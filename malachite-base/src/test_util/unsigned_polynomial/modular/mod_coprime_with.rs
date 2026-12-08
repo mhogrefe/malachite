@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
-use crate::num::factorization::traits::Factor;
 use crate::polynomial::Polynomial;
 use crate::test_util::unsigned_polynomial::modular::mod_gcd::mod_gcd_naive;
 use crate::unsigned_polynomial::UnsignedPolynomial;
@@ -19,14 +18,11 @@ fn reduce<T: PrimitiveUnsigned>(p: &UnsignedPolynomial<T>, m: T) -> UnsignedPoly
 
 // Whether `p` and `q` are coprime modulo `m`, by factoring `m`: they are exactly when their GCD
 // modulo every prime factor of `m` is 1.
-pub fn mod_coprime_with_naive<T: PrimitiveUnsigned + Factor>(
+pub fn mod_coprime_with_naive<T: PrimitiveUnsigned>(
     p: &UnsignedPolynomial<T>,
     q: &UnsignedPolynomial<T>,
     m: T,
-) -> bool
-where
-    T::FACTORS: IntoIterator<Item = (T, u8)>,
-{
+) -> bool {
     m.factor().into_iter().all(|(r, _)| {
         mod_gcd_naive(&reduce(p, r), &reduce(q, r), r).unwrap() == UnsignedPolynomial::one()
     })

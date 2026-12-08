@@ -14514,6 +14514,7 @@ fn test_against_azurite(build: bool) {
         "demo_u32_factor",
         "demo_u64_factor",
         "demo_usize_factor",
+        "demo_u128_factor",
     ] {
         check_demo_against_azurite(&oracle, "../malachite-base", demo, "az_nat_factor");
     }
@@ -17642,6 +17643,18 @@ fn test_against_flint(build: bool) {
         "demo_u64_factor_squfof",
         "n_factor_SQUFOF",
     );
+    for (demo_name, flint_mode) in [
+        ("demo_u128_factor", "fmpz_factor"),
+        ("demo_u128_factor_pollard_brent", "n_ll_factor_rho"),
+        ("demo_u128_factor_ecm", "n_ll_factor_ecm"),
+        ("demo_u128_factor_squfof", "n_ll_factor_SQUFOF"),
+        ("demo_u128_qsieve_parameters", "qsieve_parameters"),
+        ("demo_u128_qsieve_polynomials", "qsieve_polynomials"),
+        ("demo_u128_qsieve_relations", "qsieve_relations"),
+        ("demo_u128_qsieve_factor", "qsieve_factor"),
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-base", demo_name, flint_mode);
+    }
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.

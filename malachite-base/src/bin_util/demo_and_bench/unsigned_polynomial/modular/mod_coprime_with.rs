@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::Factor;
 use malachite_base::polynomial::modular::traits::ModCoprimeWith;
 use malachite_base::test_util::bench::bucketers::triple_1_2_unsigned_polynomial_max_len_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
@@ -104,14 +103,12 @@ fn benchmark_unsigned_polynomial_mod_coprime_with_evaluation_strategy<T: Primiti
     );
 }
 
-fn benchmark_unsigned_polynomial_mod_coprime_with_algorithms<T: PrimitiveUnsigned + Factor>(
+fn benchmark_unsigned_polynomial_mod_coprime_with_algorithms<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
     file_name: &str,
-) where
-    T::FACTORS: IntoIterator<Item = (T, u8)>,
-{
+) {
     run_benchmark(
         &format!(
             "UnsignedPolynomial<{}>.mod_coprime_with(UnsignedPolynomial<{}>, {})",

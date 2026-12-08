@@ -435,8 +435,8 @@ macro_rules! impl_symbols {
         impl KroneckerSymbol<$s> for $s {
             /// Computes the Kronecker symbol of two numbers.
             ///
-            /// The Kronecker symbol extends the Jacobi symbol to every denominator. If
-            /// $y = \pm 2^v m$ with $m$ odd and positive,
+            /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v
+            /// m$ with $m$ odd and positive,
             /// $$
             /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
             ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),

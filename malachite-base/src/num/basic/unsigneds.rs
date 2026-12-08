@@ -25,7 +25,7 @@ use crate::num::exponential::traits::{
 };
 use crate::num::factorization::primes::{PrimesIterator, PrimesLessThanIterator};
 use crate::num::factorization::traits::{
-    CheckedNextPrime, CheckedNextProbablePrime, IsPrime, NextPrime, NextPrimeAssign,
+    CheckedNextPrime, CheckedNextProbablePrime, Factor, IsPrime, NextPrime, NextPrimeAssign,
     NextProbablePrime, NextProbablePrimeAssign, Primes,
 };
 use crate::num::logic::traits::{BitBlockAccess, HammingDistance};
@@ -93,6 +93,7 @@ pub trait PrimitiveUnsigned:
     + Digits<u128>
     + Digits<usize>
     + ExtendedGcd<Self, Gcd = Self>
+    + Factor<FACTORS: IntoIterator<Item = (Self, u8)>>
     + Factorial
     + Fibonacci
     + FloorLogBase<Output = u64>

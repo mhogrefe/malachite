@@ -271,7 +271,7 @@ pub(crate) struct RedcContext {
 //
 // This is n_binvert from ulong_extras.h, FLINT 3.7.0-dev, where FLINT_BITS is 64, but starting
 // Newton's iteration from 5 correct bits rather than from a table of 8-bit inverses.
-fn binvert(a: u64) -> u64 {
+pub(crate) fn binvert(a: u64) -> u64 {
     // correct to 5 bits
     let mut r = a.wrapping_mul(3) ^ 2;
     // 10, 20, 40, and 80 bits

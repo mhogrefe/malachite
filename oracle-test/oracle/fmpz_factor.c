@@ -1,0 +1,381 @@
+/*
+    Copyright © 2026 Mikhail Hogrefe
+
+    This file is part of Malachite.
+
+    Malachite is free software: you can redistribute it and/or modify it under the terms of the
+    GNU Lesser General Public License (LGPL) as published by the Free Software Foundation; either
+    version 3 of the License, or (at your option) any later version. See
+    <https://www.gnu.org/licenses/>.
+
+    Four modes for the factorization of multi-limb integers.
+
+    fmpz_factor diffs `factor(n) = p^e×q×...` lines (`1` for n = 1, factors in increasing order,
+    exponents of 1 omitted) against fmpz_factor, whose factors are sorted before printing.
+
+    n_ll_factor_rho diffs `u128_factor_pollard_brent(n, tries, iters) = r` lines, where r is
+    `Some(f)` or `None`, against n_ll_factor_rho, which is deterministic given its arguments.
+
+    n_ll_factor_ecm diffs `u128_factor_ecm(n, curves, B1, B2) = r` lines against
+    oracle_n_ll_factor_ecm (ll_factor_ecm_fixed.c: FLINT's n_ll_factor_ecm with its inversion
+    fixed), with a random state freshly initialized by flint_rand_init for each line, as
+    Malachite's demo does.
+
+    n_ll_factor_SQUFOF diffs `u128_factor_squfof(n, iters) = f` lines against n_ll_factor_SQUFOF,
+    where f is 0 when no factor was found.
+
+    All four modes are strict: a nonempty line of any other shape is an error, and so is an input
+    in which no line was checked.
+*/
+
+#include <stdlib.h>
+#include <string.h>
+
+#include <flint/fmpz.h>
+#include <flint/fmpz_factor.h>
+#include <flint/ulong_extras.h>
+
+#include "oracle.h"
+
+#define MAX_ARGS 4
+
+static long fmpz_factor_checked = 0;
+static long n_ll_factor_rho_checked = 0;
+static long n_ll_factor_ecm_checked = 0;
+static long n_ll_factor_SQUFOF_checked = 0;
+
+static size_t
+trim_line_end(char * line)
+{
+    size_t len = strlen(line);
+    while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r'))
+    {
+        line[--len] = '\0';
+    }
+    return len;
+}
+
+/* Splits `name(a1, ..., an) = rest` in place into n argument strings and the result. Returns 1 on
+   success and 0 if the line does not have that shape with exactly n arguments. */
+static int
+split_call(char * line, const char * name, char ** args, int n, char ** rest)
+{
+    size_t name_len = strlen(name);
+    if (strncmp(line, name, name_len) != 0 || line[name_len] != '(')
+    {
+        return 0;
+    }
+    char * close = strstr(line, ") = ");
+    if (close == NULL)
+    {
+        return 0;
+    }
+    *close = '\0';
+    *rest = close + 4;
+    char * p = line + name_len + 1;
+    for (int i = 0; i < n; i++)
+    {
+        args[i] = p;
+        char * sep = strstr(p, ", ");
+        if (i + 1 < n)
+        {
+            if (sep == NULL)
+            {
+                return 0;
+            }
+            *sep = '\0';
+            p = sep + 2;
+        }
+        else if (sep != NULL)
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Reads a canonical nonnegative decimal integer: no sign, and no leading zero unless it is 0. */
+static int
+read_natural(fmpz_t x, const char * s)
+{
+    if (s[0] == '\0' || (s[0] == '0' && s[1] != '\0'))
+    {
+        return 0;
+    }
+    for (const char * c = s; *c != '\0'; c++)
+    {
+        if (*c < '0' || *c > '9')
+        {
+            return 0;
+        }
+    }
+    return fmpz_set_str(x, s, 10) == 0;
+}
+
+static int
+read_ulong(ulong * x, const char * s)
+{
+    fmpz_t t;
+    fmpz_init(t);
+    int ok = read_natural(t, s) && fmpz_abs_fits_ui(t);
+    if (ok)
+    {
+        *x = fmpz_get_ui(t);
+    }
+    fmpz_clear(t);
+    return ok;
+}
+
+/* Reads n < 2^128 as two limbs. */
+static int
+read_u128(ulong * hi, ulong * lo, const char * s)
+{
+    fmpz_t t;
+    fmpz_init(t);
+    int ok = read_natural(t, s) && fmpz_bits(t) <= 128;
+    if (ok)
+    {
+        fmpz_get_uiui(hi, lo, t);
+    }
+    fmpz_clear(t);
+    return ok;
+}
+
+/* Writes `Some(x)` for the two-limb x, or `None`. */
+static void
+option_string(char * out, int found, const ulong * x)
+{
+    if (!found)
+    {
+        strcpy(out, "None");
+        return;
+    }
+    fmpz_t t;
+    fmpz_init(t);
+    fmpz_set_uiui(t, x[1], x[0]);
+    char * digits = fmpz_get_str(NULL, 10, t);
+    sprintf(out, "Some(%s)", digits);
+    flint_free(digits);
+    fmpz_clear(t);
+}
+
+static int
+report_mismatch(const char * mode, int line_number, const char * input, const char * flint,
+                const char * malachite)
+{
+    flint_printf("error in %s test, line %d, on input %s. FLINT: %s, Malachite: %s\n", mode,
+        line_number, input, flint, malachite);
+    return 1;
+}
+
+static int
+report_unrecognized(const char * mode, int line_number, const char * line)
+{
+    flint_printf("error in %s test, line %d: unrecognized line\n  %s\n", mode, line_number, line);
+    return 1;
+}
+
+static int
+check_fmpz_factor_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[1];
+    char * rest;
+    fmpz_t n;
+    fmpz_init(n);
+    if (!split_call(line, "factor", args, 1, &rest) || !read_natural(n, args[0]) || fmpz_is_zero(n))
+    {
+        fmpz_clear(n);
+        return report_unrecognized("fmpz_factor", line_number, copy);
+    }
+    fmpz_factor_t fac;
+    fmpz_factor_init(fac);
+    fmpz_factor(fac, n);
+    /* insertion sort by prime */
+    for (slong i = 1; i < fac->num; i++)
+    {
+        for (slong j = i; j > 0 && fmpz_cmp(fac->p + j - 1, fac->p + j) > 0; j--)
+        {
+            fmpz_swap(fac->p + j - 1, fac->p + j);
+            ulong te = fac->exp[j];
+            fac->exp[j] = fac->exp[j - 1];
+            fac->exp[j - 1] = te;
+        }
+    }
+    char expected[4096];
+    size_t pos = 0;
+    if (fac->num == 0)
+    {
+        pos += (size_t) sprintf(expected + pos, "1");
+    }
+    for (slong i = 0; i < fac->num; i++)
+    {
+        if (i != 0)
+        {
+            /* U+00D7 MULTIPLICATION SIGN */
+            pos += (size_t) sprintf(expected + pos, "\xc3\x97");
+        }
+        char * digits = fmpz_get_str(NULL, 10, fac->p + i);
+        if (fac->exp[i] == 1)
+        {
+            pos += (size_t) sprintf(expected + pos, "%s", digits);
+        }
+        else
+        {
+            pos += (size_t) sprintf(expected + pos, "%s^%lu", digits, (unsigned long) fac->exp[i]);
+        }
+        flint_free(digits);
+    }
+    fmpz_factor_clear(fac);
+    fmpz_clear(n);
+    fmpz_factor_checked += 1;
+    if (strcmp(expected, rest) != 0)
+    {
+        return report_mismatch("fmpz_factor", line_number, args[0], expected, rest);
+    }
+    return 0;
+}
+
+static int
+check_n_ll_factor_rho_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[3];
+    char * rest;
+    ulong hi, lo, tries, iters;
+    if (!split_call(line, "u128_factor_pollard_brent", args, 3, &rest)
+        || !read_u128(&hi, &lo, args[0]) || !read_ulong(&tries, args[1])
+        || !read_ulong(&iters, args[2]))
+    {
+        return report_unrecognized("n_ll_factor_rho", line_number, copy);
+    }
+    ulong factor[2] = {0, 0};
+    int found = n_ll_factor_rho(factor, hi, lo, tries, iters);
+    char expected[128];
+    option_string(expected, found, factor);
+    n_ll_factor_rho_checked += 1;
+    if (strcmp(expected, rest) != 0)
+    {
+        return report_mismatch("n_ll_factor_rho", line_number, args[0], expected, rest);
+    }
+    return 0;
+}
+
+static int
+check_n_ll_factor_ecm_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[4];
+    char * rest;
+    ulong hi, lo, curves, b1, b2;
+    if (!split_call(line, "u128_factor_ecm", args, 4, &rest) || !read_u128(&hi, &lo, args[0])
+        || !read_ulong(&curves, args[1]) || !read_ulong(&b1, args[2])
+        || !read_ulong(&b2, args[3]))
+    {
+        return report_unrecognized("n_ll_factor_ecm", line_number, copy);
+    }
+    ulong factor[2] = {0, 0};
+    flint_rand_t state;
+    flint_rand_init(state);
+    int found = oracle_n_ll_factor_ecm(factor, hi, lo, curves, b1, b2, state);
+    flint_rand_clear(state);
+    char expected[128];
+    option_string(expected, found, factor);
+    n_ll_factor_ecm_checked += 1;
+    if (strcmp(expected, rest) != 0)
+    {
+        return report_mismatch("n_ll_factor_ecm", line_number, args[0], expected, rest);
+    }
+    return 0;
+}
+
+static int
+check_n_ll_factor_SQUFOF_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[2];
+    char * rest;
+    ulong hi, lo, iters, malachite;
+    if (!split_call(line, "u128_factor_squfof", args, 2, &rest) || !read_u128(&hi, &lo, args[0])
+        || !read_ulong(&iters, args[1]) || !read_ulong(&malachite, rest))
+    {
+        return report_unrecognized("n_ll_factor_SQUFOF", line_number, copy);
+    }
+    ulong flint_output = n_ll_factor_SQUFOF(hi, lo, iters);
+    n_ll_factor_SQUFOF_checked += 1;
+    if (flint_output != malachite)
+    {
+        char expected[32];
+        sprintf(expected, "%lu", (unsigned long) flint_output);
+        return report_mismatch("n_ll_factor_SQUFOF", line_number, args[0], expected, rest);
+    }
+    return 0;
+}
+
+static int
+run_mode(const char * name, const char * arg, int (* check)(char *, int), long * checked)
+{
+    *checked = 0;
+    int result = for_each_line(arg, check);
+    if (result != 0)
+    {
+        return result;
+    }
+    if (require_some_lines(name, *checked))
+    {
+        return 1;
+    }
+    flint_printf("%s: %ld lines\n", name, *checked);
+    return 0;
+}
+
+int
+run_fmpz_factor(const char * arg)
+{
+    return run_mode("fmpz_factor", arg, check_fmpz_factor_line, &fmpz_factor_checked);
+}
+
+int
+run_n_ll_factor_rho(const char * arg)
+{
+    return run_mode("n_ll_factor_rho", arg, check_n_ll_factor_rho_line,
+        &n_ll_factor_rho_checked);
+}
+
+int
+run_n_ll_factor_ecm(const char * arg)
+{
+    return run_mode("n_ll_factor_ecm", arg, check_n_ll_factor_ecm_line,
+        &n_ll_factor_ecm_checked);
+}
+
+int
+run_n_ll_factor_SQUFOF(const char * arg)
+{
+    return run_mode("n_ll_factor_SQUFOF", arg, check_n_ll_factor_SQUFOF_line,
+        &n_ll_factor_SQUFOF_checked);
+}

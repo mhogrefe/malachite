@@ -57,3 +57,11 @@ fn main() {
     n = n.count_ones().into();
     let _ = n;
 }
+
+// Inside a const fn the in-place variants, which are trait methods, cannot be called: not flagged.
+#[allow(dead_code)]
+const fn const_wrapping_square(mut r: u64) -> u64 {
+    r = r.wrapping_mul(r);
+    let r2 = r.wrapping_mul(r);
+    r2
+}

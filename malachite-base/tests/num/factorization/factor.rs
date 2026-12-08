@@ -11,15 +11,12 @@ use malachite_base::num::arithmetic::traits::PowerOf2;
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
 use malachite_base::num::exhaustive::exhaustive_positive_primitive_ints;
-use malachite_base::num::factorization::traits::{Factor, IsPrime};
+use malachite_base::num::factorization::traits::Factor;
 use malachite_base::test_util::generators::unsigned_gen_var_1;
 use malachite_base::test_util::num::factorization::factor::factor_naive;
 use std::panic::catch_unwind;
 
-fn factor_helper<T: Factor + PrimitiveUnsigned>()
-where
-    <T as Factor>::FACTORS: IntoIterator<Item = (T, u8)>,
-{
+fn factor_helper<T: PrimitiveUnsigned>() {
     let test = |n: u64, out: &[(u64, u8)]| {
         if let Ok(n) = T::try_from(n) {
             let factors = n
@@ -581,7 +578,8 @@ where
     // - n_hi == 0 in ll_factor_squfof_u64
     // - q <= l in ll_factor_squfof_u64
     // - q <= l && q.odd() && q <= l2 in ll_factor_squfof_u64
-    // - i.odd() || !q.is_square() in ll_factor_squfof_u64
+    // - i.odd() in ll_factor_squfof_u64
+    // - q is not a square in ll_factor_squfof_u64
     // - r != q for every q in qarr in ll_factor_squfof_u64
     // - sqrt_hi == 0 in ll_factor_squfof_u64
     // - p == pnext in ll_factor_squfof_u64
@@ -629,6 +627,173 @@ where
 }
 
 #[test]
+fn test_factor_u128() {
+    let test = |n: u128, out: &[(u128, u8)]| {
+        assert_eq!(n.factor().into_iter().collect_vec(), out);
+    };
+    // - in factor_u128
+    // - zeros != 0 in factor_u128
+    test(18446744073709551616, &[(2, 64)]);
+    // - in u128_factor_pollard_brent
+    // - g != 1 in u128_factor_pollard_brent
+    // - in u128_trial_divide
+    // - in insert_u64_factorization
+    // - in factor_no_trial_u128
+    // - n < 2^64 in factor_no_trial_u128
+    // - t != 1 in factor_no_trial_u128
+    // - u128_trial_divide finds no prime in factor_u128
+    test(18446744073709551617, &[(274177, 1), (67280421310721, 1)]);
+    // - in limbs_sqrt_rem_to_out_u64
+    // - shift != 0 in limbs_sqrt_rem_to_out_u64
+    // - in ll_factor_squfof_u64
+    // - n_hi != 0 in ll_factor_squfof_u64
+    // - i.odd() in ll_factor_squfof_u64
+    // - q is not a square in ll_factor_squfof_u64
+    // - qupto == 0 in ll_factor_squfof_u64
+    // - sqrt_hi == 0 in ll_factor_squfof_u64
+    // - p == pnext in ll_factor_squfof_u64
+    // - q.even() in ll_factor_squfof_u64
+    // - in ll_factor_squfof
+    // - factor != 0 in ll_factor_squfof
+    // - f.is_none() && bits <= 72 in factor_no_trial_u128
+    // - g != 0 in factor_no_trial_u128
+    // - u128_trial_divide finds a prime in factor_u128
+    test(
+        340282366920938463463374607431768211455,
+        &[
+            (3, 1),
+            (5, 1),
+            (17, 1),
+            (257, 1),
+            (641, 1),
+            (65537, 1),
+            (274177, 1),
+            (6700417, 1),
+            (67280421310721, 1),
+        ],
+    );
+    // - n.is_prime() in factor_no_trial_u128
+    test(
+        340282366920938463463374607431768211297,
+        &[(340282366920938463463374607431768211297, 1)],
+    );
+    // - let Some((root, e)) = n.express_as_power() in factor_no_trial_u128
+    test(
+        340282366920938461286658806734041124249,
+        &[(18446744073709551557, 2)],
+    );
+    // - x != 1 in factor_u128
+    test(55340232221128654848, &[(2, 64), (3, 1)]);
+    // - rho, ECM, and SQUFOF find no factor in factor_no_trial_u128
+    test(
+        973989791079828514274211104329,
+        &[(957991572518753, 1), (1016699748745193, 1)],
+    );
+    test(
+        637766240339394885958633045541573,
+        &[(21104052797098723, 1), (30220083624272951, 1)],
+    );
+    // - in ll_xz_mul
+    // - k.get_bit(i) in ll_xz_mul
+    // - !(k.get_bit(i)) in ll_xz_mul
+    // - in ll_gcd_factor
+    // - in ll_ecm_curve
+    // - let Some(inverse) = den_ordinary.mod_inverse(n) in ll_ecm_curve
+    // - !trow[j] in ll_ecm_curve
+    // - in u128_factor_ecm
+    // - p <= b1 in u128_factor_ecm
+    // - j <= maxj && j.odd() in u128_factor_ecm
+    // - f.is_none() && bits >= 118 in factor_no_trial_u128
+    test(
+        175274418355280231534055268190182261,
+        &[(398543358783703649, 1), (439787577668317589, 1)],
+    );
+    test(
+        193434157622206251566810029741581937417,
+        &[(10533270660228016693, 1), (18364111571971979269, 1)],
+    );
+    // - finished_loop in ll_factor_squfof_u64
+    // - factor != 0 in ll_factor_squfof
+    test(41887161308582902469, &[(5883284989, 1), (7119689321, 1)]);
+    // - q <= l in ll_factor_squfof_u64
+    // - q.even() in ll_factor_squfof_u64
+    // - q <= l2 in ll_factor_squfof_u64
+    // - r == q in ll_factor_squfof_u64
+    // - q.odd() in ll_factor_squfof_u64
+    // - rem == 0 in ll_factor_squfof
+    // - factor == 1 || (factor == n_lo && n_hi == 0) in ll_factor_squfof
+    test(47486627144492645609, &[(5750962739, 1), (8257161331, 1)]);
+    // - done in ll_factor_squfof_u64
+    test(32066508139407970693, &[(4427302967, 1), (7242898979, 1)]);
+    test(
+        3118920135946504376033,
+        &[(53474258423, 1), (58325636071, 1)],
+    );
+    test(
+        682544566610555042328223,
+        &[(809583991771, 1), (843080611213, 1)],
+    );
+    test(
+        687896324690648116158802793,
+        &[(19776137078869, 1), (34784160422597, 1)],
+    );
+    test(997634602772412905041370267051404081, &[(999210911761, 3)]);
+    test(20075910089537198531, &[(20075910089537198531, 1)]);
+    test(
+        99961566744686570838239870663078383537,
+        &[
+            (73, 1),
+            (163, 1),
+            (937, 1),
+            (1777, 1),
+            (2111, 1),
+            (2239, 1),
+            (3559, 1),
+            (9743, 1),
+            (25469, 1),
+            (33961, 1),
+            (35591, 1),
+        ],
+    );
+    test(
+        623539112475968746831404446774706131,
+        &[(1017346513, 1), (976908463229, 1), (627394818411103, 1)],
+    );
+    test(
+        87902647347543503206953955165689655747,
+        &[(923789, 1), (95154464220231571502750038337423, 1)],
+    );
+    test(
+        96369440513878075088511406814023007321,
+        &[(832286407, 1), (115788795423494252848600718303, 1)],
+    );
+    test(
+        82063933032267013487348839608510130081,
+        &[(630807148717, 1), (130093536826868594048468293, 1)],
+    );
+    test(
+        71723569908056531447699316254813166031,
+        &[(701995186104449, 1), (102171028132071648893519, 1)],
+    );
+    test(
+        134351473349708985578604307872871789625,
+        &[(5, 3), (17, 1), (59, 1), (21611, 1), (8980030723903, 1), (5521776212770283, 1)],
+    );
+    // - v == 0 in ll_gcd_factor
+    // - let Some(f) = ll_gcd_factor(z, n) in ll_ecm_curve
+    // - let Some(f) = ll_ecm_curve(sigma, b1, &ctx, &tab, mmin, mmax) in u128_factor_ecm
+    test(
+        412026933821764081765881991896665519,
+        &[(769106473, 1), (830140387949, 1), (645338531132947, 1)],
+    );
+    // - n < 2^64 in factor_u128
+    test(
+        2432902008176640000,
+        &[(2, 18), (3, 8), (5, 4), (7, 2), (11, 1), (13, 1), (17, 1), (19, 1)],
+    );
+}
+
+#[test]
 fn test_factor() {
     factor_helper::<u8>();
     factor_helper::<u16>();
@@ -637,7 +802,7 @@ fn test_factor() {
     factor_helper::<usize>();
 }
 
-fn factor_fail_helper<T: Factor + PrimitiveUnsigned>() {
+fn factor_fail_helper<T: PrimitiveUnsigned>() {
     assert_panic!(T::ZERO.factor());
 }
 
@@ -648,12 +813,10 @@ pub fn factor_fail() {
     factor_fail_helper::<u32>();
     factor_fail_helper::<u64>();
     factor_fail_helper::<usize>();
+    factor_fail_helper::<u128>();
 }
 
-fn factor_properties_helper_helper<T: Factor + IsPrime + PrimitiveUnsigned>(n: T, test_naive: bool)
-where
-    <T as Factor>::FACTORS: IntoIterator<Item = (T, u8)>,
-{
+fn factor_properties_helper_helper<T: PrimitiveUnsigned>(n: T, test_naive: bool) {
     let factors = n.factor().into_iter().collect_vec();
     if test_naive {
         assert_eq!(factor_naive(n), factors);
@@ -668,10 +831,7 @@ where
     );
 }
 
-fn factor_properties_helper_1<T: Factor + IsPrime + PrimitiveUnsigned>()
-where
-    <T as Factor>::FACTORS: IntoIterator<Item = (T, u8)>,
-{
+fn factor_properties_helper_1<T: PrimitiveUnsigned>() {
     if T::WIDTH < u32::WIDTH {
         for n in exhaustive_positive_primitive_ints::<T>() {
             factor_properties_helper_helper(n, true);
@@ -693,4 +853,11 @@ fn factor_properties() {
     factor_properties_helper_1::<u32>();
     factor_properties_helper_1::<u64>();
     factor_properties_helper_1::<usize>();
+}
+
+#[test]
+fn factor_properties_u128() {
+    unsigned_gen_var_1::<u128>().test_properties(|n| {
+        factor_properties_helper_helper(n, false);
+    });
 }

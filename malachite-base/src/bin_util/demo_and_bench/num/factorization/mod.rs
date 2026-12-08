@@ -26,6 +26,7 @@ pub(crate) fn register(runner: &mut Runner) {
     prime_sieve::register(runner);
     primes::register(runner);
     primitive_root_prime::register(runner);
+    qsieve::register(runner);
     remove_power::register(runner);
     typst::register(runner);
 }
@@ -47,5 +48,6 @@ mod next_probable_prime;
 mod prime_sieve;
 mod primes;
 mod primitive_root_prime;
+mod qsieve;
 mod remove_power;
 mod typst;

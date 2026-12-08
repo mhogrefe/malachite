@@ -103,6 +103,19 @@ int run_n_is_prime(const char * arg);
 int run_n_factor(const char * arg);
 int run_n_factor_pollard_brent_single(const char * arg);
 int run_n_factor_SQUFOF(const char * arg);
+/* fmpz_factor.c */
+int run_fmpz_factor(const char * arg);
+int run_n_ll_factor_rho(const char * arg);
+int run_n_ll_factor_ecm(const char * arg);
+int run_n_ll_factor_SQUFOF(const char * arg);
+/* qsieve.c */
+int run_qsieve_parameters(const char * arg);
+int run_qsieve_polynomials(const char * arg);
+int run_qsieve_relations(const char * arg);
+int run_qsieve_factor(const char * arg);
+/* ll_factor_ecm_fixed.c */
+int oracle_n_ll_factor_ecm(nn_ptr factor, ulong nhi, ulong nlo, ulong curves, ulong B1, ulong B2,
+                           flint_rand_t state);
 int run_fmpz_is_probabprime(const char * arg);
 int run_fmpz_is_strong_probabprime(const char * arg);
 int run_fmpz_is_prime(const char * arg);

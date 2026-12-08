@@ -104,3 +104,9 @@ fn main() {
     let g3 = GaussianInteger::from(5u32);
     let _ = &g + &g2 * &g3;
 }
+
+// Inside a const fn the fused operations, which are trait methods, cannot be called: not flagged.
+#[allow(dead_code)]
+const fn const_newton_step(a: u64, r: u64) -> u64 {
+    r.wrapping_mul(2u64.wrapping_sub(a.wrapping_mul(r)))
+}
