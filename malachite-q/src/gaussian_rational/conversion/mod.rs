@@ -13,6 +13,10 @@ pub mod clone;
 /// Implementations of [`From`] for converting values to a
 /// [`GaussianRational`](crate::gaussian_rational::GaussianRational).
 pub mod from;
+/// A function for creating a [`GaussianRational`](crate::gaussian_rational::GaussianRational) from
+/// a [`GaussianInteger`](malachite_nz::gaussian_integer::GaussianInteger) numerator and a
+/// [`Natural`](malachite_nz::natural::Natural) denominator.
+pub mod from_numerator_and_denominator;
 /// Implementations of traits for converting a primitive float to a
 /// [`GaussianRational`](crate::gaussian_rational::GaussianRational).
 ///
@@ -243,6 +247,9 @@ pub mod rational_from_gaussian_rational;
 pub mod serde;
 /// Conversions to and from strings.
 pub mod string;
+/// Functions for getting the numerator and denominator of a
+/// [`GaussianRational`](crate::gaussian_rational::GaussianRational).
+pub mod to_numerator_and_denominator;
 /// Functions for getting the real and imaginary parts of a
 /// [`GaussianRational`](crate::gaussian_rational::GaussianRational).
 pub mod to_real_and_imaginary;

@@ -3397,6 +3397,32 @@ pub fn special_random_gaussian_integer_natural_pair_gen(
     ))
 }
 
+pub fn special_random_gaussian_integer_natural_pair_gen_var_1(
+    config: &GenConfig,
+) -> It<(GaussianInteger, Natural)> {
+    Box::new(random_pairs(
+        EXAMPLE_SEED,
+        &|seed| {
+            striped_random_gaussian_integers(
+                seed,
+                config.get_or("mean_stripe_n", 32),
+                config.get_or("mean_stripe_d", 1),
+                config.get_or("mean_bits_n", 64),
+                config.get_or("mean_bits_d", 1),
+            )
+        },
+        &|seed| {
+            striped_random_positive_naturals(
+                seed,
+                config.get_or("mean_stripe_n", 32),
+                config.get_or("mean_stripe_d", 1),
+                config.get_or("mean_bits_n", 64),
+                config.get_or("mean_bits_d", 1),
+            )
+        },
+    ))
+}
+
 // -- (GaussianInteger, PrimitiveFloat) --
 
 pub fn special_random_gaussian_integer_primitive_float_pair_gen<T: PrimitiveFloat>(

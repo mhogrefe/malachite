@@ -1422,6 +1422,13 @@ pub fn exhaustive_gaussian_integer_natural_pair_gen() -> It<(GaussianInteger, Na
     ))
 }
 
+pub fn exhaustive_gaussian_integer_natural_pair_gen_var_1() -> It<(GaussianInteger, Natural)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_gaussian_integers(),
+        exhaustive_positive_naturals(),
+    ))
+}
+
 // -- (GaussianInteger, PrimitiveFloat) --
 
 pub fn exhaustive_gaussian_integer_primitive_float_pair_gen<T: PrimitiveFloat>()

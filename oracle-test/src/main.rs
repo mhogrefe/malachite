@@ -3214,6 +3214,493 @@ const AZURITE_GAUSSIAN_INTEGER_STAGES: &[(&str, &str)] = &[
         "demo_float_partial_cmp_abs_gaussian_integer_f64",
         "az_gauss_int_cmp_abs_float_f64_rev",
     ),
+    (
+        "demo_exhaustive_gaussian_integers",
+        "az_gauss_int_exhaustive_indexed",
+    ),
+    (
+        "demo_exhaustive_real_gaussian_integers",
+        "az_gauss_int_exhaustive_indexed",
+    ),
+    (
+        "demo_exhaustive_imaginary_gaussian_integers",
+        "az_gauss_int_exhaustive_indexed",
+    ),
+    (
+        "demo_gaussian_integer_significant_bits",
+        "az_gauss_int_significant_bits",
+    ),
+    (
+        "demo_gaussian_integer_max_significant_bits",
+        "az_gauss_int_max_significant_bits",
+    ),
+    (
+        "demo_gaussian_integer_remove_one_plus_i",
+        "az_gauss_int_remove_one_plus_i",
+    ),
+    (
+        "demo_gaussian_integer_remove_one_plus_i_assign",
+        "az_gauss_int_remove_one_plus_i",
+    ),
+    (
+        "demo_gaussian_integer_abs_squared",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_abs_squared_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_abs_squared_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_add", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_add_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_add_assign_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_add_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_add_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_add_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonical_primitive_part",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonical_primitive_part_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonical_unit_i_pow",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonicalize_gaussian_unit",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonicalize_gaussian_unit_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonicalize_unit",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonicalize_unit_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_canonicalize_unit_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_checked_div",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_checked_div_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_checked_div_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_checked_div_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_checked_sqrt",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_checked_sqrt_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_checked_sqrts",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_conjugate", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_conjugate_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_conjugate_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_content", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_content_and_primitive_part",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_content_and_primitive_part_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_content_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_div", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_div_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_assign_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_assign_rem",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_assign_rem_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_div_exact", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_div_exact_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_exact_assign_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_exact_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_exact_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_exact_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_div_i", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_div_i_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_div_i_ref", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_div_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_div_rem", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_div_rem_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_rem_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_rem_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_div_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_gcd", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_gcd_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_gcd_assign_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_gcd_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_gcd_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_gcd_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_height_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_height_significant_bits",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_into_height",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_is_power_of_2",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_is_unit", "az_gauss_int_arithmetic"),
+    ("demo_gaussian_integer_mul", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_mul_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_mul_assign_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_mul_i", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_mul_i_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_mul_i_pow", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_mul_i_pow_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_mul_i_pow_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_mul_i_ref", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_mul_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_mul_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_mul_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_neg", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_neg_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_neg_ref", "az_gauss_int_arithmetic"),
+    ("demo_gaussian_integer_pow", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_pow_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_pow_ref", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_primitive_part",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_primitive_part_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_primitive_part_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_product", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_ref_product",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_ref_sum", "az_gauss_int_arithmetic"),
+    ("demo_gaussian_integer_rem", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_rem_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_rem_assign_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_rem_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_rem_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_rem_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_square", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_square_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_square_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_sub", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_sub_assign",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_sub_assign_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_sub_ref_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_sub_ref_val",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_sub_val_ref",
+        "az_gauss_int_arithmetic",
+    ),
+    ("demo_gaussian_integer_sum", "az_gauss_int_arithmetic"),
+    ("demo_gaussian_integer_to_height", "az_gauss_int_arithmetic"),
+    (
+        "demo_gaussian_integer_shl_assign_unsigned_u8",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_assign_unsigned_u16",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_assign_unsigned_u32",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_assign_unsigned_u64",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_assign_unsigned_u128",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_assign_unsigned_usize",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_u8",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_u16",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_u32",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_u64",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_u128",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_usize",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_ref_u8",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_ref_u16",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_ref_u32",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_ref_u64",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_ref_u128",
+        "az_gauss_int_arithmetic",
+    ),
+    (
+        "demo_gaussian_integer_shl_unsigned_ref_usize",
+        "az_gauss_int_arithmetic",
+    ),
+];
+
+// The GaussianInteger demos whose generators have no `special_random` mode.
+const AZURITE_GAUSSIAN_INTEGER_STAGES_NO_SPECIAL: &[(&str, &str)] = &[(
+    "demo_gaussian_integer_power_of_2",
+    "az_gauss_int_arithmetic",
+)];
+
+// The GaussianRational demos checked against Azurite, with the oracle mode that reads each one. The
+// modes follow the rows of the "Malachite for Azurite Users: Gaussian Rationals" mapping page.
+const AZURITE_GAUSSIAN_RATIONAL_STAGES: &[(&str, &str)] = &[
+    ("demo_gaussian_rational_numerator_ref", "az_gauss_rat_parts"),
+    (
+        "demo_gaussian_rational_denominator_ref",
+        "az_gauss_rat_parts",
+    ),
+    (
+        "demo_gaussian_rational_into_numerator_and_denominator",
+        "az_gauss_rat_parts",
+    ),
+    (
+        "demo_gaussian_rational_from_numerator_and_denominator",
+        "az_gauss_rat_parts",
+    ),
+    ("demo_gaussian_rational_real", "az_gauss_rat_parts"),
+    ("demo_gaussian_rational_imaginary", "az_gauss_rat_parts"),
+    (
+        "demo_gaussian_rational_into_real_and_imaginary",
+        "az_gauss_rat_parts",
+    ),
+    (
+        "demo_gaussian_rational_from_real_and_imaginary",
+        "az_gauss_rat_parts",
+    ),
+    (
+        "demo_gaussian_rational_mutate_numerator",
+        "az_gauss_rat_parts",
+    ),
+    (
+        "demo_gaussian_rational_mutate_denominator",
+        "az_gauss_rat_parts",
+    ),
+    (
+        "demo_gaussian_rational_mutate_numerator_and_denominator",
+        "az_gauss_rat_parts",
+    ),
 ];
 
 // The UnsignedVector demos checked against Azurite: the modular ones, read by the same modes as the
@@ -12784,6 +13271,12 @@ fn test_against_azurite(build: bool) {
     }
     for (demo, mode) in AZURITE_GAUSSIAN_INTEGER_STAGES {
         check_demo_against_azurite(&oracle, "../malachite-nz", demo, mode);
+    }
+    for (demo, mode) in AZURITE_GAUSSIAN_INTEGER_STAGES_NO_SPECIAL {
+        check_demo_against_azurite_in_modes(&oracle, "../malachite-nz", demo, mode, &MODES[..2]);
+    }
+    for (demo, mode) in AZURITE_GAUSSIAN_RATIONAL_STAGES {
+        check_demo_against_azurite(&oracle, "../malachite-q", demo, mode);
     }
     for (demo, mode) in AZURITE_MOD_POWER_OF_2_STAGES {
         check_demo_against_azurite(&oracle, "../malachite-nz", demo, mode);

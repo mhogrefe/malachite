@@ -1275,6 +1275,16 @@ pub fn gaussian_integer_natural_pair_gen() -> Generator<(GaussianInteger, Natura
     )
 }
 
+// All `(GaussianInteger, Natural)` pairs where the `Natural` is positive: a numerator and a
+// denominator.
+pub fn gaussian_integer_natural_pair_gen_var_1() -> Generator<(GaussianInteger, Natural)> {
+    Generator::new(
+        &exhaustive_gaussian_integer_natural_pair_gen_var_1,
+        &random_gaussian_integer_natural_pair_gen_var_1,
+        &special_random_gaussian_integer_natural_pair_gen_var_1,
+    )
+}
+
 // -- (GaussianInteger, PrimitiveFloat) --
 
 pub fn gaussian_integer_primitive_float_pair_gen<T: PrimitiveFloat>()

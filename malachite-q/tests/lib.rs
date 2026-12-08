@@ -126,13 +126,16 @@ pub mod gaussian_rational {
     pub mod conversion {
         pub mod clone;
         pub mod from;
+        pub mod from_numerator_and_denominator;
         pub mod from_primitive_float;
+        pub mod from_real_and_imaginary;
         pub mod gaussian_integer_from_gaussian_rational;
         pub mod imaginary_from;
         pub mod integer_from_gaussian_rational;
         pub mod is_gaussian_integer;
         pub mod is_integer;
         pub mod is_real;
+        pub mod mutate_numerator_and_denominator;
         pub mod natural_from_gaussian_rational;
         pub mod primitive_float_from_gaussian_rational;
         pub mod primitive_int_from_gaussian_rational;
@@ -145,6 +148,8 @@ pub mod gaussian_rational {
             pub mod to_string;
             pub mod typst;
         }
+        pub mod to_numerator_and_denominator;
+        pub mod to_real_and_imaginary;
     }
     pub mod exhaustive {
         pub mod exhaustive_gaussian_rationals;
