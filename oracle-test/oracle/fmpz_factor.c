@@ -8,7 +8,7 @@
     version 3 of the License, or (at your option) any later version. See
     <https://www.gnu.org/licenses/>.
 
-    Six modes for the factorization of multi-limb integers.
+    Eight modes for the factorization of multi-limb integers.
 
     fmpz_factor_trial diffs `natural_factor_trial(n, num_primes) = (list, complete)` lines against
     fmpz_factor_trial, and fmpz_factor_trial_range diffs `natural_factor_trial_range(n, start,
@@ -18,6 +18,16 @@
 
     fmpz_factor diffs `factor(n) = p^e×q×...` lines (`1` for n = 1, factors in increasing order,
     exponents of 1 omitted) against fmpz_factor, whose factors are sorted before printing.
+
+    fmpz_factor_pollard_brent_single diffs `natural_factor_pollard_brent_single(n, y, a, iters) = r`
+    lines, where r is `Some(f)` or `None`, against fmpz_factor_pollard_brent_single. When n has
+    more than one limb and its top bit is set, FLINT copies n's limb count of limbs from y and a
+    without checking their sizes (and reads a small y or a as a pointer), so lines where y or a has
+    fewer limbs than n are skipped and counted.
+
+    fmpz_factor_pollard_brent diffs `natural_factor_pollard_brent(n, tries, iters) = r` lines
+    against fmpz_factor_pollard_brent, with a random state freshly initialized by flint_rand_init
+    for each line, as Malachite's demo does.
 
     n_ll_factor_rho diffs `u128_factor_pollard_brent(n, tries, iters) = r` lines, where r is
     `Some(f)` or `None`, against n_ll_factor_rho, which is deterministic given its arguments.
@@ -30,7 +40,7 @@
     n_ll_factor_SQUFOF diffs `u128_factor_squfof(n, iters) = f` lines against n_ll_factor_SQUFOF,
     where f is 0 when no factor was found.
 
-    All four modes are strict: a nonempty line of any other shape is an error, and so is an input
+    All the modes are strict: a nonempty line of any other shape is an error, and so is an input
     in which no line was checked.
 */
 
@@ -51,6 +61,9 @@ static long n_ll_factor_ecm_checked = 0;
 static long n_ll_factor_SQUFOF_checked = 0;
 static long fmpz_factor_trial_checked = 0;
 static long fmpz_factor_trial_range_checked = 0;
+static long fmpz_factor_pollard_brent_single_checked = 0;
+static long fmpz_factor_pollard_brent_single_skipped = 0;
+static long fmpz_factor_pollard_brent_checked = 0;
 
 static size_t
 trim_line_end(char * line)
@@ -485,6 +498,115 @@ check_fmpz_factor_trial_range_line(char * line, int line_number)
     return result;
 }
 
+/* Writes `Some(f)` or `None` to a newly allocated string. */
+static char *
+fmpz_option_string(int found, const fmpz_t f)
+{
+    if (!found)
+    {
+        char * out = flint_malloc(5);
+        strcpy(out, "None");
+        return out;
+    }
+    char * digits = fmpz_get_str(NULL, 10, f);
+    char * out = flint_malloc(strlen(digits) + 7);
+    sprintf(out, "Some(%s)", digits);
+    flint_free(digits);
+    return out;
+}
+
+static int
+check_fmpz_factor_pollard_brent_single_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[4];
+    char * rest;
+    fmpz_t n, y, a, f;
+    ulong iters;
+    fmpz_init(n);
+    fmpz_init(y);
+    fmpz_init(a);
+    fmpz_init(f);
+    int result = 0;
+    if (!split_call(line, "natural_factor_pollard_brent_single", args, 4, &rest)
+        || !read_natural(n, args[0]) || !read_natural(y, args[1]) || !read_natural(a, args[2])
+        || !read_ulong(&iters, args[3]))
+    {
+        result = report_unrecognized("fmpz_factor_pollard_brent_single", line_number, copy);
+    }
+    else if (fmpz_is_odd(n) && fmpz_size(n) > 1 && fmpz_bits(n) % FLINT_BITS == 0
+        && (fmpz_size(y) < fmpz_size(n) || fmpz_size(a) < fmpz_size(n)))
+    {
+        fmpz_factor_pollard_brent_single_skipped += 1;
+    }
+    else
+    {
+        int found = fmpz_factor_pollard_brent_single(f, n, y, a, iters);
+        char * expected = fmpz_option_string(found, f);
+        fmpz_factor_pollard_brent_single_checked += 1;
+        if (strcmp(expected, rest) != 0)
+        {
+            result = report_mismatch("fmpz_factor_pollard_brent_single", line_number, args[0],
+                expected, rest);
+        }
+        flint_free(expected);
+    }
+    fmpz_clear(n);
+    fmpz_clear(y);
+    fmpz_clear(a);
+    fmpz_clear(f);
+    return result;
+}
+
+static int
+check_fmpz_factor_pollard_brent_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[3];
+    char * rest;
+    fmpz_t n, f;
+    ulong tries, iters;
+    fmpz_init(n);
+    fmpz_init(f);
+    int result = 0;
+    if (!split_call(line, "natural_factor_pollard_brent", args, 3, &rest)
+        || !read_natural(n, args[0]) || !read_ulong(&tries, args[1])
+        || !read_ulong(&iters, args[2]) || tries == 0)
+    {
+        result = report_unrecognized("fmpz_factor_pollard_brent", line_number, copy);
+    }
+    else
+    {
+        flint_rand_t state;
+        flint_rand_init(state);
+        int found = fmpz_factor_pollard_brent(f, state, n, tries, iters);
+        flint_rand_clear(state);
+        char * expected = fmpz_option_string(found, f);
+        fmpz_factor_pollard_brent_checked += 1;
+        if (strcmp(expected, rest) != 0)
+        {
+            result = report_mismatch("fmpz_factor_pollard_brent", line_number, args[0], expected,
+                rest);
+        }
+        flint_free(expected);
+    }
+    fmpz_clear(n);
+    fmpz_clear(f);
+    return result;
+}
+
 static int
 run_mode(const char * name, const char * arg, int (* check)(char *, int), long * checked)
 {
@@ -541,4 +663,24 @@ run_fmpz_factor_trial_range(const char * arg)
 {
     return run_mode("fmpz_factor_trial_range", arg, check_fmpz_factor_trial_range_line,
         &fmpz_factor_trial_range_checked);
+}
+
+int
+run_fmpz_factor_pollard_brent_single(const char * arg)
+{
+    int result = run_mode("fmpz_factor_pollard_brent_single", arg,
+        check_fmpz_factor_pollard_brent_single_line, &fmpz_factor_pollard_brent_single_checked);
+    if (result == 0)
+    {
+        flint_printf("fmpz_factor_pollard_brent_single: %ld lines skipped\n",
+            fmpz_factor_pollard_brent_single_skipped);
+    }
+    return result;
+}
+
+int
+run_fmpz_factor_pollard_brent(const char * arg)
+{
+    return run_mode("fmpz_factor_pollard_brent", arg, check_fmpz_factor_pollard_brent_line,
+        &fmpz_factor_pollard_brent_checked);
 }

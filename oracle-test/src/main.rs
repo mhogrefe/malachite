@@ -14518,6 +14518,25 @@ fn test_against_azurite(build: bool) {
     ] {
         check_demo_against_azurite(&oracle, "../malachite-base", demo, "az_nat_factor");
     }
+    // The partial factoring functions, validated rather than recomputed.
+    check_demo_against_azurite(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_factor_trial",
+        "az_nat_factor_trial",
+    );
+    check_demo_against_azurite(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_factor_trial_range",
+        "az_nat_factor_trial_range",
+    );
+    for demo in [
+        "demo_natural_factor_pollard_brent_single",
+        "demo_natural_factor_pollard_brent",
+    ] {
+        check_demo_against_azurite(&oracle, "../malachite-nz", demo, "az_nat_factor_pollard_brent");
+    }
     // The APR-CL test, which settles every input.
     for demo in [
         "demo_u128_is_prime_aprcl",
@@ -17660,6 +17679,18 @@ fn test_against_flint(build: bool) {
     for (demo_name, flint_mode) in [
         ("demo_natural_factor_trial", "fmpz_factor_trial"),
         ("demo_natural_factor_trial_range", "fmpz_factor_trial_range"),
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
+    }
+    // Pollard-Brent rho with given starting values, against fmpz_factor_pollard_brent_single, and
+    // with random ones, against fmpz_factor_pollard_brent with a freshly initialized random state
+    // per line.
+    for (demo_name, flint_mode) in [
+        (
+            "demo_natural_factor_pollard_brent_single",
+            "fmpz_factor_pollard_brent_single",
+        ),
+        ("demo_natural_factor_pollard_brent", "fmpz_factor_pollard_brent"),
     ] {
         check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
     }

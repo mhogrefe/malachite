@@ -729,12 +729,8 @@ fn pollard_brent_single_helper<M: Fn(u64, u64) -> u64>(
 //
 // This is n_factor_pollard_brent_single from ulong_extras/factor_pollard_brent.c, FLINT 3.7.0-dev,
 // returning the factor if one is found.
-crate_test_fn! {u64_factor_pollard_brent_single(
-    n: u64,
-    ai: u64,
-    xi: u64,
-    max_iters: u64
-) -> Option<u64> {
+#[doc(hidden)]
+pub fn u64_factor_pollard_brent_single(n: u64, ai: u64, xi: u64, max_iters: u64) -> Option<u64> {
     if n < 4 || n.even() {
         return None;
     }
@@ -750,7 +746,32 @@ crate_test_fn! {u64_factor_pollard_brent_single(
     } else {
         Some(factor)
     }
-}}
+}
+
+// Pollard's rho method with Brent's cycle detection on the odd n, with up to `max_tries` random
+// choices of the increment a and the starting value: a is chosen from [1, min(n - 4, 1024)] (so
+// that unreduced additions are likely to stay valid) and the starting value from [1, n - 2], both
+// from `state`. Returns a factor of n other than 1 and n if one is found, and None otherwise.
+//
+// This is n_factor_pollard_brent from ulong_extras/factor_pollard_brent.c, FLINT 3.7.0-dev,
+// returning the factor if one is found.
+#[doc(hidden)]
+pub fn u64_factor_pollard_brent(
+    state: &mut FlintRandomState,
+    n: u64,
+    max_tries: u64,
+    max_iters: u64,
+) -> Option<u64> {
+    for _ in 0..max_tries {
+        let a = state.next_below(min(n.wrapping_sub(4), 1024)) + 1;
+        let x = state.next_below(n.wrapping_sub(2)) + 1;
+        let factor = u64_factor_pollard_brent_single(n, a, x, max_iters);
+        if factor.is_some() {
+            return factor;
+        }
+    }
+    None
+}
 
 // Returns a factor of a composite n other than 1 and n, possibly composite, trying Pollard-Brent
 // rho (for n > 2^38), then the one-line method (for n < 2^50), then SQUFOF. Requires n to be
@@ -910,10 +931,11 @@ fn factor_u64(x: u64) -> FactorsU64 {
 //
 // This is flint_rand_struct from flint.h, FLINT 3.7.0-dev, with only the fields that n_randlimb
 // uses.
-crate_test_struct! {FlintRandomState {
+#[doc(hidden)]
+pub struct FlintRandomState {
     randval: u64,
     randval2: u64,
-}}
+}
 
 impl Default for FlintRandomState {
     #[inline]

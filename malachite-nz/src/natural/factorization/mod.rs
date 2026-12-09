@@ -12,6 +12,9 @@ pub mod ecpp;
 /// Prime factorization of [`Natural`](crate::natural::Natural)s.
 #[doc(hidden)]
 pub mod factor;
+/// Pollard's rho method with Brent's cycle detection, as used in factorization.
+#[doc(hidden)]
+pub mod factor_pollard_brent;
 /// Trial division by small primes, as used in factorization.
 #[doc(hidden)]
 pub mod factor_trial;

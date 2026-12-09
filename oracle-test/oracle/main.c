@@ -36,6 +36,8 @@ static const oracle_mode modes[] = {
     {"n_ll_factor_SQUFOF", run_n_ll_factor_SQUFOF},
     {"fmpz_factor_trial", run_fmpz_factor_trial},
     {"fmpz_factor_trial_range", run_fmpz_factor_trial_range},
+    {"fmpz_factor_pollard_brent_single", run_fmpz_factor_pollard_brent_single},
+    {"fmpz_factor_pollard_brent", run_fmpz_factor_pollard_brent},
     {"qsieve_parameters", run_qsieve_parameters},
     {"qsieve_polynomials", run_qsieve_polynomials},
     {"qsieve_relations", run_qsieve_relations},
