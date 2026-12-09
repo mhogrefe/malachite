@@ -45,8 +45,8 @@ fn fill_batch_properties() {
                 // q divides m and something was removed from m
                 assert!((&e.m).divisible_by(&e.q));
                 assert!(e.m > e.q);
-                // m is an order of a curve with complex multiplication by D: m = n + 1 - t with
-                // 4n = t^2 + |D| v^2
+                // m is an order of a curve with complex multiplication by D: m = n + 1 - t with 4n
+                // = t^2 + |D| v^2
                 let d = &ctx.discs[e.d_index];
                 assert!(scan.used[e.d_index]);
                 let t = Integer::from(&n) + Integer::ONE - Integer::from(&e.m);

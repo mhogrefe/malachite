@@ -69,8 +69,8 @@ const MAX_EXPONENT: f64 = 6.0;
 // No step multiplies the size by more than this.
 const MAX_GROWTH: f64 = 2.0;
 
-// The search stops when the largest size known to fit and the smallest known not to are within
-// this fraction of each other.
+// The search stops when the largest size known to fit and the smallest known not to are within this
+// fraction of each other.
 const RELATIVE_TOLERANCE: u64 = 100;
 
 // Finds the largest size n, starting from `start`, for which `run(n)` takes at most `budget`, and
@@ -82,8 +82,8 @@ const RELATIVE_TOLERANCE: u64 = 100;
 // far over it. It then bisects between the largest size that fit and the smallest that did not,
 // down to a relative difference of 1 / `RELATIVE_TOLERANCE`.
 //
-// Since each size is run once, on one input, and the time varies from input to input, the result
-// is approximate, and the times need not increase with n.
+// Since each size is run once, on one input, and the time varies from input to input, the result is
+// approximate, and the times need not increase with n.
 pub(crate) fn largest_size_within(
     budget: Duration,
     start: u64,

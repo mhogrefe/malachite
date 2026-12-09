@@ -37,8 +37,8 @@ impl Clone for RationalPolynomial {
 
     /// Copies a [`RationalPolynomial`] into `self`, reusing `self`'s memory where possible.
     ///
-    /// The numerator polynomial and the denominator are copied with their own `clone_from`s,
-    /// which reuse `self`'s memory where they can.
+    /// The numerator polynomial and the denominator are copied with their own `clone_from`s, which
+    /// reuse `self`'s memory where they can.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$

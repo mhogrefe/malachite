@@ -62,8 +62,8 @@ fn sieve_order_factors(mut n: u64, odd_primes: &[u64], sieve_bound: u64) -> Vec<
     factors
 }
 
-// The reduced primitive forms (a, b, c) of discriminant d < 0, |b| <= a <= c with b >= 0 when |b|
-// = a or a = c, in FLINT's order: by increasing |b| (b = d mod 2), and for each b by the divisors a
+// The reduced primitive forms (a, b, c) of discriminant d < 0, |b| <= a <= c with b >= 0 when |b| =
+// a or a = c, in FLINT's order: by increasing |b| (b = d mod 2), and for each b by the divisors a
 // of (b^2 - d) / 4 in the order of a mixed-radix counter over the exponents of its prime factors,
 // each form (a, b, c) followed by (a, -b, c) when that is a different reduced form. Empty if d is
 // not 0 or 1 mod 4.
@@ -73,10 +73,10 @@ fn sieve_order_factors(mut n: u64, odd_primes: &[u64], sieve_bound: u64) -> Vec<
 //
 // Requires |d| < 2^30 (checked only in debug builds). Panics if d >= 0.
 //
-// The time is O(|d| / log |d|): for each of the O(sqrt(|d|)) values of b, (b^2 - d) / 4 is
-// factored by trial division with the O(sqrt(|d|) / log |d|) primes up to sqrt(|d|), and the
-// divisors add only O(sqrt(|d|) log |d|) in total. The memory is O(sqrt(|d|) / log |d| + h), with
-// h the class number.
+// The time is O(|d| / log |d|): for each of the O(sqrt(|d|)) values of b, (b^2 - d) / 4 is factored
+// by trial division with the O(sqrt(|d|) / log |d|) primes up to sqrt(|d|), and the divisors add
+// only O(sqrt(|d|) log |d|) in total. The memory is O(sqrt(|d|) / log |d| + h), with h the class
+// number.
 //
 // This is equivalent to `qfb_reduced_forms` from `qfb/reduced_forms.c`, FLINT 3.7.0-dev. FLINT's
 // sieve is replaced by trial division with the same order of factors, and its variant for very

@@ -77,8 +77,7 @@ pub fn nsystem_entry(a: &mut i64, b: &mut i64, n: i64, b0: i64, d: i64) {
     let u = -minus_u;
     // b' = 2 a x u + b (x v + y u) + 2 c y v
     let bp = ((*a * x * u) << 1) + *b * (x * v + y * u) + ((c * y * v) << 1);
-    // translate: k = (b0 - b') / 2 * a'^{-1} mod N
-    // b0 - b' is even, so the shift is exact
+    // translate: k = (b0 - b') / 2 * a'^{-1} mod N b0 - b' is even, so the shift is exact
     let k = ((b0 - bp) >> 1).rem_euclid(n);
     // Q is positive definite, so a' = Q(x, y) > 0 (FLINT also handles a' < 0)
     debug_assert!(ap > 0);

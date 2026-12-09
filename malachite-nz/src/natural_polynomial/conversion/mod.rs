@@ -7,8 +7,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 /// An implementation of [`Clone`] for
-/// [`NaturalPolynomial`](crate::natural_polynomial::NaturalPolynomial), with a `clone_from`
-/// that reuses memory.
+/// [`NaturalPolynomial`](crate::natural_polynomial::NaturalPolynomial), with a `clone_from` that
+/// reuses memory.
 pub mod clone;
 /// Implementations of traits for converting a value that a [`Natural`](crate::natural::Natural) can
 /// be converted from into a constant [`NaturalPolynomial`](super::NaturalPolynomial).

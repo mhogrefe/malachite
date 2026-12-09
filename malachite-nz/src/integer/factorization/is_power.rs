@@ -58,8 +58,8 @@ impl ExpressAsPower for Integer {
     /// Returns `Some((root, exponent))` where `root ^ exponent = self` and `exponent > 1`, or
     /// `None` if the number cannot be expressed as a perfect power.
     ///
-    /// The exponent is the largest possible one, so the root is not itself a perfect power,
-    /// except when `self` is 0 or 1, for which `Some((self, 2))` is returned, or -1, for which
+    /// The exponent is the largest possible one, so the root is not itself a perfect power, except
+    /// when `self` is 0 or 1, for which `Some((self, 2))` is returned, or -1, for which
     /// `Some((self, 3))` is returned. For a negative [`Integer`], the exponent is the largest
     /// possible odd one, since an even power is non-negative.
     ///

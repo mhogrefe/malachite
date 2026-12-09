@@ -37,8 +37,8 @@ impl Clone for Integer {
     /// Copies an [`Integer`] into `self`, reusing `self`'s memory where possible.
     ///
     /// The absolute value is copied with [`Natural::clone_from`](crate::natural::Natural), which
-    /// copies the limbs into `self`'s existing allocation when both values store their limbs on
-    /// the heap.
+    /// copies the limbs into `self`'s existing allocation when both values store their limbs on the
+    /// heap.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$

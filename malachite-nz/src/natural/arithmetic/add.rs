@@ -235,11 +235,11 @@ crate_test_fn! {limbs_add_same_length_to_out(out: &mut [Limb], xs: &[Limb], ys: 
     assert_eq!(len, ys.len());
     assert!(out.len() >= len);
     let mut carry = false;
-    // Unrolled 16x and then 4x, so that LLVM chains the carries in flags within each block.
-    // Between blocks the carry is rematerialized from a register, since LLVM does not keep flags
-    // live across a loop's back edge; that costs about 3 cycles per block on aarch64, which the
-    // long blocks amortize: measured 1.3 to 1.5 times as fast as 4x blocks alone from 32 limbs on,
-    // on Apple Silicon.
+    // Unrolled 16x and then 4x, so that LLVM chains the carries in flags within each block. Between
+    // blocks the carry is rematerialized from a register, since LLVM does not keep flags live
+    // across a loop's back edge; that costs about 3 cycles per block on aarch64, which the long
+    // blocks amortize: measured 1.3 to 1.5 times as fast as 4x blocks alone from 32 limbs on, on
+    // Apple Silicon.
     let (out_blocks, out_rem) = out[..len].as_chunks_mut::<16>();
     let (xs_blocks, xs_rem) = xs.as_chunks::<16>();
     let (ys_blocks, ys_rem) = ys.as_chunks::<16>();

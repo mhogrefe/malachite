@@ -7,8 +7,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 /// An implementation of [`Clone`] for
-/// [`GaussianInteger`](crate::gaussian_integer::GaussianInteger), with a `clone_from`
-/// that reuses memory.
+/// [`GaussianInteger`](crate::gaussian_integer::GaussianInteger), with a `clone_from` that reuses
+/// memory.
 pub mod clone;
 /// Implementations of [`From`] for converting values to a
 /// [`GaussianInteger`](crate::gaussian_integer::GaussianInteger).

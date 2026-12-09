@@ -45,13 +45,13 @@ fn largest_prime_factor(n: usize) -> usize {
 // the large primes become the top levels of the tower (where the Kummer descent applies) and 2 and
 // 3 the bottom (radicals).
 //
-// The forms are those of `reduced_forms(d)`, -2^30 < d < 0. Any order of them gives a valid
-// series, but FLINT's order gives FLINT's series, and with it FLINT's tower. Returns None if the
-// principal form is missing (when d is not 0 or 1 mod 4, the list is empty) or the forms are not
-// the distinct elements of a group under composition.
+// The forms are those of `reduced_forms(d)`, -2^30 < d < 0. Any order of them gives a valid series,
+// but FLINT's order gives FLINT's series, and with it FLINT's tower. Returns None if the principal
+// form is missing (when d is not 0 or 1 mod 4, the list is empty) or the forms are not the distinct
+// elements of a group under composition.
 //
-// The time is O(h (log h + log |d|)), with h the class number: the orders of the candidates take
-// at most 16 h / |S| compositions and lookups at a level with current subgroup S, so O(h) over all
+// The time is O(h (log h + log |d|)), with h the class number: the orders of the candidates take at
+// most 16 h / |S| compositions and lookups at a level with current subgroup S, so O(h) over all
 // levels, and the cosets take another h. The memory is O(h).
 //
 // This is equivalent to `_classgroup_series` from `ecpp/tower.c`, FLINT 3.7.0-dev, with

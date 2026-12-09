@@ -115,8 +115,8 @@ pub fn complex_div(x: &GaussianInteger, y: &GaussianInteger, p: u64) -> Gaussian
     }
 }
 
-// z^e at precision p, by left-to-right binary powering. Each step rounds, so the error grows with
-// e and with |z|; callers add guard bits.
+// z^e at precision p, by left-to-right binary powering. Each step rounds, so the error grows with e
+// and with |z|; callers add guard bits.
 pub fn complex_pow(z: &GaussianInteger, e: u64, p: u64) -> GaussianInteger {
     if e == 0 {
         return complex_one(p);
@@ -143,8 +143,8 @@ pub fn complex_abs(z: &GaussianInteger) -> Integer {
     Integer::from(z.abs_squared().unsigned_abs().floor_sqrt())
 }
 
-// The principal square root of z (with nonnegative real part, and nonnegative imaginary part on
-// the negative real axis) at precision p. The larger of the two parts is computed from |z|, and the
+// The principal square root of z (with nonnegative real part, and nonnegative imaginary part on the
+// negative real axis) at precision p. The larger of the two parts is computed from |z|, and the
 // other from it, avoiding the cancellation in |z| - |Re z|. |z|, the halving, and the square root
 // all round down, so the parts are computed with 4 extra bits and then rounded to nearest.
 pub fn complex_sqrt(z: &GaussianInteger, p: u64) -> GaussianInteger {

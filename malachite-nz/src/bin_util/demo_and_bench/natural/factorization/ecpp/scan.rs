@@ -21,8 +21,8 @@ pub(crate) fn register(runner: &mut Runner) {
     register_bench!(runner, benchmark_ecpp_scan);
 }
 
-// The output names the FLINT oracle's ecpp_scan mode, which it expects: the first k candidates
-// (D, m, q) of the discriminant search for n.
+// The output names the FLINT oracle's ecpp_scan mode, which it expects: the first k candidates (D,
+// m, q) of the discriminant search for n.
 fn demo_ecpp_scan(gm: GenMode, config: &GenConfig, limit: usize) {
     for (n, k) in ecpp_scan_gen().get(gm, config).take(limit) {
         let cs = ecpp_scan_candidates(&n, k);

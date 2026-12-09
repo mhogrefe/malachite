@@ -29,13 +29,13 @@ const REDUCTION_BITS: u64 = 32;
 // positive definite form.
 //
 // j is invariant under SL_2(Z), so the form is reduced first. With q = exp(2 pi i tau) and h =
-// (eta(tau) / eta(2 tau))^24 = r^24 / q, where r = P(q) / P(q^2) and P(q) = sum_n (-1)^n
-// q^(n (3n - 1) / 2), j = (h + 256)^3 / h^2 = (r^24 + 256 q)^3 / (r^48 q) = N / (D q), where N =
-// (P(q)^24 + 256 q P(q^2)^24)^3 and D = P(q^2)^24 P(q)^48. In the fundamental domain |q| < 0.005
-// and P(q) and P(q^2) are close to 1. With q = exp(z), -Re z = k log(2) + t, and Im z = pi j / 24 +
-// r, q = 2^-k u for u = exp(-t) exp(i r) exp(pi i j / 24), which is about 1 in absolute value, and
-// j = 2^k N / (D u): N and D u are computed in fixed point (`j_parts`), with log2 |1 / q| guard
-// bits, and one division gives j.
+// (eta(tau) / eta(2 tau))^24 = r^24 / q, where r = P(q) / P(q^2) and P(q) = sum_n (-1)^n q^(n (3n -
+// 1) / 2), j = (h + 256)^3 / h^2 = (r^24 + 256 q)^3 / (r^48 q) = N / (D q), where N = (P(q)^24 +
+// 256 q P(q^2)^24)^3 and D = P(q^2)^24 P(q)^48. In the fundamental domain |q| < 0.005 and P(q) and
+// P(q^2) are close to 1. With q = exp(z), -Re z = k log(2) + t, and Im z = pi j / 24 + r, q = 2^-k
+// u for u = exp(-t) exp(i r) exp(pi i j / 24), which is about 1 in absolute value, and j = 2^k N /
+// (D u): N and D u are computed in fixed point (`j_parts`), with log2 |1 / q| guard bits, and one
+// division gives j.
 //
 // The result is within about one unit in the last place. The cost is O(sqrt(w) M(w)), where w = p +
 // log2 |1 / q| + 32 and log2 |1 / q| is about 4.53 sqrt(|d|) / a for the reduced form: about 2

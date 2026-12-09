@@ -10,6 +10,8 @@ use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
     ecpp::register(runner);
+    factor_trial::register(runner);
+    factor_trial_range::register(runner);
     is_lucas_probable_prime::register(runner);
     is_power::register(runner);
     is_prime::register(runner);
@@ -25,6 +27,8 @@ pub(crate) fn register(runner: &mut Runner) {
 }
 
 mod ecpp;
+pub(crate) mod factor_trial;
+mod factor_trial_range;
 mod is_lucas_probable_prime;
 mod is_power;
 mod is_prime;

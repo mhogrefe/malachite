@@ -86,9 +86,9 @@ const SQR_TOOM8_THRESHOLD_TIMES_15_OVER_8: usize = (SQR_TOOM8_THRESHOLD * 15) >>
 // said 11700, 26x too high). It was 450 before the latest kernel work; the FFT square's cost rises
 // in steps, so between about 470 and 730 limbs the winner alternates by a few percent. Against
 // toom6 it was 424 in 2026-07, and 389 in 2026-10, after the FFT's default context stopped being
-// rebuilt on every call. 32-bit keeps the original derivation,
-// SQR_TOOM3_THRESHOLD * 3 * 10: the 64-bit value shrinks SQR_TOOM8_MAX below platform_32's Toom
-// thresholds, turning off every recursion gate in limbs_square_to_out_toom_8 and breaking it.
+// rebuilt on every call. 32-bit keeps the original derivation, SQR_TOOM3_THRESHOLD * 3 * 10: the
+// 64-bit value shrinks SQR_TOOM8_MAX below platform_32's Toom thresholds, turning off every
+// recursion gate in limbs_square_to_out_toom_8 and breaking it.
 #[cfg(not(feature = "32_bit_limbs"))]
 pub(crate) const SQR_FFT_THRESHOLD: usize = 770;
 #[cfg(feature = "32_bit_limbs")]
@@ -112,9 +112,9 @@ pub(crate) fn limbs_square_diagonal(out: &mut [Limb], xs: &[Limb]) {
 
 // Given the sum t of the off-diagonal products x_i x_j B^(i + j) for i < j, where x is `xs` and n
 // is its length, as B t in `out` (so that the lowest and highest of the 2n limbs of `out` are
-// zero), replaces `out` with 2 B t plus the squares x_i^2 B^(2i), which is x^2. This is done in
-// one pass: each pair of limbs of `out` is shifted left by a bit, taking in the bit shifted out of
-// the pair below, and the square of a limb is added to it, with one carry chain.
+// zero), replaces `out` with 2 B t plus the squares x_i^2 B^(2i), which is x^2. This is done in one
+// pass: each pair of limbs of `out` is shifted left by a bit, taking in the bit shifted out of the
+// pair below, and the square of a limb is added to it, with one carry chain.
 //
 // # Worst-case complexity
 // $T(n) = O(n)$

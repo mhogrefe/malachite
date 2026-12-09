@@ -490,8 +490,8 @@ fn limbs_mod_pow_odd_base_2(out: &mut [Limb], es: &[Limb], ms: &[Limb], scratch:
                 // 2 * out < 2^m_bits: no reduction is needed, as REDC only needs out < B^n.
                 limbs_slice_shl_in_place(out, 1);
             } else {
-                // 2 * out >= 2^m_bits > m, and 2 * out - m < m. The bit shifted out and the
-                // borrow cancel.
+                // 2 * out >= 2^m_bits > m, and 2 * out - m < m. The bit shifted out and the borrow
+                // cancel.
                 limbs_slice_shl_in_place(out, 1);
                 limbs_sub_same_length_in_place_left(out, ms);
             }

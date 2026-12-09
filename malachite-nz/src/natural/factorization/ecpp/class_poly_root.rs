@@ -31,9 +31,9 @@ use malachite_base::num::modular::traits::Mod;
 // Requires n prime with n > |D| (n coprime to 2D: `class_poly_genus` panics otherwise when g >= 2),
 // |D| < 2^30, and the candidate's square roots reduced modulo n. A returned j is a root of H_D
 // modulo n, or, when the tower is built on 4D (odd D, v even), of H_{4D}, whose curves have the
-// same orders. None also when H_D does not split modulo n. The time is that of
-// `class_poly_tower`, of `class_poly_genus` or `hilbert_class_poly`, and of `poly_root` on a
-// polynomial of degree h / 2^{g-1} or h.
+// same orders. None also when H_D does not split modulo n. The time is that of `class_poly_tower`,
+// of `class_poly_genus` or `hilbert_class_poly`, and of `poly_root` on a polynomial of degree h /
+// 2^{g-1} or h.
 //
 // This is equivalent to `_ecpp_class_poly_root` from `ecpp/prove.c`, FLINT 3.7.0-dev.
 #[inline]

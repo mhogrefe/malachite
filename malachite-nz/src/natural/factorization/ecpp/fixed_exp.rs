@@ -135,8 +135,8 @@ fn real_series(
     let m = u64::exact_from(powers.len() - 1);
     let blocks = terms.div_ceil(m);
     let negative = |i: u64| alternate && i.odd();
-    // block j: sum_{i < len} x^i a_{m j + i} / a_{m j}, as a sum with the integer coefficients
-    // c_i = f(m j + i + 1) ... f(m j + len - 1), times the signs, divided by c_0
+    // block j: sum_{i < len} x^i a_{m j + i} / a_{m j}, as a sum with the integer coefficients c_i
+    // = f(m j + i + 1) ... f(m j + len - 1), times the signs, divided by c_0
     let block = |j: u64| -> Integer {
         let len = m.min(terms - m * j);
         let mut c = Integer::ONE;
@@ -172,8 +172,8 @@ fn real_series(
 }
 
 // exp(x) at precision p, for real x at precision p with x < 2^62. As in `complex_exp`, the argument
-// is halved s times, the series summed, and the result squared s times, but every multiplication
-// is real.
+// is halved s times, the series summed, and the result squared s times, but every multiplication is
+// real.
 //
 // The cost is O((w^(1/3) + log |x|) M(w)), where w = p + log2 exp(x) + s + 24.
 fn real_exp(x: &Integer, p: u64) -> Integer {
@@ -203,8 +203,8 @@ fn real_exp(x: &Integer, p: u64) -> Integer {
 }
 
 // exp(i y) = cos y + i sin y at precision p, for real y at precision p with |y| < 2^62: the series
-// cos(y / 2^s) and sin(y / 2^s) / (y / 2^s) are summed in (y / 2^s)^2, sharing one table of
-// powers, and the result is squared s times, each time with two real multiplications.
+// cos(y / 2^s) and sin(y / 2^s) / (y / 2^s) are summed in (y / 2^s)^2, sharing one table of powers,
+// and the result is squared s times, each time with two real multiplications.
 //
 // The cost is O((p^(1/3) + log |y|) M(w)), where w = p + s + 24.
 pub fn exp_i(y: &Integer, p: u64) -> GaussianInteger {
@@ -237,8 +237,8 @@ pub fn exp_i(y: &Integer, p: u64) -> GaussianInteger {
 }
 
 // exp(z) at precision p, for z at precision p with Re z < 2^62 and |Im z| < 2^62, as exp(Re z)
-// times exp(i Im z), each computed with real multiplications: about half the work of
-// `complex_exp`. The result is within about one unit in the last place.
+// times exp(i Im z), each computed with real multiplications: about half the work of `complex_exp`.
+// The result is within about one unit in the last place.
 //
 // The cost is O((w^(1/3) + log |z|) M(w)), where w = p + log2 |exp(z)| + 24.
 pub fn complex_exp_split(z: &GaussianInteger, p: u64) -> GaussianInteger {
@@ -300,8 +300,8 @@ pub fn complex_exp(z: &GaussianInteger, p: u64) -> GaussianInteger {
     complex_set_prec(&sum, w, p)
 }
 
-// The extra bits that a cached root of unity must have for a request to be served from it: the
-// same as `exp_pi_i_rational_direct` computes with.
+// The extra bits that a cached root of unity must have for a request to be served from it: the same
+// as `exp_pi_i_rational_direct` computes with.
 const ROOT_GUARD_BITS: u64 = 8;
 
 // exp(pi i num / den) at precision p, for 0 < den <= i64::MAX, with pi from `pi`.
@@ -432,9 +432,9 @@ pub fn cm_exp_argument(
     (GaussianInteger { real, imaginary }, w)
 }
 
-// exp(2 pi i k tau) at precision p, for k = num / den, den > 0, and tau = (-b + sqrt(d)) / (2a),
-// a > 0, d < 0: exp(pi k (-sqrt(|d|) - b i) / a). For k = 1 this is q, for k = 1/24 the q^(1/24)
-// of the eta function, and for k = -1 the 1/q of the j function. Pi comes from `pi`.
+// exp(2 pi i k tau) at precision p, for k = num / den, den > 0, and tau = (-b + sqrt(d)) / (2a), a
+// > 0, d < 0: exp(pi k (-sqrt(|d|) - b i) / a). For k = 1 this is q, for k = 1/24 the q^(1/24) of
+// the eta function, and for k = -1 the 1/q of the j function. Pi comes from `pi`.
 //
 // The cost is that of `complex_exp` at precision p + log2 |exp(2 pi i k tau)| + 16.
 pub fn cm_exp(

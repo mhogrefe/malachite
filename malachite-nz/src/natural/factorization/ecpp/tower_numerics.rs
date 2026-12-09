@@ -43,8 +43,8 @@ use malachite_base::rounding_modes::RoundingMode::*;
 // of degree degs[0]], and for each level lev >= 1 of degree m = degs[lev], w[lev] holds
 // `level_size(m)` polynomials: [0, m) the Hecke numerators of the coefficients of the relative
 // polynomial, [m] V', then, if kummer[lev], the Kummer data (see `kummer_values`), each coordinate
-// as two polynomials u and v of the coefficients (u + v sqrt(D)) / 2; otherwise those are zero.
-// The invariant is Weber's (from `weber_value`) if weber, and j otherwise.
+// as two polynomials u and v of the coefficients (u + v sqrt(D)) / 2; otherwise those are zero. The
+// invariant is Weber's (from `weber_value`) if weber, and j otherwise.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct TowerNumerics {
     pub degs: Vec<usize>,
@@ -90,9 +90,9 @@ pub fn weber_factor(d: i64) -> f64 {
     72.0 / e
 }
 
-// Whether y and z differ by at least 2^-MARGIN_BITS in the real or the imaginary part, at
-// precision p. This replaces FLINT's test that the ball of y - z does not contain zero.
-// Requires p >= MARGIN_BITS.
+// Whether y and z differ by at least 2^-MARGIN_BITS in the real or the imaginary part, at precision
+// p. This replaces FLINT's test that the ball of y - z does not contain zero. Requires p >=
+// MARGIN_BITS.
 fn distinct(y: &GaussianInteger, z: &GaussianInteger, p: u64) -> bool {
     let diff = y - z;
     let bits = p - MARGIN_BITS;
@@ -115,15 +115,14 @@ fn distinct(y: &GaussianInteger, z: &GaussianInteger, p: u64) -> bool {
 // degree m. The memory is O(h P), times about m^2 at a Kummer level.
 //
 // This is equivalent to the numerical part of `_ecpp_class_poly_tower` from `ecpp/tower.c`, FLINT
-// 3.7.0-dev, up to the descent modulo n; `kummer` and `force_j` are its flags
-// `ECPP_TOWER_KUMMER` and `ECPP_TOWER_J`.
+// 3.7.0-dev, up to the descent modulo n; `kummer` and `force_j` are its flags `ECPP_TOWER_KUMMER`
+// and `ECPP_TOWER_J`.
 #[inline]
 pub fn tower_numerics(d: i64, kummer: bool, force_j: bool) -> Option<TowerNumerics> {
     tower_numerics_with_pi_cache(d, kummer, force_j, &mut PiCache::default())
 }
 
-// `tower_numerics`, with pi and the roots of unity from `pi`, which several computations can
-// share.
+// `tower_numerics`, with pi and the roots of unity from `pi`, which several computations can share.
 #[allow(clippy::approx_constant)]
 pub fn tower_numerics_with_pi_cache(
     d: i64,

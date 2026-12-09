@@ -206,8 +206,8 @@ struct Point {
     z: Elem,
 }
 
-// Temporaries for `point_double_assign` and `point_add_affine_assign`, so that the point
-// operations of a scalar multiplication do not allocate.
+// Temporaries for `point_double_assign` and `point_add_affine_assign`, so that the point operations
+// of a scalar multiplication do not allocate.
 struct PointScratch {
     t1: Elem,
     t2: Elem,

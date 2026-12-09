@@ -17655,6 +17655,14 @@ fn test_against_flint(build: bool) {
     ] {
         check_demo_against_flint(&oracle, "../malachite-base", demo_name, flint_mode);
     }
+    // Partial factoring of Naturals by trial division, against fmpz_factor_trial and
+    // fmpz_factor_trial_range, comparing FLINT's factor lists in order.
+    for (demo_name, flint_mode) in [
+        ("demo_natural_factor_trial", "fmpz_factor_trial"),
+        ("demo_natural_factor_trial_range", "fmpz_factor_trial_range"),
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
+    }
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.

@@ -33,8 +33,8 @@ fn scaled(p: &NaturalPolynomial, s: &Natural, n: &Natural, monic: bool) -> Natur
 #[test]
 fn pow_mod_polynomial_properties() {
     // The power is compared with that of the general polynomial arithmetic. The moduli of the
-    // generator are mostly small, and are also tried with 192 bits added, an odd modulus with
-    // more than two limbs, which is where `pow_mod_polynomial` uses Montgomery arithmetic; the
+    // generator are mostly small, and are also tried with 192 bits added, an odd modulus with more
+    // than two limbs, which is where `pow_mod_polynomial` uses Montgomery arithmetic; the
     // coefficients are then scaled to be of the size of the modulus.
     natural_polynomial_unsigned_natural_polynomial_natural_quadruple_gen_var_1().test_properties(
         |(a, exp, f, m)| {

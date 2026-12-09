@@ -15,8 +15,8 @@ use malachite_nz::natural::factorization::ecpp::tune::ecpp_tune;
 
 #[test]
 fn test_for_bits() {
-    // values from a script: the number of primes and the largest, the number of discriminants,
-    // the largest h and odd part o of h, and the trial division exponent
+    // values from a script: the number of primes and the largest, the number of discriminants, the
+    // largest h and odd part o of h, and the trial division exponent
     let test = |bits: i64, attempt: u64, out: &str| {
         let ctx = EcppContext::for_bits(bits, attempt, 0);
         assert_eq!(

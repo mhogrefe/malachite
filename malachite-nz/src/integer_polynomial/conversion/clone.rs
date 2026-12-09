@@ -37,8 +37,8 @@ impl Clone for IntegerPolynomial {
     /// Copies an [`IntegerPolynomial`] into `self`, reusing `self`'s memory where possible.
     ///
     /// The coefficients are copied with `Vec::clone_from`, which reuses `self`'s vector and copies
-    /// each one with its own `clone_from`, so that a heap-allocated coefficient reuses
-    /// its memory too.
+    /// each one with its own `clone_from`, so that a heap-allocated coefficient reuses its memory
+    /// too.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$

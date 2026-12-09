@@ -14,6 +14,7 @@
 
 use crate::num::conversion::traits::ExactFrom;
 use crate::num::factorization::qsieve::{QsRelations, QsState};
+use alloc::vec::Vec;
 
 // A column of a sparse matrix over GF(2): the rows of its nonzero entries, and the index of the
 // relation it came from. The weight of the column is the length of `data`.

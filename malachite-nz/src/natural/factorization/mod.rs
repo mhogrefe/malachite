@@ -9,6 +9,12 @@
 /// Elliptic curve primality certificates: [`EcppCertificate`](ecpp::EcppCertificate), a proof that
 /// a number is prime, its steps, and functions for checking, printing, and reading them.
 pub mod ecpp;
+/// Prime factorization of [`Natural`](crate::natural::Natural)s.
+#[doc(hidden)]
+pub mod factor;
+/// Trial division by small primes, as used in factorization.
+#[doc(hidden)]
+pub mod factor_trial;
 /// An implementation of
 /// [`IsLucasProbablePrime`](malachite_base::num::factorization::traits::IsLucasProbablePrime), a
 /// trait for testing whether a number is a Lucas probable prime.

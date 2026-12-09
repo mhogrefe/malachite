@@ -38,9 +38,8 @@ impl Clone for NaturalMatrix {
 
     /// Copies a [`NaturalMatrix`] into `self`, reusing `self`'s memory where possible.
     ///
-    /// The elements are copied with `Vec::clone_from`, which reuses `self`'s vector and copies
-    /// each element with its own `clone_from`, so that a heap-allocated element reuses its
-    /// memory too.
+    /// The elements are copied with `Vec::clone_from`, which reuses `self`'s vector and copies each
+    /// element with its own `clone_from`, so that a heap-allocated element reuses its memory too.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$

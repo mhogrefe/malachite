@@ -123,9 +123,9 @@ impl PiCache {
     }
 }
 
-// log(2) at precision p, within a few units in the last place: 2 atanh(1/3) = sum_{j >= 0} 2 /
-// ((2j + 1) 3^(2j + 1)), summed with GUARD_BITS more bits, each term about 3.17 bits smaller than
-// the last.
+// log(2) at precision p, within a few units in the last place: 2 atanh(1/3) = sum_{j >= 0} 2 / ((2j
+// + 1) 3^(2j + 1)), summed with GUARD_BITS more bits, each term about 3.17 bits smaller than the
+// last.
 //
 // The cost is O(p^2).
 pub fn fixed_ln_2(p: u64) -> Integer {

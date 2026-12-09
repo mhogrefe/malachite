@@ -34,9 +34,8 @@ const THREE: Natural = Natural::const_from(3);
 // `EcppStep::verify` when q > (n^{1/4} + 1)^2, also for composite n. For prime n with a candidate
 // from Cornacchia, a curve of order m is among the twists, and NotFound comes only from unlucky
 // random draws, a failed class-polynomial root, or (rarely) a root j = 1728 mod n; Composite, from
-// n composite (see `find_point`).
-// The time is that of `class_poly_root` (none for D = -3 and -4) plus up to 2, 4, or 6 calls of
-// `find_point`.
+// n composite (see `find_point`). The time is that of `class_poly_root` (none for D = -3 and -4)
+// plus up to 2, 4, or 6 calls of `find_point`.
 //
 // This is equivalent to `_ecpp_realise` from `ecpp/prove.c`, FLINT 3.7.0-dev, without its
 // two-thread path (the two twists of a curve with j != 0, 1728 are tried one after the other).

@@ -871,6 +871,8 @@ pub mod natural {
             pub mod weber_to_j;
             pub mod weber_value;
         }
+        pub mod factor_trial;
+        pub mod factor_trial_range;
         pub mod is_lucas_probable_prime;
         pub mod is_power;
         pub mod is_prime;

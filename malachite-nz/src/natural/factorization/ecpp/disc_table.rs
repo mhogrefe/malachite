@@ -71,10 +71,10 @@ fn first_term_at_least(d0: i64, lo: i64, step: i64) -> i64 {
 pub fn disc_table(primes: &[u64], dmax: i64, hmax: i64, omax: i64, costmax: f64) -> Vec<EcppDisc> {
     let size = usize::exact_from(dmax + 1);
     let mut h = vec![0u16; size];
-    // Class numbers: reduced forms (a, b, c), |b| <= a <= c, with b >= 0 when |b| = a or a = c;
-    // for fixed (a, b) the discriminants |D| = 4ac - b^2, c >= a, form an arithmetic progression
-    // with step 4a. Forms with 0 < |b| < a < c count twice (b and -b). The range of D is processed
-    // in chunks that fit in the cache.
+    // Class numbers: reduced forms (a, b, c), |b| <= a <= c, with b >= 0 when |b| = a or a = c; for
+    // fixed (a, b) the discriminants |D| = 4ac - b^2, c >= a, form an arithmetic progression with
+    // step 4a. Forms with 0 < |b| < a < c count twice (b and -b). The range of D is processed in
+    // chunks that fit in the cache.
     const CHUNK: i64 = 1 << 18;
     // amax = floor(sqrt(dmax / 3)) + 1, computed in floating point as in FLINT
     let amax = i64::rounding_from(Sqrt::sqrt(f64_from_i64(dmax) / 3.0), Floor).0 + 1;

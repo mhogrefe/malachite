@@ -13,8 +13,8 @@ use malachite_base::num::number_theory::traits::ExtendedGcd;
 
 // The reduced form in the class of the composition of the primitive positive definite forms f1 and
 // f2 of discriminant d (Cohen, Algorithm 5.4.7, followed by reduction). Since the reduced form of a
-// class is unique, the result is the same as that of FLINT's `qfb_nucomp` followed by
-// `qfb_reduce`, which serve the same purpose with NUCOMP's smaller intermediate values.
+// class is unique, the result is the same as that of FLINT's `qfb_nucomp` followed by `qfb_reduce`,
+// which serve the same purpose with NUCOMP's smaller intermediate values.
 //
 // Requires -2^30 < d < 0 and |b| <= a <= c for both forms (reduced forms, and their inverses (a,
 // -b, c)). Only the range of d and the discriminant of the composition are checked, and only in

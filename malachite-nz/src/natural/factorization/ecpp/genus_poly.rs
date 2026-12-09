@@ -17,8 +17,7 @@
 // sqrt(p_g^*)) the genus field, the fixed field of the subgroup Cl^2 of the class group Cl =
 // Gal(H/K); [L : K] = 2^{g-1}. Accordingly
 //
-//     H_D = prod_{gamma in Cl / Cl^2} F_gamma,
-//     F_gamma = prod_{[a] in the coset gamma} (X - j(a)),
+//     H_D = prod_{gamma in Cl / Cl^2} F_gamma, F_gamma = prod_{[a] in the coset gamma} (X - j(a)),
 //
 // where the F_gamma are the conjugates over K of F_0, the factor of the principal genus, whose
 // coefficients lie in L. By Artin reciprocity the class [a] acts on sqrt(p_i^*) by the genus
@@ -90,8 +89,8 @@ fn genus_coefficients(
     o: usize,
     p: u64,
 ) -> Option<NaturalPolynomial> {
-    // what depends only on the subset S: b_S at precision p; the scale 2^{g+1} den, den =
-    // prod_{i in S} |p_i^*|; and b_S / (2^{g+1} den) modulo n
+    // what depends only on the subset S: b_S at precision p; the scale 2^{g+1} den, den = prod_{i
+    // in S} |p_i^*|; and b_S / (2^{g+1} den) modulo n
     struct Subset {
         b_s: GaussianInteger,
         scale: Integer,
@@ -162,8 +161,8 @@ fn genus_coefficients(
                 }
             }
             t = real_shr_round(&t, g_u - 1);
-            // kappa_S = t_S / b_S = (U + V sqrt(D)) / (2^{g+1} den): dividing an algebraic
-            // integer by b_S brings in the primes of S
+            // kappa_S = t_S / b_S = (U + V sqrt(D)) / (2^{g+1} den): dividing an algebraic integer
+            // by b_S brings in the primes of S
             let kappa = complex_div(
                 &GaussianInteger {
                     real: t,
@@ -190,26 +189,26 @@ fn genus_coefficients(
 }
 
 // The factor F_0 of the Hilbert class polynomial H_D over the genus field, reduced modulo the prime
-// n: monic, of degree o = h / 2^{g-1}, and dividing H_D mod n. `pstar` holds the p_i^* (and q0
-// when D is even), whose product is D, and `sqrts` their square roots modulo n, which exist since
-// all the genus characters of n are 1. Returns None if g < 2 or the coefficients could not be
+// n: monic, of degree o = h / 2^{g-1}, and dividing H_D mod n. `pstar` holds the p_i^* (and q0 when
+// D is even), whose product is D, and `sqrts` their square roots modulo n, which exist since all
+// the genus characters of n are 1. Returns None if g < 2 or the coefficients could not be
 // identified, in which case the caller falls back to H_D.
 //
 // The p_i^* must be D's, with product D: other inputs are not detected, and give a meaningless
 // result, None, or (when the product is positive) a panic. n must be a prime coprime to 2D (the
 // inverses of 2 and of the |p_i^*| modulo n panic otherwise), and the `sqrts` must be square roots
-// of the p_i^* modulo n. As with `hilbert_class_poly`, the result is not
-// proven: each U and V is accepted when within 2^-32 of an integer.
+// of the p_i^* modulo n. As with `hilbert_class_poly`, the result is not proven: each U and V is
+// accepted when within 2^-32 of an integer.
 //
-// The cost is dominated by the h evaluations of j, at about the height of the largest genus
-// factor, H_D's height / 2^{g-1}, plus 32 + log2(h) + log2(|D|) + g bits; the coefficients take o
-// 2^{g-1} complex divisions at that precision and character sums of 2^{g-1} terms.
+// The cost is dominated by the h evaluations of j, at about the height of the largest genus factor,
+// H_D's height / 2^{g-1}, plus 32 + log2(h) + log2(|D|) + g bits; the coefficients take o 2^{g-1}
+// complex divisions at that precision and character sums of 2^{g-1} terms.
 //
-// This is equivalent to `ecpp_class_poly_genus` from `ecpp/genus_poly.c`, FLINT 3.7.0-dev.
-// FLINT multiplies the factors of each genus in sequence; here they are multiplied in a product
-// tree, which gives the same polynomials up to rounding. FLINT also inverts 2^{g+1} and the
-// products of the |p_i^*| without reducing them modulo n, which gives wrong factors (or crashes)
-// when one of them is at least n; here they are reduced first, so any prime n works (see
+// This is equivalent to `ecpp_class_poly_genus` from `ecpp/genus_poly.c`, FLINT 3.7.0-dev. FLINT
+// multiplies the factors of each genus in sequence; here they are multiplied in a product tree,
+// which gives the same polynomials up to rounding. FLINT also inverts 2^{g+1} and the products of
+// the |p_i^*| without reducing them modulo n, which gives wrong factors (or crashes) when one of
+// them is at least n; here they are reduced first, so any prime n works (see
 // `pending-bug-reports/flint-ecpp-class-poly-genus-unreduced-inverse.md`). The prover's n are far
 // larger than |D|, where the two agree.
 #[inline]

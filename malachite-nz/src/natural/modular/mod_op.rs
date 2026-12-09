@@ -1550,12 +1550,8 @@ crate_test_fn! {limbs_mod_limb_at_least_2_leading_zeros_precomputed<
         _ => unreachable!(),
     };
     for chunk in ns[..n].rchunks_exact(4) {
-        // r = chunk[0]
-        //   + chunk[1] * (B mod d)
-        //   + chunk[2] * (B ^ 2 mod d)
-        //   + chunk[3] * (B ^ 3 mod d)
-        //   + rl * (B ^ 4 mod d)
-        //   + rh * (B ^ 5 mod d)
+        // r = chunk[0] + chunk[1] * (B mod d) + chunk[2] * (B ^ 2 mod d) + chunk[3] * (B ^ 3 mod d)
+        // + rl * (B ^ 4 mod d) + rh * (B ^ 5 mod d)
         (rh, rl) = (DT::from(rh) * b5)
             .wrapping_add(DT::from(rl) * b4)
             .wrapping_add(DT::from(chunk[3]) * b3)

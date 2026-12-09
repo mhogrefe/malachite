@@ -26,8 +26,8 @@ use malachite_base::num::number_theory::traits::{Gcd, JacobiSymbol};
 const THREE: Natural = Natural::const_from(3);
 
 impl EcppScan {
-    // The curve orders of the discriminant at pool index i, from Cornacchia's 4n = t^2 + |D| v^2:
-    // n + 1 +- t, and also n + 1 +- 2v for D = -4 and n + 1 +- (t - 3v) / 2, n + 1 +- (t + 3v) / 2
+    // The curve orders of the discriminant at pool index i, from Cornacchia's 4n = t^2 + |D| v^2: n
+    // + 1 +- t, and also n + 1 +- 2v for D = -4 and n + 1 +- (t - 3v) / 2, n + 1 +- (t + 3v) / 2
     // for D = -3; with whether v is even. Empty if sqrt(D) is missing or Cornacchia fails. All the
     // orders are positive: the traces are at most 2 sqrt(n) < n + 1 in absolute value (Hasse).
     //

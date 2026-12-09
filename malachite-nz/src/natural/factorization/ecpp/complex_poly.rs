@@ -100,8 +100,7 @@ pub fn complex_poly_mul(x: &ComplexPolynomial, y: &ComplexPolynomial, p: u64) ->
     }
 }
 
-// prod (x - y_k) over the ys, at precision p, by a product tree.
-// With no ys, the result is 1.
+// prod (x - y_k) over the ys, at precision p, by a product tree. With no ys, the result is 1.
 //
 // With k ys, and w the size of the coefficients of the product, the time is O(M(k w) log k) and the
 // memory O(k w).

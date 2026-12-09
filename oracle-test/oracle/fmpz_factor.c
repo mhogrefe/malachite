@@ -8,7 +8,13 @@
     version 3 of the License, or (at your option) any later version. See
     <https://www.gnu.org/licenses/>.
 
-    Four modes for the factorization of multi-limb integers.
+    Six modes for the factorization of multi-limb integers.
+
+    fmpz_factor_trial diffs `natural_factor_trial(n, num_primes) = (list, complete)` lines against
+    fmpz_factor_trial, and fmpz_factor_trial_range diffs `natural_factor_trial_range(n, start,
+    num_primes) = (list, complete)` lines against fmpz_factor_trial_range. The list is FLINT's
+    factor list in its own order, as `p^e×q×...` (exponents of 1 omitted, `1` if empty), and
+    complete is `true` or `false`.
 
     fmpz_factor diffs `factor(n) = p^e×q×...` lines (`1` for n = 1, factors in increasing order,
     exponents of 1 omitted) against fmpz_factor, whose factors are sorted before printing.
@@ -43,6 +49,8 @@ static long fmpz_factor_checked = 0;
 static long n_ll_factor_rho_checked = 0;
 static long n_ll_factor_ecm_checked = 0;
 static long n_ll_factor_SQUFOF_checked = 0;
+static long fmpz_factor_trial_checked = 0;
+static long fmpz_factor_trial_range_checked = 0;
 
 static size_t
 trim_line_end(char * line)
@@ -336,6 +344,147 @@ check_n_ll_factor_SQUFOF_line(char * line, int line_number)
     return 0;
 }
 
+/* Returns a newly allocated string of the factor list in its own order, as `p^e×q×...`, with
+   exponents of 1 omitted, or `1` if the list is empty. */
+static char *
+factor_list_string(const fmpz_factor_t fac)
+{
+    size_t cap = 16;
+    for (slong i = 0; i < fac->num; i++)
+    {
+        cap += fmpz_sizeinbase(fac->p + i, 10) + 32;
+    }
+    char * out = flint_malloc(cap);
+    size_t pos = 0;
+    if (fac->num == 0)
+    {
+        pos += (size_t) sprintf(out + pos, "1");
+    }
+    for (slong i = 0; i < fac->num; i++)
+    {
+        if (i != 0)
+        {
+            /* U+00D7 MULTIPLICATION SIGN */
+            pos += (size_t) sprintf(out + pos, "\xc3\x97");
+        }
+        char * digits = fmpz_get_str(NULL, 10, fac->p + i);
+        if (fac->exp[i] == 1)
+        {
+            pos += (size_t) sprintf(out + pos, "%s", digits);
+        }
+        else
+        {
+            pos += (size_t) sprintf(out + pos, "%s^%lu", digits, (unsigned long) fac->exp[i]);
+        }
+        flint_free(digits);
+    }
+    return out;
+}
+
+/* Sorts the factor list by factor. */
+static void
+sort_factor_list(fmpz_factor_t fac)
+{
+    for (slong i = 1; i < fac->num; i++)
+    {
+        for (slong j = i; j > 0 && fmpz_cmp(fac->p + j - 1, fac->p + j) > 0; j--)
+        {
+            fmpz_swap(fac->p + j - 1, fac->p + j);
+            ulong te = fac->exp[j];
+            fac->exp[j] = fac->exp[j - 1];
+            fac->exp[j - 1] = te;
+        }
+    }
+}
+
+/* Compares `(list, complete)` with the result of a partial factorization of n. When n is held
+   inline (at most COEFF_MAX), FLINT factors it completely with n_factor, whose list is in the
+   order its stages found the factors; Malachite's is sorted, so FLINT's is sorted first. */
+static int
+check_partial_result(const char * mode, int line_number, const char * input, const fmpz_t n,
+                     fmpz_factor_t fac, int complete, const char * rest)
+{
+    if (!COEFF_IS_MPZ(*n))
+    {
+        sort_factor_list(fac);
+    }
+    char * list = factor_list_string(fac);
+    char * expected = flint_malloc(strlen(list) + 16);
+    sprintf(expected, "(%s, %s)", list, complete ? "true" : "false");
+    int result = 0;
+    if (strcmp(expected, rest) != 0)
+    {
+        result = report_mismatch(mode, line_number, input, expected, rest);
+    }
+    flint_free(expected);
+    flint_free(list);
+    return result;
+}
+
+static int
+check_fmpz_factor_trial_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[2];
+    char * rest;
+    fmpz_t n;
+    ulong num_primes;
+    fmpz_init(n);
+    if (!split_call(line, "natural_factor_trial", args, 2, &rest) || !read_natural(n, args[0])
+        || fmpz_is_zero(n) || !read_ulong(&num_primes, args[1]) || num_primes > 3512)
+    {
+        fmpz_clear(n);
+        return report_unrecognized("fmpz_factor_trial", line_number, copy);
+    }
+    fmpz_factor_t fac;
+    fmpz_factor_init(fac);
+    int complete = fmpz_factor_trial(fac, n, (slong) num_primes);
+    fmpz_factor_trial_checked += 1;
+    int result = check_partial_result("fmpz_factor_trial", line_number, args[0], n, fac,
+        complete, rest);
+    fmpz_factor_clear(fac);
+    fmpz_clear(n);
+    return result;
+}
+
+static int
+check_fmpz_factor_trial_range_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[3];
+    char * rest;
+    fmpz_t n;
+    ulong start, num_primes;
+    fmpz_init(n);
+    if (!split_call(line, "natural_factor_trial_range", args, 3, &rest) || !read_natural(n, args[0])
+        || fmpz_is_zero(n) || !read_ulong(&start, args[1]) || !read_ulong(&num_primes, args[2]))
+    {
+        fmpz_clear(n);
+        return report_unrecognized("fmpz_factor_trial_range", line_number, copy);
+    }
+    fmpz_factor_t fac;
+    fmpz_factor_init(fac);
+    int complete = fmpz_factor_trial_range(fac, n, start, num_primes);
+    fmpz_factor_trial_range_checked += 1;
+    int result = check_partial_result("fmpz_factor_trial_range", line_number, args[0], n, fac,
+        complete, rest);
+    fmpz_factor_clear(fac);
+    fmpz_clear(n);
+    return result;
+}
+
 static int
 run_mode(const char * name, const char * arg, int (* check)(char *, int), long * checked)
 {
@@ -378,4 +527,18 @@ run_n_ll_factor_SQUFOF(const char * arg)
 {
     return run_mode("n_ll_factor_SQUFOF", arg, check_n_ll_factor_SQUFOF_line,
         &n_ll_factor_SQUFOF_checked);
+}
+
+int
+run_fmpz_factor_trial(const char * arg)
+{
+    return run_mode("fmpz_factor_trial", arg, check_fmpz_factor_trial_line,
+        &fmpz_factor_trial_checked);
+}
+
+int
+run_fmpz_factor_trial_range(const char * arg)
+{
+    return run_mode("fmpz_factor_trial_range", arg, check_fmpz_factor_trial_range_line,
+        &fmpz_factor_trial_range_checked);
 }

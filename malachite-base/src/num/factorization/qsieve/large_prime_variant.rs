@@ -17,6 +17,7 @@ use crate::num::arithmetic::traits::Parity;
 use crate::num::conversion::traits::ExactFrom;
 use crate::num::factorization::qsieve::{QsRelations, QsState};
 use crate::num::modular::traits::ModInverse;
+use alloc::vec::Vec;
 use core::cmp::Ordering::{self, *};
 
 // Compares relation i of `rels1` and relation j of `rels2` by large prime, number of factors,

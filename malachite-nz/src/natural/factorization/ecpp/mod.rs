@@ -92,8 +92,8 @@ pub struct EcppCertificate {
 
 /// The outcome of [`EcppCertificate::prove`].
 ///
-/// This corresponds to the return values 1, 0, and $-1$ of `ecpp_prove` from `ecpp/prove.c`,
-/// FLINT 3.7.0-dev, with the certificate held by the `Prime` variant.
+/// This corresponds to the return values 1, 0, and $-1$ of `ecpp_prove` from `ecpp/prove.c`, FLINT
+/// 3.7.0-dev, with the certificate held by the `Prime` variant.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub enum EcppProof {
     /// The number is prime, as the certificate proves.

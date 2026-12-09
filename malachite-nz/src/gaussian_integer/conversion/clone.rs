@@ -37,8 +37,8 @@ impl Clone for GaussianInteger {
 
     /// Copies a [`GaussianInteger`] into `self`, reusing `self`'s memory where possible.
     ///
-    /// The real and imaginary parts are copied with their own `clone_from`s, which reuse
-    /// `self`'s memory where they can.
+    /// The real and imaginary parts are copied with their own `clone_from`s, which reuse `self`'s
+    /// memory where they can.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$

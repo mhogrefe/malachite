@@ -209,8 +209,8 @@ fn cornacchia_properties() {
         }
     });
 
-    // For a prime n and a square root of d modulo n, Cornacchia finds a solution exactly when
-    // there is one.
+    // For a prime n and a square root of d modulo n, Cornacchia finds a solution exactly when there
+    // is one.
     for (n, d, sqrt_d) in exhaustive_cornacchia_inputs().take(20000) {
         let n_64 = u64::try_from(&n).unwrap();
         if n_64.is_prime() {

@@ -7,8 +7,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 /// An implementation of [`Clone`] for
-/// [`RationalPolynomial`](crate::rational_polynomial::RationalPolynomial), with a `clone_from`
-/// that reuses memory.
+/// [`RationalPolynomial`](crate::rational_polynomial::RationalPolynomial), with a `clone_from` that
+/// reuses memory.
 pub mod clone;
 /// Implementations of traits for converting an
 /// [`IntegerPolynomial`](malachite_nz::integer_polynomial::IntegerPolynomial) to a

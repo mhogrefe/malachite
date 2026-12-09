@@ -46,8 +46,8 @@ use malachite_base::num::logic::traits::{BitAccess, NotAssign, SignificantBits};
 use malachite_base::rounding_modes::RoundingMode::*;
 use malachite_base::slices::slice_test_zero;
 
-// The products of integer coefficients in a block of a series are kept below this, so that a sum
-// of a block's terms, each below the coefficient bound times 1, fits in the integer limb.
+// The products of integer coefficients in a block of a series are kept below this, so that a sum of
+// a block's terms, each below the coefficient bound times 1, fits in the integer limb.
 const COEFFICIENT_BOUND: u128 = 1 << 56;
 
 // A real fixed-point number; see the module comment. Zero is never negative.
@@ -411,12 +411,12 @@ struct SeriesScratch {
     block: Fixed,
 }
 
-// out = sum_{k < terms} x^k a_k, for x >= 0 with the table x^0, ..., x^m in `powers`, where a_0 =
-// 1 and a_k = a_{k-1} sign / f(k), sign being -1 if `alternate` and 1 otherwise. This is
-// rectangular splitting: each block of m terms is a sum of table entries times integer
-// coefficients, which fit in a limb, divided by one more such integer, and the blocks are combined
-// by Horner's rule in x^m, one multiplication each. The terms with odd k go to a separate sum when
-// `alternate` is true, so that every sum is of magnitudes.
+// out = sum_{k < terms} x^k a_k, for x >= 0 with the table x^0, ..., x^m in `powers`, where a_0 = 1
+// and a_k = a_{k-1} sign / f(k), sign being -1 if `alternate` and 1 otherwise. This is rectangular
+// splitting: each block of m terms is a sum of table entries times integer coefficients, which fit
+// in a limb, divided by one more such integer, and the blocks are combined by Horner's rule in x^m,
+// one multiplication each. The terms with odd k go to a separate sum when `alternate` is true, so
+// that every sum is of magnitudes.
 fn real_series(
     ring: &mut FixedRing,
     out: &mut Fixed,
@@ -430,8 +430,8 @@ fn real_series(
     let m64 = u64::exact_from(m);
     let blocks = terms.div_ceil(m64);
     // block j, times `scale`, into `target`: the sum of the x^i times the signs and the
-    // coefficients c_i = f(m j + i + 1) ... f(m j + len - 1) scale, which is sum_{i < len} x^i
-    // a_{m j + i} / a_{m j} times c_0, the integer returned
+    // coefficients c_i = f(m j + i + 1) ... f(m j + len - 1) scale, which is sum_{i < len} x^i a_{m
+    // j + i} / a_{m j} times c_0, the integer returned
     let block = |j: u64, scale: Limb, target: &mut Fixed, scratch: &mut SeriesScratch| -> Limb {
         let len = m64.min(terms - m64 * j);
         slice_set_zero_fixed(&mut scratch.positive);
@@ -455,9 +455,9 @@ fn real_series(
     let c = block(blocks - 1, 1, out, scratch);
     out.div_limb_assign(c);
     for j in (0..blocks - 1).rev() {
-        // With e = f(m j + 1) ... f(m j + m) and the sum S of the later blocks, the sum from
-        // block j on is B_j / c_0 + x^m S sign / e = (B_j f(m j + m) + x^m S sign) / e, since
-        // e = c_0 f(m j + m): one division per block.
+        // With e = f(m j + 1) ... f(m j + m) and the sum S of the later blocks, the sum from block
+        // j on is B_j / c_0 + x^m S sign / e = (B_j f(m j + m) + x^m S sign) / e, since e = c_0 f(m
+        // j + m): one division per block.
         ring.mul_assign(out, &powers[m]);
         if alternate && m.odd() {
             out.negate();
@@ -755,17 +755,17 @@ fn complex_pow_24(
 
 // The number of halvings s, and the bound 2^-r on the halved argument, for an exponential series of
 // an argument at precision p whose absolute value has `bits` significant bits, to be summed with w
-// fractional bits: r is about the cube root of w, which balances the squarings against the
-// 2 sqrt(w / r) multiplications of the series.
+// fractional bits: r is about the cube root of w, which balances the squarings against the 2 sqrt(w
+// / r) multiplications of the series.
 fn halvings(bits: u64, p: u64, w: u64) -> (u64, u64) {
     let r = w.floor_root(3).max(1);
     let size = i64::exact_from(bits) - i64::exact_from(p);
     (u64::saturating_from(size + 1 + i64::exact_from(r)), r)
 }
 
-// The extra fractional bits of the ring over the precision asked for, besides one for each
-// squaring of an exponential (each of which can double the relative error); the precision asked
-// for already has the guard bits of `eta`, which absorb the rest of the rounding.
+// The extra fractional bits of the ring over the precision asked for, besides one for each squaring
+// of an exponential (each of which can double the relative error); the precision asked for already
+// has the guard bits of `eta`, which absorb the rest of the rounding.
 const GUARD_BITS: u64 = 8;
 
 // q^(1/24) P(q) times `root` at precision w, where q^(1/24) = exp(z) for z = re + i im at precision
@@ -826,12 +826,12 @@ pub fn eta_reduced(
     ring.decode_complex(&ws.result, w)
 }
 
-// The numerator N and the denominator D u of j = 2^k N / (D u), at precision w, where N =
-// (P(q)^24 + 256 q P(q^2)^24)^3, D = P(q^2)^24 P(q)^48, and q = 2^-k u, with u = exp(-t) exp(i r)
-// root. Here t, with 0 <= t < 1, and r are at precision p, `root` is a complex number of absolute
-// value 1 at precision p, |q| < 1/2, and P(q) = sum_{n in Z} (-1)^n q^(n (3n - 1) / 2). N and D u
-// are bounded by small constants, D u is at least about 1/2 in absolute value, and both are within
-// a few units in the last place. The workspaces in `pi` are used and kept.
+// The numerator N and the denominator D u of j = 2^k N / (D u), at precision w, where N = (P(q)^24
+// + 256 q P(q^2)^24)^3, D = P(q^2)^24 P(q)^48, and q = 2^-k u, with u = exp(-t) exp(i r) root. Here
+// t, with 0 <= t < 1, and r are at precision p, `root` is a complex number of absolute value 1 at
+// precision p, |q| < 1/2, and P(q) = sum_{n in Z} (-1)^n q^(n (3n - 1) / 2). N and D u are bounded
+// by small constants, D u is at least about 1/2 in absolute value, and both are within a few units
+// in the last place. The workspaces in `pi` are used and kept.
 //
 // It is the computation of `j_invariant` apart from its argument reduction and division, in
 // limb-aligned fixed point.

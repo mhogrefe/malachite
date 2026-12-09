@@ -108,6 +108,8 @@ int run_fmpz_factor(const char * arg);
 int run_n_ll_factor_rho(const char * arg);
 int run_n_ll_factor_ecm(const char * arg);
 int run_n_ll_factor_SQUFOF(const char * arg);
+int run_fmpz_factor_trial(const char * arg);
+int run_fmpz_factor_trial_range(const char * arg);
 /* qsieve.c */
 int run_qsieve_parameters(const char * arg);
 int run_qsieve_polynomials(const char * arg);

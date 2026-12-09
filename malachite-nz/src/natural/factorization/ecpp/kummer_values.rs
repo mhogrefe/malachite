@@ -74,8 +74,8 @@ pub fn kummer_values(
         })
         .collect();
     let scale = Integer::from(p).pow(u64::exact_from(p - 2));
-    // the coordinates of a value given at the primitive roots, vals[u - 1] at zeta^u, times
-    // p^{p - 1}
+    // the coordinates of a value given at the primitive roots, vals[u - 1] at zeta^u, times p^{p -
+    // 1}
     let coordinates = |vals: &[GaussianInteger], out: &mut Vec<GaussianInteger>| {
         for j in 0..p - 1 {
             let mut c = GaussianInteger::ZERO;

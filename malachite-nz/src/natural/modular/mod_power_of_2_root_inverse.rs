@@ -69,10 +69,12 @@ crate_test_fn! {limbs_root_inverse_mod_power_of_2(
     let kinv = limbs_modular_invert_limb::<Limb>(k);
     // 4-bit initial approximation:
     //
+    // ```
     //  y%16 | 1  3  5  7  9 11 13 15,
     //   k%4 +-------------------------+k2%2
     //    1  | 1 11 13  7  9  3  5 15  |  1
     //    3  | 1  3  5  7  9 11 13 15  |  0
+    // ```
     let y0 = ys[0];
     // 4 bits
     let mut r0 = y0 ^ (((y0 << 1) ^ (y0 << 2)) & (k2 << 3) & 8);
@@ -125,9 +127,8 @@ crate_test_fn! {limbs_root_inverse_mod_power_of_2(
         rs[..bn].copy_from_slice(&scratch[..bn]);
         limbs_pow_low(&mut rs[..bn], &[k2], &mut scratch[tp3..]);
         limbs_mul_low_same_length(&mut scratch[..bn], &ys[..bn], &rs[..bn]);
-        // mpn_sub (tp, tp2, ((bn + 1) >> 1) + 1, tp, bn);
-        // The function above is not handled, ((bn + 1) >> 1) + 1 <= bn
-        // Size of tp2
+        // mpn_sub (tp, tp2, ((bn + 1) >> 1) + 1, tp, bn); The function above is not handled, ((bn +
+        // 1) >> 1) + 1 <= bn Size of tp2
         let pbn = (bn + 3) >> 1;
         let (tp, tp2_slice) = scratch.split_at_mut(tp2);
         let borrow = limbs_sub_same_length_in_place_right(&tp2_slice[..pbn], &mut tp[..pbn]);

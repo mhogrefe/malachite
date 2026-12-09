@@ -33,9 +33,9 @@ fn pow_f64(x: f64, y: f64) -> f64 {
 // Estimated cost of realising a step with D for an n of `bits` bits, in units of one scalar
 // multiplication on the curve; `veven` says whether the v of 4n = t^2 + |D| v^2 is even.
 //
-// With nmodp = {n mod 5, n mod 7, n mod 11, n mod 13} the actual descent costs are used: a level
-// of prime degree p is a single p-th root (in F_n or F_{n^2}) when n = +-1 mod p, and a powering
-// of a degree-p polynomial otherwise; without nmodp the average over n.
+// With nmodp = {n mod 5, n mod 7, n mod 11, n mod 13} the actual descent costs are used: a level of
+// prime degree p is a single p-th root (in F_n or F_{n^2}) when n = +-1 mod p, and a powering of a
+// degree-p polynomial otherwise; without nmodp the average over n.
 //
 // The three products that are added to another term are fused, as in FLINT built by Clang for
 // aarch64 (whose default contraction of floating-point expressions does so), so that the costs, and

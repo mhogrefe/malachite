@@ -80,8 +80,8 @@ pub fn limbs_slice_add_mul_limb_same_length_in_place_left(
     // Four limbs at a time, with two carry chains, as in GMP's `mpn/arm64/applem1/aorsmul_1.asm`:
     // the first chain adds the low halves of the products, shifted up by one limb with the high
     // halves in between, to x, and the second adds the carry-in and the rest. Each chain's
-    // carry-out goes into the top high half, which cannot overflow, since x + y * z + carry <
-    // B^2. Measured at 0.6 to 0.8 times the cost of one comparison-carry limb at a time on Apple
+    // carry-out goes into the top high half, which cannot overflow, since x + y * z + carry < B^2.
+    // Measured at 0.6 to 0.8 times the cost of one comparison-carry limb at a time on Apple
     // Silicon, from 3 limbs on.
     let mut carry = 0;
     let (x_chunks, xs_tail) = xs.as_chunks_mut::<4>();

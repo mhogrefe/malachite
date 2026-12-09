@@ -51,8 +51,8 @@ pub fn class_group_forms(d: i64) -> Vec<(i64, i64, i64)> {
                     .gcd(b.unsigned_abs())
                     .coprime_with(c.unsigned_abs())
                 {
-                    // (a, b, c) and (a, -b, c) are the same reduced form when b = 0, b = a, or
-                    // a = c
+                    // (a, b, c) and (a, -b, c) are the same reduced form when b = 0, b = a, or a =
+                    // c
                     forms.push((a, if b == 0 || a == b || a == c { b } else { -b }, c));
                 }
             }
@@ -71,8 +71,8 @@ pub fn class_group_forms(d: i64) -> Vec<(i64, i64, i64)> {
 
 // FLINT's estimate of the height (the bits of the largest coefficient) of the product of the
 // factors of the forms, log2(e) pi sqrt(|d|) sum 1 / a, counting paired forms twice, from p. 7 of
-// Enge's "The complexity of class polynomial computation via floating point approximations".
-// FLINT writes pi as 3.141593 here; the same constant keeps the estimate the same as FLINT's.
+// Enge's "The complexity of class polynomial computation via floating point approximations". FLINT
+// writes pi as 3.141593 here; the same constant keeps the estimate the same as FLINT's.
 #[allow(clippy::approx_constant)]
 pub(crate) fn height_estimate(d: i64, forms: &[(i64, i64, i64)]) -> f64 {
     let mut lgh = 0.0;
@@ -152,17 +152,17 @@ fn hilbert_class_poly_at_precision(
 // factors multiplied in a product tree, and the coefficients rounded to integers; if one is not
 // close enough to an integer, the precision is raised and the computation repeated.
 //
-// The result is not proven: each coefficient is accepted when the fixed-point value is within
-// 2^-32 of an integer, so a wrong polynomial would need every coefficient of a too-imprecise
-// computation to be that close by coincidence; the prover's certificates are verified in any case.
-// The cost is dominated by the h evaluations of j at a precision of about the height H of the
-// polynomial, H ~ 4.53 sqrt(|d|) sum 1 / a bits; the product tree adds O(M(h H) log h).
+// The result is not proven: each coefficient is accepted when the fixed-point value is within 2^-32
+// of an integer, so a wrong polynomial would need every coefficient of a too-imprecise computation
+// to be that close by coincidence; the prover's certificates are verified in any case. The cost is
+// dominated by the h evaluations of j at a precision of about the height H of the polynomial, H ~
+// 4.53 sqrt(|d|) sum 1 / a bits; the product tree adds O(M(h H) log h).
 //
 // The form arithmetic is in i64, which requires |d| < 2^30 (see `reduce_form`); the prover's
 // discriminants are far smaller.
 //
-// This is equivalent to `acb_modular_hilbert_class_poly` from
-// `acb_modular/hilbert_class_poly.c`, FLINT 3.7.0-dev.
+// This is equivalent to `acb_modular_hilbert_class_poly` from `acb_modular/hilbert_class_poly.c`,
+// FLINT 3.7.0-dev.
 #[inline]
 pub fn hilbert_class_poly(d: i64) -> IntegerPolynomial {
     hilbert_class_poly_with_pi_cache(d, &mut PiCache::default())

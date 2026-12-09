@@ -22,6 +22,7 @@ use crate::num::factorization::qsieve::linalg::LaCol;
 use crate::num::logic::traits::BitAccess;
 use crate::num::modular::traits::ModPowerOf2;
 use crate::split_into_chunks_mut;
+use alloc::vec::Vec;
 
 // Returns whether the entry with indices i and l is 1 in the supplied 64 x N matrix. This is used
 // to read the nullspace vectors that are output by the Lanczos routine.

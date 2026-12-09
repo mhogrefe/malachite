@@ -146,8 +146,8 @@ impl<'a> MontgomeryPolynomials<'a> {
         slice_set_zero(&mut out[len.min(d) * k..]);
     }
 
-    // out = xs * ys modulo f, where xs and ys are nonempty and have at most d coefficients, and
-    // out has d.
+    // out = xs * ys modulo f, where xs and ys are nonempty and have at most d coefficients, and out
+    // has d.
     fn mul(&mut self, out: &mut [Limb], xs: &[Limb], ys: &[Limb]) {
         let k = self.k;
         let two_k = k << 1;

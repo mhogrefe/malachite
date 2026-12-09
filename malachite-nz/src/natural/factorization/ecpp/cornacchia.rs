@@ -18,9 +18,8 @@ use malachite_base::num::arithmetic::traits::{
 use malachite_base::num::modular::traits::{DivisibleBy, Mod};
 
 // Modified Cornacchia (Cohen, Algorithm 1.5.3): given a discriminant `d` < 0, an odd `n` with
-// gcd(n, d) = 1, and a square root `sqrt_d` of d modulo n, finds t >= 0 and v > 0 with
-// t^2 + |d| v^2 = 4n. Returns `None` if there is no solution, or if n is composite and the
-// algorithm fails.
+// gcd(n, d) = 1, and a square root `sqrt_d` of d modulo n, finds t >= 0 and v > 0 with t^2 + |d|
+// v^2 = 4n. Returns `None` if there is no solution, or if n is composite and the algorithm fails.
 //
 // The cost is that of a partial extended GCD of 2n and a number at most n, plus two square roots of
 // numbers at most 4n.

@@ -19,9 +19,9 @@ pub fn principal_form(d: i64) -> (i64, i64, i64) {
     }
 }
 
-// The reduced form in the class of f^e, for a primitive positive definite form f of discriminant
-// d, by left-to-right binary powering with `form_compose`. The class is unique, so the result is
-// that of FLINT's `qfb_pow_ui` followed by `qfb_reduce`.
+// The reduced form in the class of f^e, for a primitive positive definite form f of discriminant d,
+// by left-to-right binary powering with `form_compose`. The class is unique, so the result is that
+// of FLINT's `qfb_pow_ui` followed by `qfb_reduce`.
 //
 // Requires -2^30 < d < 0, and a, |b|, and c below 2^28 (the range of `reduce_form`, which reduces f
 // first). Panics if a <= 0 and e > 0. The time is O(log e log |d|): O(log e) compositions.

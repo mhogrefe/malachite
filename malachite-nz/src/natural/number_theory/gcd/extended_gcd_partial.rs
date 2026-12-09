@@ -55,8 +55,8 @@ fn limbs_shr_to_limb(xs: &[Limb], bits: u64) -> Limb {
 
 // Sets `out` to `x * a + y * b`, where `x` and `y` are given as normalized magnitudes `xs` and `ys`
 // with signs `x_neg` and `y_neg`, and returns the result's magnitude in `out` (normalized) and
-// whether it is negative. This is the work of FLINT's `fmpz_mul_si` followed by `fmpz_addmul_ui`
-// or `fmpz_submul_ui`, writing into a buffer that is reused from round to round.
+// whether it is negative. This is the work of FLINT's `fmpz_mul_si` followed by `fmpz_addmul_ui` or
+// `fmpz_submul_ui`, writing into a buffer that is reused from round to round.
 fn limbs_signed_linear_combination(
     out: &mut Vec<Limb>,
     xs: &[Limb],
@@ -96,9 +96,9 @@ fn integer_from_limbs(neg: bool, xs: &[Limb]) -> Integer {
     Integer::from_sign_and_abs(!neg, Natural::from_limbs_asc(xs))
 }
 
-// One full Euclidean step on the remainders `(r2, r1)` and the signed cofactors `(co2, co1)`:
-// `(r2, r1) <- (r1, r2 mod r1)` and `(co2, co1) <- (co1, co2 - q * co1)`, where `q = r2 / r1`. `r1`
-// must be nonzero.
+// One full Euclidean step on the remainders `(r2, r1)` and the signed cofactors `(co2, co1)`: `(r2,
+// r1) <- (r1, r2 mod r1)` and `(co2, co1) <- (co1, co2 - q * co1)`, where `q = r2 / r1`. `r1` must
+// be nonzero.
 fn limbs_euclidean_step(
     r2: &mut Vec<Limb>,
     r1: &mut Vec<Limb>,

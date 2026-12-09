@@ -2087,9 +2087,9 @@ pub fn exhaustive_sqrt_mod_shared_inputs() -> impl Iterator<Item = (Natural, Nat
     })
 }
 
-// Random inputs (a, n) for `sqrt_mod_shared`: an odd probable prime n of 2 to 600 bits and a
-// random 0 < a < n, a square half of the time (special: n = 1 mod 2^16 a quarter of the time, so
-// that the Tonelli-Shanks loop runs long).
+// Random inputs (a, n) for `sqrt_mod_shared`: an odd probable prime n of 2 to 600 bits and a random
+// 0 < a < n, a square half of the time (special: n = 1 mod 2^16 a quarter of the time, so that the
+// Tonelli-Shanks loop runs long).
 pub fn random_sqrt_mod_shared_inputs(
     seed: Seed,
     special: bool,
@@ -2145,9 +2145,9 @@ pub fn exhaustive_remainder_tree_inputs() -> impl Iterator<Item = (Natural, Vec<
     })
 }
 
-// Random inputs (x, ms) for `remainder_tree`: x of up to 3000 bits and 1 to 32 nonzero moduli of
-// up to 300 bits (special: x of up to 30000 bits and up to 200 moduli of up to 64 bits, as for
-// the primorial and the batch of orders).
+// Random inputs (x, ms) for `remainder_tree`: x of up to 3000 bits and 1 to 32 nonzero moduli of up
+// to 300 bits (special: x of up to 30000 bits and up to 200 moduli of up to 64 bits, as for the
+// primorial and the batch of orders).
 pub fn random_remainder_tree_inputs(
     seed: Seed,
     special: bool,
@@ -2189,8 +2189,7 @@ pub fn ecpp_scan_candidates(n: &Natural, k: usize) -> Vec<(i64, Natural, Natural
     out
 }
 
-// Exhaustive inputs (n, k) for the discriminant search: the probable primes above 2^64, with k =
-// 3.
+// Exhaustive inputs (n, k) for the discriminant search: the probable primes above 2^64, with k = 3.
 pub fn exhaustive_scan_inputs() -> impl Iterator<Item = (Natural, usize)> {
     use malachite_base::num::factorization::traits::IsProbablePrime;
     let mut n = Natural::power_of_2(64) + Natural::ONE;
@@ -2204,9 +2203,9 @@ pub fn exhaustive_scan_inputs() -> impl Iterator<Item = (Natural, usize)> {
     })
 }
 
-// Random inputs (n, k) for the discriminant search: a probable prime n of 65 to 500 bits
-// (special: 65 to 1200 bits, n = 7 mod 8 half of the time, which rules out every D = -4m and
-// -8m with m = 3 mod 4) and 1 <= k <= 4.
+// Random inputs (n, k) for the discriminant search: a probable prime n of 65 to 500 bits (special:
+// 65 to 1200 bits, n = 7 mod 8 half of the time, which rules out every D = -4m and -8m with m = 3
+// mod 4) and 1 <= k <= 4.
 pub fn random_scan_inputs(seed: Seed, special: bool) -> impl Iterator<Item = (Natural, usize)> {
     use malachite_base::num::factorization::traits::IsProbablePrime;
     let mut rs = random_primitive_ints::<u64>(seed);
@@ -2265,9 +2264,9 @@ pub fn exhaustive_prove_inputs() -> impl Iterator<Item = Natural> {
 
 // Random inputs n for `EcppCertificate::prove`: half of the time a probable prime of 65 to 300
 // bits, otherwise a random number of up to 300 bits or a product of two random probable primes of
-// at least 33 bits (composite with no small factor). Special: probable primes of up to 700 bits,
-// n = 7 mod 8 half of the time (fewer usable discriminants), and products of two probable primes
-// of equal size.
+// at least 33 bits (composite with no small factor). Special: probable primes of up to 700 bits, n
+// = 7 mod 8 half of the time (fewer usable discriminants), and products of two probable primes of
+// equal size.
 pub fn random_prove_inputs(seed: Seed, special: bool) -> impl Iterator<Item = Natural> {
     use malachite_base::num::factorization::traits::IsProbablePrime;
     let mut rs = random_primitive_ints::<u64>(seed);

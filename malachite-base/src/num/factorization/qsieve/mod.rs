@@ -21,6 +21,7 @@ use crate::num::factorization::is_prime::sqrt_f64;
 use crate::num::factorization::qsieve::linalg::LaCol;
 use crate::num::logic::traits::SignificantBits;
 use crate::num::modular::traits::ModPowerOf2;
+use alloc::vec::Vec;
 use hashbrown::HashMap;
 
 pub mod block_lanczos;

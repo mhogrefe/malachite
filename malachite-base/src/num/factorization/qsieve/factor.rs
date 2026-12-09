@@ -20,6 +20,7 @@ use crate::num::factorization::qsieve::{QsState, wide_mul_u64, wide_significant_
 use crate::num::factorization::traits::{IsProbablePrime, RemovePower};
 use crate::num::logic::traits::BitAccess;
 use crate::num::number_theory::traits::Gcd;
+use alloc::vec::Vec;
 
 // Refines n by the factors found so far, so that every entry of the result is a product of prime
 // powers of n, and their product, with the exponents, is n. Each factor is taken against every

@@ -524,8 +524,8 @@ impl JacobiSymbol<&Integer> for &Integer {
 impl KroneckerSymbol<Self> for Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking both by value.
     ///
-    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
-    /// with $m$ odd and positive,
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$ with
+    /// $m$ odd and positive,
     /// $$
     /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
     ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
@@ -593,8 +593,8 @@ impl KroneckerSymbol<&Self> for Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking the first by value and the second
     /// by reference.
     ///
-    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
-    /// with $m$ odd and positive,
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$ with
+    /// $m$ odd and positive,
     /// $$
     /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
     ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
@@ -655,8 +655,8 @@ impl KroneckerSymbol<Integer> for &Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking the first by reference and the
     /// second value.
     ///
-    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
-    /// with $m$ odd and positive,
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$ with
+    /// $m$ odd and positive,
     /// $$
     /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
     ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
@@ -716,8 +716,8 @@ impl KroneckerSymbol<Integer> for &Integer {
 impl KroneckerSymbol<&Integer> for &Integer {
     /// Computes the Kronecker symbol of two [`Integer`]s, taking both by reference.
     ///
-    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$
-    /// with $m$ odd and positive,
+    /// The Kronecker symbol extends the Jacobi symbol to every denominator. If $y = \pm 2^v m$ with
+    /// $m$ odd and positive,
     /// $$
     /// \left ( \frac{x}{y} \right ) = \left ( \frac{x}{\pm 1} \right )
     ///     \left ( \frac{x}{2} \right )^v \left ( \frac{x}{m} \right ),
