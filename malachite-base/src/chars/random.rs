@@ -207,20 +207,21 @@ pub fn random_char_inclusive_range(seed: Seed, a: char, b: char) -> RandomCharRa
 ///
 /// See [`char_is_graphic`] for the definition of a graphic [`char`].
 ///
-/// Let $n_p$ be `p_numerator` and $d_p$ be `p_denominator`, and let $p = p_n/p_d$.
+/// Let $n_p$ be `p_numerator`, $d_p$ be `p_denominator`, and let $p=n_p/d_p$.
 ///
 /// The set of graphic [`char`]s is selected with probability $p$, and the set of non-graphic
 /// [`char`]s with probability $1-p$. Then, a [`char`] is selected uniformly from the appropriate
-/// set. There are 142,523 graphic [`char`]s out of 1,112,064, so we have
+/// set. There are currently 170,446 graphic [`char`]s out of 1,112,064 (the number changes when
+/// Rust adopts a new Unicode version), so we have
 ///
 /// $$
 /// P(x) = \\begin{cases}
-///     \frac{p}{142523} & \text{if} \\quad x \\ \\text{is} \\ \\text{graphic} \\\\
-///     \frac{1-p}{969541} & \\text{otherwise}
+///     \frac{p}{170446} & \text{if} \\quad x \\ \\text{is} \\ \\text{graphic} \\\\
+///     \frac{1-p}{941618} & \\text{otherwise}
 /// \\end{cases}
 /// $$
 ///
-/// To recover the uniform distribution, use $p = 142523/1112064$, which is roughly $1/8$.
+/// To recover the uniform distribution, use $p = 170446/1112064$, which is roughly $0.15$.
 ///
 /// The output length is infinite.
 ///
@@ -228,7 +229,7 @@ pub fn random_char_inclusive_range(seed: Seed, a: char, b: char) -> RandomCharRa
 /// Constant time and additional memory.
 ///
 /// # Panics
-/// Panics if `p_denominator` is zero or `p_denominator > p_denominator`.
+/// Panics if `p_denominator` is zero or `p_numerator > p_denominator`.
 ///
 /// # Examples
 /// ```
@@ -262,7 +263,7 @@ pub fn graphic_weighted_random_chars(
 ///
 /// See [`char_is_graphic`] for the definition of a graphic [`char`].
 ///
-/// Let $n_p$ be `p_numerator` and $d_p$ be `p_denominator`, and let $p = p_n/p_d$.
+/// Let $n_p$ be `p_numerator`, $d_p$ be `p_denominator`, and let $p=n_p/d_p$.
 ///
 /// The set of graphic ASCII [`char`]s is selected with probability $p$, and the set of non-graphic
 /// ASCII [`char`]s with probability $1-p$. Then, a [`char`] is selected uniformly from the
@@ -286,7 +287,7 @@ pub fn graphic_weighted_random_chars(
 /// Constant time and additional memory.
 ///
 /// # Panics
-/// Panics if `p_denominator` is zero or `p_denominator > p_denominator`.
+/// Panics if `p_denominator` is zero or `p_numerator > p_denominator`.
 ///
 /// # Examples
 /// ```
@@ -321,7 +322,7 @@ pub fn graphic_weighted_random_ascii_chars(
 ///
 /// See [`char_is_graphic`] for the definition of a graphic [`char`].
 ///
-/// Let $n_p$ be `p_numerator` and $d_p$ be `p_denominator`, and let $p = p_n/p_d$.
+/// Let $n_p$ be `p_numerator`, $d_p$ be `p_denominator`, and let $p=n_p/d_p$.
 ///
 /// The set of graphic [`char`]s in the specified range is selected with probability $p$, and the
 /// set of non-graphic [`char`]s in the range with probability $1-p$. Then, a [`char`] is selected
@@ -331,17 +332,19 @@ pub fn graphic_weighted_random_ascii_chars(
 /// [`char`]s. This function cannot create a range that includes `char::MAX`; for that, use
 /// [`graphic_weighted_random_char_inclusive_range`].
 ///
-/// Let $g$ be the number of graphic [`char`]s in $[a, b)$. Then we have
+/// Let $n = \mathrm{char\\_to\\_contiguous\\_range(b)}-\mathrm{char\\_to\\_contiguous\\_range(a)}$
+/// be the number of [`char`]s in $[a, b)$, and let $g$ be the number of graphic [`char`]s in
+/// $[a, b)$. Then we have
 ///
 /// $$
 /// P(x) = \\begin{cases}
 ///     \frac{p}{g} & a \leq x < b \\ \\text{and} \\ x \\ \\text{is graphic} \\\\
-///     \frac{1-p}{b-a-g} & a \leq x < b \\ \\text{and} \\ x \\ \\text{is not graphic} \\\\
+///     \frac{1-p}{n-g} & a \leq x < b \\ \\text{and} \\ x \\ \\text{is not graphic} \\\\
 ///     0 & \\text{otherwise}
 /// \\end{cases}
 /// $$
 ///
-/// To recover the uniform distribution, use $p = g/(b-a)$.
+/// To recover the uniform distribution, use $p = g/n$.
 ///
 /// The output length is infinite.
 ///
@@ -349,7 +352,7 @@ pub fn graphic_weighted_random_ascii_chars(
 /// Constant time and additional memory.
 ///
 /// # Panics
-/// Panics if `p_denominator` is zero or `p_denominator > p_denominator`, if $a \geq b$, if $[a, b)$
+/// Panics if `p_denominator` is zero or `p_numerator > p_denominator`, if $a \geq b$, if $[a, b)$
 /// contains no graphic [`char`]s, or if $[a, b)$ contains only graphic [`char`]s.
 ///
 /// # Examples
@@ -383,27 +386,29 @@ pub fn graphic_weighted_random_char_range(
 ///
 /// See [`char_is_graphic`] for the definition of a graphic [`char`].
 ///
-/// Let $n_p$ be `p_numerator` and $d_p$ be `p_denominator`, and let $p = p_n/p_d$.
+/// Let $n_p$ be `p_numerator`, $d_p$ be `p_denominator`, and let $p=n_p/d_p$.
 ///
 /// The set of graphic [`char`]s in the specified range is selected with probability $p$, and the
 /// set of non-graphic [`char`]s in the range with probability $1-p$. Then, a [`char`] is selected
 /// uniformly from the appropriate set.
 ///
-/// $a$ must be less than $b$. Furthermore, $[a, b]$ must contain both graphic and non-graphic
-/// [`char`]s. This function cannot create a range that includes `char::MAX`; for that, use
-/// [`graphic_weighted_random_char_inclusive_range`].
+/// $a$ must be less than or equal to $b$. Furthermore, $[a, b]$ must contain both graphic and
+/// non-graphic [`char`]s.
 ///
-/// Let $g$ be the number of graphic [`char`]s in $[a, b]$. Then we have
+/// Let
+/// $n = \mathrm{char\\_to\\_contiguous\\_range(b)}-\mathrm{char\\_to\\_contiguous\\_range(a)}+1$
+/// be the number of [`char`]s in $[a, b]$, and let $g$ be the number of graphic [`char`]s in
+/// $[a, b]$. Then we have
 ///
 /// $$
 /// P(x) = \\begin{cases}
-///     \frac{p}{g} & a \leq x < b \\ \\text{and} \\ x \\ \\text{is graphic} \\\\
-///     \frac{1-p}{b-a-g+1} & a \leq x < b \\ \\text{and} \\ x \\ \\text{is not graphic} \\\\
+///     \frac{p}{g} & a \leq x \leq b \\ \\text{and} \\ x \\ \\text{is graphic} \\\\
+///     \frac{1-p}{n-g} & a \leq x \leq b \\ \\text{and} \\ x \\ \\text{is not graphic} \\\\
 ///     0 & \\text{otherwise}
 /// \\end{cases}
 /// $$
 ///
-/// To recover the uniform distribution, use $p = g/(b-a+1)$.
+/// To recover the uniform distribution, use $p = g/n$.
 ///
 /// The output length is infinite.
 ///
@@ -411,7 +416,7 @@ pub fn graphic_weighted_random_char_range(
 /// Constant time and additional memory.
 ///
 /// # Panics
-/// Panics if `p_denominator` is zero or `p_denominator > p_denominator`, if $a > b$, if $[a, b]$
+/// Panics if `p_denominator` is zero or `p_numerator > p_denominator`, if $a > b$, if $[a, b]$
 /// contains no graphic [`char`]s, or if $[a, b]$ contains only graphic [`char`]s.
 ///
 /// # Examples
