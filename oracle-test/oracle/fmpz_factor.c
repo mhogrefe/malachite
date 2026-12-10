@@ -8,7 +8,7 @@
     version 3 of the License, or (at your option) any later version. See
     <https://www.gnu.org/licenses/>.
 
-    Eight modes for the factorization of multi-limb integers.
+    Ten modes for the factorization of multi-limb integers.
 
     fmpz_factor_trial diffs `natural_factor_trial(n, num_primes) = (list, complete)` lines against
     fmpz_factor_trial, and fmpz_factor_trial_range diffs `natural_factor_trial_range(n, start,
@@ -28,6 +28,16 @@
     fmpz_factor_pollard_brent diffs `natural_factor_pollard_brent(n, tries, iters) = r` lines
     against fmpz_factor_pollard_brent, with a random state freshly initialized by flint_rand_init
     for each line, as Malachite's demo does.
+
+    fmpz_factor_refine diffs `natural_factor_refine([(b, e), ...]) = r` lines, where r is
+    `Some(list)` (the list as above, in FLINT's order, which is sorted by base) or `None` (FLINT's
+    sign 0, for a product of 0), against fmpz_factor_refine on the factorization with sign 1.
+
+    fmpz_factor_ecm diffs `natural_factor_ecm(n, curves, B1, B2) = r` lines, where r is `Some((f,
+    s))` or `None`, against fmpz_factor_ecm (one thread) with a random state freshly initialized by
+    flint_rand_init for each line; s is the stage that found f, 0 (FLINT's -1), 1, or 2. For n of
+    one limb, fmpz_factor_ecm calls n_factor_ecm, whose curve selection is wrong for n >= 2^63, so
+    those lines go to oracle_n_factor_ecm (factor_ecm_fixed.c) instead, with the same state.
 
     n_ll_factor_rho diffs `u128_factor_pollard_brent(n, tries, iters) = r` lines, where r is
     `Some(f)` or `None`, against n_ll_factor_rho, which is deterministic given its arguments.
@@ -64,6 +74,8 @@ static long fmpz_factor_trial_range_checked = 0;
 static long fmpz_factor_pollard_brent_single_checked = 0;
 static long fmpz_factor_pollard_brent_single_skipped = 0;
 static long fmpz_factor_pollard_brent_checked = 0;
+static long fmpz_factor_refine_checked = 0;
+static long fmpz_factor_ecm_checked = 0;
 
 static size_t
 trim_line_end(char * line)
@@ -607,6 +619,180 @@ check_fmpz_factor_pollard_brent_line(char * line, int line_number)
     return result;
 }
 
+/* Reads `(b, e), (b, e), ...` (or nothing) into fac, whose sign is set to 1. Returns 1 on success
+   and 0 if the string does not have that shape. */
+static int
+read_factor_pairs(fmpz_factor_t fac, char * s)
+{
+    fac->sign = 1;
+    if (*s == '\0')
+    {
+        return 1;
+    }
+    fmpz_t b;
+    fmpz_init(b);
+    int ok = 1;
+    while (ok)
+    {
+        if (*s != '(')
+        {
+            ok = 0;
+            break;
+        }
+        char * comma = strstr(s, ", ");
+        char * close = strchr(s, ')');
+        if (comma == NULL || close == NULL || comma > close)
+        {
+            ok = 0;
+            break;
+        }
+        *comma = '\0';
+        *close = '\0';
+        ulong e;
+        if (!read_natural(b, s + 1) || !read_ulong(&e, comma + 2))
+        {
+            ok = 0;
+            break;
+        }
+        _fmpz_factor_append(fac, b, e);
+        s = close + 1;
+        if (*s == '\0')
+        {
+            break;
+        }
+        if (strncmp(s, ", ", 2) != 0)
+        {
+            ok = 0;
+            break;
+        }
+        s += 2;
+    }
+    fmpz_clear(b);
+    return ok;
+}
+
+static int
+check_fmpz_factor_refine_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    const char * prefix = "natural_factor_refine([";
+    size_t prefix_len = strlen(prefix);
+    char * close = strstr(line, "]) = ");
+    fmpz_factor_t fac, res;
+    fmpz_factor_init(fac);
+    fmpz_factor_init(res);
+    int result = 0;
+    if (strncmp(line, prefix, prefix_len) != 0 || close == NULL)
+    {
+        result = report_unrecognized("fmpz_factor_refine", line_number, copy);
+    }
+    else
+    {
+        *close = '\0';
+        char * rest = close + 5;
+        if (!read_factor_pairs(fac, line + prefix_len))
+        {
+            result = report_unrecognized("fmpz_factor_refine", line_number, copy);
+        }
+        else
+        {
+            fmpz_factor_refine(res, fac);
+            char * expected;
+            if (res->sign == 0)
+            {
+                expected = flint_malloc(5);
+                strcpy(expected, "None");
+            }
+            else
+            {
+                char * list = factor_list_string(res);
+                expected = flint_malloc(strlen(list) + 7);
+                sprintf(expected, "Some(%s)", list);
+                flint_free(list);
+            }
+            fmpz_factor_refine_checked += 1;
+            if (strcmp(expected, rest) != 0)
+            {
+                result = report_mismatch("fmpz_factor_refine", line_number, "(see line)",
+                    expected, rest);
+            }
+            flint_free(expected);
+        }
+    }
+    fmpz_factor_clear(fac);
+    fmpz_factor_clear(res);
+    return result;
+}
+
+static int
+check_fmpz_factor_ecm_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[4];
+    char * rest;
+    fmpz_t n, f;
+    ulong curves, b1, b2;
+    fmpz_init(n);
+    fmpz_init(f);
+    int result = 0;
+    if (!split_call(line, "natural_factor_ecm", args, 4, &rest) || !read_natural(n, args[0])
+        || !read_ulong(&curves, args[1]) || !read_ulong(&b1, args[2]) || !read_ulong(&b2, args[3]))
+    {
+        result = report_unrecognized("fmpz_factor_ecm", line_number, copy);
+    }
+    else
+    {
+        flint_rand_t state;
+        flint_rand_init(state);
+        int stage;
+        if (fmpz_size(n) == 1)
+        {
+            ulong g = 0;
+            stage = oracle_n_factor_ecm(&g, curves, b1, b2, state, fmpz_get_ui(n));
+            fmpz_set_ui(f, g);
+        }
+        else
+        {
+            stage = fmpz_factor_ecm(f, curves, b1, b2, state, n);
+        }
+        flint_rand_clear(state);
+        char * expected;
+        if (stage == 0)
+        {
+            expected = flint_malloc(5);
+            strcpy(expected, "None");
+        }
+        else
+        {
+            char * digits = fmpz_get_str(NULL, 10, f);
+            expected = flint_malloc(strlen(digits) + 16);
+            sprintf(expected, "Some((%s, %d))", digits, stage < 0 ? 0 : stage);
+            flint_free(digits);
+        }
+        fmpz_factor_ecm_checked += 1;
+        if (strcmp(expected, rest) != 0)
+        {
+            result = report_mismatch("fmpz_factor_ecm", line_number, args[0], expected, rest);
+        }
+        flint_free(expected);
+    }
+    fmpz_clear(n);
+    fmpz_clear(f);
+    return result;
+}
+
 static int
 run_mode(const char * name, const char * arg, int (* check)(char *, int), long * checked)
 {
@@ -683,4 +869,17 @@ run_fmpz_factor_pollard_brent(const char * arg)
 {
     return run_mode("fmpz_factor_pollard_brent", arg, check_fmpz_factor_pollard_brent_line,
         &fmpz_factor_pollard_brent_checked);
+}
+
+int
+run_fmpz_factor_refine(const char * arg)
+{
+    return run_mode("fmpz_factor_refine", arg, check_fmpz_factor_refine_line,
+        &fmpz_factor_refine_checked);
+}
+
+int
+run_fmpz_factor_ecm(const char * arg)
+{
+    return run_mode("fmpz_factor_ecm", arg, check_fmpz_factor_ecm_line, &fmpz_factor_ecm_checked);
 }

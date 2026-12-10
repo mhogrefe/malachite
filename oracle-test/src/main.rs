@@ -14537,6 +14537,16 @@ fn test_against_azurite(build: bool) {
     ] {
         check_demo_against_azurite(&oracle, "../malachite-nz", demo, "az_nat_factor_pollard_brent");
     }
+    check_demo_against_azurite(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_factor_refine",
+        "az_nat_factor_refine",
+    );
+    for demo in ["demo_u64_factor_ecm", "demo_u128_factor_ecm"] {
+        check_demo_against_azurite(&oracle, "../malachite-base", demo, "az_nat_factor_ecm");
+    }
+    check_demo_against_azurite(&oracle, "../malachite-nz", "demo_natural_factor_ecm", "az_nat_factor_ecm");
     // The APR-CL test, which settles every input.
     for demo in [
         "demo_u128_is_prime_aprcl",
@@ -17666,6 +17676,7 @@ fn test_against_flint(build: bool) {
         ("demo_u128_factor", "fmpz_factor"),
         ("demo_u128_factor_pollard_brent", "n_ll_factor_rho"),
         ("demo_u128_factor_ecm", "n_ll_factor_ecm"),
+        ("demo_u64_factor_ecm", "n_factor_ecm"),
         ("demo_u128_factor_squfof", "n_ll_factor_SQUFOF"),
         ("demo_u128_qsieve_parameters", "qsieve_parameters"),
         ("demo_u128_qsieve_polynomials", "qsieve_polynomials"),
@@ -17694,6 +17705,20 @@ fn test_against_flint(build: bool) {
     ] {
         check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
     }
+    // Factor refinement, against fmpz_factor_refine.
+    check_demo_against_flint(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_factor_refine",
+        "fmpz_factor_refine",
+    );
+    // ECM, against fmpz_factor_ecm with a freshly initialized random state per line.
+    check_demo_against_flint(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_factor_ecm",
+        "fmpz_factor_ecm",
+    );
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.

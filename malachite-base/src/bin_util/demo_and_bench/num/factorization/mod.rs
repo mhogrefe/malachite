@@ -12,6 +12,7 @@ pub(crate) fn register(runner: &mut Runner) {
     checked_next_prime::register(runner);
     checked_next_probable_prime::register(runner);
     factor::register(runner);
+    factor_ecm::register(runner);
     is_power::register(runner);
     is_lucas_probable_prime::register(runner);
     is_prime::register(runner);
@@ -34,6 +35,7 @@ pub(crate) fn register(runner: &mut Runner) {
 mod checked_next_prime;
 mod checked_next_probable_prime;
 mod factor;
+mod factor_ecm;
 mod is_lucas_probable_prime;
 mod is_power;
 mod is_prime;

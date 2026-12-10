@@ -12,9 +12,15 @@ pub mod ecpp;
 /// Prime factorization of [`Natural`](crate::natural::Natural)s.
 #[doc(hidden)]
 pub mod factor;
+/// The elliptic curve method of factorization, as used in factorization.
+#[doc(hidden)]
+pub mod factor_ecm;
 /// Pollard's rho method with Brent's cycle detection, as used in factorization.
 #[doc(hidden)]
 pub mod factor_pollard_brent;
+/// Factor refinement: turning a factorization into one with pairwise coprime bases.
+#[doc(hidden)]
+pub mod factor_refine;
 /// Trial division by small primes, as used in factorization.
 #[doc(hidden)]
 pub mod factor_trial;

@@ -8,7 +8,7 @@
     version 3 of the License, or (at your option) any later version. See
     <https://www.gnu.org/licenses/>.
 
-    Three modes for the factorization of word-sized integers.
+    Four modes for the factorization of word-sized integers.
 
     n_factor diffs `factor(n) = p^e×q×...` lines (`1` for n = 1, factors in increasing order,
     exponents of 1 omitted) against n_factor, whose factors are sorted before printing.
@@ -20,7 +20,13 @@
     n_factor_SQUFOF diffs `u64_factor_squfof(n, iters) = f` lines against n_factor_SQUFOF, where f
     is 0 when no factor was found.
 
-    All three modes are strict: a nonempty line of any other shape is an error, and so is an input in
+    n_factor_ecm diffs `u64_factor_ecm(n, curves, B1, B2) = r` lines, where r is `Some((f, s))` or
+    `None`, against oracle_n_factor_ecm (factor_ecm_fixed.c: FLINT's n_factor_ecm with the shift
+    by 0 in its curve selection fixed) with a random state freshly initialized by flint_rand_init for each
+    line, as Malachite's demo does; s is the stage that found f, 0 (FLINT's -1, while selecting the
+    curve), 1, or 2.
+
+    All four modes are strict: a nonempty line of any other shape is an error, and so is an input in
     which no line was checked.
 */
 
@@ -35,6 +41,7 @@
 static long n_factor_checked = 0;
 static long n_factor_pollard_brent_single_checked = 0;
 static long n_factor_SQUFOF_checked = 0;
+static long n_factor_ecm_checked = 0;
 
 static size_t
 trim_line_end(char * line)
@@ -281,5 +288,78 @@ run_n_factor_SQUFOF(const char * arg)
         return 1;
     }
     flint_printf("n_factor_SQUFOF: %ld lines\n", n_factor_SQUFOF_checked);
+    return 0;
+}
+
+static int
+check_n_factor_ecm_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    const char * prefix = "u64_factor_ecm(";
+    const char * middle = ") = ";
+    char * close;
+    if (strncmp(line, prefix, strlen(prefix)) != 0 || (close = strstr(line, middle)) == NULL)
+    {
+        flint_printf("error in n_factor_ecm test, line %d: unrecognized line\n  %s\n", line_number,
+            line);
+        return 1;
+    }
+    ulong args[4];
+    const char * start = line + strlen(prefix);
+    for (int i = 0; i < 4; i++)
+    {
+        const char * end = i == 3 ? close : strstr(start, ", ");
+        if (end == NULL || end > close || !parse_ulong_span(start, end, &args[i]))
+        {
+            flint_printf("error in n_factor_ecm test, line %d: unreadable arguments\n  %s\n",
+                line_number, line);
+            return 1;
+        }
+        start = end + 2;
+    }
+    const char * malachite = close + strlen(middle);
+
+    ulong factor = 0;
+    flint_rand_t state;
+    flint_rand_init(state);
+    int stage = oracle_n_factor_ecm(&factor, args[1], args[2], args[3], state, args[0]);
+    flint_rand_clear(state);
+    char expected[64];
+    if (stage != 0)
+    {
+        flint_sprintf(expected, "Some((%wu, %d))", factor, stage < 0 ? 0 : stage);
+    }
+    else
+    {
+        flint_sprintf(expected, "None");
+    }
+    n_factor_ecm_checked += 1;
+    if (strcmp(expected, malachite) != 0)
+    {
+        flint_printf("error in n_factor_ecm test, line %d, on input (%wu, %wu, %wu, %wu). FLINT: %s,"
+            " Malachite: %s\n", line_number, args[0], args[1], args[2], args[3], expected,
+            malachite);
+        return 1;
+    }
+    return 0;
+}
+
+int
+run_n_factor_ecm(const char * arg)
+{
+    n_factor_ecm_checked = 0;
+    int result = for_each_line(arg, check_n_factor_ecm_line);
+    if (result != 0)
+    {
+        return result;
+    }
+    if (require_some_lines("n_factor_ecm", n_factor_ecm_checked))
+    {
+        return 1;
+    }
+    flint_printf("n_factor_ecm: %ld lines\n", n_factor_ecm_checked);
     return 0;
 }

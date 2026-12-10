@@ -54,6 +54,9 @@ pub mod checked_next_prime;
 pub mod checked_next_probable_prime;
 /// [`Factor`](traits::Factor), a trait for computing the prime factorization of a number.
 pub mod factor;
+/// The elliptic curve method of factorization, as used in factorization.
+#[doc(hidden)]
+pub mod factor_ecm;
 /// [`IsLucasProbablePrime`](traits::IsLucasProbablePrime), a trait for testing whether a number is
 /// a Lucas probable prime.
 ///

@@ -333,8 +333,8 @@ pub fn graphic_weighted_random_ascii_chars(
 /// [`graphic_weighted_random_char_inclusive_range`].
 ///
 /// Let $n = \mathrm{char\\_to\\_contiguous\\_range(b)}-\mathrm{char\\_to\\_contiguous\\_range(a)}$
-/// be the number of [`char`]s in $[a, b)$, and let $g$ be the number of graphic [`char`]s in
-/// $[a, b)$. Then we have
+/// be the number of [`char`]s in $[a, b)$, and let $g$ be the number of graphic [`char`]s in $[a,
+/// b)$. Then we have
 ///
 /// $$
 /// P(x) = \\begin{cases}
@@ -395,10 +395,10 @@ pub fn graphic_weighted_random_char_range(
 /// $a$ must be less than or equal to $b$. Furthermore, $[a, b]$ must contain both graphic and
 /// non-graphic [`char`]s.
 ///
-/// Let
-/// $n = \mathrm{char\\_to\\_contiguous\\_range(b)}-\mathrm{char\\_to\\_contiguous\\_range(a)}+1$
-/// be the number of [`char`]s in $[a, b]$, and let $g$ be the number of graphic [`char`]s in
-/// $[a, b]$. Then we have
+/// Let $n =
+/// \mathrm{char\\_to\\_contiguous\\_range(b)}-\mathrm{char\\_to\\_contiguous\\_range(a)}+1$ be the
+/// number of [`char`]s in $[a, b]$, and let $g$ be the number of graphic [`char`]s in $[a, b]$.
+/// Then we have
 ///
 /// $$
 /// P(x) = \\begin{cases}

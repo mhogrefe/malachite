@@ -8,6 +8,7 @@
 
 use malachite_base::num::arithmetic::traits::Parity;
 use malachite_base::num::factorization::factor::{FlintRandomState, u128_factor_ecm};
+use malachite_base::num::factorization::factor_ecm::u64_factor_ecm;
 use malachite_base::test_util::generators::unsigned_gen_var_1;
 
 #[test]
@@ -65,5 +66,102 @@ fn u128_factor_ecm_properties() {
             assert!(1 < f && f < n);
             assert_eq!(n % f, 0);
         }
+    });
+}
+
+#[test]
+fn test_u64_factor_ecm() {
+    // each call uses a newly initialized state
+    let test = |n: u64, curves: u64, b1: u64, b2: u64, out: Option<(u64, u8)>| {
+        assert_eq!(
+            u64_factor_ecm(&mut FlintRandomState::new(), n, curves, b1, b2),
+            out
+        );
+    };
+    // - gcd(j, p) == 1 in EcmStageIiTables::new
+    // - invertible in EcmWord::select_curve
+    // - z2 == 0 in EcmWord::add_points
+    // - z0 == 0 in EcmWord::double
+    // - z1 == 0 in EcmWord::add_points
+    // - bit of k is 1 in EcmWord::ladder
+    // - k == 1 in EcmWord::ladder
+    // - prime table entry in EcmWord::stage_ii
+    test(9, 1, 10, 100, None);
+    // - sum reduced by n in EcmWord::add
+    // - sig + 7 < n in u64_factor_ecm
+    test(9, 4, 100, 10000, None);
+    // - gcd == n in EcmWord::select_curve
+    test(9, 8, 1000, 10000, None);
+    test(15, 1, 10, 100, None);
+    // - nontrivial gcd in EcmWord::select_curve
+    // - found while selecting curve in u64_factor_ecm
+    test(15, 4, 100, 10000, Some((3, 0)));
+    test(15, 8, 1000, 10000, Some((3, 0)));
+    test(21, 1, 10, 100, Some((3, 0)));
+    test(21, 4, 100, 10000, Some((3, 0)));
+    test(21, 8, 1000, 10000, Some((3, 0)));
+    test(91, 1, 10, 100, Some((7, 0)));
+    test(91, 4, 100, 10000, Some((7, 0)));
+    test(91, 8, 1000, 10000, Some((7, 0)));
+    test(1000036000099, 1, 10, 100, None);
+    // - found in stage II in u64_factor_ecm
+    test(1000036000099, 4, 100, 10000, Some((1000033, 2)));
+    // - factor found in EcmWord::stage_i
+    // - found in stage I in u64_factor_ecm
+    test(1000036000099, 8, 1000, 10000, Some((1000033, 1)));
+    test(1000000006000000007, 1, 10, 100, Some((8927, 2)));
+    test(1000000006000000007, 4, 100, 10000, Some((79, 1)));
+    test(1000000006000000007, 8, 1000, 10000, Some((79, 1)));
+    test(18446182223267758051, 1, 10, 100, None);
+    test(18446182223267758051, 4, 100, 10000, Some((97510331, 2)));
+    test(18446182223267758051, 8, 1000, 10000, Some((97510331, 1)));
+    test(18446744073709551557, 1, 10, 100, None);
+    test(18446744073709551557, 4, 100, 10000, None);
+    test(18446744073709551557, 8, 1000, 10000, None);
+    test(18446744030759878681, 1, 10, 100, None);
+    test(18446744030759878681, 4, 100, 10000, None);
+    test(18446744030759878681, 8, 1000, 10000, None);
+    test(4611686014132420609, 1, 10, 100, None);
+    test(4611686014132420609, 4, 100, 10000, Some((2147483647, 2)));
+    test(4611686014132420609, 8, 1000, 10000, Some((2147483647, 2)));
+    test(91, 1, 1, 100, Some((7, 0)));
+    test(91, 2, 2, 10000, Some((7, 0)));
+    test(91, 3, 5, 100, Some((7, 0)));
+    // - k == 0 in EcmWord::ladder
+    // - z0 == 0 in EcmWord::add_points
+    test(1000036000099, 1, 1, 100, None);
+    test(1000036000099, 2, 2, 10000, None);
+    test(1000036000099, 3, 5, 100, None);
+    test(1000000006000000007, 1, 1, 100, Some((79, 2)));
+    test(1000000006000000007, 2, 2, 10000, None);
+    test(1000000006000000007, 3, 5, 100, Some((8927, 2)));
+    test(18446182223267758051, 1, 1, 100, None);
+    test(18446182223267758051, 2, 2, 10000, None);
+    test(18446182223267758051, 3, 5, 100, None);
+    // - operands not reduced in EcmWord::mul
+    test(1, 1, 10, 100, None);
+    test(1, 4, 100, 10000, None);
+    test(2, 1, 10, 100, None);
+    test(2, 4, 100, 10000, None);
+    test(3, 1, 10, 100, None);
+    test(3, 4, 100, 10000, None);
+    test(4, 1, 10, 100, None);
+    test(4, 4, 100, 10000, None);
+}
+
+#[test]
+fn u64_factor_ecm_properties() {
+    unsigned_gen_var_1::<u64>().test_properties(|n| {
+        let result = u64_factor_ecm(&mut FlintRandomState::new(), n, 4, 100, 10000);
+        if let Some((f, stage)) = result {
+            assert!(f > 1);
+            assert!(f < n);
+            assert_eq!(n % f, 0);
+            assert!(stage <= 2);
+        }
+        assert_eq!(
+            u64_factor_ecm(&mut FlintRandomState::new(), n, 4, 100, 10000),
+            result
+        );
     });
 }
