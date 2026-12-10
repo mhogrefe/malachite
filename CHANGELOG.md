@@ -162,6 +162,17 @@ documented by git history.
   of FLINT's prover running on one thread, produces them: it returns an `EcppProof`, which holds a
   certificate for a prime and otherwise says that the number is composite or that no proof was
   found.
+- `Factor` for `Natural`, following FLINT 3.7's `fmpz_factor`: trial division by windows of primes
+  while they yield factors, then a primality test, a perfect power test, and a search for factors
+  of up to about a third of the bits with trial division and elliptic curve factorization, and
+  finally the self-initializing quadratic sieve, with Pollard–Brent rho, elliptic curve
+  factorization, and SQUFOF tried first on cofactors of at most 128 bits. Every factor is proven
+  prime. The factorization is a `NaturalFactors`, in `natural::factorization::factor`, which
+  iterates over `(Natural, u64)` pairs with the primes in ascending order and is displayed as
+  `p^e×q×...`.
+- `Natural::factor_smooth`, following FLINT 3.7's `fmpz_factor_smooth`, which looks for the prime
+  factors of up to a given number of bits with trial division and elliptic curve factorization,
+  returning the primes found and the composite part left over, if any.
 - `NextPrime`, `NextProbablePrime`, and their `Assign` variants for `Natural`, following FLINT 3.7's
   `fmpz_nextprime`: below the largest prime of 64 bits, the search of `n_nextprime`, and above it,
   the sieve of GMP 6.3's `mpz_nextprime`, with each candidate tested by `is_probable_prime`.

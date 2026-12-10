@@ -16,14 +16,14 @@ use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::num::modular::traits::DivisibleBy;
 use malachite_base::test_util::generators::unsigned_vec_gen_var_1;
 use malachite_nz::natural::Natural;
-use malachite_nz::natural::factorization::factor::NaturalFactors;
+use malachite_nz::natural::factorization::factor::FactorList;
 use malachite_nz::natural::factorization::factor_trial::{
     limbs_factor_trial, limbs_factor_trial_tree, limbs_remove_2exp, natural_factor_trial,
 };
 use malachite_nz::platform::Limb;
 use malachite_nz::test_util::generators::natural_gen_var_2;
 
-pub(crate) fn factor_pairs(factors: &NaturalFactors) -> Vec<(String, u64)> {
+pub(crate) fn factor_pairs(factors: &FactorList) -> Vec<(String, u64)> {
     factors
         .factors
         .iter()
@@ -32,13 +32,13 @@ pub(crate) fn factor_pairs(factors: &NaturalFactors) -> Vec<(String, u64)> {
 }
 
 // The product of the factors raised to their exponents.
-pub(crate) fn factors_product(factors: &NaturalFactors) -> Natural {
+pub(crate) fn factors_product(factors: &FactorList) -> Natural {
     factors.factors.iter().map(|(p, e)| p.pow(*e)).product()
 }
 
 // For `n` that FLINT holds inline, checks that `factors` is the prime factorization of `n`, in some
 // order.
-pub(crate) fn verify_inline_factorization(n: &Natural, factors: &NaturalFactors) {
+pub(crate) fn verify_inline_factorization(n: &Natural, factors: &FactorList) {
     let mut sorted = factors.factors.clone();
     sorted.sort_unstable();
     let expected: Vec<(Natural, u64)> = Limb::exact_from(n)
@@ -105,20 +105,19 @@ fn limbs_remove_2exp_properties() {
 fn test_limbs_factor_trial() {
     let test = |x: &str, start: usize, stop: usize, out: Option<(usize, u64)>| {
         let xs = Natural::from_str(x).unwrap().to_limbs_asc();
-        let mut primes = u64::primes().skip(start);
-        assert_eq!(limbs_factor_trial(&xs, start, stop, &mut primes), out);
+        assert_eq!(limbs_factor_trial(&xs, start, stop), out);
     };
     // - in limbs_factor_trial
     // - no prime found in limbs_factor_trial
     test("1", 1, 1, None);
-    // - in limbs_divisible_by_odd_limb
-    // - xs.len() == 1 in limbs_divisible_by_odd_limb
+    // - i < table_stop in limbs_factor_trial
+    // - let [x] = xs in limbs_factor_trial
     test("1", 1, 100, None);
-    // - prime found in limbs_factor_trial
+    // - prime in a table group found in limbs_factor_trial
     test("3", 1, 100, Some((1, 3)));
     test("15", 2, 100, Some((2, 5)));
     test("15", 3, 100, None);
-    // - xs.len() > 1 in limbs_divisible_by_odd_limb
+    // - xs.len() > 1 in limbs_factor_trial
     test("7779834176888972337603546173159", 1, 1000, None);
     test(
         "7779834176888972337603546173159",
@@ -128,25 +127,24 @@ fn test_limbs_factor_trial() {
     );
     test("7779834176888972337603546173159", 1501, 2000, None);
     test("18446744073709551617", 1, 3000, None);
+    // - i < stop after the table in limbs_factor_trial
+    // - prime after the table found in limbs_factor_trial
     test("18446744073709551617", 1, 30000, Some((23973, 274177)));
+    test("18446744073709551617", 23974, 30000, None);
 }
 
 #[test]
 fn limbs_factor_trial_properties() {
-    let primes: Vec<u64> = u64::primes().take(1001).collect();
+    let primes: Vec<u64> = u64::primes().take(7001).collect();
     natural_gen_var_2().test_properties(|n| {
         let x = (n << 1u32) | Natural::ONE;
         let xs = x.to_limbs_asc();
-        for (start, stop) in [(1, 1), (1, 10), (5, 100), (100, 1000)] {
-            let mut primes_iter = u64::primes().skip(start);
-            let out = limbs_factor_trial(&xs, start, stop, &mut primes_iter);
+        for (start, stop) in [(1, 1), (1, 10), (5, 100), (100, 1000), (6530, 6560), (6600, 7000)] {
+            let out = limbs_factor_trial(&xs, start, stop);
             let expected = (start..stop)
                 .find(|&i| (&x).divisible_by(Natural::from(primes[i])))
                 .map(|i| (i, primes[i]));
             assert_eq!(out, expected);
-            // the iterator is advanced past every prime tested
-            let next = out.map_or(stop, |(i, _)| i + 1);
-            assert_eq!(primes_iter.next(), Some(primes[next]));
         }
     });
 }
@@ -264,8 +262,17 @@ fn test_natural_factor_trial() {
     // - in remove_found_prime
     // - p^2 divides in remove_found_prime
     // - p^3 divides in remove_found_prime
-    // - p^4 divides in remove_found_prime
+    // - p^k divides in remove_found_prime
+    // - p divides after the p^k divisions in remove_found_prime
     test("717897987691852588770249", 3512, &[("3", 50)], true);
+    // - divisions == 4 in remove_found_prime
+    test(
+        "84731721481811352692368231699849843534022374737746596795456228138204232653667586890619285\
+        547903175428062767992742533929343618324845613304056433925447688359029808518388111",
+        3512,
+        &[("3", 300), ("618970019642690137449562111", 1)],
+        false,
+    );
     test(
         "5570730176784211237046058999",
         3512,

@@ -68,7 +68,8 @@ fn test_natural_factor_trial_range() {
     test("717897987691852588770249", 0, 1, &[], false);
     // - p^2 divides in remove_found_prime
     // - p^3 divides in remove_found_prime
-    // - p^4 divides in remove_found_prime
+    // - p^k divides in remove_found_prime
+    // - p divides after the p^k divisions in remove_found_prime
     test("717897987691852588770249", 0, 2, &[("3", 50)], true);
     test("717897987691852588770249", 2, 2, &[], false);
     test("5570730176784211237046058999", 0, 10, &[("3", 2)], false);

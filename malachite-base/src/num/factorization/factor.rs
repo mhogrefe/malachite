@@ -449,10 +449,11 @@ fn ll_factor_squfof(n_hi: u64, n_lo: u64, iters: usize) -> u64 {
     if finished_loop { 0 } else { factor }
 }
 
-crate_test_fn! {u128_factor_squfof(n: u128, iters: usize) -> u64 {
+#[doc(hidden)]
+pub fn u128_factor_squfof(n: u128, iters: usize) -> u64 {
     let (n_hi, n_lo) = n.split_in_half();
     ll_factor_squfof(n_hi, n_lo, iters)
-}}
+}
 
 // The number of primes less than 2^16. Trial division by all of them factors a `u32` completely.
 //
@@ -497,7 +498,8 @@ const fn trial_primes() -> [u16; FACTOR_TRIAL_PRIMES] {
 
 // This is flint_trial_primes from ulong_extras/factor_tables.h, FLINT 3.7.0-dev, computed rather
 // than listed.
-static TRIAL_PRIMES: [u16; FACTOR_TRIAL_PRIMES] = trial_primes();
+#[doc(hidden)]
+pub static TRIAL_PRIMES: [u16; FACTOR_TRIAL_PRIMES] = trial_primes();
 
 // For each odd prime p less than 2^16, the inverse of p modulo 2^32 and the floor of (2^32 - 1) /
 // p: n is divisible by p exactly when n times the inverse, modulo 2^32, is at most the floor. The
@@ -523,7 +525,8 @@ const fn trial_inverses_32() -> [(u32, u32); FACTOR_TRIAL_PRIMES] {
 
 // This is flint_trial_primes_inv1 and flint_trial_primes_inv2 from ulong_extras/factor_tables.h,
 // FLINT 3.7.0-dev, where FLINT_BITS is 32, computed rather than listed.
-static TRIAL_INVERSES_32: [(u32, u32); FACTOR_TRIAL_PRIMES] = trial_inverses_32();
+#[doc(hidden)]
+pub static TRIAL_INVERSES_32: [(u32, u32); FACTOR_TRIAL_PRIMES] = trial_inverses_32();
 
 // For each odd prime p less than 2^16, the inverse of p modulo 2^64 and the floor of (2^64 - 1) /
 // p: n is divisible by p exactly when n times the inverse, modulo 2^64, is at most the floor. The
@@ -549,7 +552,8 @@ const fn trial_inverses_64() -> [(u64, u64); FACTOR_TRIAL_PRIMES] {
 
 // This is flint_trial_primes_inv1 and flint_trial_primes_inv2 from ulong_extras/factor_tables.h,
 // FLINT 3.7.0-dev, where FLINT_BITS is 64, computed rather than listed.
-static TRIAL_INVERSES_64: [(u64, u64); FACTOR_TRIAL_PRIMES] = trial_inverses_64();
+#[doc(hidden)]
+pub static TRIAL_INVERSES_64: [(u64, u64); FACTOR_TRIAL_PRIMES] = trial_inverses_64();
 
 // For each odd prime p less than 2^16, 2^32, 2^64, and 2^96 modulo p. The entry for 2 is unused.
 const fn trial_word_powers() -> [[u16; 3]; FACTOR_TRIAL_PRIMES] {
@@ -976,7 +980,8 @@ impl FlintRandomState {
     }
 }
 
-crate_test_fn! {u128_factor_pollard_brent(n: u128, max_tries: u64, max_iters: u64) -> Option<u128> {
+#[doc(hidden)]
+pub fn u128_factor_pollard_brent(n: u128, max_tries: u64, max_iters: u64) -> Option<u128> {
     // This is n_ll_factor_rho from ulong_extras/ll_factor_rho.c, FLINT 3.7.0-dev.
     if n >> u64::WIDTH == 0 || n.even() {
         return None;
@@ -1020,7 +1025,7 @@ crate_test_fn! {u128_factor_pollard_brent(n: u128, max_tries: u64, max_iters: u6
         }
     }
     None
-}}
+}
 
 // Doubles (X : Z) on the Montgomery curve with (A + 2) / 4 = a24.
 //
@@ -1202,12 +1207,13 @@ fn ll_ecm_curve(
     ll_gcd_factor(redc_mul_128(g01, g23, ctx), n)
 }
 
-crate_test_fn! {u128_factor_ecm(
+#[doc(hidden)]
+pub fn u128_factor_ecm(
     n: u128,
     curves: u64,
     b1: u64,
     b2: u64,
-    state: &mut FlintRandomState
+    state: &mut FlintRandomState,
 ) -> Option<u128> {
     // This is n_ll_factor_ecm from ulong_extras/ll_factor_ecm.c, FLINT 3.7.0-dev. FLINT computes
     // mmax with a wrapping subtraction, which for B2 < P / 2 would make the table enormous; this
@@ -1243,7 +1249,7 @@ crate_test_fn! {u128_factor_ecm(
         }
     }
     None
-}}
+}
 
 // Records the factorization of n^exp, for n < 2^64.
 fn insert_u64_factorization(factors: &mut FactorsU128, n: u64, exp: u8) {

@@ -14518,6 +14518,15 @@ fn test_against_azurite(build: bool) {
     ] {
         check_demo_against_azurite(&oracle, "../malachite-base", demo, "az_nat_factor");
     }
+    // Azurite proves each factor prime, which is slow for factors of hundreds of bits.
+    check_demo_against_azurite_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_factor",
+        "az_nat_factor",
+        &MODES[1..],
+        200,
+    );
     // The partial factoring functions, validated rather than recomputed.
     check_demo_against_azurite(
         &oracle,
@@ -17737,6 +17746,22 @@ fn test_against_flint(build: bool) {
         "demo_natural_factor_ecm",
         "fmpz_factor_ecm",
     );
+    // Partial factoring by trial division and ECM, against _fmpz_factor_smooth with adaptive 0 and
+    // 1, and complete factoring, against fmpz_factor; both are fixed copies in
+    // factor_smooth_fixed.c.
+    for (demo_name, flint_mode, limit) in [
+        ("demo_natural_factor_smooth", "fmpz_factor_smooth", 1000),
+        ("demo_natural_factor_smooth_adaptive", "fmpz_factor_smooth", 1000),
+        ("demo_natural_factor", "fmpz_factor", 1000),
+    ] {
+        check_demo_against_flint_random_modes_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            flint_mode,
+            limit,
+        );
+    }
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.

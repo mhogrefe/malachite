@@ -11,28 +11,14 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::natural::Natural;
-use crate::natural::modular::eq_mod::limbs_mod_exact_odd_limb;
-use crate::platform::Limb;
+use crate::natural::factorization::factor_trial::limbs_factor_trial;
 use malachite_base::num::arithmetic::traits::Parity;
 use malachite_base::num::basic::traits::Two;
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::factorization::traits::{
-    IsLucasProbablePrime, IsPrime, IsProbablePrime, IsSquare, IsStrongProbablePrime, Primes,
+    IsLucasProbablePrime, IsPrime, IsProbablePrime, IsSquare, IsStrongProbablePrime,
 };
 use malachite_base::num::logic::traits::SignificantBits;
-
-// Returns the index i, with start <= i < stop, of the first prime p_i (counting from p_0 = 2) that
-// divides xs, or 0 if there is none. Requires start >= 1, so that every prime tried is odd.
-//
-// This is flint_mpn_factor_trial from mpn_extras/factor_trial.c, FLINT 3.7.0-dev.
-crate_test_fn! {limbs_factor_trial(xs: &[Limb], start: usize, stop: usize) -> usize {
-    for (i, p) in Limb::primes().enumerate().take(stop).skip(start) {
-        if limbs_mod_exact_odd_limb(xs, p, 0) == 0 {
-            return i;
-        }
-    }
-    0
-}}
 
 // This is fmpz_is_probabprime from fmpz/is_prime.c, FLINT 3.7.0-dev.
 fn natural_is_probable_prime(n: &Natural) -> bool {
@@ -49,7 +35,7 @@ fn natural_is_probable_prime(n: &Natural) -> bool {
     // FLINT tries the first size * FLINT_BITS + FLINT_BIT_COUNT(d[size - 1]) primes, which on a
     // 64-bit machine is n.significant_bits() + 64; this keeps that count for every limb size.
     let trial_primes = usize::exact_from(n.significant_bits() + 64);
-    limbs_factor_trial(xs, 1, trial_primes) == 0
+    limbs_factor_trial(xs, 1, trial_primes).is_none()
         && !n.is_square()
         && n.is_strong_probable_prime(&Natural::TWO)
         && n.is_lucas_probable_prime()

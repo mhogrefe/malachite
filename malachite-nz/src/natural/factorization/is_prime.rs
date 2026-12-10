@@ -14,9 +14,9 @@
 
 use crate::natural::Natural;
 use crate::natural::factorization::ecpp::{EcppCertificate, EcppProof};
+use crate::natural::factorization::factor_trial::limbs_factor_trial;
 use crate::natural::factorization::is_prime_aprcl::natural_is_prime_aprcl;
 use crate::natural::factorization::is_prime_n_pm_1::natural_is_prime_n_pm_1;
-use crate::natural::factorization::is_probable_prime::limbs_factor_trial;
 use malachite_base::num::arithmetic::traits::Parity;
 use malachite_base::num::basic::traits::Two;
 use malachite_base::num::conversion::traits::ExactFrom;
@@ -52,7 +52,7 @@ fn natural_is_prime(n: &Natural) -> bool {
     }
     let trial_primes = usize::exact_from(n.significant_bits() + 64);
     // Trial division, a square test, and a single base-2 test rule out most composites.
-    if limbs_factor_trial(xs, 1, trial_primes) != 0
+    if limbs_factor_trial(xs, 1, trial_primes).is_some()
         || n.is_square()
         || !n.is_strong_probable_prime(&Natural::TWO)
     {

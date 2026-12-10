@@ -11,14 +11,14 @@ use malachite_base::num::arithmetic::traits::{DivAssignRem, Pow};
 use malachite_base::num::basic::traits::One;
 use malachite_base::num::number_theory::traits::Gcd;
 use malachite_nz::natural::Natural;
-use malachite_nz::natural::factorization::factor::NaturalFactors;
+use malachite_nz::natural::factorization::factor::FactorList;
 use malachite_nz::natural::factorization::factor_refine::natural_factor_refine;
 use malachite_nz::test_util::generators::natural_vec_gen;
 
 #[test]
 fn test_natural_factor_refine() {
     let test = |xs: &[(&str, u64)], out: Option<&[(&str, u64)]>| {
-        let factors = NaturalFactors {
+        let factors = FactorList {
             factors: xs
                 .iter()
                 .map(|&(b, e)| (Natural::from_str(b).unwrap(), e))
@@ -79,7 +79,7 @@ fn test_natural_factor_refine() {
 }
 
 // The product of the factors, with 0^0 = 1.
-fn product(factors: &NaturalFactors) -> Natural {
+fn product(factors: &FactorList) -> Natural {
     factors
         .factors
         .iter()
@@ -90,9 +90,9 @@ fn product(factors: &NaturalFactors) -> Natural {
 
 // A factorization built from xs, whose bases share factors: the bases are the products of
 // neighboring elements, cyclically, and the exponents cycle through 0, 1, and 2.
-fn factors_from_vec(xs: &[Natural]) -> NaturalFactors {
+fn factors_from_vec(xs: &[Natural]) -> FactorList {
     let len = xs.len();
-    NaturalFactors {
+    FactorList {
         factors: (0..len)
             .map(|i| (&xs[i] * &xs[(i + 1) % len], (i % 3) as u64))
             .collect(),

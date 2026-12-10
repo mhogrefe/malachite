@@ -9,7 +9,7 @@
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
 use malachite_base::test_util::runner::Runner;
-use malachite_nz::natural::factorization::factor::NaturalFactors;
+use malachite_nz::natural::factorization::factor::FactorList;
 use malachite_nz::natural::factorization::factor_trial::natural_factor_trial;
 use malachite_nz::test_util::bench::bucketers::natural_bit_bucketer;
 use malachite_nz::test_util::generators::natural_gen_var_2;
@@ -22,7 +22,7 @@ pub(crate) fn register(runner: &mut Runner) {
 
 // Writes the factors in list order as `p^e×q×...`, omitting exponents of 1, or `1` if there are
 // none.
-pub(crate) fn factors_string(factors: &NaturalFactors) -> String {
+pub(crate) fn factors_string(factors: &FactorList) -> String {
     if factors.factors.is_empty() {
         return "1".to_string();
     }

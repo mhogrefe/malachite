@@ -15,17 +15,22 @@
 use crate::natural::Natural;
 use crate::natural::arithmetic::div_exact::limbs_div_exact_limb_in_place;
 use crate::natural::arithmetic::shr::limbs_slice_shr_in_place;
-use crate::natural::factorization::factor::{
-    NaturalFactors, factor_limb, fits_in_fmpz_coefficient,
-};
+use crate::natural::factorization::factor::{FactorList, factor_limb, fits_in_fmpz_coefficient};
 use crate::natural::factorization::remove_power::limbs_remove;
 use crate::natural::logic::trailing_zeros::limbs_trailing_zeros;
 use crate::natural::modular::divisible_by::limbs_divisible_by_limb;
-use crate::platform::Limb;
+use crate::natural::modular::mod_op::limbs_mod_limb;
+use crate::platform::{DoubleLimb, Limb};
 use alloc::vec::Vec;
+use core::cmp::min;
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::Two;
 use malachite_base::num::conversion::traits::{ExactFrom, WrappingFrom};
+#[cfg(feature = "32_bit_limbs")]
+use malachite_base::num::factorization::factor::TRIAL_INVERSES_32 as TRIAL_INVERSES;
+#[cfg(not(feature = "32_bit_limbs"))]
+use malachite_base::num::factorization::factor::TRIAL_INVERSES_64 as TRIAL_INVERSES;
+use malachite_base::num::factorization::factor::TRIAL_PRIMES;
 use malachite_base::num::factorization::traits::Primes;
 use malachite_base::num::modular::traits::DivisibleBy;
 use malachite_base::num::number_theory::traits::Gcd;
@@ -63,23 +68,48 @@ crate_test_fn! {limbs_remove_2exp(xs: &mut Vec<Limb>) -> u64 {
     bits
 }}
 
+// The number of primes less than 2^16 whose product always fits in a limb. `limbs_factor_trial`
+// takes one remainder for each group of this many primes, and the leaves of the trial division tree
+// are products of this many primes.
+const SMALL_PRIMES_PER_LIMB: usize = (Limb::WIDTH >> 4) as usize;
+
 // Finds the first prime, among the primes with indices in [start, stop) in the sequence of primes
-// (2 has index 0), that divides `xs`, returning its index and the prime. `primes` must yield the
-// primes from the one with index `start` on; it is advanced past every prime it tests, so that
-// consecutive windows can share it. `start` must be positive, and `xs` odd and nonzero.
+// (2 has index 0), that divides `xs`, returning its index and the prime. `start` must be positive,
+// and `xs` odd and nonzero.
 //
-// This is flint_mpn_factor_trial from mpn_extras/factor_trial.c, FLINT 3.7.0-dev, which reads the
-// primes from a table instead.
-crate_test_fn! {limbs_factor_trial<I: Iterator<Item = u64>>(
-    xs: &[Limb],
-    start: usize,
-    stop: usize,
-    primes: &mut I,
-) -> Option<(usize, u64)> {
-    for i in start..stop {
-        let p = primes.next().unwrap();
-        if limbs_divisible_by_odd_limb(xs, Limb::exact_from(p)) {
-            return Some((i, p));
+// The primes less than 2^16 are taken from a table, in groups of `SMALL_PRIMES_PER_LIMB`: the
+// remainder of `xs` modulo the product of a group is computed, and then that remainder is tested
+// for divisibility by each prime of the group with a precomputed inverse. Larger primes are
+// generated and tested one at a time.
+//
+// This is flint_mpn_factor_trial from mpn_extras/factor_trial.c, FLINT 3.7.0-dev, which tests the
+// primes one at a time.
+crate_test_fn! {limbs_factor_trial(xs: &[Limb], start: usize, stop: usize) -> Option<(usize, u64)> {
+    let table_stop = min(stop, TRIAL_PRIMES.len());
+    let mut i = start;
+    while i < table_stop {
+        let end = min(i + SMALL_PRIMES_PER_LIMB, table_stop);
+        let group = &TRIAL_PRIMES[i..end];
+        let product: Limb = group.iter().map(|&p| Limb::from(p)).product();
+        let r = if let [x] = xs {
+            x % product
+        } else {
+            limbs_mod_limb::<DoubleLimb, Limb>(xs, product)
+        };
+        for (j, (&p, &(inverse, limit))) in group.iter().zip(&TRIAL_INVERSES[i..end]).enumerate() {
+            // r is divisible by the odd p exactly when r times the inverse of p, modulo
+            // 2^Limb::WIDTH, is at most floor((2^Limb::WIDTH - 1) / p)
+            if r.wrapping_mul(inverse) <= limit {
+                return Some((i + j, u64::from(p)));
+            }
+        }
+        i = end;
+    }
+    if i < stop {
+        for (j, p) in u64::primes().skip(i).take(stop - i).enumerate() {
+            if limbs_divisible_by_odd_limb(xs, Limb::exact_from(p)) {
+                return Some((i + j, p));
+            }
         }
     }
     None
@@ -88,14 +118,11 @@ crate_test_fn! {limbs_factor_trial<I: Iterator<Item = u64>>(
 // The number of primes covered by the trial division tree: the primes less than 2^15.
 pub(crate) const TRIAL_TREE_PRIMES: usize = 3512;
 
-// The number of primes multiplied together in each entry of the bottom level of the tree.
-const TRIAL_TREE_LEAF_PRIMES: usize = (Limb::WIDTH >> 4) as usize;
-
 // The number of levels in the tree.
 const TRIAL_TREE_LEVELS: usize = 13 - (Limb::WIDTH >> 5) as usize;
 
 // The first `TRIAL_TREE_PRIMES` primes, and a product tree of them. Level 0 of the tree holds the
-// products of groups of `TRIAL_TREE_LEAF_PRIMES` consecutive primes (the leaves), and each later
+// products of groups of `SMALL_PRIMES_PER_LIMB` consecutive primes (the leaves), and each later
 // level the products of pairs of entries of the level below (an unpaired last entry is carried up
 // unchanged).
 //
@@ -113,7 +140,7 @@ impl TrialTree {
         let mut levels = Vec::with_capacity(TRIAL_TREE_LEVELS);
         levels.push(
             primes
-                .chunks(TRIAL_TREE_LEAF_PRIMES)
+                .chunks(SMALL_PRIMES_PER_LIMB)
                 // the primes are less than 2^15, so a leaf's product fits in a limb
                 .map(|chunk| {
                     Natural::from(
@@ -140,7 +167,7 @@ impl TrialTree {
     }
 
     // Appends to `factors` the indices, in increasing order, of the primes among the first
-    // `num_primes` (rounded up to a multiple of `TRIAL_TREE_LEAF_PRIMES`) that divide `xs`, and
+    // `num_primes` (rounded up to a multiple of `SMALL_PRIMES_PER_LIMB`) that divide `xs`, and
     // returns their number. Requires `num_primes <= TRIAL_TREE_PRIMES`, and `xs` odd and nonzero.
     fn factor(&self, factors: &mut Vec<usize>, xs: &[Limb], num_primes: usize) -> usize {
         assert!(num_primes <= TRIAL_TREE_PRIMES);
@@ -154,7 +181,7 @@ impl TrialTree {
         if g == 1u32 {
             return 0;
         }
-        let num_leaves = num_primes.div_ceil(TRIAL_TREE_LEAF_PRIMES);
+        let num_leaves = num_primes.div_ceil(SMALL_PRIMES_PER_LIMB);
         if num_leaves == 0 {
             return 0;
         }
@@ -211,8 +238,8 @@ impl TrialTreeSearch<'_> {
                 .primes
                 .iter()
                 .enumerate()
-                .skip(entry * TRIAL_TREE_LEAF_PRIMES)
-                .take(TRIAL_TREE_LEAF_PRIMES)
+                .skip(entry * SMALL_PRIMES_PER_LIMB)
+                .take(SMALL_PRIMES_PER_LIMB)
             {
                 if limbs_divisible_by_odd_limb(self.xs, Limb::wrapping_from(p)) {
                     factors.push(j);
@@ -237,8 +264,8 @@ impl TrialTreeSearch<'_> {
 }
 
 // Appends to `factors` the indices, in increasing order, of the primes among the first `num_primes`
-// (rounded up to a multiple of `TRIAL_TREE_LEAF_PRIMES`) that divide `xs`, and returns their
-// number. Requires `num_primes <= TRIAL_TREE_PRIMES`, and `xs` odd and nonzero.
+// (rounded up to a multiple of `SMALL_PRIMES_PER_LIMB`) that divide `xs`, and returns their number.
+// Requires `num_primes <= TRIAL_TREE_PRIMES`, and `xs` odd and nonzero.
 //
 // The gcd of `xs` with the product of the first primes is taken, and then, going down a product
 // tree, with the products of ever smaller groups of them; a group whose gcd is 1 is skipped, and
@@ -263,8 +290,11 @@ crate_test_fn! {limbs_factor_trial_tree(
 // This is the code that removes a prime found by trial division in fmpz_factor_trial (and
 // fmpz_factor_trial_range and fmpz_factor) from fmpz_factor/factor_trial.c, FLINT 3.7.0-dev: p is
 // divided out once or twice directly, and from the third time on by
-// flint_mpn_remove_power_ascending (here `limbs_remove`, which computes the same).
-fn remove_found_prime(xs: &mut Vec<Limb>, p: Limb) -> u64 {
+// flint_mpn_remove_power_ascending. Here the higher powers are removed by in-place divisions by
+// p^k, the largest power of p that fits in a limb, at most four times, and then by p; only if p^k
+// still divides after four divisions is the rest removed by `limbs_remove`, which computes the same
+// as FLINT's function.
+pub(crate) fn remove_found_prime(xs: &mut Vec<Limb>, p: Limb) -> u64 {
     let normalize = |xs: &mut Vec<Limb>| {
         if *xs.last().unwrap() == 0 {
             xs.pop();
@@ -283,14 +313,67 @@ fn remove_found_prime(xs: &mut Vec<Limb>, p: Limb) -> u64 {
     if exp == 2 && limbs_divisible_by_odd_limb(xs, p) {
         limbs_div_exact_limb_in_place(xs, p);
         normalize(xs);
-        let mut quotient = Vec::new();
-        let higher = limbs_remove(&mut quotient, xs, &[p], usize::MAX);
-        if higher != 0 {
-            *xs = quotient;
+        exp = 3;
+        // Divide in place by the largest power of p that fits in a limb, a few times, and then by
+        // p; only for higher powers is `limbs_remove` used, whose allocations would dominate here.
+        let mut pk = p;
+        let mut k = 1;
+        while let Some(q) = pk.checked_mul(p) {
+            pk = q;
+            k += 1;
         }
-        exp = u64::exact_from(higher) + 3;
+        let mut divisions = 0;
+        while divisions < 4 && limbs_divisible_by_odd_limb(xs, pk) {
+            limbs_div_exact_limb_in_place(xs, pk);
+            normalize(xs);
+            exp += k;
+            divisions += 1;
+        }
+        if divisions == 4 {
+            let mut quotient = Vec::new();
+            let higher = limbs_remove(&mut quotient, xs, &[p], usize::MAX);
+            if higher != 0 {
+                *xs = quotient;
+            }
+            exp += u64::exact_from(higher);
+        } else {
+            while limbs_divisible_by_odd_limb(xs, p) {
+                limbs_div_exact_limb_in_place(xs, p);
+                normalize(xs);
+                exp += 1;
+            }
+        }
     }
     exp
+}
+
+// Divides the odd, nonzero `xs` by every prime among the first `num_primes` (rounded up to a
+// multiple of `SMALL_PRIMES_PER_LIMB`) that divides it, as many times as it divides it, appending
+// the primes, in increasing order, with their exponents to `factors`. `xs` stays normalized.
+// Requires `num_primes <= TRIAL_TREE_PRIMES`.
+//
+// This is the trial division step of fmpz_factor_trial from fmpz_factor/factor_trial.c and of
+// _fmpz_factor_smooth from fmpz_factor/factor_smooth.c, FLINT 3.7.0-dev.
+pub(crate) fn remove_trial_tree_primes(
+    factors: &mut FactorList,
+    xs: &mut Vec<Limb>,
+    num_primes: usize,
+) {
+    let found: Vec<u64> = with_trial_tree(|tree| {
+        let mut idx = Vec::new();
+        tree.factor(&mut idx, xs, num_primes);
+        idx.into_iter()
+            .map(|i| {
+                // xs is odd, so 2, the prime with index 0, is never found
+                debug_assert_ne!(i, 0);
+                tree.primes[i]
+            })
+            .collect()
+    });
+    for p in found {
+        let exp = remove_found_prime(xs, Limb::exact_from(p));
+        factors.append(Natural::from(p), exp);
+    }
 }
 
 // Factors `n` by trial division by the first `num_primes` primes, returning the factors found and
@@ -302,34 +385,20 @@ fn remove_found_prime(xs: &mut Vec<Limb>, p: Limb) -> u64 {
 // Requires `n` nonzero and `num_primes <= TRIAL_TREE_PRIMES`.
 //
 // This is fmpz_factor_trial from fmpz_factor/factor_trial.c, FLINT 3.7.0-dev, for positive `n`.
-crate_test_fn! {natural_factor_trial(n: &Natural, num_primes: usize) -> (NaturalFactors, bool) {
+crate_test_fn! {natural_factor_trial(n: &Natural, num_primes: usize) -> (FactorList, bool) {
     assert!(num_primes <= TRIAL_TREE_PRIMES, "Number of primes must be in 0..3512");
     assert_ne!(*n, 0u32);
     if fits_in_fmpz_coefficient(n) {
         return (factor_limb(Limb::exact_from(n)), true);
     }
-    let mut factors = NaturalFactors::default();
+    let mut factors = FactorList::default();
     let mut xs = n.to_limbs_asc();
     // factor out powers of two
     let exp = limbs_remove_2exp(&mut xs);
     if exp != 0 {
         factors.append(Natural::TWO, exp);
     }
-    let found: Vec<u64> = with_trial_tree(|tree| {
-        let mut idx = Vec::new();
-        tree.factor(&mut idx, &xs, num_primes);
-        idx.into_iter()
-            .map(|i| {
-                // xs is odd, so 2, the prime with index 0, is never found
-                debug_assert_ne!(i, 0);
-                tree.primes[i]
-            })
-            .collect()
-    });
-    for p in found {
-        let exp = remove_found_prime(&mut xs, Limb::exact_from(p));
-        factors.append(Natural::from(p), exp);
-    }
+    remove_trial_tree_primes(&mut factors, &mut xs, num_primes);
     // any factor left?
     if xs == [1] {
         (factors, true)
@@ -355,12 +424,12 @@ crate_test_fn! {natural_factor_trial_range(
     n: &Natural,
     start: usize,
     num_primes: usize,
-) -> (NaturalFactors, bool) {
+) -> (FactorList, bool) {
     assert_ne!(*n, 0u32);
     if fits_in_fmpz_coefficient(n) {
         return (factor_limb(Limb::exact_from(n)), true);
     }
-    let mut factors = NaturalFactors::default();
+    let mut factors = FactorList::default();
     let mut xs = n.to_limbs_asc();
     // factor out powers of two
     if start == 0 {
@@ -372,12 +441,8 @@ crate_test_fn! {natural_factor_trial_range(
     let mut trial_start = start.max(1);
     let end = start + num_primes;
     let mut trial_stop = (start + 1000).min(end);
-    // the primes from the one with index trial_start on
-    let mut primes = u64::primes().skip(trial_start);
     loop {
-        trial_start = if let Some((found, p)) =
-            limbs_factor_trial(&xs, trial_start, trial_stop, &mut primes)
-        {
+        trial_start = if let Some((found, p)) = limbs_factor_trial(&xs, trial_start, trial_stop) {
             let exp = remove_found_prime(&mut xs, Limb::exact_from(p));
             factors.append(Natural::from(p), exp);
             // Continue using only trial division whilst it is successful. This allows quickly

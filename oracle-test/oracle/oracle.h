@@ -19,6 +19,7 @@
 #include <flint/flint.h>
 #include <flint/arf.h>
 #include <flint/fmpz.h>
+#include <flint/fmpz_factor.h>
 #include <flint/fmpz_mat.h>
 #include <flint/fmpq_mat.h>
 #include <flint/fmpq.h>
@@ -116,6 +117,7 @@ int run_fmpz_factor_pollard_brent_single(const char * arg);
 int run_fmpz_factor_pollard_brent(const char * arg);
 int run_fmpz_factor_refine(const char * arg);
 int run_fmpz_factor_ecm(const char * arg);
+int run_fmpz_factor_smooth(const char * arg);
 /* qsieve.c */
 int run_qsieve_parameters(const char * arg);
 int run_qsieve_polynomials(const char * arg);
@@ -125,6 +127,11 @@ int run_qsieve_factor(const char * arg);
 /* ll_factor_ecm_fixed.c */
 int oracle_n_ll_factor_ecm(nn_ptr factor, ulong nhi, ulong nlo, ulong curves, ulong B1, ulong B2,
                            flint_rand_t state);
+/* factor_smooth_fixed.c */
+int oracle__fmpz_factor_smooth(fmpz_factor_t factor, const fmpz_t n, slong bits, int proved,
+                               int adaptive);
+void oracle_fmpz_factor_no_trial(fmpz_factor_t factor, const fmpz_t n);
+void oracle_fmpz_factor(fmpz_factor_t factor, const fmpz_t n);
 int run_fmpz_is_probabprime(const char * arg);
 int run_fmpz_is_strong_probabprime(const char * arg);
 int run_fmpz_is_prime(const char * arg);

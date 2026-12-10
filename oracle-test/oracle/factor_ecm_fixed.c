@@ -17,7 +17,8 @@
     n >= 2^63. On arm64 the result has both limbs equal to the inverse u, so FLINT uses
     (u 2^64 + u) mod n instead of u and works with a different curve. The copy shifts by hand.
     Stages I and II are FLINT's own exported functions. Malachite's u64_factor_ecm agrees with the
-    corrected version.
+    corrected version. See
+    pending-bug-reports/flint-n-factor-ecm-lshift-by-zero.md.
 */
 
 #include <flint/flint.h>

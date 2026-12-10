@@ -10,7 +10,6 @@
 /// a number is prime, its steps, and functions for checking, printing, and reading them.
 pub mod ecpp;
 /// Prime factorization of [`Natural`](crate::natural::Natural)s.
-#[doc(hidden)]
 pub mod factor;
 /// The elliptic curve method of factorization, as used in factorization.
 #[doc(hidden)]

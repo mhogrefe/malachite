@@ -41,6 +41,7 @@ static const oracle_mode modes[] = {
     {"fmpz_factor_pollard_brent", run_fmpz_factor_pollard_brent},
     {"fmpz_factor_refine", run_fmpz_factor_refine},
     {"fmpz_factor_ecm", run_fmpz_factor_ecm},
+    {"fmpz_factor_smooth", run_fmpz_factor_smooth},
     {"qsieve_parameters", run_qsieve_parameters},
     {"qsieve_polynomials", run_qsieve_polynomials},
     {"qsieve_sieve", run_qsieve_sieve},

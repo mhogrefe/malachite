@@ -11,7 +11,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::natural::Natural;
-use crate::natural::factorization::factor::NaturalFactors;
+use crate::natural::factorization::factor::FactorList;
 use alloc::vec;
 use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::DivExactAssign;
@@ -98,7 +98,7 @@ fn augment_refinement(m: &Natural, e: u64, list: Vec<(Natural, u64)>) -> Vec<(Na
 //
 // This is fmpz_factor_refine from fmpz_factor/refine.c, FLINT 3.7.0-dev, for factorizations with
 // positive sign.
-crate_test_fn! {natural_factor_refine(factors: &NaturalFactors) -> Option<NaturalFactors> {
+crate_test_fn! {natural_factor_refine(factors: &FactorList) -> Option<FactorList> {
     if factors.factors.iter().any(|(b, e)| *e != 0 && *b == 0u32) {
         return None;
     }
@@ -109,5 +109,5 @@ crate_test_fn! {natural_factor_refine(factors: &NaturalFactors) -> Option<Natura
         }
     }
     list.sort_by(|x, y| x.0.cmp(&y.0));
-    Some(NaturalFactors { factors: list })
+    Some(FactorList { factors: list })
 }}

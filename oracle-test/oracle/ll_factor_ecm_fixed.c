@@ -22,7 +22,8 @@
       declares with 2; the copy gives it 3.
     The negation itself is written with sub_ddmmss instead of flint_mpn_negmod_n, whose inline
     body calls GMP's mpn_sub_n, which the oracle does not link. Malachite's u128_factor_ecm agrees
-    with the corrected version.
+    with the corrected version. See
+    pending-bug-reports/flint-ll-factor-ecm-gcdext-destroys-modulus.md.
 */
 
 #include <flint/longlong.h>

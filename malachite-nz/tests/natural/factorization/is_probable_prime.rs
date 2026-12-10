@@ -51,7 +51,7 @@ fn test_is_probable_prime() {
     // - xs[0].even() in natural_is_probable_prime
     test("340282366920938463463374607431768211456", false);
     // - a prime divides xs in limbs_factor_trial
-    // - limbs_factor_trial(xs, 1, trial_primes) != 0 in natural_is_probable_prime
+    // - limbs_factor_trial(xs, 1, trial_primes).is_some() in natural_is_probable_prime
     test("680564733841876926926749214863536422913", false);
     // - no prime divides xs in limbs_factor_trial
     // - n.is_square() in natural_is_probable_prime

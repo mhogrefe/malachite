@@ -8,7 +8,7 @@
     version 3 of the License, or (at your option) any later version. See
     <https://www.gnu.org/licenses/>.
 
-    Ten modes for the factorization of multi-limb integers.
+    Eleven modes for the factorization of multi-limb integers.
 
     fmpz_factor_trial diffs `natural_factor_trial(n, num_primes) = (list, complete)` lines against
     fmpz_factor_trial, and fmpz_factor_trial_range diffs `natural_factor_trial_range(n, start,
@@ -17,7 +17,16 @@
     complete is `true` or `false`.
 
     fmpz_factor diffs `factor(n) = p^e×q×...` lines (`1` for n = 1, factors in increasing order,
-    exponents of 1 omitted) against fmpz_factor, whose factors are sorted before printing.
+    exponents of 1 omitted) against oracle_fmpz_factor (factor_smooth_fixed.c: FLINT's fmpz_factor
+    with a perfect-power bug in _fmpz_factor_smooth fixed, so that every factor is prime), whose
+    factors are sorted before printing.
+
+    fmpz_factor_smooth diffs `natural_factor_smooth(n, bits, proved) = (list, complete)` and
+    `natural_factor_smooth_adaptive(n, bits, proved) = (list, complete)` lines against
+    oracle__fmpz_factor_smooth (factor_smooth_fixed.c) with adaptive 0 and 1. The list is as for
+    fmpz_factor_trial, but sorted, except that the cofactor of an incomplete factorization stays
+    last: the order in which FLINT finds the factors depends on choices, such as the exponent that
+    fmpz_is_perfect_power returns, in which Malachite differs.
 
     fmpz_factor_pollard_brent_single diffs `natural_factor_pollard_brent_single(n, y, a, iters) = r`
     lines, where r is `Some(f)` or `None`, against fmpz_factor_pollard_brent_single. When n has
@@ -76,6 +85,7 @@ static long fmpz_factor_pollard_brent_single_skipped = 0;
 static long fmpz_factor_pollard_brent_checked = 0;
 static long fmpz_factor_refine_checked = 0;
 static long fmpz_factor_ecm_checked = 0;
+static long fmpz_factor_smooth_checked = 0;
 
 static size_t
 trim_line_end(char * line)
@@ -229,7 +239,7 @@ check_fmpz_factor_line(char * line, int line_number)
     }
     fmpz_factor_t fac;
     fmpz_factor_init(fac);
-    fmpz_factor(fac, n);
+    oracle_fmpz_factor(fac, n);
     /* insertion sort by prime */
     for (slong i = 1; i < fac->num; i++)
     {
@@ -793,6 +803,73 @@ check_fmpz_factor_ecm_line(char * line, int line_number)
     return result;
 }
 
+/* Sorts the first `len` entries of the factor list by factor. */
+static void
+sort_factor_list_prefix(fmpz_factor_t fac, slong len)
+{
+    for (slong i = 1; i < len; i++)
+    {
+        for (slong j = i; j > 0 && fmpz_cmp(fac->p + j - 1, fac->p + j) > 0; j--)
+        {
+            fmpz_swap(fac->p + j - 1, fac->p + j);
+            ulong te = fac->exp[j];
+            fac->exp[j] = fac->exp[j - 1];
+            fac->exp[j - 1] = te;
+        }
+    }
+}
+
+static int
+check_fmpz_factor_smooth_line(char * line, int line_number)
+{
+    if (trim_line_end(line) == 0)
+    {
+        return 0;
+    }
+    char copy[1024];
+    strncpy(copy, line, sizeof(copy) - 1);
+    copy[sizeof(copy) - 1] = '\0';
+    char * args[3];
+    char * rest;
+    fmpz_t n;
+    ulong bits;
+    fmpz_init(n);
+    int adaptive = strncmp(line, "natural_factor_smooth_adaptive(", 31) == 0;
+    const char * name = adaptive ? "natural_factor_smooth_adaptive" : "natural_factor_smooth";
+    char * end = NULL;
+    long proved = 0;
+    int ok = split_call(line, name, args, 3, &rest) && read_natural(n, args[0])
+        && !fmpz_is_zero(n) && read_ulong(&bits, args[1]) && bits != 0;
+    if (ok)
+    {
+        proved = strtol(args[2], &end, 10);
+        ok = end != args[2] && *end == '\0' && proved >= -1 && proved <= 1;
+    }
+    if (!ok)
+    {
+        fmpz_clear(n);
+        return report_unrecognized("fmpz_factor_smooth", line_number, copy);
+    }
+    fmpz_factor_t fac;
+    fmpz_factor_init(fac);
+    int complete = oracle__fmpz_factor_smooth(fac, n, (slong) bits, (int) proved, adaptive);
+    sort_factor_list_prefix(fac, complete ? fac->num : fac->num - 1);
+    char * list = factor_list_string(fac);
+    char * expected = flint_malloc(strlen(list) + 16);
+    sprintf(expected, "(%s, %s)", list, complete ? "true" : "false");
+    int result = 0;
+    fmpz_factor_smooth_checked += 1;
+    if (strcmp(expected, rest) != 0)
+    {
+        result = report_mismatch("fmpz_factor_smooth", line_number, args[0], expected, rest);
+    }
+    flint_free(expected);
+    flint_free(list);
+    fmpz_factor_clear(fac);
+    fmpz_clear(n);
+    return result;
+}
+
 static int
 run_mode(const char * name, const char * arg, int (* check)(char *, int), long * checked)
 {
@@ -882,4 +959,11 @@ int
 run_fmpz_factor_ecm(const char * arg)
 {
     return run_mode("fmpz_factor_ecm", arg, check_fmpz_factor_ecm_line, &fmpz_factor_ecm_checked);
+}
+
+int
+run_fmpz_factor_smooth(const char * arg)
+{
+    return run_mode("fmpz_factor_smooth", arg, check_fmpz_factor_smooth_line,
+        &fmpz_factor_smooth_checked);
 }

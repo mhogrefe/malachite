@@ -13,7 +13,7 @@ use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
 use malachite_base::test_util::runner::Runner;
 use malachite_nz::natural::Natural;
-use malachite_nz::natural::factorization::factor::NaturalFactors;
+use malachite_nz::natural::factorization::factor::FactorList;
 use malachite_nz::natural::factorization::factor_refine::natural_factor_refine;
 use malachite_nz::test_util::generators::natural_vec_gen;
 
@@ -24,9 +24,9 @@ pub(crate) fn register(runner: &mut Runner) {
 
 // A factorization built from xs, whose bases share factors: the bases are the products of
 // neighboring elements, cyclically, and the exponents cycle through 0, 1, and 2.
-fn factors_from_vec(xs: &[Natural]) -> NaturalFactors {
+fn factors_from_vec(xs: &[Natural]) -> FactorList {
     let len = xs.len();
-    NaturalFactors {
+    FactorList {
         factors: (0..len)
             .map(|i| (&xs[i] * &xs[(i + 1) % len], (i % 3) as u64))
             .collect(),
@@ -51,7 +51,7 @@ fn demo_natural_factor_refine(gm: GenMode, config: &GenConfig, limit: usize) {
 
 fn benchmark_natural_factor_refine(gm: GenMode, config: &GenConfig, limit: usize, file_name: &str) {
     run_benchmark(
-        "natural_factor_refine(&NaturalFactors)",
+        "natural_factor_refine(&FactorList)",
         BenchmarkType::Single,
         natural_vec_gen().get(gm, config),
         gm.name(),
