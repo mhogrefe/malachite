@@ -63,6 +63,9 @@ pub mod next_probable_prime;
 /// An implementation of [`Primes`](malachite_base::num::factorization::traits::Primes), a trait for
 /// generating prime numbers.
 pub mod primes;
+/// The self-initializing quadratic sieve, as used in factorization.
+#[doc(hidden)]
+pub mod qsieve;
 #[doc(hidden)]
 pub mod remove_power;
 #[doc(hidden)]

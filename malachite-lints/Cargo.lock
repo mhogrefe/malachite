@@ -646,6 +646,7 @@ name = "malachite-nz"
 version = "0.15.0"
 dependencies = [
  "bytemuck",
+ "hashbrown 0.16.1",
  "itertools 0.14.0",
  "libm",
  "malachite-base",

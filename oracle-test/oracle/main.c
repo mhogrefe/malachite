@@ -43,6 +43,7 @@ static const oracle_mode modes[] = {
     {"fmpz_factor_ecm", run_fmpz_factor_ecm},
     {"qsieve_parameters", run_qsieve_parameters},
     {"qsieve_polynomials", run_qsieve_polynomials},
+    {"qsieve_sieve", run_qsieve_sieve},
     {"qsieve_relations", run_qsieve_relations},
     {"qsieve_factor", run_qsieve_factor},
     {"fmpz_is_probabprime", run_fmpz_is_probabprime},

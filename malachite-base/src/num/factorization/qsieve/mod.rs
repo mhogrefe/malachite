@@ -13,7 +13,10 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 // The self-initializing quadratic sieve (SIQS) for inputs of at most 128 bits, ported from FLINT's
-// qsieve module. The multiplied number kn can exceed 128 bits; it is held as two u128 halves.
+// qsieve module. The multiplied number kn can exceed 128 bits; it is held as two u128 halves. The
+// parts that do not depend on the size of n (the tuning table, the choice of multiplier, the small
+// sieve, the relation store, and the linear algebra) are shared with malachite-nz's sieve for
+// Naturals, and are public but hidden for that reason.
 
 use crate::num::arithmetic::traits::{FloorSqrt, XXDivModYToQR};
 use crate::num::conversion::traits::ExactFrom;
@@ -45,8 +48,10 @@ pub mod stages;
 // - sieve_size is the size of the sieve to use, and
 // - sieve_bits is the sieve threshold.
 //
-// This is qsieve_tune from qsieve.h, FLINT 3.7.0-dev, through the first row past 128 bits.
-pub(crate) const QSIEVE_TUNE: [[u64; 6]; 16] = [
+// This is qsieve_tune from qsieve.h, FLINT 3.7.0-dev. The rows from 160 bits on were tuned for the
+// bucket sieve.
+#[doc(hidden)]
+pub const QSIEVE_TUNE: [[u64; 6]; 36] = [
     [10, 49, 84, 4, 4300, 25],
     [20, 10, 120, 5, 4800, 26],
     [30, 14, 25, 3, 4500, 19],
@@ -63,30 +68,71 @@ pub(crate) const QSIEVE_TUNE: [[u64; 6]; 16] = [
     [110, 46, 400, 7, 13000, 51],
     [120, 50, 300, 7, 13000, 50],
     [130, 47, 310, 9, 16000, 50],
+    [135, 39, 450, 10, 20000, 53],
+    [140, 47, 580, 8, 17000, 56],
+    [145, 47, 610, 9, 16000, 56],
+    [150, 45, 610, 8, 17000, 59],
+    [155, 43, 860, 10, 21000, 59],
+    [160, 150, 1700, 11, 73728, 64],
+    [170, 150, 2000, 12, 81920, 66],
+    [180, 150, 2500, 12, 81920, 67],
+    [190, 150, 3600, 13, 65536, 72],
+    [200, 200, 4500, 14, 131072, 72],
+    [210, 250, 8000, 14, 327680, 80],
+    [220, 300, 13000, 15, 786432, 88],
+    [230, 400, 21000, 17, 917504, 90],
+    [240, 450, 35000, 19, 1015808, 93],
+    [250, 500, 45000, 22, 1245184, 98],
+    [260, 600, 60000, 25, 1540096, 102],
+    [270, 800, 78000, 26, 1703936, 105],
+    [280, 900, 100000, 27, 1835008, 107],
+    [290, 1000, 120000, 29, 1966080, 110],
+    [300, 1100, 140000, 30, 2097152, 112],
 ];
+
+// Returns the row of the tuning table for an n with the given number of bits: the last row whose
+// bit size is at most `bits`, or the first row if there is none.
+//
+// This is from qsieve_init in qsieve/init.c, FLINT 3.7.0-dev.
+#[doc(hidden)]
+pub const fn qsieve_tune_row(bits: u64) -> [u64; 6] {
+    let mut i = 1;
+    while i < QSIEVE_TUNE.len() {
+        if QSIEVE_TUNE[i][0] > bits {
+            break;
+        }
+        i += 1;
+    }
+    QSIEVE_TUNE[i - 1]
+}
 
 // The size of the sieve blocks that primes below BLOCK_SIZE are sieved in.
 //
 // This is BLOCK_SIZE from qsieve.h, FLINT 3.7.0-dev.
-pub(crate) const BLOCK_SIZE: i64 = 8 * 65536;
+#[doc(hidden)]
+pub const BLOCK_SIZE: i64 = 8 * 65536;
 
 // This is QS_L1_SIZE from qsieve.h, FLINT 3.7.0-dev.
-pub(crate) const QS_L1_SIZE: usize = 1 << 15;
+#[doc(hidden)]
+pub const QS_L1_SIZE: usize = 1 << 15;
 
 // Large primes are less than this times the largest factor base prime.
 //
 // This is QS_LP_MULT from qsieve.h, FLINT 3.7.0-dev.
-pub(crate) const QS_LP_MULT: u64 = 60;
+#[doc(hidden)]
+pub const QS_LP_MULT: u64 = 60;
 
 // A factor base prime with its precomputed data.
 //
 // This is prime_t from qsieve.h, FLINT 3.7.0-dev, without the precomputed inverses, since the
 // primes are reduced modulo directly.
+#[doc(hidden)]
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct QsPrime {
+pub struct QsPrime {
     // the prime; -1 at index 2
-    pub(crate) p: i64,
-    pub(crate) size: u8,
+    pub p: i64,
+    // the number of significant bits of the prime
+    pub size: u8,
 }
 
 // The state of the sieve.
@@ -194,7 +240,7 @@ pub(crate) struct QsState {
     // relation data
 
     // the relations found so far, in the order they were found
-    pub(crate) relations: QsRelations,
+    pub(crate) relations: QsRelations<u128>,
     // the number of full relations
     pub(crate) full_relation: usize,
     // the number of full relations the partials combine to, counting duplicates: every partial
@@ -235,19 +281,22 @@ pub(crate) struct QsState {
 // prime is omitted: its sieve only produces partials with one large prime, for which it is always
 // 1. FLINT keeps Y modulo kn; Malachite keeps it modulo n, which gives the same results, since only
 // the residues of the square roots modulo n are used to find factors of n.
+//
+// The type of the square roots, Y, is u128 for the two-limb sieve and Natural for the Natural one.
+#[doc(hidden)]
 #[derive(Clone, Debug, Default)]
-pub(crate) struct QsRelations {
+pub struct QsRelations<Y> {
     // the number of small prime exponents per relation
-    pub(crate) stride: usize,
-    pub(crate) lp: Vec<u64>,
-    pub(crate) y: Vec<u128>,
-    pub(crate) small: Vec<u64>,
-    pub(crate) factor: Vec<QsFac>,
-    pub(crate) factor_end: Vec<usize>,
+    pub stride: usize,
+    pub lp: Vec<u64>,
+    pub y: Vec<Y>,
+    pub small: Vec<u64>,
+    pub factor: Vec<QsFac>,
+    pub factor_end: Vec<usize>,
 }
 
-impl QsRelations {
-    pub(crate) const fn new(stride: usize) -> Self {
+impl<Y: Clone> QsRelations<Y> {
+    pub const fn new(stride: usize) -> Self {
         Self {
             stride,
             lp: Vec::new(),
@@ -259,11 +308,16 @@ impl QsRelations {
     }
 
     #[inline]
-    pub(crate) const fn len(&self) -> usize {
+    pub const fn len(&self) -> usize {
         self.lp.len()
     }
 
-    pub(crate) fn clear(&mut self) {
+    #[inline]
+    pub const fn is_empty(&self) -> bool {
+        self.lp.is_empty()
+    }
+
+    pub fn clear(&mut self) {
         self.lp.clear();
         self.y.clear();
         self.small.clear();
@@ -273,18 +327,18 @@ impl QsRelations {
 
     // the small prime exponents of relation i
     #[inline]
-    pub(crate) fn small(&self, i: usize) -> &[u64] {
+    pub fn small(&self, i: usize) -> &[u64] {
         &self.small[i * self.stride..(i + 1) * self.stride]
     }
 
     // the factors of relation i
     #[inline]
-    pub(crate) fn factor(&self, i: usize) -> &[QsFac] {
+    pub fn factor(&self, i: usize) -> &[QsFac] {
         let start = if i == 0 { 0 } else { self.factor_end[i - 1] };
         &self.factor[start..self.factor_end[i]]
     }
 
-    pub(crate) fn push(&mut self, lp: u64, y: u128, small: &[u64], factor: &[QsFac]) {
+    pub fn push(&mut self, lp: u64, y: Y, small: &[u64], factor: &[QsFac]) {
         debug_assert_eq!(small.len(), self.stride);
         self.lp.push(lp);
         self.y.push(y);
@@ -294,18 +348,24 @@ impl QsRelations {
     }
 
     // Appends relation i of `other`.
-    pub(crate) fn push_from(&mut self, other: &Self, i: usize) {
-        self.push(other.lp[i], other.y[i], other.small(i), other.factor(i));
+    pub fn push_from(&mut self, other: &Self, i: usize) {
+        self.push(
+            other.lp[i],
+            other.y[i].clone(),
+            other.small(i),
+            other.factor(i),
+        );
     }
 }
 
 // A factor of a relation: an index in the factor base and an exponent.
 //
 // This is fac_t from qsieve.h, FLINT 3.7.0-dev.
+#[doc(hidden)]
 #[derive(Clone, Copy, Debug, Default)]
-pub(crate) struct QsFac {
-    pub(crate) ind: usize,
-    pub(crate) exp: u64,
+pub struct QsFac {
+    pub ind: usize,
+    pub exp: u64,
 }
 
 // The polynomial data of a sieving thread.
@@ -433,16 +493,7 @@ impl QsState {
 
     // This is qsieve_init from qsieve/init.c, FLINT 3.7.0-dev.
     pub(crate) fn init(n: u128) -> Self {
-        let bits = n.significant_bits();
-        // determine which index in the tuning table n corresponds to
-        let mut i = 1;
-        while i < QSIEVE_TUNE.len() {
-            if QSIEVE_TUNE[i][0] > bits {
-                break;
-            }
-            i += 1;
-        }
-        let row = QSIEVE_TUNE[i - 1];
+        let row = qsieve_tune_row(n.significant_bits());
         Self::init_with_tune(
             n,
             row[1],

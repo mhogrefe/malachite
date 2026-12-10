@@ -21,6 +21,7 @@ name = "malachite_nz_main"
 path = "src/bin.rs"
 
 [dependencies]
+hashbrown = { version = "0.16.1", default-features = false, features = ["default-hasher", "inline-more"] }
 itertools = { version = "0.14.0", default-features = false, features = ["use_alloc"] }
 libm = { version = "0.2.16", default-features = false }
 malachite-base = { workspace = true }

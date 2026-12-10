@@ -17685,6 +17685,24 @@ fn test_against_flint(build: bool) {
     ] {
         check_demo_against_flint(&oracle, "../malachite-base", demo_name, flint_mode);
     }
+    // The stages of the Natural quadratic sieve, whose random modes draw n with a mean of 200 bits.
+    // Collecting relations and factoring take much longer than the earlier stages, so fewer lines
+    // are checked.
+    for (demo_name, flint_mode, limit) in [
+        ("demo_natural_qsieve_parameters", "qsieve_parameters", 3000),
+        ("demo_natural_qsieve_polynomials", "qsieve_polynomials", 3000),
+        ("demo_natural_qsieve_sieve", "qsieve_sieve", 3000),
+        ("demo_natural_qsieve_relations", "qsieve_relations", 300),
+        ("demo_natural_qsieve_factor", "qsieve_factor", 100),
+    ] {
+        check_demo_against_flint_random_modes_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            flint_mode,
+            limit,
+        );
+    }
     // Partial factoring of Naturals by trial division, against fmpz_factor_trial and
     // fmpz_factor_trial_range, comparing FLINT's factor lists in order.
     for (demo_name, flint_mode) in [

@@ -24,7 +24,13 @@ use core::cmp::Ordering::{self, *};
 // factors, and small prime exponents.
 //
 // This is qsieve_compare_relation from qsieve/large_prime_variant.c, FLINT 3.7.0-dev.
-fn compare_relation(rels1: &QsRelations, i: usize, rels2: &QsRelations, j: usize) -> Ordering {
+#[doc(hidden)]
+pub fn compare_relation<Y: Clone>(
+    rels1: &QsRelations<Y>,
+    i: usize,
+    rels2: &QsRelations<Y>,
+    j: usize,
+) -> Ordering {
     let (f1, f2) = (rels1.factor(i), rels2.factor(j));
     rels1.lp[i]
         .cmp(&rels2.lp[j])
@@ -47,7 +53,8 @@ fn compare_relation(rels1: &QsRelations, i: usize, rels2: &QsRelations, j: usize
 // This is qsieve_remove_duplicates from qsieve/large_prime_variant.c, FLINT 3.7.0-dev, with a
 // stable sort in place of qsort; relations that compare equal are duplicates, and the first of each
 // run is kept.
-fn remove_duplicates(rels: &QsRelations, list: &mut Vec<usize>) {
+#[doc(hidden)]
+pub fn remove_duplicates<Y: Clone>(rels: &QsRelations<Y>, list: &mut Vec<usize>) {
     if list.len() < 2 {
         fail_on_untested_path("qsieve, remove_duplicates, fewer than 2 relations");
         return;
@@ -57,31 +64,22 @@ fn remove_duplicates(rels: &QsRelations, list: &mut Vec<usize>) {
 }
 
 // Appends to `out` the full relation that relations i and j of `rels`, partials with the same large
-// prime p, combine to. The product of the relations is a full relation times p^2: its exponents are
-// the sums of the exponents, and its square root is Y = Y_1 Y_2 / p. If p is not coprime to n,
-// appends nothing and returns `Err` of p if p divides n, and of 0 otherwise.
+// prime p, combine to, given its square root y. The product of the relations is a full relation
+// times p^2: its exponents are the sums of the exponents, and its square root is Y = Y_1 Y_2 / p,
+// which the caller computes.
 //
 // This is qsieve_combine_relations from qsieve/large_prime_variant.c, FLINT 3.7.0-dev, for a cycle
-// of length two, working modulo n rather than kn (see `QsRelations`).
-fn combine_relations(
-    out: &mut QsRelations,
-    n: u128,
-    rels: &QsRelations,
+// of length two.
+#[doc(hidden)]
+pub fn merge_relations<Y: Clone>(
+    out: &mut QsRelations<Y>,
+    rels: &QsRelations<Y>,
     i: usize,
     j: usize,
-    p: u64,
-) -> Result<(), u64> {
-    let Some(t) = (u128::from(p) % n).mod_inverse(n) else {
-        // p shares a factor with n; FLINT records it if it divides n
-        return Err(if n.is_multiple_of(u128::from(p)) {
-            p
-        } else {
-            0
-        });
-    };
+    y: Y,
+) {
     out.lp.push(1);
-    out.y
-        .push(mul_mod_u128(mul_mod_u128(rels.y[i], rels.y[j], n), t, n));
+    out.y.push(y);
     for (&a, &b) in rels.small(i).iter().zip(rels.small(j)) {
         out.small.push(a + b);
     }
@@ -102,6 +100,32 @@ fn combine_relations(
     }
     out.factor.truncate(start + len);
     out.factor_end.push(out.factor.len());
+}
+
+// Appends to `out` the full relation that relations i and j of `rels`, partials with the same large
+// prime p, combine to (see `merge_relations`). If p is not coprime to n, appends nothing and
+// returns `Err` of p if p divides n, and of 0 otherwise.
+//
+// This is qsieve_combine_relations from qsieve/large_prime_variant.c, FLINT 3.7.0-dev, for a cycle
+// of length two, working modulo n rather than kn (see `QsRelations`).
+fn combine_relations(
+    out: &mut QsRelations<u128>,
+    n: u128,
+    rels: &QsRelations<u128>,
+    i: usize,
+    j: usize,
+    p: u64,
+) -> Result<(), u64> {
+    let Some(t) = (u128::from(p) % n).mod_inverse(n) else {
+        // p shares a factor with n; FLINT records it if it divides n
+        return Err(if n.is_multiple_of(u128::from(p)) {
+            p
+        } else {
+            0
+        });
+    };
+    let y = mul_mod_u128(mul_mod_u128(rels.y[i], rels.y[j], n), t, n);
+    merge_relations(out, rels, i, j, y);
     Ok(())
 }
 
@@ -211,7 +235,7 @@ impl QsState {
     // Puts a list of relations into the matrix, and records their factorizations and square roots.
     //
     // This is qsieve_insert_relation from qsieve/large_prime_variant.c, FLINT 3.7.0-dev.
-    fn insert_relation(&mut self, rels: &QsRelations, order: &[usize]) {
+    fn insert_relation(&mut self, rels: &QsRelations<u128>, order: &[usize]) {
         self.num_relations = 0;
         self.relation_entries.clear();
         self.relation_end.clear();

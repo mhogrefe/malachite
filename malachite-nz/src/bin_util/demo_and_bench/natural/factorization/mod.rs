@@ -27,6 +27,7 @@ pub(crate) fn register(runner: &mut Runner) {
     next_prime::register(runner);
     next_probable_prime::register(runner);
     primes::register(runner);
+    qsieve::register(runner);
     trial_divide::register(runner);
 }
 
@@ -48,4 +49,5 @@ mod is_strong_probable_prime;
 mod next_prime;
 mod next_probable_prime;
 mod primes;
+mod qsieve;
 mod trial_divide;

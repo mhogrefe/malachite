@@ -16,7 +16,7 @@ use crate::fail_on_untested_path;
 use crate::num::arithmetic::traits::{PowerOf2, WrappingAddAssign, WrappingSubAssign};
 use crate::num::conversion::traits::{ExactFrom, WrappingFrom};
 use crate::num::factorization::qsieve::large_prime_variant::signed_mod;
-use crate::num::factorization::qsieve::{QsFac, QsState};
+use crate::num::factorization::qsieve::{QsFac, QsPrime, QsState};
 use crate::num::logic::traits::SignificantBits;
 use crate::num::modular::traits::ModInverse;
 use crate::num::number_theory::traits::CoprimeWith;
@@ -25,21 +25,25 @@ use crate::num::number_theory::traits::CoprimeWith;
 // the logarithms in the sieve.
 //
 // This is BITS_ADJUST from qsieve.h, FLINT 3.7.0-dev.
-const BITS_ADJUST: i64 = 25;
+#[doc(hidden)]
+pub const BITS_ADJUST: i64 = 25;
 
 // The number of primes that candidates are trial divided by at once.
 //
 // This is QS_TRIAL_CHUNK from qsieve.h, FLINT 3.7.0-dev.
-const QS_TRIAL_CHUNK: usize = 64;
+#[doc(hidden)]
+pub const QS_TRIAL_CHUNK: usize = 64;
 
 // This is QS_SCAN_MASK from qsieve/collect_relations.c, FLINT 3.7.0-dev, where FLINT64 is true.
-const QS_SCAN_MASK: u64 = 0x8080808080808080;
+#[doc(hidden)]
+pub const QS_SCAN_MASK: u64 = 0x8080808080808080;
 
 // Divides out all factors p from a nonzero r, returning the number removed.
 //
 // This is QS_REMOVE from qsieve/collect_relations.c, FLINT 3.7.0-dev.
+#[doc(hidden)]
 #[inline]
-fn remove(r: &mut u128, p: u64) -> u64 {
+pub fn remove(r: &mut u128, p: u64) -> u64 {
     let p = u128::from(p);
     let mut exp = 0;
     while (*r).is_multiple_of(p) {
@@ -55,8 +59,9 @@ fn remove(r: &mut u128, p: u64) -> u64 {
 //
 // This is QS_REMOVE from qsieve/collect_relations.c, FLINT 3.7.0-dev, with exact division by
 // multiplication by the inverse.
+#[doc(hidden)]
 #[inline]
-const fn remove_odd(r: &mut u128, (inv, lim): (u128, u128)) -> u64 {
+pub const fn remove_odd(r: &mut u128, (inv, lim): (u128, u128)) -> u64 {
     let mut exp = 0;
     loop {
         let q = r.wrapping_mul(inv);
@@ -68,49 +73,61 @@ const fn remove_odd(r: &mut u128, (inv, lim): (u128, u128)) -> u64 {
     }
 }
 
-impl QsState {
-    // The sieving step: adds the sizes of the factor base primes to the sieve entries they divide.
-    //
-    // This is qsieve_do_sieving from qsieve/collect_relations.c, FLINT 3.7.0-dev, which is used
-    // when the sieve is smaller than 2 BLOCK_SIZE, as it always is for inputs of at most 128 bits.
-    fn do_sieving(&self, sieve: &mut [u8]) {
-        let end = self.sieve_size;
-        // set the entries of the sieve to the initial value, and put a sentinel at the end
-        sieve[..self.sieve_size + 8].fill(self.sieve_fill);
-        sieve[self.sieve_size] = 255;
-        for pind in self.small_primes..self.num_primes {
-            // don't sieve with the factors of A
-            if self.soln2[pind] == 0 {
-                continue;
-            }
-            let p = usize::exact_from(self.factor_base[pind].p);
-            let size = self.factor_base[pind].size;
-            // The roots lo <= hi are less than p, so each chunk of 2 p entries has entries to mark
-            // at lo, hi, lo + p, and hi + p. FLINT steps two pointers through the sieve, unrolled
-            // by 2, and then deals with the final entries; this marks the same entries. Indexing
-            // chunks of a fixed length at fixed offsets lets the bounds be checked once per prime
-            // rather than for every entry, which matters in this loop.
-            let r1 = usize::exact_from(self.soln1[pind]);
-            let r2 = usize::exact_from(self.soln2[pind]);
-            let (lo, hi) = if r1 <= r2 { (r1, r2) } else { (r2, r1) };
-            assert!(hi < p);
-            let mut chunks = sieve[..end].chunks_exact_mut(p << 1);
-            for chunk in &mut chunks {
-                chunk[lo].wrapping_add_assign(size);
-                chunk[hi].wrapping_add_assign(size);
-                chunk[lo + p].wrapping_add_assign(size);
-                chunk[hi + p].wrapping_add_assign(size);
-            }
-            // the final entries, in the last, partial chunk
-            let rest = chunks.into_remainder();
-            for q in [lo, hi, lo + p, hi + p] {
-                if let Some(e) = rest.get_mut(q) {
-                    *e = e.wrapping_add(size);
-                }
+// The sieving step: adds the sizes of the factor base primes from index `small_primes` on to the
+// sieve entries they divide, given the roots of the polynomial modulo them. The sieve must have at
+// least `sieve_size + 8` entries; it is filled with `sieve_fill` and given a sentinel at index
+// `sieve_size`.
+//
+// This is qsieve_do_sieving from qsieve/collect_relations.c, FLINT 3.7.0-dev, which is used when
+// the sieve is smaller than 2 QS_L1_SIZE, as it always is for inputs of at most 128 bits.
+#[doc(hidden)]
+pub fn do_sieving(
+    sieve: &mut [u8],
+    sieve_size: usize,
+    sieve_fill: u8,
+    factor_base: &[QsPrime],
+    small_primes: usize,
+    soln1: &[i32],
+    soln2: &[i32],
+) {
+    let end = sieve_size;
+    // set the entries of the sieve to the initial value, and put a sentinel at the end
+    sieve[..sieve_size + 8].fill(sieve_fill);
+    sieve[sieve_size] = 255;
+    for pind in small_primes..factor_base.len() {
+        // don't sieve with the factors of A
+        if soln2[pind] == 0 {
+            continue;
+        }
+        let p = usize::exact_from(factor_base[pind].p);
+        let size = factor_base[pind].size;
+        // The roots lo <= hi are less than p, so each chunk of 2 p entries has entries to mark at
+        // lo, hi, lo + p, and hi + p. FLINT steps two pointers through the sieve, unrolled by 2,
+        // and then deals with the final entries; this marks the same entries. Indexing chunks of a
+        // fixed length at fixed offsets lets the bounds be checked once per prime rather than for
+        // every entry, which matters in this loop.
+        let r1 = usize::exact_from(soln1[pind]);
+        let r2 = usize::exact_from(soln2[pind]);
+        let (lo, hi) = if r1 <= r2 { (r1, r2) } else { (r2, r1) };
+        assert!(hi < p);
+        let mut chunks = sieve[..end].chunks_exact_mut(p << 1);
+        for chunk in &mut chunks {
+            chunk[lo].wrapping_add_assign(size);
+            chunk[hi].wrapping_add_assign(size);
+            chunk[lo + p].wrapping_add_assign(size);
+            chunk[hi + p].wrapping_add_assign(size);
+        }
+        // the final entries, in the last, partial chunk
+        let rest = chunks.into_remainder();
+        for q in [lo, hi, lo + p, hi + p] {
+            if let Some(e) = rest.get_mut(q) {
+                *e = e.wrapping_add(size);
             }
         }
     }
+}
 
+impl QsState {
     // Checks position i of the sieve for smoothness, recording a full or partial relation if one is
     // found. Returns the number of full relations found (0 or 1).
     //
@@ -326,7 +343,15 @@ impl QsState {
             }
             self.poly.b = self.b;
             self.poly.c_valid = false;
-            self.do_sieving(sieve);
+            do_sieving(
+                sieve,
+                self.sieve_size,
+                self.sieve_fill,
+                &self.factor_base[..self.num_primes],
+                self.small_primes,
+                &self.soln1,
+                &self.soln2,
+            );
             rels += self.evaluate_sieve(sieve);
         }
         rels

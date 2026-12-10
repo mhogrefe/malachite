@@ -428,11 +428,12 @@ fn xor_row_into(m: &mut [u64], row_words: usize, i: usize, j: usize) {
     }
 }
 
-crate_test_fn! {block_lanczos(
+#[doc(hidden)]
+pub fn block_lanczos(
     state: &mut FlintRandomState,
     nrows: usize,
     ncols: usize,
-    b: &[LaCol]
+    b: &[LaCol],
 ) -> Option<Vec<u64>> {
     // Solves B x = 0 for nonzero x, returning up to 64 nullspace vectors as the bits of the words
     // of x, or None after a recoverable failure, in which case the caller tries again.
@@ -555,4 +556,4 @@ crate_test_fn! {block_lanczos(
         panic!("lanczos error: dependencies don't work {i}");
     }
     Some(x)
-}}
+}

@@ -119,6 +119,7 @@ int run_fmpz_factor_ecm(const char * arg);
 /* qsieve.c */
 int run_qsieve_parameters(const char * arg);
 int run_qsieve_polynomials(const char * arg);
+int run_qsieve_sieve(const char * arg);
 int run_qsieve_relations(const char * arg);
 int run_qsieve_factor(const char * arg);
 /* ll_factor_ecm_fixed.c */

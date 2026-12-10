@@ -64,7 +64,8 @@ fn small_factor_result(n: u128, p: u64) -> Vec<(u128, u64)> {
     factors
 }
 
-crate_test_fn! {u128_qsieve_factor(n: u128) -> Vec<(u128, u64)> {
+#[doc(hidden)]
+pub fn u128_qsieve_factor(n: u128) -> Vec<(u128, u64)> {
     // Finds at least one nontrivial factor of n with the self-initializing multiple polynomial
     // quadratic sieve with the single large prime variation. Assumes that n is odd, composite, not
     // a perfect power, and at most 128 bits. Returns factors of n with exponents whose product is
@@ -186,4 +187,4 @@ crate_test_fn! {u128_qsieve_factor(n: u128) -> Vec<(u128, u64)> {
             }
         }
     }
-}}
+}

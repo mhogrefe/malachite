@@ -887,6 +887,7 @@ pub mod natural {
         pub mod next_prime;
         pub mod next_probable_prime;
         pub mod primes;
+        pub mod qsieve_factor;
         pub mod trial_divide;
     }
     pub mod logic {
