@@ -27,7 +27,7 @@ pub type ExhaustiveRoundingModes = Copied<Iter<'static, RoundingMode>>;
 ///
 /// assert_eq!(
 ///     exhaustive_rounding_modes().collect_vec(),
-///     &[Down, Up, Floor, Ceiling, Nearest, Exact,]
+///     &[Floor, Ceiling, Down, Up, Nearest, Exact,]
 /// );
 /// ```
 #[inline]

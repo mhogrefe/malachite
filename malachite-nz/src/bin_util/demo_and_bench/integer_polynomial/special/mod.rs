@@ -10,6 +10,8 @@ use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
     falling_factorial_polynomial::register(runner);
+    ramanujan_tau_series::register(runner);
 }
 
 mod falling_factorial_polynomial;
+mod ramanujan_tau_series;

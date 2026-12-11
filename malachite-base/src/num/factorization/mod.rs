@@ -52,6 +52,91 @@ pub mod checked_next_prime;
 /// );
 /// ```
 pub mod checked_next_probable_prime;
+/// [`CheckedDivisorSigma`](traits::CheckedDivisorSigma) and [`DivisorSigma`](traits::DivisorSigma),
+/// traits for computing the sum of the $k$th powers of the divisors of a number.
+///
+/// # checked_divisor_sigma
+/// ```
+/// use malachite_base::num::factorization::traits::CheckedDivisorSigma;
+///
+/// assert_eq!(0u8.checked_divisor_sigma(1), Some(0));
+/// assert_eq!(12u8.checked_divisor_sigma(2), Some(210));
+/// assert_eq!(12u8.checked_divisor_sigma(3), None);
+/// assert_eq!(255u8.checked_divisor_sigma(1), None);
+/// assert_eq!(97u64.checked_divisor_sigma(3), Some(912674));
+/// assert_eq!(97u64.checked_divisor_sigma(10), None);
+/// ```
+///
+/// # divisor_sigma
+/// ```
+/// use malachite_base::num::factorization::traits::DivisorSigma;
+///
+/// assert_eq!(0u8.divisor_sigma(0), 0);
+/// assert_eq!(12u8.divisor_sigma(0), 6);
+/// assert_eq!(12u16.divisor_sigma(1), 28);
+/// assert_eq!(12u32.divisor_sigma(2), 210);
+/// assert_eq!(97u64.divisor_sigma(3), 912674);
+/// // 2^64 + 1 = 274177 * 67280421310721
+/// assert_eq!(
+///     18446744073709551617u128.divisor_sigma(1),
+///     18446811354131136516
+/// );
+/// ```
+pub mod divisor_sigma;
+/// [`Divisors`](traits::Divisors) and [`UnorderedDivisors`](traits::UnorderedDivisors), traits for
+/// listing the divisors of a number.
+///
+/// # divisors
+/// ```
+/// use malachite_base::num::factorization::traits::Divisors;
+///
+/// assert!(0u8.divisors().is_empty());
+/// assert_eq!(1u8.divisors(), &[1]);
+/// assert_eq!(12u8.divisors(), &[1, 2, 3, 4, 6, 12]);
+/// assert_eq!(97u32.divisors(), &[1, 97]);
+/// assert_eq!(
+///     360u64.divisors(),
+///     &[
+///         1, 2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 18, 20, 24, 30, 36, 40, 45, 60, 72, 90, 120, 180,
+///         360
+///     ]
+/// );
+/// // 2^64 + 1 = 274177 * 67280421310721
+/// assert_eq!(
+///     18446744073709551617u128.divisors(),
+///     &[1, 274177, 67280421310721, 18446744073709551617]
+/// );
+/// ```
+///
+/// # unordered_divisors
+/// ```
+/// use malachite_base::num::factorization::traits::UnorderedDivisors;
+///
+/// assert_eq!(0u8.unordered_divisors().count(), 0);
+///
+/// let mut divisors: Vec<u8> = 12u8.unordered_divisors().collect();
+/// divisors.sort_unstable();
+/// assert_eq!(divisors, &[1, 2, 3, 4, 6, 12]);
+///
+/// let mut divisors: Vec<u128> = 18446744073709551617u128.unordered_divisors().collect();
+/// divisors.sort_unstable();
+/// assert_eq!(divisors, &[1, 274177, 67280421310721, 18446744073709551617]);
+/// ```
+pub mod divisors;
+/// [`EulerPhi`](traits::EulerPhi), a trait for computing Euler's totient function.
+///
+/// # euler_phi
+/// ```
+/// use malachite_base::num::factorization::traits::EulerPhi;
+///
+/// assert_eq!(0u8.euler_phi(), 0);
+/// assert_eq!(1u16.euler_phi(), 1);
+/// assert_eq!(36u32.euler_phi(), 12);
+/// assert_eq!(97u64.euler_phi(), 96);
+/// // 2^64 + 1 = 274177 * 67280421310721
+/// assert_eq!(18446744073709551617u128.euler_phi(), 18446676793287966720);
+/// ```
+pub mod euler_phi;
 /// [`Factor`](traits::Factor), a trait for computing the prime factorization of a number.
 pub mod factor;
 /// The elliptic curve method of factorization, as used in factorization.
@@ -147,6 +232,20 @@ pub mod is_probable_prime;
 /// assert!(!128u64.is_square());
 /// ```
 pub mod is_square;
+/// [`IsSquarefree`](traits::IsSquarefree), a trait for determining whether a number is squarefree.
+///
+/// # is_squarefree
+/// ```
+/// use malachite_base::num::factorization::traits::IsSquarefree;
+///
+/// assert!(!0u8.is_squarefree());
+/// assert!(1u8.is_squarefree());
+/// assert!(30u16.is_squarefree());
+/// assert!(!36u32.is_squarefree());
+/// assert!(u64::MAX.is_squarefree());
+/// assert!(!(1u128 << 100).is_squarefree());
+/// ```
+pub mod is_squarefree;
 /// [`IsStrongProbablePrime`](traits::IsStrongProbablePrime), a trait for testing whether a number
 /// is a strong probable prime to a given base.
 ///
@@ -165,6 +264,21 @@ pub mod is_square;
 pub mod is_strong_probable_prime;
 /// The implementation of [`ToLatex`](crate::strings::latex::ToLatex) for a prime factorization.
 pub mod latex;
+/// [`MoebiusMu`](traits::MoebiusMu), a trait for computing the Möbius function.
+///
+/// # moebius_mu
+/// ```
+/// use malachite_base::num::factorization::traits::MoebiusMu;
+///
+/// assert_eq!(0u8.moebius_mu(), 0);
+/// assert_eq!(1u8.moebius_mu(), 1);
+/// assert_eq!(30u16.moebius_mu(), -1);
+/// assert_eq!(36u32.moebius_mu(), 0);
+/// assert_eq!(210u64.moebius_mu(), 1);
+/// // 2^64 + 1 = 274177 * 67280421310721
+/// assert_eq!(18446744073709551617u128.moebius_mu(), 1);
+/// ```
+pub mod moebius_mu;
 /// [`NextPrime`](traits::NextPrime) and [`NextPrimeAssign`](traits::NextPrimeAssign), traits for
 /// finding the next prime.
 ///
@@ -296,6 +410,29 @@ pub mod primes;
 pub mod primitive_root_prime;
 #[doc(hidden)]
 pub mod qsieve;
+/// [`CheckedRamanujanTau`](traits::CheckedRamanujanTau), a trait for computing the Ramanujan tau
+/// function, if it is representable.
+///
+/// # checked_ramanujan_tau
+/// ```
+/// use malachite_base::num::factorization::traits::CheckedRamanujanTau;
+///
+/// assert_eq!(0u8.checked_ramanujan_tau(), Some(0));
+/// assert_eq!(1u8.checked_ramanujan_tau(), Some(1));
+/// assert_eq!(2u8.checked_ramanujan_tau(), Some(-24));
+/// assert_eq!(3u8.checked_ramanujan_tau(), None);
+/// assert_eq!(3u16.checked_ramanujan_tau(), Some(252));
+/// assert_eq!(12u32.checked_ramanujan_tau(), Some(-370944));
+/// assert_eq!(23u64.checked_ramanujan_tau(), Some(18643272));
+/// // 2^22
+/// assert_eq!(
+///     4194304u128.checked_ramanujan_tau(),
+///     Some(-2740320347741930331209895302263734272)
+/// );
+/// // tau(2^24) has 132 bits
+/// assert_eq!(16777216u128.checked_ramanujan_tau(), None);
+/// ```
+pub mod ramanujan_tau;
 /// [`RemovePower`](traits::RemovePower) and [`RemovePowerAssign`](traits::RemovePowerAssign),
 /// traits for dividing out the largest power of a factor.
 ///
@@ -329,6 +466,31 @@ pub mod qsieve;
 /// assert_eq!(x, 1);
 /// ```
 pub mod remove_power;
+/// [`CheckedSumOfSquaresCount`](traits::CheckedSumOfSquaresCount), a trait for counting the ways of
+/// writing a number as a sum of squares, if the count is representable.
+///
+/// # checked_sum_of_squares_count
+/// ```
+/// use malachite_base::num::factorization::traits::CheckedSumOfSquaresCount;
+///
+/// assert_eq!(0u8.checked_sum_of_squares_count(0), Some(1));
+/// assert_eq!(1u8.checked_sum_of_squares_count(1), Some(2));
+/// // 5 = (±1)^2 + (±2)^2 = (±2)^2 + (±1)^2
+/// assert_eq!(5u8.checked_sum_of_squares_count(2), Some(8));
+/// assert_eq!(3u8.checked_sum_of_squares_count(2), Some(0));
+/// assert_eq!(25u16.checked_sum_of_squares_count(3), Some(30));
+/// assert_eq!(255u8.checked_sum_of_squares_count(4), None);
+/// assert_eq!(255u16.checked_sum_of_squares_count(4), Some(3456));
+/// assert_eq!(100u32.checked_sum_of_squares_count(8), Some(17893136));
+/// assert_eq!(100u32.checked_sum_of_squares_count(12), None);
+/// assert_eq!(100u64.checked_sum_of_squares_count(12), Some(77602957944));
+/// // 2^64 + 1 = 274177 * 67280421310721
+/// assert_eq!(
+///     18446744073709551617u128.checked_sum_of_squares_count(2),
+///     Some(16)
+/// );
+/// ```
+pub mod sum_of_squares_count;
 /// Various traits for generating primes, primality testing, and factorization.
 pub mod traits;
 /// The implementation of [`ToTypst`](crate::strings::typst::ToTypst) for a prime factorization.

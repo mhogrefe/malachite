@@ -9,7 +9,10 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    divisor_sigma::register(runner);
+    divisors::register(runner);
     ecpp::register(runner);
+    euler_phi::register(runner);
     factor::register(runner);
     factor_ecm::register(runner);
     factor_pollard_brent::register(runner);
@@ -25,15 +28,22 @@ pub(crate) fn register(runner: &mut Runner) {
     is_prime_n_pm_1::register(runner);
     is_probable_prime::register(runner);
     is_square::register(runner);
+    is_squarefree::register(runner);
     is_strong_probable_prime::register(runner);
+    moebius_mu::register(runner);
     next_prime::register(runner);
     next_probable_prime::register(runner);
     primes::register(runner);
     qsieve::register(runner);
+    ramanujan_tau::register(runner);
+    sum_of_squares_count::register(runner);
     trial_divide::register(runner);
 }
 
+mod divisor_sigma;
+mod divisors;
 mod ecpp;
+mod euler_phi;
 pub(crate) mod factor;
 mod factor_ecm;
 mod factor_pollard_brent;
@@ -49,9 +59,13 @@ mod is_prime_aprcl;
 mod is_prime_n_pm_1;
 mod is_probable_prime;
 mod is_square;
+mod is_squarefree;
 mod is_strong_probable_prime;
+mod moebius_mu;
 mod next_prime;
 mod next_probable_prime;
 mod primes;
 mod qsieve;
+mod ramanujan_tau;
+mod sum_of_squares_count;
 mod trial_divide;

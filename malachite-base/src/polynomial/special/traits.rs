@@ -42,3 +42,16 @@ pub trait FallingFactorialPolynomial {
 pub trait FallingFactorialPolynomialTruncated {
     fn falling_factorial_polynomial_truncated(n: u64, len: u64) -> Self;
 }
+
+/// Computes the first `len` coefficients of the series $\Delta(q) = q \prod_{k=1}^\infty (1 -
+/// q^k)^{24}$, which are the values of the Ramanujan tau function $\tau(n)$ for $n < \text{len}$.
+pub trait RamanujanTauSeries {
+    fn ramanujan_tau_series(len: u64) -> Self;
+}
+
+/// Computes the first `len` coefficients of the series $\theta(q)^k$, where $\theta(q) =
+/// \sum_{m=-\infty}^\infty q^{m^2}$; these are the numbers $r_k(n)$ of ways of writing $n$ as a sum
+/// of $k$ squares, for $n < \text{len}$.
+pub trait SumOfSquaresCountSeries {
+    fn sum_of_squares_count_series(k: u64, len: u64) -> Self;
+}

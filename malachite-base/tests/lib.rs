@@ -447,6 +447,9 @@ pub mod num {
     pub mod factorization {
         pub mod checked_next_prime;
         pub mod checked_next_probable_prime;
+        pub mod divisor_sigma;
+        pub mod divisors;
+        pub mod euler_phi;
         pub mod factor;
         pub mod factor_ecm;
         pub mod factor_pollard_brent;
@@ -459,8 +462,10 @@ pub mod num {
         pub mod is_prime_n_pm_1;
         pub mod is_probable_prime;
         pub mod is_square;
+        pub mod is_squarefree;
         pub mod is_strong_probable_prime;
         pub mod latex;
+        pub mod moebius_mu;
         pub mod next_prime;
         pub mod next_probable_prime;
         pub mod prime_indicator_sequence;
@@ -469,7 +474,9 @@ pub mod num {
         pub mod primes;
         pub mod primitive_root_prime;
         pub mod qsieve_factor;
+        pub mod ramanujan_tau;
         pub mod remove_power;
+        pub mod sum_of_squares_count;
         pub mod typst;
     }
     pub mod float {

@@ -713,19 +713,28 @@ impl Natural {
     /// and the elliptic curve method. Returns the primes found, as a [`NaturalFactors`], and the
     /// unfactored part, if any.
     ///
+    /// The search is heuristic: `bits` is a target, not a bound. Trial division finds every prime
+    /// factor less than $2^{\min(b, 15)}$, where $b$ is `bits`, but above that the elliptic curve
+    /// method is run with parameters that give it roughly a one-in-three chance of finding a factor
+    /// of each size it targets, so a prime factor of fewer than `bits` bits may be missed, and a
+    /// larger one may be found. To find every prime factor, use [`Factor::factor`]. What is
+    /// guaranteed is that the result is exact: the primes found, raised to their exponents, times
+    /// $c^e$ (see below), equal `self`. The result is deterministic: the elliptic curve method uses
+    /// a fixed seed, so the same input always gives the same output.
+    ///
     /// The unfactored part is returned as a pair $(c, e)$, where $c$ is composite and $c^e$ is the
     /// part of `self` left over; it is `None` if the factorization is complete. Inputs of at most
     /// 62 bits (30 bits with 32-bit limbs), inputs that fit in a limb, and inputs whose cofactor
     /// after trial division fits in a limb are always factored completely. Every prime returned is
     /// proven prime, and $c$ is proven composite.
     ///
-    /// Factors of 2 are removed, and then trial division is done with the primes of up to `bits`
-    /// bits, or the primes less than $2^{15}$ if `bits` is larger. If what remains is neither prime
-    /// nor a perfect power (whose root is then factored in the same way), and `bits` is at least
-    /// 16, the elliptic curve method is run with parameters tuned for factors of 18 to 22 bits,
-    /// increasing in steps of 6 bits up to `bits` (or 100 bits, if `bits` is larger); after a
-    /// factor is found, the same parameters are tried again. A factor found is factored completely,
-    /// and the factorization is completed when the remaining part has fewer than `bits` bits.
+    /// Factors of 2 are removed, and then trial division is done with the primes less than
+    /// $2^{\min(b, 15)}$ (and at least with 3, 5, and 7). If what remains is neither prime nor a
+    /// perfect power (whose root is then factored in the same way), and `bits` is at least 16, the
+    /// elliptic curve method is run with parameters tuned for factors of 18 to 22 bits, increasing
+    /// in steps of 6 bits up to `bits` (or 100 bits, if `bits` is larger); after a factor is found,
+    /// the same parameters are tried again. A factor found is factored completely, and the
+    /// factorization is completed when the remaining part has fewer than `bits` bits.
     ///
     /// # Worst-case complexity
     /// $T(n, m) = O(n^{O(\log\log n)} + \exp(O(\sqrt{m \log m})) n^2)$

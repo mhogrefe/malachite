@@ -47,7 +47,8 @@ impl<'tcx> LateLintPass<'tcx> for UseUnaryAssign {
         if expr.span.from_expansion() {
             return;
         }
-        if crate::in_cross_check_code(cx, expr.span) {
+        // The in-place variants are trait methods, which a const fn cannot call.
+        if crate::in_cross_check_code(cx, expr.span) || crate::in_const_context(cx, expr) {
             return;
         }
         let ExprKind::Assign(lhs, rhs, _) = expr.kind else {

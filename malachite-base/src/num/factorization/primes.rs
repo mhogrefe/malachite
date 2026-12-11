@@ -25,7 +25,7 @@ use crate::num::factorization::is_prime_tables::MOD_30_PRIME_LOOKUP;
 use crate::num::factorization::prime_sieve::{
     id_to_n, limbs_prime_sieve_size, limbs_prime_sieve_u64, n_to_bit,
 };
-use crate::num::factorization::traits::Primes;
+use crate::num::factorization::traits::{IsPrime, Primes};
 use crate::num::logic::traits::TrailingZeros;
 use alloc::vec::Vec;
 use core::marker::PhantomData;
@@ -602,4 +602,19 @@ pub fn prime_indicator_sequence() -> PrimeIndicatorSequence {
         i: 1,
         next_prime: 2,
     }
+}
+
+// The primes less than 2^64, in descending order. They are used as moduli whose product grows by
+// about 2^64 per prime.
+pub(crate) fn primes_below_2_64_descending() -> impl Iterator<Item = u64> {
+    // 2^64 - 1 is not prime, so starting below it skips nothing
+    let mut q = u64::MAX;
+    core::iter::from_fn(move || {
+        loop {
+            q -= 2;
+            if q.is_prime() {
+                return Some(q);
+            }
+        }
+    })
 }

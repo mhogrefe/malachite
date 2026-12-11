@@ -127,6 +127,24 @@ documented by git history.
   greater than a number. They are implemented for the primitive unsigned types, following FLINT
   3.7's `n_nextprime`; the plain versions panic if the result is not representable, and the
   checked ones return `None`. `PrimitiveUnsigned` now has all six as supertraits.
+- The `EulerPhi`, `MoebiusMu`, `IsSquarefree`, `DivisorSigma`, and `CheckedDivisorSigma` traits, in
+  `num::factorization::traits`, for Euler's totient function, the Möbius function, squarefreeness,
+  and the divisor function $\sigma_k$ (the sum of the $k$th powers of the divisors). They are
+  implemented for the primitive unsigned types, following FLINT 3.7's `n_euler_phi`,
+  `n_moebius_mu`, and `n_is_squarefree`; `divisor_sigma` panics if the result is not representable,
+  and `checked_divisor_sigma` returns `None`.
+- The `Divisors`, `UnorderedDivisors`, `CheckedRamanujanTau`, and `CheckedSumOfSquaresCount`
+  traits, in `num::factorization::traits`, for listing the divisors of a number (sorted, or as an
+  iterator in an unspecified order), for the Ramanujan tau function $\tau(n)$, and for $r_k(n)$,
+  the number of ways of writing $n$ as a sum of $k$ squares. They are implemented for the primitive
+  unsigned types, following FLINT 3.7's `arith_divisors`, `arith_ramanujan_tau`, and
+  `arith_sum_of_squares`. `checked_ramanujan_tau` returns a signed integer of the same width; it
+  and `checked_sum_of_squares_count` work modulo $2^{128}$ or the width of the type, and confirm
+  the result modulo 64-bit primes when needed, returning `None` exactly when it is not
+  representable.
+- The `RamanujanTauSeries` and `SumOfSquaresCountSeries` traits, in `polynomial::special::traits`,
+  for the series $\Delta(q)$, whose coefficients are $\tau(n)$, and $\theta(q)^k$, whose
+  coefficients are $r_k(n)$.
 
 - Corrected documentation of the random generators, found by formalizing their distributions in
   Azurite: the probability ratios of `geometric_random_signeds` and of the geometric range
@@ -173,6 +191,17 @@ documented by git history.
 - `Natural::factor_smooth`, following FLINT 3.7's `fmpz_factor_smooth`, which looks for the prime
   factors of up to a given number of bits with trial division and elliptic curve factorization,
   returning the primes found and the composite part left over, if any.
+- `EulerPhi`, `MoebiusMu`, `IsSquarefree`, and `DivisorSigma` for `Natural`, following FLINT 3.7's
+  `fmpz_euler_phi`, `fmpz_moebius_mu`, and `fmpz_divisor_sigma`, and the methods `euler_phi`,
+  `moebius_mu`, `is_squarefree`, and `divisor_sigma` on `NaturalFactors`, which compute the same
+  functions from a factorization that is already known, following FLINT's `fmpz_factor_` versions.
+- `Divisors`, `UnorderedDivisors`, `RamanujanTau`, and `SumOfSquaresCount` for `Natural`, following
+  FLINT 3.7's `arith_divisors`, `arith_ramanujan_tau`, and `arith_sum_of_squares`, and the methods
+  `divisors`, `unordered_divisors`, and `ramanujan_tau` on `NaturalFactors`. `ramanujan_tau`
+  returns an `Integer`.
+- `RamanujanTauSeries` for `IntegerPolynomial` and `SumOfSquaresCountSeries` for
+  `NaturalPolynomial`, following FLINT 3.7's `arith_ramanujan_tau_series` and
+  `arith_sum_of_squares_vec`.
 - `NextPrime`, `NextProbablePrime`, and their `Assign` variants for `Natural`, following FLINT 3.7's
   `fmpz_nextprime`: below the largest prime of 64 bits, the search of `n_nextprime`, and above it,
   the sieve of GMP 6.3's `mpz_nextprime`, with each candidate tested by `is_probable_prime`.

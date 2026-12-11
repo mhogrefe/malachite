@@ -13,3 +13,7 @@
 /// computing falling factorial polynomials, whose coefficients are the Stirling numbers of the
 /// first kind.
 pub mod falling_factorial_polynomial;
+/// An implementation of [`RamanujanTauSeries`](
+/// malachite_base::polynomial::special::traits::RamanujanTauSeries), a trait for computing the
+/// series whose coefficients are the values of the Ramanujan tau function.
+pub mod ramanujan_tau_series;

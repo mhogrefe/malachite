@@ -10,8 +10,10 @@ use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
     rising_factorial_polynomial::register(runner);
+    sum_of_squares_count_series::register(runner);
     touchard_polynomial::register(runner);
 }
 
 mod rising_factorial_polynomial;
+mod sum_of_squares_count_series;
 mod touchard_polynomial;

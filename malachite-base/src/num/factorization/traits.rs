@@ -6,6 +6,8 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use alloc::vec::Vec;
+
 /// A trait for testing whether a number is prime.
 pub trait IsPrime {
     fn is_prime(&self) -> bool;
@@ -133,4 +135,81 @@ pub trait PrimitiveRootPrime {
     type Output;
 
     fn primitive_root_prime(&self) -> Self::Output;
+}
+
+/// A trait for computing Euler's totient function $\varphi(n)$: the number of integers in $[1, n]$
+/// that are coprime to $n$.
+pub trait EulerPhi {
+    type Output;
+
+    fn euler_phi(&self) -> Self::Output;
+}
+
+/// A trait for computing the Möbius function $\mu(n)$.
+pub trait MoebiusMu {
+    fn moebius_mu(&self) -> i8;
+}
+
+/// A trait for determining whether a number is squarefree: whether no square of a prime divides it.
+pub trait IsSquarefree {
+    fn is_squarefree(&self) -> bool;
+}
+
+/// A trait for computing the divisor function $\sigma_k(n)$: the sum of the $k$th powers of the
+/// divisors of $n$.
+pub trait DivisorSigma {
+    type Output;
+
+    fn divisor_sigma(&self, k: u64) -> Self::Output;
+}
+
+/// A trait for computing the divisor function $\sigma_k(n)$, returning `None` if the result is not
+/// representable.
+pub trait CheckedDivisorSigma {
+    type Output;
+
+    fn checked_divisor_sigma(&self, k: u64) -> Option<Self::Output>;
+}
+
+/// A trait for listing the positive divisors of a number in ascending order.
+pub trait Divisors: Sized {
+    fn divisors(&self) -> Vec<Self>;
+}
+
+/// A trait for iterating over the positive divisors of a number, in an unspecified order.
+pub trait UnorderedDivisors {
+    type I: Iterator<Item = Self>;
+
+    fn unordered_divisors(&self) -> Self::I;
+}
+
+/// A trait for computing the Ramanujan tau function $\tau(n)$.
+pub trait RamanujanTau {
+    type Output;
+
+    fn ramanujan_tau(&self) -> Self::Output;
+}
+
+/// A trait for computing the Ramanujan tau function $\tau(n)$, returning `None` if the result is
+/// not representable.
+pub trait CheckedRamanujanTau {
+    type Output;
+
+    fn checked_ramanujan_tau(&self) -> Option<Self::Output>;
+}
+
+/// A trait for computing $r_k(n)$, the number of ways of writing $n$ as a sum of $k$ squares of
+/// integers, counting order and signs.
+pub trait SumOfSquaresCount {
+    type Output;
+
+    fn sum_of_squares_count(&self, k: u64) -> Self::Output;
+}
+
+/// A trait for computing $r_k(n)$, the number of ways of writing $n$ as a sum of $k$ squares of
+/// integers, counting order and signs, returning `None` if the result is not representable.
+pub trait CheckedSumOfSquaresCount {
+    type Output;
+
+    fn checked_sum_of_squares_count(&self, k: u64) -> Option<Self::Output>;
 }

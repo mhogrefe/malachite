@@ -17762,6 +17762,106 @@ fn test_against_flint(build: bool) {
             limit,
         );
     }
+    // Euler's totient function, the Möbius function, squarefreeness, and the divisor function, of
+    // the primitive unsigneds, against the fmpz functions (which call the word-sized ones below
+    // 2^64).
+    for (op, flint_mode) in [
+        ("euler_phi", "fmpz_euler_phi"),
+        ("moebius_mu", "fmpz_moebius_mu"),
+        ("is_squarefree", "fmpz_is_squarefree"),
+        ("divisor_sigma", "fmpz_divisor_sigma"),
+        ("checked_divisor_sigma", "fmpz_divisor_sigma"),
+    ] {
+        for t in ["u8", "u16", "u32", "u64", "u128", "usize"] {
+            check_demo_against_flint(
+                &oracle,
+                "../malachite-base",
+                &format!("demo_{op}_{t}"),
+                flint_mode,
+            );
+        }
+    }
+    // The same functions of Naturals, directly and from a factorization.
+    for (demo_name, flint_mode) in [
+        ("demo_natural_euler_phi", "fmpz_euler_phi"),
+        ("demo_natural_factors_euler_phi", "fmpz_euler_phi"),
+        ("demo_natural_moebius_mu", "fmpz_moebius_mu"),
+        ("demo_natural_factors_moebius_mu", "fmpz_moebius_mu"),
+        ("demo_natural_is_squarefree", "fmpz_is_squarefree"),
+        ("demo_natural_factors_is_squarefree", "fmpz_is_squarefree"),
+        ("demo_natural_divisor_sigma", "fmpz_divisor_sigma"),
+        ("demo_natural_factors_divisor_sigma", "fmpz_divisor_sigma"),
+    ] {
+        check_demo_against_flint_random_modes_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            flint_mode,
+            1000,
+        );
+    }
+    // Divisors, the Ramanujan tau function, and sums of squares, of the primitive unsigneds,
+    // against arith_divisors, arith_ramanujan_tau, and arith_sum_of_squares.
+    // The tau and sum-of-squares demos use small inputs, from a generator without a special_random
+    // mode.
+    for (op, flint_mode, special) in [
+        ("divisors", "arith_divisors", true),
+        ("unordered_divisors", "arith_divisors", true),
+        ("checked_ramanujan_tau", "arith_ramanujan_tau", false),
+        ("checked_sum_of_squares_count", "arith_sum_of_squares", false),
+    ] {
+        for t in ["u8", "u16", "u32", "u64", "u128", "usize"] {
+            let demo_name = format!("demo_{op}_{t}");
+            if special {
+                check_demo_against_flint(&oracle, "../malachite-base", &demo_name, flint_mode);
+            } else {
+                check_demo_against_flint_no_special(
+                    &oracle,
+                    "../malachite-base",
+                    &demo_name,
+                    flint_mode,
+                );
+            }
+        }
+    }
+    // The same functions of Naturals, directly and from a factorization, and the series. The
+    // divisor demos use the factoring inputs, of enlarged random sizes; the others use small inputs,
+    // from a generator without a special_random mode.
+    for demo_name in [
+        "demo_natural_divisors",
+        "demo_natural_unordered_divisors",
+        "demo_natural_factors_divisors",
+        "demo_natural_factors_unordered_divisors",
+    ] {
+        check_demo_against_flint_random_modes_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            "arith_divisors",
+            1000,
+        );
+    }
+    for (demo_name, flint_mode) in [
+        ("demo_natural_ramanujan_tau", "arith_ramanujan_tau"),
+        ("demo_natural_factors_ramanujan_tau", "arith_ramanujan_tau"),
+        ("demo_natural_sum_of_squares_count", "arith_sum_of_squares"),
+        (
+            "demo_integer_polynomial_ramanujan_tau_series",
+            "arith_ramanujan_tau_series",
+        ),
+        (
+            "demo_natural_polynomial_sum_of_squares_count_series",
+            "arith_sum_of_squares_vec",
+        ),
+    ] {
+        check_demo_against_flint_no_special_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            flint_mode,
+            1000,
+        );
+    }
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.

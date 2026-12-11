@@ -814,6 +814,8 @@ pub mod natural {
         pub mod log_base_power_of_2;
     }
     pub mod factorization {
+        pub mod divisor_sigma;
+        pub mod divisors;
         pub mod ecpp {
             pub mod cbrt_mod;
             pub mod class_group_series;
@@ -871,6 +873,7 @@ pub mod natural {
             pub mod weber_to_j;
             pub mod weber_value;
         }
+        pub mod euler_phi;
         pub mod factor;
         pub mod factor_ecm;
         pub mod factor_pollard_brent;
@@ -885,11 +888,15 @@ pub mod natural {
         pub mod is_prime_n_pm_1;
         pub mod is_probable_prime;
         pub mod is_square;
+        pub mod is_squarefree;
         pub mod is_strong_probable_prime;
+        pub mod moebius_mu;
         pub mod next_prime;
         pub mod next_probable_prime;
         pub mod primes;
         pub mod qsieve_factor;
+        pub mod ramanujan_tau;
+        pub mod sum_of_squares_count;
         pub mod trial_divide;
     }
     pub mod logic {
@@ -1136,6 +1143,7 @@ pub mod integer_polynomial {
     }
     pub mod special {
         pub mod falling_factorial_polynomial;
+        pub mod ramanujan_tau_series;
     }
 }
 pub mod natural_polynomial {
@@ -1337,6 +1345,7 @@ pub mod natural_polynomial {
     }
     pub mod special {
         pub mod rising_factorial_polynomial;
+        pub mod sum_of_squares_count_series;
         pub mod touchard_polynomial;
     }
 }

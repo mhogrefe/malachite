@@ -21,16 +21,16 @@ fn test_random_rounding_modes() {
         (values.as_slice(), common_values.as_slice()),
         (
             &[
-                Up, Exact, Ceiling, Up, Floor, Nearest, Exact, Up, Floor, Exact, Nearest, Down,
-                Exact, Down, Floor, Exact, Floor, Down, Nearest, Down
+                Ceiling, Exact, Up, Ceiling, Down, Nearest, Exact, Ceiling, Down, Exact, Nearest,
+                Floor, Exact, Floor, Down, Exact, Down, Floor, Nearest, Floor
             ][..],
             &[
-                (Ceiling, 167408),
-                (Down, 167104),
+                (Up, 167408),
+                (Floor, 167104),
                 (Nearest, 166935),
                 (Exact, 166549),
-                (Floor, 166068),
-                (Up, 165936)
+                (Down, 166068),
+                (Ceiling, 165936)
             ][..]
         )
     );

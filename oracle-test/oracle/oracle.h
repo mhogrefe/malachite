@@ -118,6 +118,17 @@ int run_fmpz_factor_pollard_brent(const char * arg);
 int run_fmpz_factor_refine(const char * arg);
 int run_fmpz_factor_ecm(const char * arg);
 int run_fmpz_factor_smooth(const char * arg);
+/* fmpz_multiplicative.c */
+int run_fmpz_euler_phi(const char * arg);
+int run_fmpz_moebius_mu(const char * arg);
+int run_fmpz_is_squarefree(const char * arg);
+int run_fmpz_divisor_sigma(const char * arg);
+/* arith_divisors_tau_squares.c */
+int run_arith_divisors(const char * arg);
+int run_arith_ramanujan_tau(const char * arg);
+int run_arith_ramanujan_tau_series(const char * arg);
+int run_arith_sum_of_squares(const char * arg);
+int run_arith_sum_of_squares_vec(const char * arg);
 /* qsieve.c */
 int run_qsieve_parameters(const char * arg);
 int run_qsieve_polynomials(const char * arg);
