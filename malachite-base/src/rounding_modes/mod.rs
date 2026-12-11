@@ -74,7 +74,7 @@ pub enum RoundingMode {
 impl_named!(RoundingMode);
 
 /// A list of all six rounding modes.
-pub const ROUNDING_MODES: [RoundingMode; 6] = [Down, Up, Floor, Ceiling, Nearest, Exact];
+pub const ROUNDING_MODES: [RoundingMode; 6] = [Floor, Ceiling, Down, Up, Nearest, Exact];
 
 /// Iterators that generate [`RoundingMode`]s without repetition.
 pub mod exhaustive;
