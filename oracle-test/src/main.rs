@@ -14556,6 +14556,67 @@ fn test_against_azurite(build: bool) {
         check_demo_against_azurite(&oracle, "../malachite-base", demo, "az_nat_factor_ecm");
     }
     check_demo_against_azurite(&oracle, "../malachite-nz", "demo_natural_factor_ecm", "az_nat_factor_ecm");
+    // Euler's totient function, the Möbius function, the divisor function, the divisors, and the
+    // Ramanujan tau function, against Azurite's proven counterparts, which factor the input. The
+    // tau demos use small inputs, from a generator without a special_random mode.
+    for (op, azurite_mode, special) in [
+        ("euler_phi", "az_nat_euler_phi", true),
+        ("moebius_mu", "az_nat_moebius_mu", true),
+        ("divisor_sigma", "az_nat_divisor_sigma", true),
+        ("checked_divisor_sigma", "az_nat_divisor_sigma", true),
+        ("divisors", "az_nat_divisors", true),
+        ("unordered_divisors", "az_nat_divisors", true),
+        ("checked_ramanujan_tau", "az_nat_ramanujan_tau", false),
+    ] {
+        for t in ["u8", "u16", "u32", "u64", "u128", "usize"] {
+            check_demo_against_azurite_in_modes(
+                &oracle,
+                "../malachite-base",
+                &format!("demo_{op}_{t}"),
+                azurite_mode,
+                if special { &MODES } else { &MODES[..2] },
+            );
+        }
+    }
+    // As for factor, Azurite's factoring limits the Naturals checked.
+    for (demo, azurite_mode) in [
+        ("demo_natural_euler_phi", "az_nat_euler_phi"),
+        ("demo_natural_factors_euler_phi", "az_nat_euler_phi"),
+        ("demo_natural_moebius_mu", "az_nat_moebius_mu"),
+        ("demo_natural_factors_moebius_mu", "az_nat_moebius_mu"),
+        ("demo_natural_divisor_sigma", "az_nat_divisor_sigma"),
+        ("demo_natural_factors_divisor_sigma", "az_nat_divisor_sigma"),
+        ("demo_natural_divisors", "az_nat_divisors"),
+        ("demo_natural_unordered_divisors", "az_nat_divisors"),
+        ("demo_natural_factors_divisors", "az_nat_divisors"),
+        ("demo_natural_factors_unordered_divisors", "az_nat_divisors"),
+    ] {
+        check_demo_against_azurite_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo,
+            azurite_mode,
+            &MODES[1..],
+            200,
+        );
+    }
+    for (demo, azurite_mode) in [
+        ("demo_natural_ramanujan_tau", "az_nat_ramanujan_tau"),
+        ("demo_natural_factors_ramanujan_tau", "az_nat_ramanujan_tau"),
+        (
+            "demo_integer_polynomial_ramanujan_tau_series",
+            "az_nat_ramanujan_tau_series",
+        ),
+    ] {
+        check_demo_against_azurite_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo,
+            azurite_mode,
+            &MODES[..2],
+            1000,
+        );
+    }
     // The APR-CL test, which settles every input.
     for demo in [
         "demo_u128_is_prime_aprcl",
