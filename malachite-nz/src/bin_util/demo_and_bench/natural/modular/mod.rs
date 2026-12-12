@@ -20,6 +20,7 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_add::register(runner);
     mod_add_mul::register(runner);
     mod_add_mul_shl::register(runner);
+    mod_discrete_log::register(runner);
     mod_div::register(runner);
     mod_div_list::register(runner);
     mod_euclidean::register(runner);
@@ -73,6 +74,7 @@ mod mod_abs_squared;
 mod mod_add;
 mod mod_add_mul;
 mod mod_add_mul_shl;
+mod mod_discrete_log;
 mod mod_div;
 mod mod_div_list;
 mod mod_euclidean;

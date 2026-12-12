@@ -16,7 +16,9 @@ ROOT=$(cd "$(dirname "$0")" && pwd)
 # lints can run over the doc examples, which rustc-based lints cannot see in comment form. The
 # MALACHITE_LINT_DOCTESTS variable turns off the lints' test-code exemptions: doc examples are
 # documentation, not tests. The persistent target directory keeps the lint driver and dependency
-# builds cached across runs, since the crate itself is regenerated every time.
+# builds cached across runs, since the crate itself is regenerated every time. Incremental
+# compilation is off: the regenerated crate and the path dependencies get new incremental session
+# directories on most runs, which nothing reuses or removes (they had grown to 7.6 GB).
 echo "Running the house lints on the extracted doctests"
 DOCTESTS=$ROOT/../doctest_workspace/doctests
 # Some house lints are inapplicable to teaching examples: docs construct values from literals,
@@ -39,7 +41,7 @@ printf '\n[lints.cargo]\nunused_dependencies = "allow"\n' >> "$DOCTESTS/Cargo.to
         -A assign_then_consumed_once -A assign_then_returned -A clone_with_ref_variant \
         -A use_const_block -A compare_with_primitive -A mul_div_by_power_of_2 \
         -A mul_div_by_power_of_2_literal -A use_fused_mul -A unstable_name_collisions" \
-    CARGO_TARGET_DIR="$ROOT/../doctest_workspace/target" \
+    CARGO_TARGET_DIR="$ROOT/../doctest_workspace/target" CARGO_INCREMENTAL=0 \
     cargo dylint --all -- --all-targets "$@")
 rm -rf "$DOCTESTS"
 # Dylint keeps its builds in one directory per lint toolchain, so each nightly bump of

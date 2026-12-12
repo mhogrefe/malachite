@@ -66,6 +66,10 @@ pub mod mod_add_mul;
 /// Implementations of [`ModAddMulShl`] and [`ModAddMulShlAssign`], traits for adding a number and
 /// the product of two other numbers, shifted left, modulo another number.
 pub mod mod_add_mul_shl;
+/// Implementations of [`ModDiscreteLog`](malachite_base::num::modular::traits::ModDiscreteLog) and
+/// [`ModDiscreteLogPrecomputed`](malachite_base::num::modular::traits::ModDiscreteLogPrecomputed),
+/// traits for finding discrete logarithms modulo a number.
+pub mod mod_discrete_log;
 /// Implementations of [`ModDiv`], a trait for dividing two numbers modulo another number.
 pub mod mod_div;
 /// Implementations of [`ModDivList`], a trait for finding all quotients of two numbers modulo

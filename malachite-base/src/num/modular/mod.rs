@@ -226,6 +226,38 @@ pub mod mod_add_mul;
 /// assert_eq!(x, 13);
 /// ```
 pub mod mod_add_mul_shl;
+/// [`ModDiscreteLog`](traits::ModDiscreteLog) and
+/// [`ModDiscreteLogPrecomputed`](traits::ModDiscreteLogPrecomputed), traits for finding discrete
+/// logarithms modulo a number.
+///
+/// # mod_discrete_log
+/// ```
+/// use malachite_base::num::modular::traits::ModDiscreteLog;
+///
+/// assert_eq!(8u8.mod_discrete_log(2, 11), Some(3));
+/// assert_eq!(99u8.mod_discrete_log(99, 100), Some(1));
+/// assert_eq!(7u8.mod_discrete_log(2, 15), None);
+/// assert_eq!(4u8.mod_discrete_log(2, 8), Some(2));
+/// assert_eq!(
+///     3862799565u32.mod_discrete_log(2, 4294967291),
+///     Some(123456789)
+/// );
+/// assert_eq!(
+///     224978548649515662u64.mod_discrete_log(7, 18446744069414584321),
+///     Some(123456789)
+/// );
+/// ```
+///
+/// # mod_discrete_log_precomputed
+/// ```
+/// use malachite_base::num::modular::traits::ModDiscreteLogPrecomputed;
+///
+/// let data = u32::precompute_mod_discrete_log_data(&15);
+/// assert_eq!(8u32.mod_discrete_log_precomputed(2, 15, &data), Some(3));
+/// assert_eq!(7u32.mod_discrete_log_precomputed(2, 15, &data), None);
+/// assert_eq!(4u32.mod_discrete_log_precomputed(4, 15, &data), Some(1));
+/// ```
+pub mod mod_discrete_log;
 /// [`ModDiv`](traits::ModDiv), a trait for dividing two numbers modulo another number.
 ///
 /// # mod_div

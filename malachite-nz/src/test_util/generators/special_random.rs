@@ -96,7 +96,6 @@ use crate::test_util::extra_variadic::{
     random_quintuples_xyyyz, random_sextuples_from_single, random_triples,
     random_triples_from_single, random_triples_xxy, random_triples_xyx, random_triples_xyy,
 };
-use crate::test_util::generators::LARGE_PRIMES;
 use crate::test_util::generators::common::{
     has_full_column_rank, random_adjust_limbs, random_basecase, random_get_fft, random_ss,
     ss_spec_var_29, ss_spec_var_30, ss_spec_var_31, ss_spec_var_32, ss_spec_var_33, ss_spec_var_34,
@@ -119,8 +118,8 @@ use crate::test_util::generators::random::{
     random_with_bounded_unsigned_pair,
 };
 use crate::test_util::generators::{
-    T8, factors_of_limb_max, integer_vecs_mul_is_tiny_1, integer_vecs_mul_is_tiny_2,
-    matrix_positions, natural_matrix_positions,
+    LARGE_PRIMES, T8, factors_of_limb_max, integer_vecs_mul_is_tiny_1, integer_vecs_mul_is_tiny_2,
+    matrix_positions, natural_discrete_log_triple, natural_matrix_positions,
 };
 use crate::test_util::natural::number_theory::gcd::{OwnedHalfGcdMatrix, half_gcd_matrix_create};
 use core::iter::repeat_with;
@@ -6185,6 +6184,14 @@ pub fn special_random_natural_triple_gen_var_3(
             let z = max(&x, &y) + z + Natural::ONE;
             (x, y, z)
         }),
+    )
+}
+
+pub fn special_random_natural_triple_gen_var_11(
+    config: &GenConfig,
+) -> It<(Natural, Natural, Natural)> {
+    Box::new(
+        special_random_natural_triple_gen_var_3(config).filter_map(natural_discrete_log_triple),
     )
 }
 

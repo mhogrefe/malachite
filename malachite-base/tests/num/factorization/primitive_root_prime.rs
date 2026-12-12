@@ -42,7 +42,15 @@ fn test_primitive_root_prime() {
     primitive_root_prime_helper::<u16>();
     primitive_root_prime_helper::<u32>();
     primitive_root_prime_helper::<u64>();
+    primitive_root_prime_helper::<u128>();
     primitive_root_prime_helper::<usize>();
+
+    // Beyond u64: p - 1 is 3 * 2^66 and 165 * 2^100.
+    assert_eq!(221360928884514619393u128.primitive_root_prime(), 10);
+    assert_eq!(
+        209162349037657851246956028887041u128.primitive_root_prime(),
+        26
+    );
 }
 
 fn primitive_root_prime_fail_helper<T: PrimitiveRootPrime + PrimitiveUnsigned>() {
@@ -55,6 +63,7 @@ pub fn primitive_root_prime_fail() {
     primitive_root_prime_fail_helper::<u16>();
     primitive_root_prime_fail_helper::<u32>();
     primitive_root_prime_fail_helper::<u64>();
+    primitive_root_prime_fail_helper::<u128>();
     primitive_root_prime_fail_helper::<usize>();
 }
 

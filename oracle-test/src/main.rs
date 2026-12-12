@@ -17923,6 +17923,32 @@ fn test_against_flint(build: bool) {
             1000,
         );
     }
+    // Discrete logarithms, against n_discrete_log_bsgs for moduli of up to 40 bits (whose throw
+    // when there is no logarithm is caught), fmpz_mod_discrete_log_pohlig_hellman for prime moduli,
+    // and FLINT's factorization for the order of the base otherwise.
+    for t in ["u8", "u16", "u32", "u64", "u128", "usize"] {
+        for op in ["", "_prime_modulus", "_precomputed"] {
+            check_demo_against_flint(
+                &oracle,
+                "../malachite-base",
+                &format!("demo_mod_discrete_log{op}_{t}"),
+                "mod_discrete_log",
+            );
+        }
+    }
+    for demo_name in [
+        "demo_natural_mod_discrete_log",
+        "demo_natural_mod_discrete_log_ref_ref_ref",
+        "demo_natural_mod_discrete_log_precomputed",
+    ] {
+        check_demo_against_flint_random_modes_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            "mod_discrete_log",
+            1000,
+        );
+    }
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.

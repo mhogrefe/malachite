@@ -33,7 +33,7 @@ use crate::unsigned_matrix::UnsignedMatrix;
 use crate::unsigned_polynomial::UnsignedPolynomial;
 use crate::unsigned_vector::UnsignedVector;
 use alloc::collections::{BTreeMap, BTreeSet};
-use core::cmp::Ordering;
+use core::cmp::{Ordering, min};
 
 #[cfg(not(feature = "std"))]
 use hashbrown::{HashMap, HashSet};
@@ -2193,6 +2193,60 @@ pub fn unsigned_pair_gen_var_16<T: PrimitiveUnsigned>() -> Generator<(T, T)> {
     )
 }
 
+// Builds a prime p less than `2^64` with p - 1 smooth from the bits of `m`, which are read in
+// chunks: 4 bits give a width `b` from 1 to 16, and the next `b` bits a number, whose next prime
+// (at least 2) becomes a factor of p - 1. p - 1 is 2 times the product of the factors, as long as
+// it fits; `None` is returned if p is not prime.
+fn smooth_prime<T: PrimitiveUnsigned>(m: T) -> Option<T> {
+    let max = T::low_mask(min(T::WIDTH, 64) - 1);
+    let mut r = m;
+    let mut c = T::TWO;
+    while r != T::ZERO {
+        let b = WrappingInto::<u64>::wrapping_into(r.mod_power_of_2(4)) + 1;
+        r >>= 4;
+        let mut q = core::cmp::max(
+            WrappingInto::<u64>::wrapping_into(r.mod_power_of_2(min(b, T::WIDTH))),
+            2,
+        );
+        r = if b >= T::WIDTH { T::ZERO } else { r >> b };
+        while !q.is_prime() {
+            q += 1;
+        }
+        let q = if T::convertible_from(q) {
+            T::wrapping_from(q)
+        } else {
+            break;
+        };
+        match c.checked_mul(q) {
+            Some(cq) if cq <= max => c = cq,
+            _ => break,
+        }
+    }
+    let p = c + T::ONE;
+    if p.is_prime() { Some(p) } else { None }
+}
+
+// Maps a triple `(x, y, m)` with `x` and `y` less than `m` to a discrete-logarithm input `(b, a,
+// p)` with a prime modulus `p` less than `2^64` and `p - 1` smooth, built from the bits of `m`, so
+// that the logarithm is quick to find even for a large `p`. `a` is `y` modulo `p`, kept only if it
+// is nonzero, and `b` is `a` raised to half of `x` modulo `p` when `x` is even, and `x` modulo `p`
+// otherwise.
+pub(crate) fn discrete_log_triple_prime<T: PrimitiveUnsigned>(
+    (x, y, m): (T, T, T),
+) -> Option<(T, T, T)> {
+    let p = smooth_prime(m)?;
+    let a = y % p;
+    if a == T::ZERO {
+        return None;
+    }
+    let b = if x.even() {
+        a.mod_pow(WrappingInto::<u64>::wrapping_into(x >> 1), p)
+    } else {
+        x % p
+    };
+    Some((b, a, p))
+}
+
 // All `(T, u64)` where `T` is unsigned, the u64 is no greater than `T::WIDTH`, and the `T` is less
 // than 2 to the power of the `u64`.
 pub fn unsigned_pair_gen_var_17<T: PrimitiveUnsigned>() -> Generator<(T, u64)> {
@@ -2771,6 +2825,44 @@ pub fn unsigned_triple_gen_var_24<T: PrimitiveUnsigned, U: PrimitiveUnsigned>()
     Generator::new_no_special(
         &exhaustive_unsigned_triple_gen_var_21,
         &random_unsigned_triple_gen_var_11,
+    )
+}
+
+// Maps a triple `(x, y, m)` with `x` and `y` less than `m` to a discrete-logarithm input `(b, a,
+// n)`: `n` is `m` reduced to its low `min(T::WIDTH, 32)` bits, so that a baby-step giant-step table
+// of `sqrt(n)` entries stays small; `a` is `y` modulo `n`; and `b` is `a` raised to half of `x`
+// modulo `n` when `x` is even, and `x` modulo `n` otherwise.
+pub(crate) fn discrete_log_triple<T: PrimitiveUnsigned>((x, y, m): (T, T, T)) -> Option<(T, T, T)> {
+    let n = m.mod_power_of_2(min(T::WIDTH, 32));
+    if n == T::ZERO {
+        return None;
+    }
+    let a = y % n;
+    let b = if x.even() {
+        a.mod_pow(WrappingInto::<u64>::wrapping_into(x >> 1), n)
+    } else {
+        x % n
+    };
+    Some((b, a, n))
+}
+
+// All `(T, T, T)` where `T` is unsigned, the third element `n` is positive and less than `2^32`,
+// and the first two elements are less than `n`.
+pub fn unsigned_triple_gen_var_25<T: PrimitiveUnsigned>() -> Generator<(T, T, T)> {
+    Generator::new(
+        &exhaustive_unsigned_triple_gen_var_22,
+        &random_unsigned_triple_gen_var_12,
+        &special_random_unsigned_triple_gen_var_24,
+    )
+}
+
+// All `(T, T, T)` where `T` is unsigned, the third element `p` is a prime less than `2^64` with `p
+// - 1` smooth, the first two elements are less than `p`, and the second is nonzero.
+pub fn unsigned_triple_gen_var_26<T: PrimitiveUnsigned>() -> Generator<(T, T, T)> {
+    Generator::new(
+        &exhaustive_unsigned_triple_gen_var_23,
+        &random_unsigned_triple_gen_var_13,
+        &special_random_unsigned_triple_gen_var_25,
     )
 }
 

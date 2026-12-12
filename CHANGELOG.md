@@ -37,6 +37,13 @@ documented by git history.
   odd exponent, as it already did for the signed primitive types, instead of the smallest odd prime
   one: `-512` gives $(-2, 9)$ rather than $(-8, 3)$. The root is therefore never itself a perfect
   power, except for $-1 = (-1)^3$.
+- `PrimitiveUnsigned` now has `PrimitiveRootPrime`, `ModDiscreteLog`, and
+  `ModDiscreteLogPrecomputed` as supertraits, so a type implementing it must also implement them.
+- `exhaustive_rounding_modes` now generates `Floor`, `Ceiling`, `Down`, `Up`, `Nearest`, `Exact`,
+  instead of `Down`, `Up`, `Floor`, `Ceiling`, `Nearest`, `Exact`, and `RoundingMode`'s order
+  (`Ord`) now follows the same sequence, with `Floor` the least and `Exact` the greatest.
+  `random_rounding_modes` draws from the same array, so for a given seed it now gives different
+  modes, and so does every generator built on these.
 - `exhaustive_orderings` now generates `Equal`, `Greater`, `Less`, instead of `Equal`, `Less`,
   `Greater`, matching the order of the signs of the exhaustive signed integer generators (zero,
   positive, negative). `random_orderings` draws from the same array, so for a given seed it now
@@ -145,6 +152,15 @@ documented by git history.
 - The `RamanujanTauSeries` and `SumOfSquaresCountSeries` traits, in `polynomial::special::traits`,
   for the series $\Delta(q)$, whose coefficients are $\tau(n)$, and $\theta(q)^k$, whose
   coefficients are $r_k(n)$.
+- The `ModDiscreteLog` and `ModDiscreteLogPrecomputed` traits, in `num::modular::traits`, for
+  discrete logarithms modulo a number: `b.mod_discrete_log(a, m)` is the least $x \geq 0$ with
+  $a^x \equiv b \pmod m$, or `None` if there is none, for any modulus and any base, invertible or
+  not. They are implemented for the primitive unsigned types: the order of the base is found from
+  the Carmichael function of $m$, and the logarithm by the Pohlig–Hellman method in the subgroup
+  the base generates, with the baby-step giant-step search of FLINT 3.7's `n_discrete_log_bsgs`
+  for each digit, so it is practical when the prime factors of the order are small.
+  `ModDiscreteLogPrecomputed` reuses the factorizations for many logarithms modulo the same $m$.
+- `PrimitiveRootPrime` for `u128`.
 
 - Corrected documentation of the random generators, found by formalizing their distributions in
   Azurite: the probability ratios of `geometric_random_signeds` and of the geometric range
@@ -202,6 +218,9 @@ documented by git history.
 - `RamanujanTauSeries` for `IntegerPolynomial` and `SumOfSquaresCountSeries` for
   `NaturalPolynomial`, following FLINT 3.7's `arith_ramanujan_tau_series` and
   `arith_sum_of_squares_vec`.
+- `ModDiscreteLog` and `ModDiscreteLogPrecomputed` for `Natural`, with the same method as for the
+  primitive unsigned types. FLINT 3.7 finds discrete logarithms only modulo a prime, with
+  `fmpz_mod_discrete_log_pohlig_hellman`; these accept any modulus and base.
 - `NextPrime`, `NextProbablePrime`, and their `Assign` variants for `Natural`, following FLINT 3.7's
   `fmpz_nextprime`: below the largest prime of 64 bits, the search of `n_nextprime`, and above it,
   the sieve of GMP 6.3's `mpz_nextprime`, with each candidate tested by `is_probable_prime`.

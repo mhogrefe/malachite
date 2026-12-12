@@ -2997,6 +2997,83 @@ pub fn natural_triple_gen_var_3() -> Generator<(Natural, Natural, Natural)> {
     )
 }
 
+// Builds a prime p with p - 1 smooth from the bits of r, which are read in chunks: 4 bits give a
+// width w from 1 to 16, and the next w bits a number, whose next prime (at least 2) becomes a
+// factor of p - 1. p - 1 is 2 times the product of the factors; `None` is returned if p is not
+// prime.
+fn natural_smooth_prime(mut r: Natural) -> Option<Natural> {
+    use malachite_base::num::basic::traits::{One, Two};
+    use malachite_base::num::conversion::traits::ExactFrom;
+    use malachite_base::num::factorization::traits::IsPrime;
+    use malachite_base::num::modular::traits::ModPowerOf2;
+    let mut c = Natural::TWO;
+    while r != 0u32 {
+        let w = u64::exact_from(&(&r).mod_power_of_2(4)) + 1;
+        r >>= 4u32;
+        let mut q = core::cmp::max(u64::exact_from(&(&r).mod_power_of_2(w)), 2);
+        r >>= w;
+        while !q.is_prime() {
+            q += 1;
+        }
+        c *= Natural::from(q);
+    }
+    let p = c + Natural::ONE;
+    if p.is_prime() { Some(p) } else { None }
+}
+
+// Maps a triple `(x, y, m)` with `x` and `y` less than `m` to a discrete-logarithm input `(b, a,
+// n)`, where the multiplicative order of `a` modulo `n` has only small prime factors, so that the
+// logarithm is quick to find. The two halves of the bits of `m` give primes p and q with p - 1 and
+// q - 1 smooth, and the low two bits of `x` choose `n`: p, p q, p^2 if p is less than 2^32 (and p
+// otherwise), or p times a power of 2 of up to 8 bits. `a` is `y` modulo `n`, and `b` is `a` raised
+// to `x` shifted right by 3 when bit 2 of `x` is set, and `x` modulo `n` otherwise.
+pub(crate) fn natural_discrete_log_triple(
+    (x, y, m): (Natural, Natural, Natural),
+) -> Option<(Natural, Natural, Natural)> {
+    use malachite_base::num::arithmetic::traits::Square;
+    use malachite_base::num::conversion::traits::ExactFrom;
+    use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
+    use malachite_base::num::modular::traits::{ModPow, ModPowerOf2};
+    let half = m.significant_bits() >> 1;
+    let p = natural_smooth_prime((&m).mod_power_of_2(half))?;
+    let n = match u64::exact_from(&(&x).mod_power_of_2(2)) {
+        0 => p,
+        1 => {
+            let q = natural_smooth_prime(&m >> half)?;
+            if q == p {
+                return None;
+            }
+            p * q
+        }
+        2 => {
+            if p.significant_bits() <= 32 {
+                (&p).square()
+            } else {
+                p
+            }
+        }
+        _ => p << (u64::exact_from(&(&x >> 3u32).mod_power_of_2(3)) + 1),
+    };
+    let a = y % &n;
+    let b = if x.get_bit(2) {
+        (&a).mod_pow(&(x >> 3u32), &n)
+    } else {
+        x % &n
+    };
+    Some((b, a, n))
+}
+
+// All `(Natural, Natural, Natural)` `(b, a, n)` where `n` is positive, `a` and `b` are less than
+// `n`, and the multiplicative order of `a` modulo the part of `n` coprime to it has only small
+// prime factors.
+pub fn natural_triple_gen_var_12() -> Generator<(Natural, Natural, Natural)> {
+    Generator::new(
+        &exhaustive_natural_triple_gen_var_12,
+        &random_natural_triple_gen_var_12,
+        &special_random_natural_triple_gen_var_11,
+    )
+}
+
 // All triples of `Natural` where the third `Natural` is positive.
 pub fn natural_triple_gen_var_4() -> Generator<(Natural, Natural, Natural)> {
     Generator::new(

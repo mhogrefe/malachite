@@ -546,6 +546,7 @@ pub mod num {
         pub mod mod_add;
         pub mod mod_add_mul;
         pub mod mod_add_mul_shl;
+        pub mod mod_discrete_log;
         pub mod mod_div;
         pub mod mod_div_list;
         pub mod mod_euclidean;

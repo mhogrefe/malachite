@@ -87,12 +87,13 @@ use crate::test_util::generators::exhaustive::{
     mul_shr_round_rounded_mag, mul_shr_round_valid_signed,
 };
 use crate::test_util::generators::{
-    digits_valid, float_rounding_mode_filter_var_1, get_two_highest, large_exponent,
-    reduce_to_fit_add_mul_signed, reduce_to_fit_add_mul_unsigned, reduce_to_fit_sub_mul_signed,
-    reduce_to_fit_sub_mul_unsigned, round_to_multiple_of_power_of_2_filter_map,
-    round_to_multiple_signed_filter_map, round_to_multiple_unsigned_filter_map,
-    shift_integer_mantissa_and_exponent, signed_assign_bits_valid, smallest_invalid_value,
-    square_matrix_positions_with, unsigned_assign_bits_valid, unsigned_matrix_positions,
+    digits_valid, discrete_log_triple, discrete_log_triple_prime, float_rounding_mode_filter_var_1,
+    get_two_highest, large_exponent, reduce_to_fit_add_mul_signed, reduce_to_fit_add_mul_unsigned,
+    reduce_to_fit_sub_mul_signed, reduce_to_fit_sub_mul_unsigned,
+    round_to_multiple_of_power_of_2_filter_map, round_to_multiple_signed_filter_map,
+    round_to_multiple_unsigned_filter_map, shift_integer_mantissa_and_exponent,
+    signed_assign_bits_valid, smallest_invalid_value, square_matrix_positions_with,
+    unsigned_assign_bits_valid, unsigned_matrix_positions,
 };
 use crate::test_util::num::modular::mod_mul::limbs_invert_limb_naive;
 use crate::tuples::random::{random_ordered_unique_pairs, random_pairs, random_pairs_from_single};
@@ -4844,6 +4845,20 @@ pub fn special_random_unsigned_triple_gen_var_12<T: PrimitiveUnsigned>(
                 })
             }
         }),
+    )
+}
+
+pub fn special_random_unsigned_triple_gen_var_24<T: PrimitiveUnsigned>(
+    config: &GenConfig,
+) -> It<(T, T, T)> {
+    Box::new(special_random_unsigned_triple_gen_var_12(config).filter_map(discrete_log_triple))
+}
+
+pub fn special_random_unsigned_triple_gen_var_25<T: PrimitiveUnsigned>(
+    config: &GenConfig,
+) -> It<(T, T, T)> {
+    Box::new(
+        special_random_unsigned_triple_gen_var_12(config).filter_map(discrete_log_triple_prime),
     )
 }
 

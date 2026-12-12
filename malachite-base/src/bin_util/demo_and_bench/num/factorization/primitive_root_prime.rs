@@ -18,12 +18,14 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_u16_primitive_root_prime);
     register_demo!(runner, demo_u32_primitive_root_prime);
     register_demo!(runner, demo_u64_primitive_root_prime);
+    register_demo!(runner, demo_u128_primitive_root_prime);
     register_demo!(runner, demo_usize_primitive_root_prime);
 
     register_bench!(runner, benchmark_u8_primitive_root_prime);
     register_bench!(runner, benchmark_u16_primitive_root_prime);
     register_bench!(runner, benchmark_u32_primitive_root_prime);
     register_bench!(runner, benchmark_u64_primitive_root_prime);
+    register_bench!(runner, benchmark_u128_primitive_root_prime);
     register_bench!(runner, benchmark_usize_primitive_root_prime);
 }
 
@@ -47,6 +49,12 @@ fn demo_u32_primitive_root_prime(gm: GenMode, config: &GenConfig, limit: usize) 
 
 fn demo_u64_primitive_root_prime(gm: GenMode, config: &GenConfig, limit: usize) {
     for u in unsigned_gen_var_29::<u64>().get(gm, config).take(limit) {
+        println!("primitive_root_prime({}) = {}", u, u.primitive_root_prime());
+    }
+}
+
+fn demo_u128_primitive_root_prime(gm: GenMode, config: &GenConfig, limit: usize) {
+    for u in unsigned_gen_var_29::<u128>().get(gm, config).take(limit) {
         println!("primitive_root_prime({}) = {}", u, u.primitive_root_prime());
     }
 }
@@ -121,6 +129,24 @@ fn benchmark_u64_primitive_root_prime(
         "u64.primitive_root_prime()",
         BenchmarkType::Single,
         unsigned_gen_var_29::<u64>().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &primitive_int_direct_bucketer(),
+        &mut [("Malachite", &mut |u| no_out!(u.primitive_root_prime()))],
+    );
+}
+
+fn benchmark_u128_primitive_root_prime(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "u128.primitive_root_prime()",
+        BenchmarkType::Single,
+        unsigned_gen_var_29::<u128>().get(gm, config),
         gm.name(),
         limit,
         file_name,

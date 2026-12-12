@@ -129,6 +129,8 @@ int run_arith_ramanujan_tau(const char * arg);
 int run_arith_ramanujan_tau_series(const char * arg);
 int run_arith_sum_of_squares(const char * arg);
 int run_arith_sum_of_squares_vec(const char * arg);
+/* discrete_log.c */
+int run_mod_discrete_log(const char * arg);
 /* qsieve.c */
 int run_qsieve_parameters(const char * arg);
 int run_qsieve_polynomials(const char * arg);

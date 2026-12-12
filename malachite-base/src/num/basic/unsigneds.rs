@@ -26,14 +26,15 @@ use crate::num::exponential::traits::{
 use crate::num::factorization::primes::{PrimesIterator, PrimesLessThanIterator};
 use crate::num::factorization::traits::{
     CheckedNextPrime, CheckedNextProbablePrime, Factor, IsPrime, NextPrime, NextPrimeAssign,
-    NextProbablePrime, NextProbablePrimeAssign, Primes,
+    NextProbablePrime, NextProbablePrimeAssign, Primes, PrimitiveRootPrime,
 };
 use crate::num::logic::traits::{BitBlockAccess, HammingDistance};
 use crate::num::modular::traits::{
     BalancedMod, BalancedModPowerOf2, ModAbsSquared, ModAbsSquaredAssign, ModAdd, ModAddAssign,
-    ModAddMul, ModAddMulAssign, ModAddMulShl, ModAddMulShlAssign, ModDiv, ModInverse, ModIsReduced,
-    ModMul, ModMulAssign, ModMulPrecomputed, ModMulPrecomputedAssign, ModNeg, ModNegAssign, ModPow,
-    ModPowAssign, ModPowPrecomputed, ModPowPrecomputedAssign, ModPowerOf2, ModPowerOf2AbsSquared,
+    ModAddMul, ModAddMulAssign, ModAddMulShl, ModAddMulShlAssign, ModDiscreteLog,
+    ModDiscreteLogPrecomputed, ModDiv, ModInverse, ModIsReduced, ModMul, ModMulAssign,
+    ModMulPrecomputed, ModMulPrecomputedAssign, ModNeg, ModNegAssign, ModPow, ModPowAssign,
+    ModPowPrecomputed, ModPowPrecomputedAssign, ModPowerOf2, ModPowerOf2AbsSquared,
     ModPowerOf2AbsSquaredAssign, ModPowerOf2Add, ModPowerOf2AddAssign, ModPowerOf2AddMul,
     ModPowerOf2AddMulAssign, ModPowerOf2AddMulShl, ModPowerOf2AddMulShlAssign, ModPowerOf2Div,
     ModPowerOf2Inverse, ModPowerOf2IsReduced, ModPowerOf2Mul, ModPowerOf2MulAssign, ModPowerOf2Neg,
@@ -117,6 +118,8 @@ pub trait PrimitiveUnsigned:
     + ModIsReduced<Self>
     + ModAdd<Self, Self, Output = Self>
     + ModAddAssign<Self, Self>
+    + ModDiscreteLog<Self, Self, Output = Self>
+    + ModDiscreteLogPrecomputed<Self, Self, Output = Self>
     + ModDiv<Self, Self, Output = Self>
     + ModInverse<Self, Output = Self>
     + ModMul<Self, Self, Output = Self>
@@ -239,6 +242,7 @@ pub trait PrimitiveUnsigned:
     + PowerOf2DigitIterable<usize>
     + Primes<I = PrimesIterator<Self>, LI = PrimesLessThanIterator<Self>>
     + PrimitiveInt
+    + PrimitiveRootPrime<Output = Self>
     + Primorial
     + RootRem<u64, RootOutput = Self, RemOutput = Self>
     + RootAssignRem<u64, RemOutput = Self>

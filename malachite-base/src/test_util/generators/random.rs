@@ -87,10 +87,10 @@ use crate::test_util::generators::exhaustive::{
     valid_digit_chars,
 };
 use crate::test_util::generators::{
-    digits_valid, large_exponent, round_to_multiple_of_power_of_2_filter_map,
-    round_to_multiple_signed_filter_map, round_to_multiple_unsigned_filter_map,
-    signed_assign_bits_valid, smallest_invalid_value, square_matrix_positions_with,
-    unsigned_assign_bits_valid, unsigned_matrix_positions,
+    digits_valid, discrete_log_triple, discrete_log_triple_prime, large_exponent,
+    round_to_multiple_of_power_of_2_filter_map, round_to_multiple_signed_filter_map,
+    round_to_multiple_unsigned_filter_map, signed_assign_bits_valid, smallest_invalid_value,
+    square_matrix_positions_with, unsigned_assign_bits_valid, unsigned_matrix_positions,
 };
 use crate::test_util::num::conversion::string::from_sci_string::DECIMAL_SCI_STRING_CHARS;
 use crate::test_util::num::float::PRIMITIVE_FLOAT_CHARS;
@@ -1160,6 +1160,18 @@ pub fn random_primitive_int_triple_gen_var_2<T: PrimitiveInt>(
             },
         ),
     )
+}
+
+pub fn random_unsigned_triple_gen_var_12<T: PrimitiveUnsigned>(
+    config: &GenConfig,
+) -> It<(T, T, T)> {
+    Box::new(random_primitive_int_triple_gen_var_2(config).filter_map(discrete_log_triple))
+}
+
+pub fn random_unsigned_triple_gen_var_13<T: PrimitiveUnsigned>(
+    config: &GenConfig,
+) -> It<(T, T, T)> {
+    Box::new(random_primitive_int_triple_gen_var_2(config).filter_map(discrete_log_triple_prime))
 }
 
 pub fn random_primitive_int_triple_gen_var_3<T: PrimitiveInt, U: PrimitiveInt>(

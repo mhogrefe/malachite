@@ -51,6 +51,7 @@ static const oracle_mode modes[] = {
     {"arith_ramanujan_tau_series", run_arith_ramanujan_tau_series},
     {"arith_sum_of_squares", run_arith_sum_of_squares},
     {"arith_sum_of_squares_vec", run_arith_sum_of_squares_vec},
+    {"mod_discrete_log", run_mod_discrete_log},
     {"qsieve_parameters", run_qsieve_parameters},
     {"qsieve_polynomials", run_qsieve_polynomials},
     {"qsieve_sieve", run_qsieve_sieve},

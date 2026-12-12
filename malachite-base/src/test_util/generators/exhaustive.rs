@@ -72,9 +72,9 @@ use crate::test_util::generators::common::{
     reshape_2_1_1_to_4, reshape_2_1_to_3, reshape_2_2_to_4, reshape_3_1_to_4,
 };
 use crate::test_util::generators::{
-    digits_valid, exhaustive_pairs_big_small, exhaustive_pairs_big_tiny, large_exponent,
-    signed_assign_bits_valid, smallest_invalid_value, square_matrix_positions_with,
-    unsigned_assign_bits_valid, unsigned_matrix_positions,
+    digits_valid, discrete_log_triple, discrete_log_triple_prime, exhaustive_pairs_big_small,
+    exhaustive_pairs_big_tiny, large_exponent, signed_assign_bits_valid, smallest_invalid_value,
+    square_matrix_positions_with, unsigned_assign_bits_valid, unsigned_matrix_positions,
 };
 use crate::test_util::num::conversion::string::from_sci_string::DECIMAL_SCI_STRING_CHARS;
 use crate::test_util::num::float::PRIMITIVE_FLOAT_CHARS;
@@ -2883,6 +2883,14 @@ pub fn exhaustive_unsigned_triple_gen_var_11<T: PrimitiveUnsigned>() -> It<(T, T
         exhaustive_triples_from_single(exhaustive_unsigneds::<T>())
             .filter_map(|(x, y, z)| Some((x, y, max(x, y).checked_add(z)?.checked_add(T::ONE)?))),
     )
+}
+
+pub fn exhaustive_unsigned_triple_gen_var_22<T: PrimitiveUnsigned>() -> It<(T, T, T)> {
+    Box::new(exhaustive_unsigned_triple_gen_var_11().filter_map(discrete_log_triple))
+}
+
+pub fn exhaustive_unsigned_triple_gen_var_23<T: PrimitiveUnsigned>() -> It<(T, T, T)> {
+    Box::new(exhaustive_unsigned_triple_gen_var_11().filter_map(discrete_log_triple_prime))
 }
 
 pub fn exhaustive_unsigned_triple_gen_var_12<T: PrimitiveUnsigned, U: PrimitiveUnsigned>()

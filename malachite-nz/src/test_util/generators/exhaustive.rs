@@ -111,7 +111,6 @@ use crate::test_util::extra_variadic::{
     exhaustive_quintuples_xyyyz, exhaustive_sextuples_from_single, exhaustive_triples_from_single,
     exhaustive_triples_xxy, exhaustive_triples_xxy_custom_output, exhaustive_triples_xyx,
 };
-use crate::test_util::generators::LARGE_PRIMES;
 use crate::test_util::generators::common::{
     GMP_FORMAT_COMBO_COUNT, exhaustive_ss, exhaustive_ss_var_48, exhaustive_ss_var_57,
     exhaustive_ss_var_59, gmp_format_string_from_parts, has_full_column_rank, ss_spec_var_29,
@@ -122,8 +121,9 @@ use crate::test_util::generators::common::{
     ss_spec_var_55, ss_spec_var_56, ss_spec_var_58,
 };
 use crate::test_util::generators::{
-    factors_of_limb_max, integer_vecs_mul_is_tiny_1, integer_vecs_mul_is_tiny_2,
-    limbs_odd_factorial_valid, matrix_positions, natural_matrix_positions,
+    LARGE_PRIMES, factors_of_limb_max, integer_vecs_mul_is_tiny_1, integer_vecs_mul_is_tiny_2,
+    limbs_odd_factorial_valid, matrix_positions, natural_discrete_log_triple,
+    natural_matrix_positions,
 };
 use crate::test_util::natural::number_theory::gcd::{OwnedHalfGcdMatrix, half_gcd_matrix_create};
 use crate::test_util::natural_matrix::linear_algebra::mod_solve::natural_matrix_mod_solve_naive;
@@ -2641,6 +2641,10 @@ pub fn exhaustive_natural_triple_gen_var_3() -> It<(Natural, Natural, Natural)> 
             (x, y, z)
         }),
     )
+}
+
+pub fn exhaustive_natural_triple_gen_var_12() -> It<(Natural, Natural, Natural)> {
+    Box::new(exhaustive_natural_triple_gen_var_3().filter_map(natural_discrete_log_triple))
 }
 
 pub fn exhaustive_natural_triple_gen_var_10() -> It<(Natural, Natural, Natural)> {

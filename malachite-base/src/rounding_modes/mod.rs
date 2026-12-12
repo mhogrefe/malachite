@@ -39,18 +39,18 @@ use crate::rounding_modes::RoundingMode::*;
 /// A `RoundingMode` takes up 1 byte of space.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum RoundingMode {
-    /// Applies the function $x \mapsto \operatorname{sgn}(x) \lfloor |x| \rfloor$. In other words,
-    /// the value is rounded towards 0.
-    Down,
-    /// Applies the function $x \mapsto \operatorname{sgn}(x) \lceil |x| \rceil$. In other words,
-    /// the value is rounded away from 0.
-    Up,
     /// Applies the floor function: $x \mapsto \lfloor x \rfloor$. In other words, the value is
     /// rounded towards $-\infty$.
     Floor,
     /// Applies the ceiling function: $x \mapsto \lceil x \rceil$. In other words, the value is
     /// rounded towards $\infty$.
     Ceiling,
+    /// Applies the function $x \mapsto \operatorname{sgn}(x) \lfloor |x| \rfloor$. In other words,
+    /// the value is rounded towards 0.
+    Down,
+    /// Applies the function $x \mapsto \operatorname{sgn}(x) \lceil |x| \rceil$. In other words,
+    /// the value is rounded away from 0.
+    Up,
     /// Applies the function
     /// $$
     ///   x \mapsto \\begin{cases}

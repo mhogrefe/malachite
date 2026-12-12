@@ -406,6 +406,7 @@ pub mod primes;
 /// assert_eq!(5u32.primitive_root_prime(), 2);
 /// assert_eq!(191u32.primitive_root_prime(), 19);
 /// assert_eq!(4294967291u32.primitive_root_prime(), 2);
+/// assert_eq!(221360928884514619393u128.primitive_root_prime(), 10);
 /// ```
 pub mod primitive_root_prime;
 #[doc(hidden)]

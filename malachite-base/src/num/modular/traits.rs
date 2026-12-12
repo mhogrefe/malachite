@@ -60,6 +60,35 @@ pub trait ModDiv<RHS = Self, M = Self> {
     fn mod_div(self, other: RHS, m: M) -> Option<Self::Output>;
 }
 
+/// Finds a discrete logarithm modulo $m$: the least $x \geq 0$ with $a^x \equiv b \pmod m$, where
+/// $b$ is `self` and $a$ is the base, or `None` if there is none. The inputs must be already
+/// reduced modulo $m$.
+pub trait ModDiscreteLog<B = Self, M = Self> {
+    type Output;
+
+    fn mod_discrete_log(self, base: B, m: M) -> Option<Self::Output>;
+}
+
+/// Finds discrete logarithms modulo a number $m$, using data precomputed from $m$: the least $x
+/// \geq 0$ with $a^x \equiv b \pmod m$, where $b$ is `self` and $a$ is the base, or `None` if there
+/// is none. The inputs must be already reduced modulo $m$.
+///
+/// If many discrete logarithms modulo the same $m$ are needed, this is faster than
+/// [`ModDiscreteLog`]: the precomputation factors $m$ and the Carmichael function of $m$ once.
+pub trait ModDiscreteLogPrecomputed<B = Self, M = Self>
+where
+    Self: Sized,
+{
+    type Output;
+    type Data;
+
+    /// Precomputes some data to use for finding discrete logarithms modulo $m$.
+    fn precompute_mod_discrete_log_data(m: &M) -> Self::Data;
+
+    fn mod_discrete_log_precomputed(self, base: B, m: M, data: &Self::Data)
+    -> Option<Self::Output>;
+}
+
 /// Finds all quotients of a number and another number modulo a third number $m$, returning `None`
 /// if no quotient exists. The inputs must be already reduced modulo $m$.
 ///
