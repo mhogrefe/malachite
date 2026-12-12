@@ -15,7 +15,7 @@ use std::cmp::Ordering::*;
 
 #[test]
 fn test_cmp() {
-    test_cmp_helper::<RoundingMode>(&["Down", "Up", "Floor", "Ceiling", "Nearest", "Exact"]);
+    test_cmp_helper::<RoundingMode>(&["Floor", "Ceiling", "Down", "Up", "Nearest", "Exact"]);
 }
 
 #[test]
