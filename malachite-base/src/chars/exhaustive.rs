@@ -230,8 +230,19 @@ pub const fn exhaustive_ascii_chars() -> ExhaustiveChars {
 ///
 /// The output length is 1,112,064.
 ///
-/// # Complexity per iteration
+/// # Worst-case complexity per iteration (amortized)
 /// Constant time and additional memory.
+///
+/// # Worst-case complexity per iteration
+/// $T(n) = O(n)$
+///
+/// $M(n) = O(1)$
+///
+/// where $T$ is time, $M$ is additional memory, and $n$ is the number of code points the call
+/// skips. A single call can skip many: the graphic group is followed by examining every remaining
+/// code point up to [`char::MAX`] to find that no graphic [`char`]s remain, about 850,000 of them,
+/// and the final group steps over long runs of graphic [`char`]s, such as the CJK blocks. Over the
+/// whole output, each code point is examined at most twice.
 ///
 /// # Examples
 /// ```

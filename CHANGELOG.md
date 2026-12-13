@@ -191,6 +191,8 @@ documented by git history.
   chosen number of bits until one is prime, so that, unlike FLINT 3.7's `n_randprime`, which
   returns the next prime after a random number, every prime of a given size is equally likely.
 
+- Corrected the complexity documentation of `exhaustive_chars`: its time per item is constant only
+  on average, since a single call can skip up to about 850,000 code points.
 - Corrected documentation of the random generators, found by formalizing their distributions in
   Azurite: the probability ratios of `geometric_random_signeds` and of the geometric range
   generators, the support of `geometric_random_nonzero_signeds`, the meaning of the unadjusted

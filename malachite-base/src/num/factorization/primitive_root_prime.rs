@@ -146,9 +146,8 @@ impl PrimitiveRootPrime for u128 {
     /// $M(n) = \exp(O(\sqrt{n \log n}))$
     ///
     /// where $T$ is time, $M$ is additional memory, and $n$ is `self.significant_bits()`: the cost
-    /// is dominated by factoring $p - 1$ with
-    /// [`Factor::factor`](crate::num::factorization::traits::Factor::factor); each candidate root
-    /// is then tested with one modular powering per prime factor.
+    /// is dominated by factoring $p - 1$ with [`Factor::factor`]; each candidate root is then
+    /// tested with one modular powering per prime factor.
     ///
     /// # Panics
     /// Panics if `self` is 0, and possibly panics if `self` is not prime.
