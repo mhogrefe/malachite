@@ -37,6 +37,12 @@ documented by git history.
   odd exponent, as it already did for the signed primitive types, instead of the smallest odd prime
   one: `-512` gives $(-2, 9)$ rather than $(-8, 3)$. The root is therefore never itself a perfect
   power, except for $-1 = (-1)^3$.
+- `Float::compound_prec_round` and the other `compound` functions now round correctly to nearest
+  when the result lies strictly between half the smallest positive `Float` and the smallest
+  positive `Float`: the result is then always the smallest positive `Float`, as in MPFR.
+  Previously, such a result could be 0 or the smallest positive `Float` depending on the precision,
+  because the port cut underflow against the real exponent range, where MPFR works in an extended
+  range.
 - `increment_char` and `decrement_char`, in `chars::crement`, now take a `char` and return the next
   or previous `char` instead of modifying a `&mut char`, and both are `const`. `decrement_char`'s
   panic message for `'\u{0}'` is now "Cannot decrement char::MIN".

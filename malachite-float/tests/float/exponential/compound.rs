@@ -662,6 +662,50 @@ fn test_compound_extreme() {
         assert_eq!(ComparableFloatRef(&c), ComparableFloatRef(&Float::ZERO));
         assert_eq!(o, Less);
     }
+    // Rounding to nearest just below the minimum positive Float, 2^(MIN_EXPONENT - 1): the result
+    // is the minimum exactly when (1+x)^n exceeds half of it, that is, when v = n*log2(1+x) >
+    // MIN_EXPONENT - 2 = -2^30 - 1. With 1+x = 3/4, v is about -2^30 - 0.35, -2^30 - 0.77, and
+    // -2^30 - 1.18 for n = 2587095928, 2587095929, and 2587095930.
+    let x = Float::from(-0.25f64);
+    for prec in [1, 10, 100, 1000] {
+        // - rm == Nearest and MIN_EXPONENT - 2 < u < MIN_EXPONENT - 1 and the gap exceeds the error
+        //   bound in compound_prec_round_helper
+        for n in [2587095928, 2587095929] {
+            let (c, o) = x.compound_prec_round_ref(n, prec, Nearest);
+            assert_eq!(
+                ComparableFloatRef(&c),
+                ComparableFloatRef(&Float::min_positive_value_prec(prec))
+            );
+            assert_eq!(o, Greater);
+            let (c, o) = x.compound_prec_round_ref(n, prec, Down);
+            assert_eq!(ComparableFloatRef(&c), ComparableFloatRef(&Float::ZERO));
+            assert_eq!(o, Less);
+        }
+        // - rm == Nearest and u <= MIN_EXPONENT - 2 in compound_prec_round_helper
+        let (c, o) = x.compound_prec_round_ref(2587095930, prec, Nearest);
+        assert_eq!(ComparableFloatRef(&c), ComparableFloatRef(&Float::ZERO));
+        assert_eq!(o, Less);
+    }
+    // Here 1+x is chosen so that v = -2^30 - 1 + 2^-11, just above half the minimum, and v = -2^30
+    // - 1 - 2^-11, just below it, with n = 2587095930 and x = -m * 2^-66 exactly.
+    for (m, above) in [(18446744071008616092u64, true), (18446744071023095605, false)] {
+        let x = -(Float::from(m) >> 66u32);
+        for prec in [30, 64, 200] {
+            // - rm == Nearest, MIN_EXPONENT - 2 < u < MIN_EXPONENT - 1, and the gap does not exceed
+            //   the error bound in compound_prec_round_helper
+            let (c, o) = x.compound_prec_round_ref(2587095930, prec, Nearest);
+            if above {
+                assert_eq!(
+                    ComparableFloatRef(&c),
+                    ComparableFloatRef(&Float::min_positive_value_prec(prec))
+                );
+                assert_eq!(o, Greater);
+            } else {
+                assert_eq!(ComparableFloatRef(&c), ComparableFloatRef(&Float::ZERO));
+                assert_eq!(o, Less);
+            }
+        }
+    }
 }
 
 #[test]

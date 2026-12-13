@@ -123,7 +123,11 @@ fn compound_x_n_fits(
 // back at the end via mpfr_check_range; we instead cut overflow and underflow against the real
 // exponent range up front. This is safe because u is rounded toward zero (making the cuts sound),
 // and because 2^u is rounded toward 1, which keeps the intermediate t representable whenever u
-// survives the cuts.
+// survives the cuts. One case needs care: MPFR's early underflow cut, which rounds to nearest as if
+// toward zero, is made against its extended exponent range, so it never decides a result just below
+// the real minimum, which mpfr_check_range later rounds correctly. Against the real range, a result
+// strictly between half the minimum positive Float and the minimum must instead be compared with
+// half the minimum (see the underflow test below).
 fn compound_prec_round_helper(x: &Float, n: i64, prec: u64, rm: RoundingMode) -> (Float, Ordering) {
     assert_ne!(prec, 0);
     // Special cases
@@ -209,7 +213,37 @@ fn compound_prec_round_helper(x: &Float, n: i64, prec: u64, rm: RoundingMode) ->
         // detect underflow: similarly, since we rounded n*log2p1(x) toward 0, if n*log2p1(x) <
         // MIN_EXPONENT - 1, we are sure there is underflow.
         if u < const { Float::MIN_EXPONENT - 1 } {
-            return exp_underflow(prec, if rm == Nearest { Down } else { rm });
+            // The result is below the minimum positive Float, 2^(MIN_EXPONENT - 1). Rounding to
+            // nearest gives that minimum exactly when the result exceeds half of it, that is, when
+            // the true exponent v = n*log2(1+x) exceeds MIN_EXPONENT - 2; otherwise it gives 0
+            // (including the tie, which rounds to the even 0). Since u is rounded toward 0, v <= u,
+            // and |u - v| <= 2^(e-precu). The exponent of half the minimum positive Float
+            const HALF_MIN_EXPONENT: i32 = Float::MIN_EXPONENT - 2;
+            if rm != Nearest || u <= HALF_MIN_EXPONENT {
+                return exp_underflow(prec, if rm == Nearest { Down } else { rm });
+            }
+            // MIN_EXPONENT - 2 < u < MIN_EXPONENT - 1. Here u is inexact: u is exact only when 1+x
+            // is a power of 2, and then v = u is an integer, which this open interval contains none
+            // of. The result rounds up when u - 2^(e-precu) >= MIN_EXPONENT - 2 (v >= that bound,
+            // and v cannot equal MIN_EXPONENT - 2, as shown below), that is, when the gap u -
+            // (MIN_EXPONENT - 2), which is positive, has an exponent greater than e - precu; if
+            // that is undecided, the loop runs again with more precision. (It ends: if v <
+            // MIN_EXPONENT
+            // - 2, u eventually drops to MIN_EXPONENT - 2 or below, and if v > MIN_EXPONENT - 2,
+            // the error bound eventually falls below the gap. v cannot equal MIN_EXPONENT - 2,
+            // since then (1+x)^n would be a power of 2, making log2p1(x) and u exact.)
+            debug_assert!(inex);
+            let (gap, o_gap) =
+                u.sub_prec_ref_val(Float::from(HALF_MIN_EXPONENT), precu + Limb::WIDTH);
+            debug_assert_eq!(o_gap, Equal);
+            if i64::from(gap.get_exponent().unwrap()) > e - i64::exact_from(precu) {
+                return (Float::min_positive_value_prec(prec), Greater);
+            }
+            wprec += increment;
+            increment = wprec >> 1;
+            extra = new_extra;
+            nloop += 1;
+            continue;
         }
         // Detect cases where the result is 1 or 1+ulp(1) or 1-(1/2)ulp(1): |2^u - 1| =
         // |exp(u*log(2)) - 1| <= |u|*log(2) < |u|
@@ -349,10 +383,8 @@ impl Float {
     /// - If $0<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Ceiling` or `Up`, $2^{-2^{30}}$ is returned
     ///   instead.
     /// - If $0<f(x,n,p,m)\leq 2^{-2^{30}-1}$ and $m$ is `Nearest`, $0.0$ is returned instead.
-    /// - If $2^{-2^{30}-1}<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Nearest`, either $0.0$ or
-    ///   $2^{-2^{30}}$ may be returned. This matches the behavior of MPFR's compound function,
-    ///   whose underflow test rounds to nearest as if it were rounding toward zero, except for
-    ///   inputs that it resolves by exact powering.
+    /// - If $2^{-2^{30}-1}<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Nearest`, $2^{-2^{30}}$ is returned
+    ///   instead.
     ///
     /// If you know you'll be using `Nearest`, consider using [`Float::compound_prec`] instead. If
     /// you know that your target precision is the precision of the input, consider using
