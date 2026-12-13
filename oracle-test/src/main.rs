@@ -14646,6 +14646,9 @@ fn test_against_azurite(build: bool) {
     for (demo, azurite_mode) in [
         ("demo_natural_euler_phi", "az_nat_euler_phi"),
         ("demo_natural_factors_euler_phi", "az_nat_euler_phi"),
+        ("demo_natural_inverse_euler_phi", "az_nat_inverse_euler_phi"),
+        ("demo_natural_inverse_euler_phi_totients", "az_nat_inverse_euler_phi"),
+        ("demo_natural_factors_inverse_euler_phi", "az_nat_inverse_euler_phi"),
         ("demo_natural_radical", "az_nat_radical"),
         ("demo_natural_factors_radical", "az_nat_radical"),
         ("demo_natural_squarefree_part", "az_nat_squarefree_part"),

@@ -57,8 +57,8 @@ impl Radical for Natural {
     /// $$
     /// f(n) = \operatorname{rad}(n) = \prod_ {p \mid n} p,
     /// $$
-    /// where the product is over the primes $p$ dividing $n$. By convention,
-    /// $\operatorname{rad}(0) = 1$.
+    /// where the product is over the primes $p$ dividing $n$. By convention, $\operatorname{rad}(0)
+    /// = 1$.
     ///
     /// # Worst-case complexity
     /// $T(n) = \exp(O(\sqrt{n \log n}))$

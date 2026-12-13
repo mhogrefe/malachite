@@ -155,6 +155,12 @@ pub trait IsSquarefree {
     fn is_squarefree(&self) -> bool;
 }
 
+/// A trait for inverting Euler's totient function: listing, in ascending order, every $m$ with
+/// $\varphi(m) = n$.
+pub trait InverseEulerPhi: Sized {
+    fn inverse_euler_phi(&self) -> Vec<Self>;
+}
+
 /// A trait for computing the radical of a number: the product of its distinct prime factors, which
 /// is its largest squarefree divisor.
 pub trait Radical {

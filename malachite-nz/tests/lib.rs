@@ -885,6 +885,7 @@ pub mod natural {
         pub mod factor_smooth;
         pub mod factor_trial;
         pub mod factor_trial_range;
+        pub mod inverse_euler_phi;
         pub mod is_lucas_probable_prime;
         pub mod is_power;
         pub mod is_prime;

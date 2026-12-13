@@ -21,6 +21,7 @@ pub(crate) fn register(runner: &mut Runner) {
     factor_smooth::register(runner);
     factor_trial::register(runner);
     factor_trial_range::register(runner);
+    inverse_euler_phi::register(runner);
     is_lucas_probable_prime::register(runner);
     is_power::register(runner);
     is_prime::register(runner);
@@ -55,6 +56,7 @@ mod factor_refine;
 mod factor_smooth;
 pub(crate) mod factor_trial;
 mod factor_trial_range;
+mod inverse_euler_phi;
 mod is_lucas_probable_prime;
 mod is_power;
 mod is_prime;

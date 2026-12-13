@@ -38,6 +38,11 @@ pub mod factor_refine;
 #[doc(hidden)]
 pub mod factor_trial;
 /// An implementation of
+/// [`InverseEulerPhi`](malachite_base::num::factorization::traits::InverseEulerPhi), a trait for
+/// inverting Euler's totient function, and of
+/// [`NaturalFactors::inverse_euler_phi`](factor::NaturalFactors::inverse_euler_phi).
+pub mod inverse_euler_phi;
+/// An implementation of
 /// [`IsLucasProbablePrime`](malachite_base::num::factorization::traits::IsLucasProbablePrime), a
 /// trait for testing whether a number is a Lucas probable prime.
 #[doc(hidden)]

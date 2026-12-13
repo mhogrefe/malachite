@@ -231,6 +231,10 @@ documented by git history.
   `fmpz_euler_phi`, `fmpz_moebius_mu`, and `fmpz_divisor_sigma`, and the methods `euler_phi`,
   `moebius_mu`, `is_squarefree`, and `divisor_sigma` on `NaturalFactors`, which compute the same
   functions from a factorization that is already known, following FLINT's `fmpz_factor_` versions.
+- The `InverseEulerPhi` trait, in `num::factorization::traits`, implemented for `Natural`, and the
+  method `inverse_euler_phi` on `NaturalFactors`: every $m$ with $\varphi(m) = n$, in ascending
+  order, by the method of Contini, Croot, and Shparlinski, following Azurite's `inverseTotient`.
+  FLINT 3.7 has no counterpart.
 - `Radical` and `SquarefreePart` for `Natural`, and the methods `radical` and `squarefree_part` on
   `NaturalFactors`, which compute them from a factorization that is already known.
 - `Divisors`, `UnorderedDivisors`, `RamanujanTau`, and `SumOfSquaresCount` for `Natural`, following
