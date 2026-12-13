@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::IsProbablePrime;
 use malachite_base::num::random::{
     random_unsigned_primes, random_unsigned_primes_with_bits, random_unsigned_probable_primes,
     random_unsigned_probable_primes_with_bits,
@@ -25,7 +24,7 @@ pub(crate) fn register(runner: &mut Runner) {
 }
 
 // One prime for each bit length that the generator gives, from 2 to the width of the type.
-fn demo_random_unsigned_primes_with_bits<T: PrimitiveUnsigned + IsProbablePrime>(
+fn demo_random_unsigned_primes_with_bits<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -42,7 +41,7 @@ fn demo_random_unsigned_primes_with_bits<T: PrimitiveUnsigned + IsProbablePrime>
     }
 }
 
-fn demo_random_unsigned_probable_primes_with_bits<T: PrimitiveUnsigned + IsProbablePrime>(
+fn demo_random_unsigned_probable_primes_with_bits<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -62,7 +61,7 @@ fn demo_random_unsigned_probable_primes_with_bits<T: PrimitiveUnsigned + IsProba
     }
 }
 
-fn demo_random_unsigned_primes<T: PrimitiveUnsigned + IsProbablePrime>(
+fn demo_random_unsigned_primes<T: PrimitiveUnsigned>(
     _gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -78,7 +77,7 @@ fn demo_random_unsigned_primes<T: PrimitiveUnsigned + IsProbablePrime>(
     }
 }
 
-fn demo_random_unsigned_probable_primes<T: PrimitiveUnsigned + IsProbablePrime>(
+fn demo_random_unsigned_probable_primes<T: PrimitiveUnsigned>(
     _gm: GenMode,
     config: &GenConfig,
     limit: usize,

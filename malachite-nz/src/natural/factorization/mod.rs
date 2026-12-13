@@ -87,12 +87,21 @@ pub mod primes;
 /// The self-initializing quadratic sieve, as used in factorization.
 #[doc(hidden)]
 pub mod qsieve;
+/// An implementation of [`Radical`](malachite_base::num::factorization::traits::Radical), a trait
+/// for computing the radical of a number, and of
+/// [`NaturalFactors::radical`](factor::NaturalFactors::radical).
+pub mod radical;
 /// An implementation of [`RamanujanTau`](malachite_base::num::factorization::traits::RamanujanTau),
 /// a trait for computing the Ramanujan tau function, and of
 /// [`NaturalFactors::ramanujan_tau`](factor::NaturalFactors::ramanujan_tau).
 pub mod ramanujan_tau;
 #[doc(hidden)]
 pub mod remove_power;
+/// An implementation of
+/// [`SquarefreePart`](malachite_base::num::factorization::traits::SquarefreePart), a trait for
+/// computing the squarefree part of a number, and of
+/// [`NaturalFactors::squarefree_part`](factor::NaturalFactors::squarefree_part).
+pub mod squarefree_part;
 /// An implementation of [`SumOfSquaresCount`](
 /// malachite_base::num::factorization::traits::SumOfSquaresCount), a trait for counting the ways of
 /// writing a number as a sum of squares.

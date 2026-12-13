@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::{Divisors, UnorderedDivisors};
 use malachite_base::test_util::bench::bucketers::unsigned_bit_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -20,17 +19,13 @@ pub(crate) fn register(runner: &mut Runner) {
     register_unsigned_benches!(runner, benchmark_divisors_algorithms);
 }
 
-fn demo_divisors<T: Divisors + PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
+fn demo_divisors<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
     for n in unsigned_gen::<T>().get(gm, config).take(limit) {
         println!("divisors({n}) = {:?}", n.divisors());
     }
 }
 
-fn demo_unordered_divisors<T: PrimitiveUnsigned + UnorderedDivisors>(
-    gm: GenMode,
-    config: &GenConfig,
-    limit: usize,
-) {
+fn demo_unordered_divisors<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
     for n in unsigned_gen::<T>().get(gm, config).take(limit) {
         println!(
             "unordered_divisors({n}) = {:?}",
@@ -39,7 +34,7 @@ fn demo_unordered_divisors<T: PrimitiveUnsigned + UnorderedDivisors>(
     }
 }
 
-fn benchmark_divisors_algorithms<T: Divisors + PrimitiveUnsigned + UnorderedDivisors>(
+fn benchmark_divisors_algorithms<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

@@ -18,9 +18,7 @@ use malachite_base::test_util::generators::{
 };
 use std::panic::catch_unwind;
 
-fn rising_factorial_helper<
-    T: CheckedRisingFactorial + PrimitiveUnsigned + RisingFactorial<Output = T>,
->() {
+fn rising_factorial_helper<T: PrimitiveUnsigned>() {
     let test = |x: T, n: u64, out: Option<T>| {
         assert_eq!(x.checked_rising_factorial(n), out);
         if let Some(out) = out {
@@ -94,7 +92,7 @@ fn test_rising_factorial_signed() {
     assert_eq!((-100i8).checked_rising_factorial(101), Some(0));
 }
 
-fn rising_factorial_fail_helper<T: PrimitiveUnsigned + RisingFactorial<Output = T>>() {
+fn rising_factorial_fail_helper<T: PrimitiveUnsigned>() {
     assert_panic!(T::MAX.rising_factorial(2));
 }
 
@@ -104,11 +102,7 @@ fn rising_factorial_fail() {
 }
 
 fn rising_factorial_properties_helper<
-    T: CheckedBinomialCoefficient
-        + CheckedFactorial
-        + CheckedRisingFactorial
-        + PrimitiveUnsigned
-        + RisingFactorial<Output = T>,
+    T: CheckedBinomialCoefficient + CheckedFactorial + PrimitiveUnsigned,
 >() {
     unsigned_pair_gen_var_2::<T, u64>().test_properties(|(x, n)| {
         let rf = x.checked_rising_factorial(n);

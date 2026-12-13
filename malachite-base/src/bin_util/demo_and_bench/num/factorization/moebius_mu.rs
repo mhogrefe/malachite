@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::MoebiusMu;
 use malachite_base::test_util::bench::bucketers::unsigned_bit_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -19,17 +18,13 @@ pub(crate) fn register(runner: &mut Runner) {
     register_unsigned_benches!(runner, benchmark_moebius_mu);
 }
 
-fn demo_moebius_mu<T: MoebiusMu + PrimitiveUnsigned>(
-    gm: GenMode,
-    config: &GenConfig,
-    limit: usize,
-) {
+fn demo_moebius_mu<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
     for n in unsigned_gen::<T>().get(gm, config).take(limit) {
         println!("moebius_mu({n}) = {}", n.moebius_mu());
     }
 }
 
-fn benchmark_moebius_mu<T: MoebiusMu + PrimitiveUnsigned>(
+fn benchmark_moebius_mu<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

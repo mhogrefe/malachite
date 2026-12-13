@@ -33,9 +33,11 @@ pub(crate) fn register(runner: &mut Runner) {
     primes::register(runner);
     primitive_root_prime::register(runner);
     qsieve::register(runner);
+    radical::register(runner);
     ramanujan_tau::register(runner);
     random_primes::register(runner);
     remove_power::register(runner);
+    squarefree_part::register(runner);
     sum_of_squares_count::register(runner);
     typst::register(runner);
 }
@@ -64,8 +66,10 @@ mod prime_sieve;
 mod primes;
 mod primitive_root_prime;
 mod qsieve;
+mod radical;
 mod ramanujan_tau;
 mod random_primes;
 mod remove_power;
+mod squarefree_part;
 mod sum_of_squares_count;
 mod typst;

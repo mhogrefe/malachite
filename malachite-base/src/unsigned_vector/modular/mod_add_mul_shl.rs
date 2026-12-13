@@ -7,19 +7,17 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
-use crate::num::modular::traits::{ModAddMulAssign, ModAddMulShl, ModAddMulShlAssign, ModShl};
+use crate::num::modular::traits::{ModAddMulAssign, ModAddMulShl, ModAddMulShlAssign};
 use crate::unsigned_vector::UnsignedVector;
 
 // Since $cw2^b \equiv w(c2^b \bmod m) \pmod m$, the shift is applied to the scalar once, and the
 // result is `mod_add_mul_assign` by the shifted scalar.
-fn shifted_scalar<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>(c: T, bits: u64, m: T) -> T {
+fn shifted_scalar<T: PrimitiveUnsigned>(c: T, bits: u64, m: T) -> T {
     assert!(c < m, "c must be reduced mod m, but {c} >= {m}");
     c.mod_shl(bits, m)
 }
 
-impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShl<Self, T, T>
-    for UnsignedVector<T>
-{
+impl<T: PrimitiveUnsigned> ModAddMulShl<Self, T, T> for UnsignedVector<T> {
     type Output = Self;
 
     /// Adds a scalar multiple of an [`UnsignedVector`], shifted left by `bits`, to an
@@ -61,9 +59,7 @@ impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShl<Self, T, T>
     }
 }
 
-impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShl<&Self, T, T>
-    for UnsignedVector<T>
-{
+impl<T: PrimitiveUnsigned> ModAddMulShl<&Self, T, T> for UnsignedVector<T> {
     type Output = Self;
 
     /// Adds a scalar multiple of an [`UnsignedVector`], shifted left by `bits`, to an
@@ -101,9 +97,7 @@ impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShl<&Self, T, T
     }
 }
 
-impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShl<&UnsignedVector<T>, T, T>
-    for &UnsignedVector<T>
-{
+impl<T: PrimitiveUnsigned> ModAddMulShl<&UnsignedVector<T>, T, T> for &UnsignedVector<T> {
     type Output = UnsignedVector<T>;
 
     /// Adds a scalar multiple of an [`UnsignedVector`], shifted left by `bits`, to an
@@ -141,9 +135,7 @@ impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShl<&UnsignedVe
     }
 }
 
-impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShlAssign<Self, T, T>
-    for UnsignedVector<T>
-{
+impl<T: PrimitiveUnsigned> ModAddMulShlAssign<Self, T, T> for UnsignedVector<T> {
     /// Adds a scalar multiple of an [`UnsignedVector`], shifted left by `bits`, to an
     /// [`UnsignedVector`] modulo $m$, in place, taking the vector on the right-hand side by value.
     /// The elements and the scalar must already be reduced modulo $m$.
@@ -179,9 +171,7 @@ impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShlAssign<Self,
     }
 }
 
-impl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>> ModAddMulShlAssign<&Self, T, T>
-    for UnsignedVector<T>
-{
+impl<T: PrimitiveUnsigned> ModAddMulShlAssign<&Self, T, T> for UnsignedVector<T> {
     /// Adds a scalar multiple of an [`UnsignedVector`], shifted left by `bits`, to an
     /// [`UnsignedVector`] modulo $m$, in place, taking the vector on the right-hand side by
     /// reference. The elements and the scalar must already be reduced modulo $m$.

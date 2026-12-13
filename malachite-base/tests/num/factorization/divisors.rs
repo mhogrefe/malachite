@@ -7,13 +7,11 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::{
-    CheckedDivisorSigma, Divisors, UnorderedDivisors,
-};
+use malachite_base::num::factorization::traits::Divisors;
 use malachite_base::oracle_row;
 use malachite_base::test_util::generators::unsigned_gen;
 
-fn divisors_helper<T: Divisors + PrimitiveUnsigned + UnorderedDivisors>() {
+fn divisors_helper<T: PrimitiveUnsigned>() {
     let test = |n: &str, out: &str| {
         oracle_row!("flint", "arith_divisors", "divisors({n}) = {out}");
         if let Ok(n) = T::from_str(n) {
@@ -172,9 +170,7 @@ fn test_divisors() {
     divisors_helper::<u128>();
 }
 
-fn divisors_properties_helper<
-    T: CheckedDivisorSigma<Output = T> + Divisors + PrimitiveUnsigned + UnorderedDivisors,
->() {
+fn divisors_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_gen::<T>().test_properties(|n| {
         // u128 inputs are reduced to 100 bits, so that factoring them is quick
         let n = n >> T::WIDTH.saturating_sub(100);

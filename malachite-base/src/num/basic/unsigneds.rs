@@ -8,9 +8,9 @@
 
 use crate::num::arithmetic::traits::{
     AbsDiff, AbsDiffAssign, CeilingDivAssignNegMod, CeilingDivNegMod, CheckedNextPowerOf2,
-    NextPowerOf2, NextPowerOf2Assign, RootAssignRem, RootRem, SqrtAssignRem, SqrtRem, UnsignedAbs,
-    XMulYToZZ, XXAddYYToZZ, XXDivModYToQR, XXSubYYToZZ, XXXAddYYYToZZZ, XXXSubYYYToZZZ,
-    XXXXAddYYYYToZZZZ,
+    MulShrRound, MulShrRoundAssign, NextPowerOf2, NextPowerOf2Assign, RootAssignRem, RootRem,
+    SqrtAssignRem, SqrtRem, UnsignedAbs, XMulYToZZ, XXAddYYToZZ, XXDivModYToQR, XXSubYYToZZ,
+    XXXAddYYYToZZZ, XXXSubYYYToZZZ, XXXXAddYYYYToZZZZ,
 };
 use crate::num::basic::integers::PrimitiveInt;
 use crate::num::basic::signeds::PrimitiveSigned;
@@ -25,13 +25,16 @@ use crate::num::exponential::traits::{
 };
 use crate::num::factorization::primes::{PrimesIterator, PrimesLessThanIterator};
 use crate::num::factorization::traits::{
-    CheckedNextPrime, CheckedNextProbablePrime, Factor, IsPrime, NextPrime, NextPrimeAssign,
-    NextProbablePrime, NextProbablePrimeAssign, Primes, PrimitiveRootPrime,
+    CheckedDivisorSigma, CheckedNextPrime, CheckedNextProbablePrime, CheckedRamanujanTau,
+    CheckedSumOfSquaresCount, DivisorSigma, Divisors, EulerPhi, Factor, IsLucasProbablePrime,
+    IsPrime, IsProbablePrime, IsSquarefree, IsStrongProbablePrime, MoebiusMu, NextPrime,
+    NextPrimeAssign, NextProbablePrime, NextProbablePrimeAssign, Primes, PrimitiveRootPrime,
+    Radical, SquarefreePart, UnorderedDivisors,
 };
 use crate::num::logic::traits::{BitBlockAccess, HammingDistance};
 use crate::num::modular::traits::{
-    BalancedMod, BalancedModPowerOf2, ModAbsSquared, ModAbsSquaredAssign, ModAdd, ModAddAssign,
-    ModAddMul, ModAddMulAssign, ModAddMulShl, ModAddMulShlAssign, ModDiscreteLog,
+    BalancedMod, BalancedModPowerOf2, Crt, ModAbsSquared, ModAbsSquaredAssign, ModAdd,
+    ModAddAssign, ModAddMul, ModAddMulAssign, ModAddMulShl, ModAddMulShlAssign, ModDiscreteLog,
     ModDiscreteLogPrecomputed, ModDiv, ModInverse, ModIsReduced, ModMul, ModMulAssign,
     ModMulPrecomputed, ModMulPrecomputedAssign, ModNeg, ModNegAssign, ModPow, ModPowAssign,
     ModPowPrecomputed, ModPowPrecomputedAssign, ModPowerOf2, ModPowerOf2AbsSquared,
@@ -42,17 +45,20 @@ use crate::num::modular::traits::{
     ModPowerOf2ShlAssign, ModPowerOf2Shr, ModPowerOf2ShrAssign, ModPowerOf2Sqrt, ModPowerOf2Square,
     ModPowerOf2SquareAssign, ModPowerOf2Sub, ModPowerOf2SubAssign, ModPowerOf2SubMul,
     ModPowerOf2SubMulAssign, ModPowerOf2SubMulShl, ModPowerOf2SubMulShlAssign, ModPowerOf2Sum,
-    ModProduct, ModSquare, ModSquareAssign, ModSquarePrecomputed, ModSquarePrecomputedAssign,
-    ModSub, ModSubAssign, ModSubMul, ModSubMulAssign, ModSubMulShl, ModSubMulShlAssign, ModSum,
-    NegMod, NegModAssign, NegModPowerOf2, NegModPowerOf2Assign,
+    ModProduct, ModShl, ModShlAssign, ModShr, ModShrAssign, ModSqrt, ModSquare, ModSquareAssign,
+    ModSquarePrecomputed, ModSquarePrecomputedAssign, ModSub, ModSubAssign, ModSubMul,
+    ModSubMulAssign, ModSubMulShl, ModSubMulShlAssign, ModSum, NegMod, NegModAssign,
+    NegModPowerOf2, NegModPowerOf2Assign,
 };
 use crate::num::number_theory::traits::{
-    BellNumber, CheckedBellNumber, CheckedDoubleFactorial, CheckedFactorial, CheckedFibonacci,
-    CheckedLcm, CheckedLucasNumber, CheckedMultifactorial, CheckedPrimorial,
+    BellNumber, CheckedBellNumber, CheckedDoubleFactorial, CheckedFactorial,
+    CheckedFallingFactorial, CheckedFibonacci, CheckedLcm, CheckedLucasNumber,
+    CheckedMultifactorial, CheckedPrimorial, CheckedRisingFactorial,
     CheckedStirlingNumberOfTheSecondKind, CheckedSubfactorial,
     CheckedUnsignedStirlingNumberOfTheFirstKind, CoprimeWith, DoubleFactorial, ExtendedGcd,
-    Factorial, Fibonacci, Gcd, GcdAssign, Lcm, LcmAssign, LucasNumber, Multifactorial, Primorial,
-    StirlingNumberOfTheSecondKind, Subfactorial, UnsignedStirlingNumberOfTheFirstKind,
+    Factorial, FallingFactorial, Fibonacci, Gcd, GcdAssign, Lcm, LcmAssign, LucasNumber,
+    Multifactorial, Primorial, RisingFactorial, StirlingNumberOfTheSecondKind, Subfactorial,
+    UnsignedStirlingNumberOfTheFirstKind,
 };
 
 /// Defines functions on primitive unsigned integer types: uxx and usize.
@@ -67,16 +73,21 @@ pub trait PrimitiveUnsigned:
     + CeilingLogBasePowerOf2<u64, Output = u64>
     + CeilingDivAssignNegMod<Self, ModOutput = Self>
     + CeilingDivNegMod<Self, DivOutput = Self, ModOutput = Self>
+    + CheckedDivisorSigma<Output = Self>
     + CheckedDoubleFactorial
     + BellNumber
     + CheckedBellNumber
     + CheckedFactorial
+    + CheckedFallingFactorial
     + CheckedFibonacci
     + CheckedMultifactorial
     + CheckedLucasNumber
     + CheckedPrimorial
+    + CheckedRamanujanTau
+    + CheckedRisingFactorial
     + CheckedStirlingNumberOfTheSecondKind
     + CheckedSubfactorial
+    + CheckedSumOfSquaresCount<Output = Self>
     + CheckedUnsignedStirlingNumberOfTheFirstKind
     + CheckedLcm<Self, Output = Self>
     + CheckedLogBase<Output = u64>
@@ -86,6 +97,9 @@ pub trait PrimitiveUnsigned:
     + CheckedNextPrime<Output = Self>
     + CheckedNextProbablePrime<Output = Self>
     + CoprimeWith<Self>
+    + Crt<Output = Self>
+    + DivisorSigma<Output = Self>
+    + Divisors
     + DoubleFactorial
     + Digits<u8>
     + Digits<u16>
@@ -93,9 +107,11 @@ pub trait PrimitiveUnsigned:
     + Digits<u64>
     + Digits<u128>
     + Digits<usize>
+    + EulerPhi<Output = Self>
     + ExtendedGcd<Self, Gcd = Self>
     + Factor<FACTORS: IntoIterator<Item = (Self, u8)>>
     + Factorial
+    + FallingFactorial<Output = Self>
     + Fibonacci
     + FloorLogBase<Output = u64>
     + FloorLogBase2<Output = u64>
@@ -111,7 +127,11 @@ pub trait PrimitiveUnsigned:
     + GcdAssign<Self>
     + HammingDistance
     + IntegerMantissaAndExponent<Self, u64>
+    + IsLucasProbablePrime
     + IsPrime
+    + IsProbablePrime
+    + IsSquarefree
+    + IsStrongProbablePrime
     + Lcm<Self, Output = Self>
     + LcmAssign<Self>
     + LucasNumber
@@ -126,6 +146,37 @@ pub trait PrimitiveUnsigned:
     + ModMulAssign<Self, Self>
     + ModAddMul<Self, Self, Self, Output = Self>
     + ModAddMulAssign<Self, Self, Self>
+    + ModShl<i8, Self, Output = Self>
+    + ModShl<i16, Self, Output = Self>
+    + ModShl<i32, Self, Output = Self>
+    + ModShl<i64, Self, Output = Self>
+    + ModShl<i128, Self, Output = Self>
+    + ModShl<u8, Self, Output = Self>
+    + ModShl<u16, Self, Output = Self>
+    + ModShl<u32, Self, Output = Self>
+    + ModShl<u64, Self, Output = Self>
+    + ModShl<u128, Self, Output = Self>
+    + ModShlAssign<i8, Self>
+    + ModShlAssign<i16, Self>
+    + ModShlAssign<i32, Self>
+    + ModShlAssign<i64, Self>
+    + ModShlAssign<i128, Self>
+    + ModShlAssign<u8, Self>
+    + ModShlAssign<u16, Self>
+    + ModShlAssign<u32, Self>
+    + ModShlAssign<u64, Self>
+    + ModShlAssign<u128, Self>
+    + ModShr<i8, Self, Output = Self>
+    + ModShr<i16, Self, Output = Self>
+    + ModShr<i32, Self, Output = Self>
+    + ModShr<i64, Self, Output = Self>
+    + ModShr<i128, Self, Output = Self>
+    + ModShrAssign<i8, Self>
+    + ModShrAssign<i16, Self>
+    + ModShrAssign<i32, Self>
+    + ModShrAssign<i64, Self>
+    + ModShrAssign<i128, Self>
+    + ModSqrt<Self, Output = Self>
     + ModSubMul<Self, Self, Self, Output = Self>
     + ModSubMulAssign<Self, Self, Self>
     + ModAddMulShl<Self, Self, Self, Output = Self>
@@ -133,6 +184,31 @@ pub trait PrimitiveUnsigned:
     + ModSubMulShl<Self, Self, Self, Output = Self>
     + ModSubMulShlAssign<Self, Self, Self>
     + ModSum<Self, Self>
+    + MoebiusMu
+    + MulShrRound<Self, i8, Output = Self>
+    + MulShrRound<Self, i16, Output = Self>
+    + MulShrRound<Self, i32, Output = Self>
+    + MulShrRound<Self, i64, Output = Self>
+    + MulShrRound<Self, i128, Output = Self>
+    + MulShrRound<Self, u8, Output = Self>
+    + MulShrRound<Self, u16, Output = Self>
+    + MulShrRound<Self, u32, Output = Self>
+    + MulShrRound<Self, u64, Output = Self>
+    + MulShrRound<Self, u128, Output = Self>
+    + MulShrRoundAssign<Self, i8>
+    + MulShrRoundAssign<Self, i16>
+    + MulShrRoundAssign<Self, i32>
+    + MulShrRoundAssign<Self, i64>
+    + MulShrRoundAssign<Self, i128>
+    + MulShrRoundAssign<Self, u8>
+    + MulShrRoundAssign<Self, u16>
+    + MulShrRoundAssign<Self, u32>
+    + MulShrRoundAssign<Self, u64>
+    + MulShrRoundAssign<Self, u128>
+    + Radical<Output = Self>
+    + RisingFactorial<Output = Self>
+    + SquarefreePart<Output = Self>
+    + UnorderedDivisors
     + for<'a> ModSum<&'a Self, Self>
     + ModProduct<Self, Self>
     + for<'a> ModProduct<&'a Self, Self>

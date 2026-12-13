@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::CheckedSumOfSquaresCount;
 use malachite_base::test_util::bench::bucketers::unsigned_bit_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -23,9 +22,7 @@ pub(crate) fn register(runner: &mut Runner) {
 const KS: [u64; 11] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 24];
 
 // For k = 3 and k = 5 the time taken grows with sqrt(n), and for k >= 6 with n, so n is kept small.
-fn demo_checked_sum_of_squares_count<
-    T: CheckedSumOfSquaresCount<Output = T> + PrimitiveUnsigned,
->(
+fn demo_checked_sum_of_squares_count<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -41,9 +38,7 @@ fn demo_checked_sum_of_squares_count<
     }
 }
 
-fn benchmark_checked_sum_of_squares_count<
-    T: CheckedSumOfSquaresCount<Output = T> + PrimitiveUnsigned,
->(
+fn benchmark_checked_sum_of_squares_count<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

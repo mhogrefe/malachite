@@ -35,8 +35,10 @@ pub(crate) fn register(runner: &mut Runner) {
     next_probable_prime::register(runner);
     primes::register(runner);
     qsieve::register(runner);
+    radical::register(runner);
     ramanujan_tau::register(runner);
     random_primes::register(runner);
+    squarefree_part::register(runner);
     sum_of_squares_count::register(runner);
     trial_divide::register(runner);
 }
@@ -67,7 +69,9 @@ mod next_prime;
 mod next_probable_prime;
 mod primes;
 mod qsieve;
+mod radical;
 mod ramanujan_tau;
 mod random_primes;
+mod squarefree_part;
 mod sum_of_squares_count;
 mod trial_divide;

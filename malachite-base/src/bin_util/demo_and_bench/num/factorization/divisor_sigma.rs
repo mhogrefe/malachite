@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::{CheckedDivisorSigma, DivisorSigma};
 use malachite_base::test_util::bench::bucketers::unsigned_bit_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -23,13 +22,7 @@ pub(crate) fn register(runner: &mut Runner) {
 // The exponents k tried for each n.
 const KS: [u64; 4] = [0, 1, 2, 3];
 
-fn demo_divisor_sigma<
-    T: CheckedDivisorSigma<Output = T> + DivisorSigma<Output = T> + PrimitiveUnsigned,
->(
-    gm: GenMode,
-    config: &GenConfig,
-    limit: usize,
-) {
+fn demo_divisor_sigma<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
     for n in unsigned_gen::<T>().get(gm, config).take(limit) {
         for k in KS {
             // divisor_sigma panics on overflow
@@ -40,11 +33,7 @@ fn demo_divisor_sigma<
     }
 }
 
-fn demo_checked_divisor_sigma<T: CheckedDivisorSigma<Output = T> + PrimitiveUnsigned>(
-    gm: GenMode,
-    config: &GenConfig,
-    limit: usize,
-) {
+fn demo_checked_divisor_sigma<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
     for n in unsigned_gen::<T>().get(gm, config).take(limit) {
         for k in KS {
             println!(
@@ -56,7 +45,7 @@ fn demo_checked_divisor_sigma<T: CheckedDivisorSigma<Output = T> + PrimitiveUnsi
     }
 }
 
-fn benchmark_checked_divisor_sigma<T: CheckedDivisorSigma<Output = T> + PrimitiveUnsigned>(
+fn benchmark_checked_divisor_sigma<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

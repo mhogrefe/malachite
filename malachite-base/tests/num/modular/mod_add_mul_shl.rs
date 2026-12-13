@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::modular::traits::ModShl;
 use malachite_base::test_util::generators::{
     unsigned_quadruple_gen_var_4, unsigned_quintuple_gen_var_2,
 };
@@ -101,7 +100,7 @@ fn mod_add_mul_shl_fail() {
     apply_fn_to_unsigneds!(mod_add_mul_shl_fail_helper);
 }
 
-fn mod_add_mul_shl_properties_helper<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>() {
+fn mod_add_mul_shl_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_quintuple_gen_var_2::<T>().test_properties(|(x, y, z, bits, m)| {
         let w = x.mod_add_mul_shl(y, z, bits, m);
         assert!(w.mod_is_reduced(&m));

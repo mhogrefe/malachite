@@ -23,7 +23,7 @@ pub(crate) fn register(runner: &mut Runner) {
     register_unsigned_benches!(runner, benchmark_checked_rising_factorial);
 }
 
-fn demo_checked_rising_factorial_unsigned<T: CheckedRisingFactorial + PrimitiveUnsigned>(
+fn demo_checked_rising_factorial_unsigned<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -55,7 +55,7 @@ fn demo_checked_rising_factorial_signed<T: CheckedRisingFactorial + PrimitiveSig
     }
 }
 
-fn benchmark_checked_rising_factorial<T: CheckedRisingFactorial + PrimitiveUnsigned>(
+fn benchmark_checked_rising_factorial<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

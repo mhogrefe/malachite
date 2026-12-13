@@ -155,6 +155,23 @@ pub trait IsSquarefree {
     fn is_squarefree(&self) -> bool;
 }
 
+/// A trait for computing the radical of a number: the product of its distinct prime factors, which
+/// is its largest squarefree divisor.
+pub trait Radical {
+    type Output;
+
+    fn radical(&self) -> Self::Output;
+}
+
+/// A trait for computing the squarefree part of a number: the unique squarefree $s$ such that the
+/// number is $s m^2$ for some $m$, which is the product of the primes dividing the number to an odd
+/// power.
+pub trait SquarefreePart {
+    type Output;
+
+    fn squarefree_part(&self) -> Self::Output;
+}
+
 /// A trait for computing the divisor function $\sigma_k(n)$: the sum of the $k$th powers of the
 /// divisors of $n$.
 pub trait DivisorSigma {

@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::IsSquarefree;
 use malachite_base::test_util::bench::bucketers::unsigned_bit_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -19,17 +18,13 @@ pub(crate) fn register(runner: &mut Runner) {
     register_unsigned_benches!(runner, benchmark_is_squarefree);
 }
 
-fn demo_is_squarefree<T: IsSquarefree + PrimitiveUnsigned>(
-    gm: GenMode,
-    config: &GenConfig,
-    limit: usize,
-) {
+fn demo_is_squarefree<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
     for n in unsigned_gen::<T>().get(gm, config).take(limit) {
         println!("is_squarefree({n}) = {}", n.is_squarefree());
     }
 }
 
-fn benchmark_is_squarefree<T: IsSquarefree + PrimitiveUnsigned>(
+fn benchmark_is_squarefree<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

@@ -474,8 +474,10 @@ pub mod num {
         pub mod primes;
         pub mod primitive_root_prime;
         pub mod qsieve_factor;
+        pub mod radical;
         pub mod ramanujan_tau;
         pub mod remove_power;
+        pub mod squarefree_part;
         pub mod sum_of_squares_count;
         pub mod typst;
     }

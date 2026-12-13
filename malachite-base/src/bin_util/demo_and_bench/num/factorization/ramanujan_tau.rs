@@ -35,7 +35,7 @@ fn demo_checked_ramanujan_tau<T: CheckedRamanujanTau<Output: Debug> + PrimitiveU
     }
 }
 
-fn benchmark_checked_ramanujan_tau<T: CheckedRamanujanTau + PrimitiveUnsigned>(
+fn benchmark_checked_ramanujan_tau<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

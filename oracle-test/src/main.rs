@@ -14623,6 +14623,8 @@ fn test_against_azurite(build: bool) {
     // tau demos use small inputs, from a generator without a special_random mode.
     for (op, azurite_mode, special) in [
         ("euler_phi", "az_nat_euler_phi", true),
+        ("radical", "az_nat_radical", true),
+        ("squarefree_part", "az_nat_squarefree_part", true),
         ("moebius_mu", "az_nat_moebius_mu", true),
         ("divisor_sigma", "az_nat_divisor_sigma", true),
         ("checked_divisor_sigma", "az_nat_divisor_sigma", true),
@@ -14644,6 +14646,10 @@ fn test_against_azurite(build: bool) {
     for (demo, azurite_mode) in [
         ("demo_natural_euler_phi", "az_nat_euler_phi"),
         ("demo_natural_factors_euler_phi", "az_nat_euler_phi"),
+        ("demo_natural_radical", "az_nat_radical"),
+        ("demo_natural_factors_radical", "az_nat_radical"),
+        ("demo_natural_squarefree_part", "az_nat_squarefree_part"),
+        ("demo_natural_factors_squarefree_part", "az_nat_squarefree_part"),
         ("demo_natural_moebius_mu", "az_nat_moebius_mu"),
         ("demo_natural_factors_moebius_mu", "az_nat_moebius_mu"),
         ("demo_natural_divisor_sigma", "az_nat_divisor_sigma"),

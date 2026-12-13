@@ -9,7 +9,7 @@
 use core::str::FromStr;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
 use malachite_base::num::modular::traits::{
-    ModAddMul, ModAddMulShl, ModAddMulShlAssign, ModIsReduced, ModShl, ModSubMulShl,
+    ModAddMul, ModAddMulShl, ModAddMulShlAssign, ModIsReduced, ModSubMulShl,
 };
 use malachite_base::test_util::generators::*;
 use malachite_base::unsigned_vector::UnsignedVector;
@@ -40,7 +40,7 @@ fn test_mod_add_mul_shl() {
     test("(254, 1)", "(254, 253)", 254, 9, 255, "(1, 5)");
 }
 
-fn mod_add_mul_shl_fail_helper<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>() {
+fn mod_add_mul_shl_fail_helper<T: PrimitiveUnsigned>() {
     let seven = T::exact_from(7u8);
     let v = UnsignedVector::<T> {
         elements: vec![T::ONE],
@@ -71,7 +71,7 @@ fn mod_add_mul_shl_fail() {
     apply_fn_to_unsigneds!(mod_add_mul_shl_fail_helper);
 }
 
-fn mod_add_mul_shl_properties_helper<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>() {
+fn mod_add_mul_shl_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_vector_unsigned_vector_unsigned_unsigned_unsigned_quintuple_gen_var_2::<T>()
         .test_properties(|(u, v, c, bits, m)| {
             let w = (&u).mod_add_mul_shl(&v, c, bits, m);

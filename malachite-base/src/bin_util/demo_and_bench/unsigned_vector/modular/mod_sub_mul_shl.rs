@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::modular::traits::{ModShl, ModSubMulShl, ModSubMulShlAssign};
+use malachite_base::num::modular::traits::{ModSubMulShl, ModSubMulShlAssign};
 use malachite_base::test_util::bench::bucketers::quintuple_1_unsigned_vector_dimension_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -25,7 +25,7 @@ pub(crate) fn register(runner: &mut Runner) {
     );
 }
 
-fn demo_unsigned_vector_mod_sub_mul_shl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>(
+fn demo_unsigned_vector_mod_sub_mul_shl<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -44,7 +44,7 @@ fn demo_unsigned_vector_mod_sub_mul_shl<T: PrimitiveUnsigned + ModShl<u64, T, Ou
     }
 }
 
-fn demo_unsigned_vector_mod_sub_mul_shl_ref<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>(
+fn demo_unsigned_vector_mod_sub_mul_shl_ref<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -61,9 +61,7 @@ fn demo_unsigned_vector_mod_sub_mul_shl_ref<T: PrimitiveUnsigned + ModShl<u64, T
     }
 }
 
-fn demo_unsigned_vector_mod_sub_mul_shl_assign<
-    T: PrimitiveUnsigned + ModShl<u64, T, Output = T>,
->(
+fn demo_unsigned_vector_mod_sub_mul_shl_assign<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -79,9 +77,7 @@ fn demo_unsigned_vector_mod_sub_mul_shl_assign<
     }
 }
 
-fn benchmark_unsigned_vector_mod_sub_mul_shl_evaluation_strategy<
-    T: PrimitiveUnsigned + ModShl<u64, T, Output = T>,
->(
+fn benchmark_unsigned_vector_mod_sub_mul_shl_evaluation_strategy<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

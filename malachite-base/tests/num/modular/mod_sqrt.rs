@@ -15,7 +15,7 @@ use std::panic::catch_unwind;
 
 #[test]
 fn test_mod_sqrt() {
-    fn test<T: ModSqrt<T, Output = T> + PrimitiveUnsigned>(x: T, m: T, out: Option<T>) {
+    fn test<T: PrimitiveUnsigned>(x: T, m: T, out: Option<T>) {
         assert_eq!(x.mod_sqrt(m), out);
     }
     // - x <= 1
@@ -54,7 +54,7 @@ fn test_mod_sqrt() {
     test(3u64, u64::MAX - 2, None);
 }
 
-fn mod_sqrt_fail_helper<T: ModSqrt<T, Output = T> + PrimitiveUnsigned>() {
+fn mod_sqrt_fail_helper<T: PrimitiveUnsigned>() {
     assert_panic!(T::from(3u8).mod_sqrt(T::from(3u8)));
     assert_panic!(T::from(30u8).mod_sqrt(T::from(3u8)));
     assert_panic!(T::ZERO.mod_sqrt(T::ZERO));
@@ -65,7 +65,7 @@ fn mod_sqrt_fail() {
     apply_fn_to_unsigneds!(mod_sqrt_fail_helper);
 }
 
-fn mod_sqrt_properties_helper<T: ModSqrt<T, Output = T> + PrimitiveUnsigned>() {
+fn mod_sqrt_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_pair_gen_var_16::<T>().test_properties(|(x, m)| {
         let result = x.mod_sqrt(m);
         if let Some(r) = result {

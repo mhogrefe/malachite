@@ -39,6 +39,14 @@ documented by git history.
   power, except for $-1 = (-1)^3$.
 - `PrimitiveUnsigned` now has `PrimitiveRootPrime`, `ModDiscreteLog`, and
   `ModDiscreteLogPrecomputed` as supertraits, so a type implementing it must also implement them.
+  It also now has as supertraits the recent number-theoretic and modular traits, from this
+  release and the last, that every primitive unsigned type implements: `IsProbablePrime`, `IsStrongProbablePrime`, `IsLucasProbablePrime`,
+  `EulerPhi`, `MoebiusMu`, `IsSquarefree`, `Radical`, `SquarefreePart`, `DivisorSigma`,
+  `CheckedDivisorSigma`, `Divisors`, `UnorderedDivisors`, `CheckedRamanujanTau`,
+  `CheckedSumOfSquaresCount`, `Crt`, `ModSqrt`, `RisingFactorial`, `CheckedRisingFactorial`,
+  `FallingFactorial`, `CheckedFallingFactorial`, and, for each primitive integer shift type,
+  `ModShl`, `ModShlAssign`, `MulShrRound`, and `MulShrRoundAssign`, as well as `ModShr` and
+  `ModShrAssign` for each primitive signed shift type.
 - `exhaustive_rounding_modes` now generates `Floor`, `Ceiling`, `Down`, `Up`, `Nearest`, `Exact`,
   instead of `Down`, `Up`, `Floor`, `Ceiling`, `Nearest`, `Exact`, and `RoundingMode`'s order
   (`Ord`) now follows the same sequence, with `Floor` the least and `Exact` the greatest.
@@ -140,6 +148,10 @@ documented by git history.
   implemented for the primitive unsigned types, following FLINT 3.7's `n_euler_phi`,
   `n_moebius_mu`, and `n_is_squarefree`; `divisor_sigma` panics if the result is not representable,
   and `checked_divisor_sigma` returns `None`.
+- The `Radical` and `SquarefreePart` traits, in `num::factorization::traits`, for the radical of a
+  number (the product of its distinct prime factors) and its squarefree part (the squarefree $s$
+  with $n = s m^2$), implemented for the primitive unsigned types. FLINT 3.7 has neither; following
+  Azurite and Mathlib, the radical of 0 is 1 and the squarefree part of 0 is 0.
 - The `Divisors`, `UnorderedDivisors`, `CheckedRamanujanTau`, and `CheckedSumOfSquaresCount`
   traits, in `num::factorization::traits`, for listing the divisors of a number (sorted, or as an
   iterator in an unspecified order), for the Ramanujan tau function $\tau(n)$, and for $r_k(n)$,
@@ -219,6 +231,8 @@ documented by git history.
   `fmpz_euler_phi`, `fmpz_moebius_mu`, and `fmpz_divisor_sigma`, and the methods `euler_phi`,
   `moebius_mu`, `is_squarefree`, and `divisor_sigma` on `NaturalFactors`, which compute the same
   functions from a factorization that is already known, following FLINT's `fmpz_factor_` versions.
+- `Radical` and `SquarefreePart` for `Natural`, and the methods `radical` and `squarefree_part` on
+  `NaturalFactors`, which compute them from a factorization that is already known.
 - `Divisors`, `UnorderedDivisors`, `RamanujanTau`, and `SumOfSquaresCount` for `Natural`, following
   FLINT 3.7's `arith_divisors`, `arith_ramanujan_tau`, and `arith_sum_of_squares`, and the methods
   `divisors`, `unordered_divisors`, and `ramanujan_tau` on `NaturalFactors`. `ramanujan_tau`

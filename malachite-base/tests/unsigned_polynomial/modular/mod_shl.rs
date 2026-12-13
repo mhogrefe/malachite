@@ -92,7 +92,7 @@ fn mod_shl_fail_4() {
 }
 
 fn mod_shl_properties_helper<
-    T: PrimitiveUnsigned + ModShl<U, T, Output = T> + ModShl<u64, T, Output = T>,
+    T: PrimitiveUnsigned + ModShl<U, T, Output = T>,
     U: PrimitiveUnsigned,
 >()
 where

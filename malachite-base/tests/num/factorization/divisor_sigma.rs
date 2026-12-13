@@ -12,9 +12,7 @@ use malachite_base::oracle_row;
 use malachite_base::test_util::generators::unsigned_gen;
 use std::panic::catch_unwind;
 
-fn divisor_sigma_helper<
-    T: CheckedDivisorSigma<Output = T> + DivisorSigma<Output = T> + PrimitiveUnsigned,
->() {
+fn divisor_sigma_helper<T: PrimitiveUnsigned>() {
     let test = |n: &str, k: u64, out: &str| {
         oracle_row!(
             "flint",
@@ -293,7 +291,7 @@ fn test_divisor_sigma() {
     divisor_sigma_helper::<u128>();
 }
 
-fn divisor_sigma_fail_helper<T: DivisorSigma<Output = T> + PrimitiveUnsigned>() {
+fn divisor_sigma_fail_helper<T: PrimitiveUnsigned>() {
     assert_panic!(T::MAX.divisor_sigma(1));
 }
 
@@ -307,9 +305,7 @@ fn divisor_sigma_fail() {
     divisor_sigma_fail_helper::<u128>();
 }
 
-fn divisor_sigma_properties_helper<
-    T: CheckedDivisorSigma<Output = T> + DivisorSigma<Output = T> + PrimitiveUnsigned,
->() {
+fn divisor_sigma_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_gen::<T>().test_properties(|n| {
         // u128 inputs are reduced to 100 bits, so that factoring them is quick
         let n = n >> T::WIDTH.saturating_sub(100);

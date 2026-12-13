@@ -38,7 +38,7 @@ fn test_mod_shl() {
     test("[1, 254]", 1000, 255, "[1, 254]");
 }
 
-fn mod_shl_fail_helper<T: ModShl<u8, T, Output = T> + PrimitiveUnsigned>() {
+fn mod_shl_fail_helper<T: PrimitiveUnsigned>() {
     // The modulus is zero, even with no element to reduce.
     assert_panic!(UnsignedMatrix::<T>::zero(0, 0).mod_shl(1u8, T::ZERO));
     // An element is not reduced.

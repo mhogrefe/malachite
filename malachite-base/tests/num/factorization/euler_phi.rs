@@ -12,7 +12,7 @@ use malachite_base::num::number_theory::traits::CoprimeWith;
 use malachite_base::oracle_row;
 use malachite_base::test_util::generators::{unsigned_gen, unsigned_pair_gen};
 
-fn euler_phi_helper<T: EulerPhi<Output = T> + PrimitiveUnsigned>() {
+fn euler_phi_helper<T: PrimitiveUnsigned>() {
     let test = |n: &str, out: &str| {
         oracle_row!("flint", "fmpz_euler_phi", "euler_phi({n}) = {out}");
         if let Ok(n) = T::from_str(n) {
@@ -84,7 +84,7 @@ fn test_euler_phi() {
     euler_phi_helper::<u128>();
 }
 
-fn euler_phi_properties_helper<T: EulerPhi<Output = T> + PrimitiveUnsigned>() {
+fn euler_phi_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_gen::<T>().test_properties(|n| {
         let phi = n.euler_phi();
         assert!(phi <= n);

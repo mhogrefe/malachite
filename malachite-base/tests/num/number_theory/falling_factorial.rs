@@ -8,15 +8,12 @@
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
 use malachite_base::num::number_theory::traits::{
-    CheckedBinomialCoefficient, CheckedFactorial, CheckedFallingFactorial, CheckedRisingFactorial,
-    FallingFactorial,
+    CheckedBinomialCoefficient, CheckedFactorial, CheckedFallingFactorial,
 };
 use malachite_base::test_util::generators::unsigned_pair_gen_var_2;
 use std::panic::catch_unwind;
 
-fn falling_factorial_helper<
-    T: CheckedFallingFactorial + FallingFactorial<Output = T> + PrimitiveUnsigned,
->() {
+fn falling_factorial_helper<T: PrimitiveUnsigned>() {
     let test = |x: T, n: u64, out: Option<T>| {
         assert_eq!(x.checked_falling_factorial(n), out);
         if let Some(out) = out {
@@ -58,7 +55,7 @@ fn test_falling_factorial() {
     assert_eq!(u8::MAX.checked_falling_factorial(300), Some(0));
 }
 
-fn falling_factorial_fail_helper<T: FallingFactorial<Output = T> + PrimitiveUnsigned>() {
+fn falling_factorial_fail_helper<T: PrimitiveUnsigned>() {
     assert_panic!(T::MAX.falling_factorial(2));
 }
 
@@ -68,12 +65,7 @@ fn falling_factorial_fail() {
 }
 
 fn falling_factorial_properties_helper<
-    T: CheckedBinomialCoefficient
-        + CheckedFactorial
-        + CheckedFallingFactorial
-        + CheckedRisingFactorial
-        + FallingFactorial<Output = T>
-        + PrimitiveUnsigned,
+    T: CheckedBinomialCoefficient + CheckedFactorial + PrimitiveUnsigned,
 >() {
     unsigned_pair_gen_var_2::<T, u64>().test_properties(|(x, n)| {
         let ff = x.checked_falling_factorial(n);

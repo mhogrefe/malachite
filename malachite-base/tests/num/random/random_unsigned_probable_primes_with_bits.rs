@@ -8,13 +8,12 @@
 
 use itertools::Itertools;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::IsProbablePrime;
 use malachite_base::num::random::random_unsigned_probable_primes_with_bits;
 use malachite_base::random::EXAMPLE_SEED;
 use malachite_base::test_util::stats::common_values_map::common_values_map;
 use std::panic::catch_unwind;
 
-fn random_unsigned_probable_primes_with_bits_helper<T: IsProbablePrime + PrimitiveUnsigned>(
+fn random_unsigned_probable_primes_with_bits_helper<T: PrimitiveUnsigned>(
     bits: u64,
     expected_values: &[T],
 ) {
@@ -27,9 +26,7 @@ fn random_unsigned_probable_primes_with_bits_helper<T: IsProbablePrime + Primiti
     );
 }
 
-fn random_unsigned_probable_primes_with_bits_common_values_helper<
-    T: IsProbablePrime + PrimitiveUnsigned,
->(
+fn random_unsigned_probable_primes_with_bits_common_values_helper<T: PrimitiveUnsigned>(
     bits: u64,
     expected_common_values: &[(T, usize)],
 ) {
@@ -187,7 +184,7 @@ fn test_random_unsigned_probable_primes_with_bits() {
     );
 }
 
-fn random_unsigned_probable_primes_with_bits_fail_helper<T: IsProbablePrime + PrimitiveUnsigned>() {
+fn random_unsigned_probable_primes_with_bits_fail_helper<T: PrimitiveUnsigned>() {
     assert_panic!(random_unsigned_probable_primes_with_bits::<T>(
         EXAMPLE_SEED,
         0
@@ -207,9 +204,7 @@ fn random_unsigned_probable_primes_with_bits_fail() {
     apply_fn_to_unsigneds!(random_unsigned_probable_primes_with_bits_fail_helper);
 }
 
-fn random_unsigned_probable_primes_with_bits_properties_helper<
-    T: IsProbablePrime + PrimitiveUnsigned,
->() {
+fn random_unsigned_probable_primes_with_bits_properties_helper<T: PrimitiveUnsigned>() {
     for bits in 2..=T::WIDTH {
         for p in random_unsigned_probable_primes_with_bits::<T>(EXAMPLE_SEED, bits).take(20) {
             assert!(p.is_probable_prime());

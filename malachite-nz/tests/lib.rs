@@ -899,7 +899,9 @@ pub mod natural {
         pub mod next_probable_prime;
         pub mod primes;
         pub mod qsieve_factor;
+        pub mod radical;
         pub mod ramanujan_tau;
+        pub mod squarefree_part;
         pub mod sum_of_squares_count;
         pub mod trial_divide;
     }

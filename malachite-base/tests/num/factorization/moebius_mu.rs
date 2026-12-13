@@ -7,11 +7,10 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::MoebiusMu;
 use malachite_base::oracle_row;
 use malachite_base::test_util::generators::{unsigned_gen, unsigned_pair_gen};
 
-fn moebius_mu_helper<T: MoebiusMu + PrimitiveUnsigned>() {
+fn moebius_mu_helper<T: PrimitiveUnsigned>() {
     let test = |n: &str, out: i8| {
         oracle_row!("flint", "fmpz_moebius_mu", "moebius_mu({n}) = {out}");
         if let Ok(n) = T::from_str(n) {
@@ -75,7 +74,7 @@ fn test_moebius_mu() {
     moebius_mu_helper::<u128>();
 }
 
-fn moebius_mu_properties_helper<T: MoebiusMu + PrimitiveUnsigned>() {
+fn moebius_mu_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_gen::<T>().test_properties(|n| {
         let mu = n.moebius_mu();
         if n == T::ZERO {

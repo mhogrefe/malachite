@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::modular::traits::ModShl;
 use malachite_base::test_util::bench::bucketers::quintuple_4_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -53,7 +52,7 @@ fn demo_mod_sub_mul_shl_assign<T: PrimitiveUnsigned>(
     }
 }
 
-fn benchmark_mod_sub_mul_shl_algorithms<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>(
+fn benchmark_mod_sub_mul_shl_algorithms<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

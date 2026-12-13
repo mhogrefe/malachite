@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::number_theory::traits::CheckedFallingFactorial;
 use malachite_base::test_util::bench::bucketers::pair_2_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -19,7 +18,7 @@ pub(crate) fn register(runner: &mut Runner) {
     register_unsigned_benches!(runner, benchmark_checked_falling_factorial);
 }
 
-fn demo_checked_falling_factorial<T: CheckedFallingFactorial + PrimitiveUnsigned>(
+fn demo_checked_falling_factorial<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
@@ -35,7 +34,7 @@ fn demo_checked_falling_factorial<T: CheckedFallingFactorial + PrimitiveUnsigned
     }
 }
 
-fn benchmark_checked_falling_factorial<T: CheckedFallingFactorial + PrimitiveUnsigned>(
+fn benchmark_checked_falling_factorial<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,

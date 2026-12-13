@@ -411,6 +411,20 @@ pub mod primes;
 pub mod primitive_root_prime;
 #[doc(hidden)]
 pub mod qsieve;
+/// [`Radical`](traits::Radical), a trait for computing the radical of a number: the product of its
+/// distinct prime factors.
+///
+/// # radical
+/// ```
+/// use malachite_base::num::factorization::traits::Radical;
+///
+/// assert_eq!(0u8.radical(), 1);
+/// assert_eq!(1u16.radical(), 1);
+/// assert_eq!(720u32.radical(), 30);
+/// assert_eq!(97u64.radical(), 97);
+/// assert_eq!((1u128 << 64).radical(), 2);
+/// ```
+pub mod radical;
 /// [`CheckedRamanujanTau`](traits::CheckedRamanujanTau), a trait for computing the Ramanujan tau
 /// function, if it is representable.
 ///
@@ -467,6 +481,20 @@ pub mod ramanujan_tau;
 /// assert_eq!(x, 1);
 /// ```
 pub mod remove_power;
+/// [`SquarefreePart`](traits::SquarefreePart), a trait for computing the squarefree part of a
+/// number: the unique squarefree $s$ such that the number is $s m^2$ for some $m$.
+///
+/// # squarefree_part
+/// ```
+/// use malachite_base::num::factorization::traits::SquarefreePart;
+///
+/// assert_eq!(0u8.squarefree_part(), 0);
+/// assert_eq!(12u16.squarefree_part(), 3);
+/// assert_eq!(720u32.squarefree_part(), 5);
+/// assert_eq!(97u64.squarefree_part(), 97);
+/// assert_eq!((1u128 << 64).squarefree_part(), 1);
+/// ```
+pub mod squarefree_part;
 /// [`CheckedSumOfSquaresCount`](traits::CheckedSumOfSquaresCount), a trait for counting the ways of
 /// writing a number as a sum of squares, if the count is representable.
 ///

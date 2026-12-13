@@ -17,7 +17,6 @@ use crate::num::basic::integers::{PrimitiveInt, USIZE_IS_U32};
 use crate::num::basic::signeds::PrimitiveSigned;
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
 use crate::num::conversion::traits::WrappingFrom;
-use crate::num::factorization::traits::IsProbablePrime;
 use crate::num::float::NiceFloat;
 use crate::num::iterators::{IteratorToBitChunks, iterator_to_bit_chunks};
 use crate::num::logic::traits::{BitAccess, NotAssign, SignificantBits};
@@ -3096,7 +3095,7 @@ pub fn random_unsigned_primes_with_bits<T: PrimitiveUnsigned>(
 /// )
 /// ```
 #[inline]
-pub fn random_unsigned_probable_primes_with_bits<T: PrimitiveUnsigned + IsProbablePrime>(
+pub fn random_unsigned_probable_primes_with_bits<T: PrimitiveUnsigned>(
     seed: Seed,
     bits: u64,
 ) -> RandomUnsignedPrimesWithBits<T> {
@@ -3223,7 +3222,7 @@ pub fn random_unsigned_primes<T: PrimitiveUnsigned>(
 /// )
 /// ```
 #[inline]
-pub fn random_unsigned_probable_primes<T: PrimitiveUnsigned + IsProbablePrime>(
+pub fn random_unsigned_probable_primes<T: PrimitiveUnsigned>(
     seed: Seed,
     mean_bits_numerator: u64,
     mean_bits_denominator: u64,

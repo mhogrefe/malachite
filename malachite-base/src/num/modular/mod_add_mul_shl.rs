@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
-use crate::num::modular::traits::{ModAddMulShl, ModAddMulShlAssign, ModShl};
+use crate::num::modular::traits::{ModAddMulShl, ModAddMulShlAssign};
 
 fn assert_reduced<T: PrimitiveUnsigned>(x: T, y: T, z: T, m: T) {
     assert!(x < m, "x must be reduced mod m, but {x} >= {m}");
@@ -15,13 +15,7 @@ fn assert_reduced<T: PrimitiveUnsigned>(x: T, y: T, z: T, m: T) {
     assert!(z < m, "z must be reduced mod m, but {z} >= {m}");
 }
 
-fn mod_add_mul_shl<T: PrimitiveUnsigned + ModShl<u64, T, Output = T>>(
-    x: T,
-    y: T,
-    z: T,
-    bits: u64,
-    m: T,
-) -> T {
+fn mod_add_mul_shl<T: PrimitiveUnsigned>(x: T, y: T, z: T, bits: u64, m: T) -> T {
     assert_reduced(x, y, z, m);
     x.mod_add(y.mod_mul(z, m).mod_shl(bits, m), m)
 }

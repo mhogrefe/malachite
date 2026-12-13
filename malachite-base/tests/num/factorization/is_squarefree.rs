@@ -7,11 +7,10 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::{IsSquarefree, MoebiusMu};
 use malachite_base::oracle_row;
 use malachite_base::test_util::generators::unsigned_gen;
 
-fn is_squarefree_helper<T: IsSquarefree + PrimitiveUnsigned>() {
+fn is_squarefree_helper<T: PrimitiveUnsigned>() {
     let test = |n: &str, out: bool| {
         oracle_row!("flint", "fmpz_is_squarefree", "is_squarefree({n}) = {out}");
         if let Ok(n) = T::from_str(n) {
@@ -72,7 +71,7 @@ fn test_is_squarefree() {
     is_squarefree_helper::<u128>();
 }
 
-fn is_squarefree_properties_helper<T: IsSquarefree + MoebiusMu + PrimitiveUnsigned>() {
+fn is_squarefree_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_gen::<T>().test_properties(|n| {
         let squarefree = n.is_squarefree();
         assert_eq!(squarefree, n.moebius_mu() != 0);

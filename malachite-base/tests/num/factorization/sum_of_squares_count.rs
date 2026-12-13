@@ -13,9 +13,7 @@ use malachite_base::num::factorization::traits::CheckedSumOfSquaresCount;
 use malachite_base::oracle_row;
 use malachite_base::test_util::generators::unsigned_gen_var_5;
 
-fn checked_sum_of_squares_count_helper<
-    T: CheckedSumOfSquaresCount<Output = T> + PrimitiveUnsigned,
->() {
+fn checked_sum_of_squares_count_helper<T: PrimitiveUnsigned>() {
     let test = |n: &str, k: u64, out: &str| {
         oracle_row!(
             "flint",
@@ -322,9 +320,7 @@ fn test_checked_sum_of_squares_count() {
 // The numbers of squares tried for each n.
 const KS: [u64; 11] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 24];
 
-fn checked_sum_of_squares_count_properties_helper<
-    T: CheckedSumOfSquaresCount<Output = T> + PrimitiveUnsigned,
->() {
+fn checked_sum_of_squares_count_properties_helper<T: PrimitiveUnsigned>() {
     // For k = 3 and k = 5 the time taken grows with sqrt(n), and for k >= 6 with n, so n is kept
     // small, and smaller still for k >= 6.
     unsigned_gen_var_5::<T>().test_properties(|n| {
