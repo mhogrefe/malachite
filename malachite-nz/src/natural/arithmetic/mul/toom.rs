@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      `TOOM22_MUL_REC`, `TOOM22_MUL_N_REC`, and `mpn_toom22_mul` contributed to the GNU project by
 //      Torbjörn Granlund.

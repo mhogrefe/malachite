@@ -1,6 +1,6 @@
 // Copyright © 2026 William Youmans
 //
-// Uses code adopted from the FLINT Library.
+// Uses code adapted from the FLINT Library.
 //
 //      Copyright © 2009 William Hart
 //

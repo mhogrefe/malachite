@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      `mpn_bdiv_q`, `mpn_bdiv_q_itch`, `mpn_binvert`, `mpn_binvert_itch`, `mpn_divexact`,
 //      `mpn_mu_bdiv_q`, `mpn_mu_bdiv_q_itch`, `mpn_dcpi1_bdiv_qr`, `mpn_dcpi1_bdiv_qr_n`,

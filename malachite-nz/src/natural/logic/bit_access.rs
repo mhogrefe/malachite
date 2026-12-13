@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      Copyright © 1991, 1993-1995, 1997, 1999, 2000, 2001, 2002, 2012 Free Software Foundation,
 //      Inc.

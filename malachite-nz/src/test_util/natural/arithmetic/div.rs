@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      `mpn_div_qr_1n_pi1` contributed to the GNU project by Niels Möller.
 //

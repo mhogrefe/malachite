@@ -1,13 +1,13 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      `mpn_sqrtrem1` contributed to the GNU project by Torbjörn Granlund.
 //
 //      Copyright © 1999-2002, 2004, 2005, 2008, 2010, 2012, 2015, 2017 Free Software Foundation,
 //      Inc.
 //
-// Uses code adopted from the FLINT Library.
+// Uses code adapted from the FLINT Library.
 //
 //      Copyright © 2009 William Hart
 //

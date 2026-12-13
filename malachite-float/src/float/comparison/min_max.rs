@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MPFR Library.
+// Uses code adapted from the GNU MPFR Library.
 //
 //      Copyright © 2001-2025 Free Software Foundation, Inc.
 //

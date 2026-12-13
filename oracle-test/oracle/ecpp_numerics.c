@@ -1,7 +1,7 @@
 /*
     Copyright © 2026 Mikhail Hogrefe
 
-    Uses code adopted from the FLINT Library (_nsystem_entry and _weber_value, which are static in
+    Uses code adapted from the FLINT Library (_nsystem_entry and _weber_value, which are static in
     ecpp/tower.c, FLINT 3.7.0-dev).
 
          Copyright © 2026 Fredrik Johansson

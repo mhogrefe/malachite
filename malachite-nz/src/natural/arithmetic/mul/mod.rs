@@ -2,7 +2,7 @@
 //
 // Some optimizations contributed by florian1345.
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      `mpn_mul` and `TOOM44_OK` contributed to the GNU project by Torbjörn Granlund.
 //

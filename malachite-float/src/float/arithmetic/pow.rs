@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MPFR Library.
+// Uses code adapted from the GNU MPFR Library.
 //
 //      `mpfr_pow`, `mpfr_pow_general`, and `mpfr_pow_is_exact` from `pow.c`, and `mpfr_pow_z` and
 //      `mpfr_pow_pos_z` from `pow_z.c`; MPFR 4.3.0.

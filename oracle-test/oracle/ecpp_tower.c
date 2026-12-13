@@ -1,7 +1,7 @@
 /*
     Copyright © 2026 Mikhail Hogrefe
 
-    Uses code adopted from the FLINT Library (_hecke_tree, _level_size, _kummer_values,
+    Uses code adapted from the FLINT Library (_hecke_tree, _level_size, _kummer_values,
     _acb_poly_get_K_poly, _acb_poly_get_fmpz_poly, _weber_ok, _weber_factor, and the numerical part
     of _ecpp_class_poly_tower, which are static in ecpp/tower.c, FLINT 3.7.0-dev).
 

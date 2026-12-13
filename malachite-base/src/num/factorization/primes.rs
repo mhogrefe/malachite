@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library and the FLINT Library.
+// Uses code adapted from the GNU MP Library and the FLINT Library.
 //
 // Prime sieve code contributed to the GNU project by Marco Bodrato.
 //

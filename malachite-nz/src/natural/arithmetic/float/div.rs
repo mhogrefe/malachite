@@ -1,12 +1,12 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MPFR Library.
+// Uses code adapted from the GNU MPFR Library.
 //
 //      Copyright © 1999-2024 Free Software Foundation, Inc.
 //
 //      Contributed by the AriC and Caramba projects, INRIA.
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      Copyright © 1991-2018 Free Software Foundation, Inc.
 //

@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the FLINT Library.
+// Uses code adapted from the FLINT Library.
 //
 //      Copyright © 2006, 2007, 2008, 2009, 2010, 2016 William Hart
 //

@@ -1,6 +1,6 @@
 // Copyright © 2026 William Youmans
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      Contributed to the GNU project by Martin Boij.
 //

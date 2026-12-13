@@ -1,13 +1,13 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      `bin2kk`, `bin2kkinv`, and `fac2bin` contributed to the GNU project by Torbjörn Granlund
 //      and Marco Bodrato.
 //
 //      Copyright © 2002, 2010-2018 Free Software Foundation, Inc.
 //
-// Uses code adopted from the GNU MPFR Library.
+// Uses code adapted from the GNU MPFR Library.
 //
 //      Copyright © 2005-2022 Free Software Foundation, Inc.
 //

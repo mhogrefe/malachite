@@ -1,10 +1,10 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      Copyright © 1996, 1998, 2000-2004, 2008, 2010 Free Software Foundation, Inc.
 //
-// Uses code adopted from the FLINT Library.
+// Uses code adapted from the FLINT Library.
 //
 //      Copyright © 2008 Peter Shrimpton
 //

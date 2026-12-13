@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MPFR Library.
+// Uses code adapted from the GNU MPFR Library.
 //
 //      The `__gmpfr_l2b` table and its `compute_l2b` generator were contributed to the GNU MPFR
 //      project by the AriC and Caramba projects, INRIA.

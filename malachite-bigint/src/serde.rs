@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the num-bigint library.
+// Uses code adapted from the num-bigint library.
 //
 //      Copyright The Rust Project Developers
 //

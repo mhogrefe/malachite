@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      Contributed to the GNU project by Paul Zimmermann (most code), Torbjörn Granlund
 //      (`mpn_sqrtrem1`) and Marco Bodrato (`mpn_dc_sqrt`).

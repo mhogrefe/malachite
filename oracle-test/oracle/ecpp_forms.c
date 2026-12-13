@@ -1,7 +1,7 @@
 /*
     Copyright © 2026 Mikhail Hogrefe
 
-    Uses code adopted from the FLINT Library (_form_key_cmp, _form_table, _form_index, and
+    Uses code adapted from the FLINT Library (_form_key_cmp, _form_table, _form_index, and
     _classgroup_series, which are static in ecpp/tower.c, FLINT 3.7.0-dev).
 
          Copyright © 2026 Fredrik Johansson

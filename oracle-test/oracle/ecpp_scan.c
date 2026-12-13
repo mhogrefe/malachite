@@ -1,7 +1,7 @@
 /*
     Copyright © 2026 Mikhail Hogrefe
 
-    Uses code adopted from the FLINT Library.
+    Uses code adapted from the FLINT Library.
 
          Copyright © 2026 Fredrik Johansson
 

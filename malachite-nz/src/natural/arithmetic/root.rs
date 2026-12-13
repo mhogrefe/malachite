@@ -1,6 +1,6 @@
 // Copyright © 2026 Mikhail Hogrefe
 //
-// Uses code adopted from the GNU MP Library.
+// Uses code adapted from the GNU MP Library.
 //
 //      Contributed by Paul Zimmermann (algorithm) and Paul Zimmermann and Torbjörn Granlund
 //      (implementation). Marco Bodrato wrote `logbased_root` to seed the loop.

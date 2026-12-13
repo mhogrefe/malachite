@@ -1,6 +1,6 @@
 // Copyright © 2026 William Youmans
 //
-// Uses code adopted from the GMP Library.
+// Uses code adapted from the GNU MP Library.
 //
 // This file is part of Malachite.
 //
