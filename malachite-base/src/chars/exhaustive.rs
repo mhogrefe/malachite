@@ -99,28 +99,28 @@ impl Iterator for ExhaustiveChars {
         } else {
             match self.current_type {
                 CharType::AsciiLower => {
-                    if self.c == 'z' {
+                    self.c = if self.c == 'z' {
                         self.current_type = CharType::AsciiUpper;
-                        self.c = 'A';
+                        'A'
                     } else {
-                        increment_char(&mut self.c);
-                    }
+                        increment_char(self.c)
+                    };
                 }
                 CharType::AsciiUpper => {
-                    if self.c == 'Z' {
+                    self.c = if self.c == 'Z' {
                         self.current_type = CharType::AsciiNumeric;
-                        self.c = '0';
+                        '0'
                     } else {
-                        increment_char(&mut self.c);
-                    }
+                        increment_char(self.c)
+                    };
                 }
                 CharType::AsciiNumeric => {
-                    if self.c == '9' {
+                    self.c = if self.c == '9' {
                         self.current_type = CharType::AsciiNonAlphanumericGraphic;
-                        self.c = ' ';
+                        ' '
                     } else {
-                        increment_char(&mut self.c);
-                    }
+                        increment_char(self.c)
+                    };
                 }
                 CharType::AsciiNonAlphanumericGraphic => {
                     if self.c == '~' {
@@ -130,10 +130,10 @@ impl Iterator for ExhaustiveChars {
                             (CharType::NonAsciiGraphic, '\u{a1}')
                         };
                     } else {
-                        increment_char(&mut self.c);
+                        self.c = increment_char(self.c);
                         // No control chars between ' ' and '~'
                         while self.c.is_ascii_alphanumeric() {
-                            increment_char(&mut self.c);
+                            self.c = increment_char(self.c);
                         }
                     }
                 }
@@ -148,7 +148,7 @@ impl Iterator for ExhaustiveChars {
                             self.c = '\0';
                             break;
                         }
-                        increment_char(&mut next);
+                        next = increment_char(next);
                         if CharType::NonAsciiGraphic.contains(next) {
                             self.c = next;
                             break;
@@ -160,11 +160,11 @@ impl Iterator for ExhaustiveChars {
                     if self.c == limit {
                         return None;
                     }
-                    increment_char(&mut self.c);
+                    self.c = increment_char(self.c);
                     while !self.c.is_ascii_control()
                         && (self.c.is_ascii() || CharType::NonAsciiGraphic.contains(self.c))
                     {
-                        increment_char(&mut self.c);
+                        self.c = increment_char(self.c);
                     }
                 }
             }

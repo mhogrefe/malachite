@@ -21,43 +21,39 @@ pub(crate) fn register(runner: &mut Runner) {
 }
 
 fn demo_increment_char(gm: GenMode, config: &GenConfig, limit: usize) {
-    for mut c in char_gen_var_1().get(gm, config).take(limit) {
-        let c_old = c;
-        increment_char(&mut c);
-        println!("c := {c_old:?}; increment_char(&mut c); c = {c:?}");
+    for c in char_gen_var_1().get(gm, config).take(limit) {
+        println!("increment_char({c:?}) = {:?}", increment_char(c));
     }
 }
 
 fn demo_decrement_char(gm: GenMode, config: &GenConfig, limit: usize) {
-    for mut c in char_gen_var_2().get(gm, config).take(limit) {
-        let c_old = c;
-        increment_char(&mut c);
-        println!("c := {c_old:?}; decrement_char(&mut c); c = {c:?}");
+    for c in char_gen_var_2().get(gm, config).take(limit) {
+        println!("decrement_char({c:?}) = {:?}", decrement_char(c));
     }
 }
 
 fn benchmark_increment_char(gm: GenMode, config: &GenConfig, limit: usize, file_name: &str) {
     run_benchmark(
-        "increment_char(&mut char)",
+        "increment_char(char)",
         BenchmarkType::Single,
         char_gen_var_1().get(gm, config),
         gm.name(),
         limit,
         file_name,
         &char_bucketer(),
-        &mut [("Malachite", &mut |mut c| increment_char(&mut c))],
+        &mut [("Malachite", &mut |c| no_out!(increment_char(c)))],
     );
 }
 
 fn benchmark_decrement_char(gm: GenMode, config: &GenConfig, limit: usize, file_name: &str) {
     run_benchmark(
-        "decrement_char(&mut char)",
+        "decrement_char(char)",
         BenchmarkType::Single,
         char_gen_var_2().get(gm, config),
         gm.name(),
         limit,
         file_name,
         &char_bucketer(),
-        &mut [("Malachite", &mut |mut c| decrement_char(&mut c))],
+        &mut [("Malachite", &mut |c| no_out!(decrement_char(c)))],
     );
 }

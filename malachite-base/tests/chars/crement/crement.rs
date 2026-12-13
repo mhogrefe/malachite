@@ -12,9 +12,8 @@ use malachite_base::test_util::generators::{char_gen_var_1, char_gen_var_2};
 
 #[test]
 fn test_increment_char() {
-    let test = |mut c: char, out| {
-        increment_char(&mut c);
-        assert_eq!(c, out);
+    let test = |c: char, out| {
+        assert_eq!(increment_char(c), out);
     };
     test('\u{0}', '\u{1}');
     test('a', 'b');
@@ -26,15 +25,13 @@ fn test_increment_char() {
 #[test]
 #[should_panic]
 fn increment_char_fail() {
-    let mut c = char::MAX;
-    increment_char(&mut c);
+    increment_char(char::MAX);
 }
 
 #[test]
 fn test_decrement_char() {
-    let test = |mut c: char, out| {
-        decrement_char(&mut c);
-        assert_eq!(c, out);
+    let test = |c: char, out| {
+        assert_eq!(decrement_char(c), out);
     };
     test('\u{1}', '\u{0}');
     test('b', 'a');
@@ -46,28 +43,23 @@ fn test_decrement_char() {
 #[test]
 #[should_panic]
 fn decrement_char_fail() {
-    let mut c = '\u{0}';
-    decrement_char(&mut c);
+    decrement_char('\u{0}');
 }
 
 #[test]
 fn increment_char_properties() {
     char_gen_var_1().test_properties_no_exhaustive_limit(|c| {
-        let mut mut_c = c;
-        increment_char(&mut mut_c);
-        assert_ne!(mut_c, c);
-        decrement_char(&mut mut_c);
-        assert_eq!(mut_c, c);
+        let d = increment_char(c);
+        assert!(d > c);
+        assert_eq!(decrement_char(d), c);
     });
 }
 
 #[test]
 fn decrement_char_properties() {
     char_gen_var_2().test_properties_no_exhaustive_limit(|c| {
-        let mut mut_c = c;
-        decrement_char(&mut mut_c);
-        assert_ne!(mut_c, c);
-        increment_char(&mut mut_c);
-        assert_eq!(mut_c, c);
+        let d = decrement_char(c);
+        assert!(d < c);
+        assert_eq!(increment_char(d), c);
     });
 }

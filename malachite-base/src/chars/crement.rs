@@ -71,53 +71,49 @@ pub const fn contiguous_range_to_char(u: u32) -> Option<char> {
     }
 }
 
-/// Increments this [`char`], skipping over the [surrogate code
-/// points](https://www.unicode.org/glossary/#surrogate_code_point).
-///
-/// # Panics
-/// Panics if `self` is `char::MAX`.
-///
-/// # Examples
-/// ```
-/// use malachite_base::chars::crement::increment_char;
-///
-/// let mut c = '\u{0}';
-/// increment_char(&mut c);
-/// assert_eq!(c, '\u{1}');
-///
-/// let mut c = 'a';
-/// increment_char(&mut c);
-/// assert_eq!(c, 'b');
-/// ```
-#[inline]
-pub const fn increment_char(c: &mut char) {
-    *c = contiguous_range_to_char(char_to_contiguous_range(*c) + 1)
-        .expect("Cannot increment char::MAX");
-}
-
-/// Decrements this [`char`], skipping over the [surrogate code
+/// Returns the [`char`] after this one, skipping over the [surrogate code
 /// points](https://www.unicode.org/glossary/#surrogate_code_point).
 ///
 /// # Worst-case complexity
 /// Constant time and additional memory.
 ///
 /// # Panics
-/// Panics if `self` is `'\u{0}'`.
+/// Panics if `c` is `char::MAX`.
+///
+/// # Examples
+/// ```
+/// use malachite_base::chars::crement::increment_char;
+///
+/// assert_eq!(increment_char('\u{0}'), '\u{1}');
+/// assert_eq!(increment_char('a'), 'b');
+/// assert_eq!(increment_char('\u{d7ff}'), '\u{e000}');
+/// ```
+#[inline]
+pub const fn increment_char(c: char) -> char {
+    contiguous_range_to_char(char_to_contiguous_range(c) + 1).expect("Cannot increment char::MAX")
+}
+
+/// Returns the [`char`] before this one, skipping over the [surrogate code
+/// points](https://www.unicode.org/glossary/#surrogate_code_point).
+///
+/// # Worst-case complexity
+/// Constant time and additional memory.
+///
+/// # Panics
+/// Panics if `c` is `'\u{0}'`.
 ///
 /// # Examples
 /// ```
 /// use malachite_base::chars::crement::decrement_char;
 ///
-/// let mut c = '\u{1}';
-/// decrement_char(&mut c);
-/// assert_eq!(c, '\u{0}');
-///
-/// let mut c = 'b';
-/// decrement_char(&mut c);
-/// assert_eq!(c, 'a');
+/// assert_eq!(decrement_char('\u{1}'), '\u{0}');
+/// assert_eq!(decrement_char('b'), 'a');
+/// assert_eq!(decrement_char('\u{e000}'), '\u{d7ff}');
 /// ```
 #[inline]
-pub fn decrement_char(c: &mut char) {
-    assert!(*c != char::MIN, "Cannot decrement char '{}'", *c);
-    *c = contiguous_range_to_char(char_to_contiguous_range(*c) - 1).unwrap();
+pub const fn decrement_char(c: char) -> char {
+    match char_to_contiguous_range(c).checked_sub(1) {
+        Some(u) => contiguous_range_to_char(u).unwrap(),
+        None => panic!("Cannot decrement char::MIN"),
+    }
 }

@@ -37,6 +37,9 @@ documented by git history.
   odd exponent, as it already did for the signed primitive types, instead of the smallest odd prime
   one: `-512` gives $(-2, 9)$ rather than $(-8, 3)$. The root is therefore never itself a perfect
   power, except for $-1 = (-1)^3$.
+- `increment_char` and `decrement_char`, in `chars::crement`, now take a `char` and return the next
+  or previous `char` instead of modifying a `&mut char`, and both are `const`. `decrement_char`'s
+  panic message for `'\u{0}'` is now "Cannot decrement char::MIN".
 - `PrimitiveUnsigned` now has `PrimitiveRootPrime`, `ModDiscreteLog`, and
   `ModDiscreteLogPrecomputed` as supertraits, so a type implementing it must also implement them.
   It also now has as supertraits the recent number-theoretic and modular traits, from this

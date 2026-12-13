@@ -152,7 +152,7 @@ pub fn random_ascii_chars(seed: Seed) -> RandomCharRange {
 #[inline]
 pub fn random_char_range(seed: Seed, a: char, mut b: char) -> RandomCharRange {
     assert!(a < b, "a must be less than b. a: {a}, b: {b}");
-    decrement_char(&mut b);
+    b = decrement_char(b);
     random_char_inclusive_range(seed, a, b)
 }
 
@@ -377,7 +377,7 @@ pub fn graphic_weighted_random_char_range(
     p_denominator: u64,
 ) -> WeightedGraphicRandomCharRange {
     assert!(a < b, "a must be less than b. a: {a}, b: {b}");
-    decrement_char(&mut b);
+    b = decrement_char(b);
     graphic_weighted_random_char_inclusive_range(seed, a, b, p_numerator, p_denominator)
 }
 
