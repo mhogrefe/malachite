@@ -16,6 +16,7 @@
 #ifndef MALACHITE_ORACLE_H
 #define MALACHITE_ORACLE_H
 
+#include <flint/fmpzi.h>
 #include <flint/flint.h>
 #include <flint/arf.h>
 #include <flint/fmpz.h>
@@ -129,6 +130,12 @@ int run_arith_ramanujan_tau(const char * arg);
 int run_arith_ramanujan_tau_series(const char * arg);
 int run_arith_sum_of_squares(const char * arg);
 int run_arith_sum_of_squares_vec(const char * arg);
+/* gaussian_primality.c */
+int run_fmpzi_is_prime(const char * arg);
+int read_gaussian(fmpzi_t z, const char * s, size_t len);
+int run_fmpzi_is_probabprime(const char * arg);
+/* gaussian_factor.c */
+int run_gaussian_factor(const char * arg);
 /* discrete_log.c */
 int run_mod_discrete_log(const char * arg);
 /* qsieve.c */

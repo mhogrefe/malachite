@@ -166,3 +166,8 @@ pub mod partial_eq_primitive_float;
 /// assert!(23i64 != GaussianInteger::from(123));
 /// ```
 pub mod partial_eq_primitive_int;
+/// Implementations of [`PartialOrd`] and [`Ord`] for
+/// [`PolarComparableGaussianInteger`](super::PolarComparableGaussianInteger) and
+/// [`PolarComparableGaussianIntegerRef`](super::PolarComparableGaussianIntegerRef), which order
+/// [`GaussianInteger`](crate::gaussian_integer::GaussianInteger)s by norm and then by argument.
+pub mod polar_cmp;

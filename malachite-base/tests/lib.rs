@@ -641,6 +641,10 @@ pub mod num {
         pub mod random_signed_range;
         pub mod random_unsigned_bit_chunks;
         pub mod random_unsigned_inclusive_range;
+        pub mod random_unsigned_primes;
+        pub mod random_unsigned_primes_with_bits;
+        pub mod random_unsigned_probable_primes;
+        pub mod random_unsigned_probable_primes_with_bits;
         pub mod random_unsigned_range;
         pub mod random_unsigneds_less_than;
         pub mod special_random_finite_primitive_floats;
@@ -707,6 +711,7 @@ pub mod options {
 pub mod orderings {
     pub mod exhaustive;
     pub mod latex;
+    pub mod named;
     pub mod ordering_from_str;
     pub mod random;
     pub mod typst;

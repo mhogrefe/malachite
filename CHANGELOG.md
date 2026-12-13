@@ -161,6 +161,14 @@ documented by git history.
   for each digit, so it is practical when the prime factors of the order are small.
   `ModDiscreteLogPrecomputed` reuses the factorizations for many logarithms modulo the same $m$.
 - `PrimitiveRootPrime` for `u128`.
+- `Named` for `Ordering`, whose `NAME` is `"Ordering"`.
+- Random prime generators for the primitive unsigned types, in `num::random`:
+  `random_unsigned_primes_with_bits` and `random_unsigned_probable_primes_with_bits`, which choose
+  uniformly among the primes or probable primes with a given number of bits, and
+  `random_unsigned_primes` and `random_unsigned_probable_primes`, which first choose the number of
+  bits from a geometric distribution with a given mean. They draw random odd numbers with the
+  chosen number of bits until one is prime, so that, unlike FLINT 3.7's `n_randprime`, which
+  returns the next prime after a random number, every prime of a given size is equally likely.
 
 - Corrected documentation of the random generators, found by formalizing their distributions in
   Azurite: the probability ratios of `geometric_random_signeds` and of the geometric range
@@ -221,6 +229,26 @@ documented by git history.
 - `ModDiscreteLog` and `ModDiscreteLogPrecomputed` for `Natural`, with the same method as for the
   primitive unsigned types. FLINT 3.7 finds discrete logarithms only modulo a prime, with
   `fmpz_mod_discrete_log_pohlig_hellman`; these accept any modulus and base.
+- Random prime generators for `Natural`s, in `natural::random`: `random_primes_with_bits`,
+  `random_probable_primes_with_bits`, `random_primes`, and `random_probable_primes`, which work
+  like the primitive unsigned versions, and `get_random_prime_with_bits` and
+  `get_random_probable_prime_with_bits`, which generate a single prime from a source of random
+  limbs. FLINT 3.7's `fmpz_randprime` returns the next prime after a random number instead, which
+  favors primes that follow long gaps; these choose uniformly among the primes of a given size.
+- `PolarComparableGaussianInteger` and `PolarComparableGaussianIntegerRef`, wrappers like
+  `ComparableGaussianInteger` and `ComparableGaussianIntegerRef` that order Gaussian integers by
+  norm and then by argument in $(-\pi, \pi]$, comparing arguments exactly without computing them.
+  The primes of a `GaussianIntegerFactors` are in this order.
+- `Factor` for `GaussianInteger`, which FLINT 3.7 does not have. The factorization is a
+  `GaussianIntegerFactors`, in `gaussian_integer::factorization::factor`: a unit, given as the power
+  of $i$ returned by `unit_i_pow`, and pairs of Gaussian primes in canonical unit form and their
+  exponents, ordered by norm and then by argument, displayed like `-i×(1+i)^2×3×(2-i)`. The gcd of
+  the parts is factored as a `Natural`, and the norm of the primitive part that remains, each of
+  whose primes is split by the Hermite–Serret algorithm, with one divisibility test deciding which
+  of the two Gaussian primes above it divides.
+- `IsPrime` and `IsProbablePrime` for `GaussianInteger`, following FLINT 3.7's `fmpzi_is_prime`
+  and `fmpzi_is_probabprime`: a Gaussian integer on an axis is prime when its absolute value is a
+  prime congruent to 3 mod 4, and any other one when its norm is prime.
 - `NextPrime`, `NextProbablePrime`, and their `Assign` variants for `Natural`, following FLINT 3.7's
   `fmpz_nextprime`: below the largest prime of 64 bits, the search of `n_nextprime`, and above it,
   the sieve of GMP 6.3's `mpz_nextprime`, with each candidate tested by `is_probable_prime`.

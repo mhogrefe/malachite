@@ -118,6 +118,7 @@ pub mod gaussian_integer {
         pub mod partial_eq_natural;
         pub mod partial_eq_primitive_float;
         pub mod partial_eq_primitive_int;
+        pub mod polar_cmp;
     }
     pub mod conversion {
         pub mod clone;
@@ -146,6 +147,9 @@ pub mod gaussian_integer {
         pub mod exhaustive_real_gaussian_integers;
     }
     pub mod factorization {
+        pub mod factor;
+        pub mod is_prime;
+        pub mod is_probable_prime;
         pub mod remove_one_plus_i;
     }
     pub mod logic {
@@ -999,6 +1003,8 @@ pub mod natural {
         pub mod get_random_natural_less_than;
         pub mod get_random_natural_with_bits;
         pub mod get_random_natural_with_up_to_bits;
+        pub mod get_random_prime_with_bits;
+        pub mod get_random_probable_prime_with_bits;
         pub mod get_striped_random_natural_from_inclusive_range;
         pub mod get_striped_random_natural_from_range;
         pub mod get_striped_random_natural_with_bits;
@@ -1009,6 +1015,10 @@ pub mod natural {
         pub mod random_naturals;
         pub mod random_naturals_less_than;
         pub mod random_positive_naturals;
+        pub mod random_primes;
+        pub mod random_primes_with_bits;
+        pub mod random_probable_primes;
+        pub mod random_probable_primes_with_bits;
         pub mod striped_random_natural_inclusive_range;
         pub mod striped_random_natural_range;
         pub mod striped_random_natural_range_to_infinity;

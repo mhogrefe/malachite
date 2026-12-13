@@ -26,8 +26,8 @@ use std::io::{self, Write};
 use std::mem;
 use std::path::{Path, PathBuf};
 use std::process::{self, Command, Stdio};
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::Mutex;
 use std::thread;
 
 const MODES: [&str; 3] = ["exhaustive", "random", "special_random"];
@@ -354,7 +354,11 @@ fn tests_reaching<'a>(fns: &[TopLevelFn<'a>], position: usize) -> Option<BTreeSe
             }
         }
     }
-    if tests.is_empty() { None } else { Some(tests) }
+    if tests.is_empty() {
+        None
+    } else {
+        Some(tests)
+    }
 }
 
 // Plans one check per oracle mode of `backend` (`FLINT` or `Azurite`) that a crate's unit tests
@@ -2858,6 +2862,14 @@ const AZURITE_GAUSSIAN_INTEGER_STAGES: &[(&str, &str)] = &[
         "az_gauss_int_from_str",
     ),
     ("demo_comparable_gaussian_integer_cmp", "az_gauss_int_cmp"),
+    (
+        "demo_polar_comparable_gaussian_integer_cmp",
+        "az_gauss_int_polar_cmp",
+    ),
+    (
+        "demo_polar_comparable_gaussian_integer_cmp_equal_norms",
+        "az_gauss_int_polar_cmp",
+    ),
     ("demo_gaussian_integer_cmp_abs", "az_gauss_int_cmp_abs"),
     ("demo_gaussian_integer_eq_abs", "az_gauss_int_eq_abs"),
     (
@@ -14508,6 +14520,46 @@ fn test_against_azurite(build: bool) {
     ] {
         check_demo_against_azurite(&oracle, "../malachite-nz", demo, "az_nat_is_prime");
     }
+    // Random primes, decided by Azurite's proven isPrime.
+    for t in ["u8", "u16", "u32", "u64", "u128", "usize"] {
+        check_demo_against_azurite(
+            &oracle,
+            "../malachite-base",
+            &format!("demo_random_unsigned_primes_with_bits_{t}"),
+            "az_nat_is_prime",
+        );
+        check_demo_against_azurite_in_modes(
+            &oracle,
+            "../malachite-base",
+            &format!("demo_random_unsigned_primes_{t}"),
+            "az_nat_is_prime",
+            &MODES[1..2],
+        );
+    }
+    check_demo_against_azurite_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_get_random_prime_with_bits",
+        "az_nat_is_prime",
+        &MODES[..2],
+        1000,
+    );
+    check_demo_against_azurite_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_random_primes_with_bits",
+        "az_nat_is_prime",
+        &MODES[1..2],
+        1000,
+    );
+    check_demo_against_azurite_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_random_primes",
+        "az_nat_is_prime",
+        &MODES[1..2],
+        1000,
+    );
     for demo in [
         "demo_u8_factor",
         "demo_u16_factor",
@@ -14544,7 +14596,12 @@ fn test_against_azurite(build: bool) {
         "demo_natural_factor_pollard_brent_single",
         "demo_natural_factor_pollard_brent",
     ] {
-        check_demo_against_azurite(&oracle, "../malachite-nz", demo, "az_nat_factor_pollard_brent");
+        check_demo_against_azurite(
+            &oracle,
+            "../malachite-nz",
+            demo,
+            "az_nat_factor_pollard_brent",
+        );
     }
     check_demo_against_azurite(
         &oracle,
@@ -14555,7 +14612,12 @@ fn test_against_azurite(build: bool) {
     for demo in ["demo_u64_factor_ecm", "demo_u128_factor_ecm"] {
         check_demo_against_azurite(&oracle, "../malachite-base", demo, "az_nat_factor_ecm");
     }
-    check_demo_against_azurite(&oracle, "../malachite-nz", "demo_natural_factor_ecm", "az_nat_factor_ecm");
+    check_demo_against_azurite(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_factor_ecm",
+        "az_nat_factor_ecm",
+    );
     // Euler's totient function, the Möbius function, the divisor function, the divisors, and the
     // Ramanujan tau function, against Azurite's proven counterparts, which factor the input. The
     // tau demos use small inputs, from a generator without a special_random mode.
@@ -17760,7 +17822,11 @@ fn test_against_flint(build: bool) {
     // are checked.
     for (demo_name, flint_mode, limit) in [
         ("demo_natural_qsieve_parameters", "qsieve_parameters", 3000),
-        ("demo_natural_qsieve_polynomials", "qsieve_polynomials", 3000),
+        (
+            "demo_natural_qsieve_polynomials",
+            "qsieve_polynomials",
+            3000,
+        ),
         ("demo_natural_qsieve_sieve", "qsieve_sieve", 3000),
         ("demo_natural_qsieve_relations", "qsieve_relations", 300),
         ("demo_natural_qsieve_factor", "qsieve_factor", 100),
@@ -17789,7 +17855,10 @@ fn test_against_flint(build: bool) {
             "demo_natural_factor_pollard_brent_single",
             "fmpz_factor_pollard_brent_single",
         ),
-        ("demo_natural_factor_pollard_brent", "fmpz_factor_pollard_brent"),
+        (
+            "demo_natural_factor_pollard_brent",
+            "fmpz_factor_pollard_brent",
+        ),
     ] {
         check_demo_against_flint(&oracle, "../malachite-nz", demo_name, flint_mode);
     }
@@ -17812,7 +17881,11 @@ fn test_against_flint(build: bool) {
     // factor_smooth_fixed.c.
     for (demo_name, flint_mode, limit) in [
         ("demo_natural_factor_smooth", "fmpz_factor_smooth", 1000),
-        ("demo_natural_factor_smooth_adaptive", "fmpz_factor_smooth", 1000),
+        (
+            "demo_natural_factor_smooth_adaptive",
+            "fmpz_factor_smooth",
+            1000,
+        ),
         ("demo_natural_factor", "fmpz_factor", 1000),
     ] {
         check_demo_against_flint_random_modes_with_limit(
@@ -17869,7 +17942,11 @@ fn test_against_flint(build: bool) {
         ("divisors", "arith_divisors", true),
         ("unordered_divisors", "arith_divisors", true),
         ("checked_ramanujan_tau", "arith_ramanujan_tau", false),
-        ("checked_sum_of_squares_count", "arith_sum_of_squares", false),
+        (
+            "checked_sum_of_squares_count",
+            "arith_sum_of_squares",
+            false,
+        ),
     ] {
         for t in ["u8", "u16", "u32", "u64", "u128", "usize"] {
             let demo_name = format!("demo_{op}_{t}");
@@ -17949,6 +18026,99 @@ fn test_against_flint(build: bool) {
             1000,
         );
     }
+    // Random primes, which must be prime (proven) or probable primes, by fmpz_is_prime and
+    // fmpz_is_probabprime. The mean-bits demos do not depend on the generator mode, so they run in
+    // one mode.
+    for t in ["u8", "u16", "u32", "u64", "u128", "usize"] {
+        for (op, flint_mode) in [
+            ("random_unsigned_primes_with_bits", "fmpz_is_prime"),
+            (
+                "random_unsigned_probable_primes_with_bits",
+                "fmpz_is_probabprime",
+            ),
+        ] {
+            check_demo_against_flint(
+                &oracle,
+                "../malachite-base",
+                &format!("demo_{op}_{t}"),
+                flint_mode,
+            );
+        }
+        for (op, flint_mode) in [
+            ("random_unsigned_primes", "fmpz_is_prime"),
+            ("random_unsigned_probable_primes", "fmpz_is_probabprime"),
+        ] {
+            plan_demo(
+                "FLINT",
+                &oracle,
+                "../malachite-base",
+                &format!("demo_{op}_{t}"),
+                flint_mode,
+                &MODES[1..2],
+                LIMIT,
+            );
+        }
+    }
+    for (demo_name, flint_mode) in [
+        ("demo_natural_get_random_prime_with_bits", "fmpz_is_prime"),
+        (
+            "demo_natural_get_random_probable_prime_with_bits",
+            "fmpz_is_probabprime",
+        ),
+    ] {
+        check_demo_against_flint_no_special_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            flint_mode,
+            1000,
+        );
+    }
+    for (demo_name, flint_mode) in [
+        ("demo_natural_random_primes_with_bits", "fmpz_is_prime"),
+        (
+            "demo_natural_random_probable_primes_with_bits",
+            "fmpz_is_probabprime",
+        ),
+        ("demo_natural_random_primes", "fmpz_is_prime"),
+        ("demo_natural_random_probable_primes", "fmpz_is_probabprime"),
+    ] {
+        plan_demo(
+            "FLINT",
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            flint_mode,
+            &MODES[1..2],
+            1000,
+        );
+    }
+    // The primality of Gaussian integers, against fmpzi_is_prime and fmpzi_is_probabprime.
+    for (demo_name, flint_mode) in [
+        ("demo_gaussian_integer_is_prime", "fmpzi_is_prime"),
+        ("demo_gaussian_integer_is_prime_primes", "fmpzi_is_prime"),
+        (
+            "demo_gaussian_integer_is_probable_prime",
+            "fmpzi_is_probabprime",
+        ),
+    ] {
+        check_demo_against_flint_with_limit(
+            &oracle,
+            "../malachite-nz",
+            demo_name,
+            flint_mode,
+            1000,
+        );
+    }
+    // Gaussian factorizations, validated with fmpzi arithmetic and fmpzi_is_prime, since FLINT has
+    // no Gaussian factorization. Each line is a full factorization, so fewer lines are checked.
+    check_demo_against_flint_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_gaussian_integer_factor",
+        "gaussian_factor",
+        300,
+    );
 
     // The next prime and the next probable prime, of the primitive unsigneds below the largest
     // power of 2 of their type and of Naturals, against fmpz_nextprime with proved 1 and 0.

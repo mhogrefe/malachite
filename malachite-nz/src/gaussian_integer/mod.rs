@@ -11,7 +11,8 @@ use core::ops::Deref;
 
 /// Traits for arithmetic.
 pub mod arithmetic;
-/// Comparison of [`ComparableGaussianInteger`]s and [`ComparableGaussianIntegerRef`]s.
+/// Comparison of [`ComparableGaussianInteger`]s, [`ComparableGaussianIntegerRef`]s,
+/// [`PolarComparableGaussianInteger`]s, and [`PolarComparableGaussianIntegerRef`]s.
 pub mod comparison;
 /// Functions for converting a [`GaussianInteger`] to and from other types and strings.
 pub mod conversion;
@@ -173,6 +174,95 @@ impl Deref for ComparableGaussianIntegerRef<'_> {
     ///
     /// let x = GaussianInteger::ONE;
     /// let y = ComparableGaussianIntegerRef(&x);
+    /// assert_eq!(*y, GaussianInteger::ONE);
+    /// ```
+    fn deref(&self) -> &GaussianInteger {
+        self.0
+    }
+}
+
+/// `PolarComparableGaussianInteger` is a wrapper around a [`GaussianInteger`], taking the
+/// [`GaussianInteger`] by value, that orders Gaussian integers by absolute value and then by
+/// argument.
+///
+/// Like [`ComparableGaussianInteger`], it provides a total order on Gaussian integers, whose
+/// equality agrees with [`GaussianInteger`] equality, for sorting and for ordered collections. This
+/// order is the polar one: values are compared first by norm (the square of the absolute value),
+/// and values with the same norm by argument, taken in $(-\pi, \pi]$. So 0 comes first, followed by
+/// $-i$, 1, $i$, and $-1$ (in that order), and then by $-1-i$, $1-i$, $1+i$, and $-1+i$. This is
+/// the order of the primes in a factorization (see
+/// [`GaussianIntegerFactors`](factorization::factor::GaussianIntegerFactors)), whose canonical
+/// forms have arguments in $(-\pi/4, \pi/4]$. The arguments are compared exactly, without computing
+/// them.
+///
+/// `PolarComparableGaussianInteger` owns its value. In other situations, it is better to use
+/// [`PolarComparableGaussianIntegerRef`], which only has a reference to its value.
+// Serialized as its inner `GaussianInteger`, since the wrapper adds no data of its own.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[cfg_attr(feature = "serde", serde(transparent))]
+pub struct PolarComparableGaussianInteger(pub GaussianInteger);
+
+/// `PolarComparableGaussianIntegerRef` is a wrapper around a [`GaussianInteger`], taking the
+/// [`GaussianInteger`] by reference, that orders Gaussian integers by absolute value and then by
+/// argument.
+///
+/// See the [`PolarComparableGaussianInteger`] documentation for details.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+pub struct PolarComparableGaussianIntegerRef<'a>(pub &'a GaussianInteger);
+
+impl PolarComparableGaussianInteger {
+    /// Borrows a [`PolarComparableGaussianInteger`] as a [`PolarComparableGaussianIntegerRef`].
+    ///
+    /// # Worst-case complexity
+    /// Constant time and additional memory.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_nz::gaussian_integer::{
+    ///     GaussianInteger, PolarComparableGaussianInteger, PolarComparableGaussianIntegerRef,
+    /// };
+    ///
+    /// let x = PolarComparableGaussianInteger(GaussianInteger::I);
+    /// assert_eq!(
+    ///     x.as_ref(),
+    ///     PolarComparableGaussianIntegerRef(&GaussianInteger::I)
+    /// );
+    /// ```
+    pub const fn as_ref(&self) -> PolarComparableGaussianIntegerRef<'_> {
+        PolarComparableGaussianIntegerRef(&self.0)
+    }
+}
+
+impl Deref for PolarComparableGaussianInteger {
+    type Target = GaussianInteger;
+
+    /// Allows a [`PolarComparableGaussianInteger`] to dereference to a [`GaussianInteger`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::One;
+    /// use malachite_nz::gaussian_integer::{GaussianInteger, PolarComparableGaussianInteger};
+    ///
+    /// let x = PolarComparableGaussianInteger(GaussianInteger::ONE);
+    /// assert_eq!(*x, GaussianInteger::ONE);
+    /// ```
+    fn deref(&self) -> &GaussianInteger {
+        &self.0
+    }
+}
+
+impl Deref for PolarComparableGaussianIntegerRef<'_> {
+    type Target = GaussianInteger;
+
+    /// Allows a [`PolarComparableGaussianIntegerRef`] to dereference to a [`GaussianInteger`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::One;
+    /// use malachite_nz::gaussian_integer::{GaussianInteger, PolarComparableGaussianIntegerRef};
+    ///
+    /// let x = GaussianInteger::ONE;
+    /// let y = PolarComparableGaussianIntegerRef(&x);
     /// assert_eq!(*y, GaussianInteger::ONE);
     /// ```
     fn deref(&self) -> &GaussianInteger {

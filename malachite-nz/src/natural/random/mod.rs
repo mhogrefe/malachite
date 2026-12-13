@@ -10,11 +10,14 @@ use crate::natural::Natural;
 use crate::natural::logic::bit_access::limbs_slice_set_bit;
 use crate::natural::modular::mod_power_of_2::limbs_slice_mod_power_of_2_in_place;
 use itertools::Itertools;
-use malachite_base::num::arithmetic::traits::{PowerOf2, RoundToMultipleOfPowerOf2, ShrRound};
+use malachite_base::num::arithmetic::traits::{
+    Parity, PowerOf2, RoundToMultipleOfPowerOf2, ShrRound,
+};
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::exponential::traits::CeilingLogBase2;
+use malachite_base::num::factorization::traits::{IsPrime, IsProbablePrime};
 #[cfg(feature = "32_bit_limbs")]
 use malachite_base::num::iterators::iterator_to_bit_chunks;
 use malachite_base::num::logic::traits::{BitAccess, LowMask, SignificantBits};
@@ -1612,4 +1615,392 @@ pub fn striped_random_natural_range_to_infinity(
             mean_stripe_denominator,
         ),
     }
+}
+
+// Generates a random prime with exactly `bits` bits, uniformly among all such primes, by rejection
+// sampling: random odd numbers with exactly `bits` bits are drawn until one passes `test` (a proven
+// primality test, or Baillie–PSW). The only prime with 2 bits that is even is 2, so `bits == 2`
+// chooses between 2 and 3 directly.
+fn get_random_prime_with_bits_helper(
+    xs: &mut RandomPrimitiveInts<u64>,
+    bits: u64,
+    test: fn(&Natural) -> bool,
+) -> Natural {
+    assert!(bits >= 2, "there are no primes with fewer than 2 bits");
+    if bits == 2 {
+        return Natural::from(if xs.next().unwrap().odd() { 3u32 } else { 2 });
+    }
+    loop {
+        let mut x = get_random_natural_with_bits(xs, bits);
+        x.set_bit(0);
+        if test(&x) {
+            return x;
+        }
+    }
+}
+
+/// Generates a random prime [`Natural`] with exactly `bits` bits, each such prime with equal
+/// probability.
+///
+/// The output is proven prime.
+///
+/// The output is chosen by rejection sampling: random odd [`Natural`]s with exactly `bits` bits are
+/// generated until one is prime.
+///
+/// $$
+/// P(p) = \\begin{cases}
+///     \\frac{1}{\\pi(2^b) - \\pi(2^{b-1})} & \\text{if} \\quad p \\text{ is prime and }
+///         2^{b-1} \\leq p < 2^b, \\\\
+///     0 & \\text{otherwise,}
+/// \\end{cases}
+/// $$
+/// where $b$ is `bits` and $\pi$ is the prime-counting function.
+///
+/// # Expected complexity
+/// $T(n) = n^{O(\log\log n)}$
+///
+/// $M(n) = n^{O(\log\log n)}$
+///
+/// where $T$ is time, $M$ is additional memory, and $n$ is `bits`.
+///
+/// # Panics
+/// Panics if `bits` is less than 2.
+///
+/// # Examples
+/// ```
+/// use itertools::Itertools;
+/// use malachite_base::num::random::random_primitive_ints;
+/// use malachite_base::random::EXAMPLE_SEED;
+/// use malachite_base::strings::ToDebugString;
+/// use malachite_nz::natural::random::get_random_prime_with_bits;
+///
+/// let mut xs = random_primitive_ints(EXAMPLE_SEED);
+/// assert_eq!(
+///     (0..10)
+///         .map(|_| get_random_prime_with_bits(&mut xs, 10))
+///         .collect_vec()
+///         .to_debug_string(),
+///     "[881, 599, 727, 641, 647, 797, 839, 647, 599, 593]"
+/// );
+/// ```
+#[inline]
+pub fn get_random_prime_with_bits(xs: &mut RandomPrimitiveInts<u64>, bits: u64) -> Natural {
+    get_random_prime_with_bits_helper(xs, bits, Natural::is_prime)
+}
+
+/// Generates a random probable prime [`Natural`] with exactly `bits` bits, each such prime with
+/// equal probability.
+///
+/// Every output passes the Baillie–PSW test. No composite that passes it is known, and none has
+/// 64 bits or fewer.
+///
+/// The output is chosen by rejection sampling: random odd [`Natural`]s with exactly `bits` bits are
+/// generated until one is a probable prime.
+///
+/// $$
+/// P(p) = \\begin{cases}
+///     \\frac{1}{\\pi(2^b) - \\pi(2^{b-1})} & \\text{if} \\quad p \\text{ is prime and }
+///         2^{b-1} \\leq p < 2^b, \\\\
+///     0 & \\text{otherwise,}
+/// \\end{cases}
+/// $$
+/// where $b$ is `bits` and $\pi$ is the prime-counting function.
+///
+/// # Expected complexity
+/// $T(n) = O(n^3 \log n \log\log n)$
+///
+/// $M(n) = O(n \log n)$
+///
+/// where $T$ is time, $M$ is additional memory, and $n$ is `bits`.
+///
+/// # Panics
+/// Panics if `bits` is less than 2.
+///
+/// # Examples
+/// ```
+/// use itertools::Itertools;
+/// use malachite_base::num::random::random_primitive_ints;
+/// use malachite_base::random::EXAMPLE_SEED;
+/// use malachite_base::strings::ToDebugString;
+/// use malachite_nz::natural::random::get_random_probable_prime_with_bits;
+///
+/// let mut xs = random_primitive_ints(EXAMPLE_SEED);
+/// assert_eq!(
+///     (0..10)
+///         .map(|_| get_random_probable_prime_with_bits(&mut xs, 10))
+///         .collect_vec()
+///         .to_debug_string(),
+///     "[881, 599, 727, 641, 647, 797, 839, 647, 599, 593]"
+/// );
+/// ```
+#[inline]
+pub fn get_random_probable_prime_with_bits(
+    xs: &mut RandomPrimitiveInts<u64>,
+    bits: u64,
+) -> Natural {
+    get_random_prime_with_bits_helper(xs, bits, Natural::is_probable_prime)
+}
+
+/// Uniformly generates random prime [`Natural`]s with a given bit length.
+///
+/// This `struct` is created by [`random_primes_with_bits`] and
+/// [`random_probable_primes_with_bits`]; see their documentation for more.
+#[derive(Clone, Debug)]
+pub struct RandomPrimesWithBits {
+    xs: RandomPrimitiveInts<u64>,
+    bits: u64,
+    test: fn(&Natural) -> bool,
+}
+
+impl Iterator for RandomPrimesWithBits {
+    type Item = Natural;
+
+    #[inline]
+    fn next(&mut self) -> Option<Natural> {
+        Some(get_random_prime_with_bits_helper(
+            &mut self.xs,
+            self.bits,
+            self.test,
+        ))
+    }
+}
+
+fn random_primes_with_bits_helper(
+    seed: Seed,
+    bits: u64,
+    test: fn(&Natural) -> bool,
+) -> RandomPrimesWithBits {
+    assert!(bits >= 2, "there are no primes with fewer than 2 bits");
+    RandomPrimesWithBits {
+        xs: random_primitive_ints(seed),
+        bits,
+        test,
+    }
+}
+
+/// Uniformly generates random prime [`Natural`]s with exactly `bits` bits.
+///
+/// Every output is proven prime.
+///
+/// Each output is chosen by rejection sampling: random odd [`Natural`]s with exactly `bits` bits
+/// are generated until one is prime.
+///
+/// $$
+/// P(p) = \\begin{cases}
+///     \\frac{1}{\\pi(2^b) - \\pi(2^{b-1})} & \\text{if} \\quad p \\text{ is prime and }
+///         2^{b-1} \\leq p < 2^b, \\\\
+///     0 & \\text{otherwise,}
+/// \\end{cases}
+/// $$
+/// where $b$ is `bits` and $\pi$ is the prime-counting function.
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// $T(n) = n^{O(\log\log n)}$
+///
+/// $M(n) = n^{O(\log\log n)}$
+///
+/// where $T$ is time, $M$ is additional memory, and $n$ is `bits`.
+///
+/// # Panics
+/// Panics if `bits` is less than 2.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::random::EXAMPLE_SEED;
+/// use malachite_nz::natural::random::random_primes_with_bits;
+///
+/// assert_eq!(
+///     prefix_to_string(random_primes_with_bits(EXAMPLE_SEED, 10), 10),
+///     "[881, 599, 727, 641, 647, 797, 839, 647, 599, 593, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_primes_with_bits(seed: Seed, bits: u64) -> RandomPrimesWithBits {
+    random_primes_with_bits_helper(seed, bits, Natural::is_prime)
+}
+
+/// Uniformly generates random probable prime [`Natural`]s with exactly `bits` bits.
+///
+/// Every output passes the Baillie–PSW test. No composite that passes it is known, and none has
+/// 64 bits or fewer.
+///
+/// Each output is chosen by rejection sampling: random odd [`Natural`]s with exactly `bits` bits
+/// are generated until one is a probable prime.
+///
+/// $$
+/// P(p) = \\begin{cases}
+///     \\frac{1}{\\pi(2^b) - \\pi(2^{b-1})} & \\text{if} \\quad p \\text{ is prime and }
+///         2^{b-1} \\leq p < 2^b, \\\\
+///     0 & \\text{otherwise,}
+/// \\end{cases}
+/// $$
+/// where $b$ is `bits` and $\pi$ is the prime-counting function.
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// $T(n) = O(n^3 \log n \log\log n)$
+///
+/// $M(n) = O(n \log n)$
+///
+/// where $T$ is time, $M$ is additional memory, and $n$ is `bits`.
+///
+/// # Panics
+/// Panics if `bits` is less than 2.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::random::EXAMPLE_SEED;
+/// use malachite_nz::natural::random::random_probable_primes_with_bits;
+///
+/// assert_eq!(
+///     prefix_to_string(random_probable_primes_with_bits(EXAMPLE_SEED, 10), 10),
+///     "[881, 599, 727, 641, 647, 797, 839, 647, 599, 593, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_probable_primes_with_bits(seed: Seed, bits: u64) -> RandomPrimesWithBits {
+    random_primes_with_bits_helper(seed, bits, Natural::is_probable_prime)
+}
+
+/// Generates random prime [`Natural`]s with random bit lengths.
+///
+/// This `struct` is created by [`random_primes`] and [`random_probable_primes`]; see their
+/// documentation for more.
+#[derive(Clone, Debug)]
+pub struct RandomPrimes {
+    bits: GeometricRandomNaturalValues<u64>,
+    xs: RandomPrimitiveInts<u64>,
+    test: fn(&Natural) -> bool,
+}
+
+impl Iterator for RandomPrimes {
+    type Item = Natural;
+
+    #[inline]
+    fn next(&mut self) -> Option<Natural> {
+        Some(get_random_prime_with_bits_helper(
+            &mut self.xs,
+            self.bits.next().unwrap(),
+            self.test,
+        ))
+    }
+}
+
+fn random_primes_helper(
+    seed: Seed,
+    mean_bits_numerator: u64,
+    mean_bits_denominator: u64,
+    test: fn(&Natural) -> bool,
+) -> RandomPrimes {
+    RandomPrimes {
+        bits: geometric_random_unsigned_inclusive_range(
+            seed.fork("bits"),
+            2,
+            u64::MAX,
+            mean_bits_numerator,
+            mean_bits_denominator,
+        ),
+        xs: random_primitive_ints(seed.fork("limbs")),
+        test,
+    }
+}
+
+/// Generates random prime [`Natural`]s with a specified mean bit length.
+///
+/// Every output is proven prime.
+///
+/// The bit length $b$ is chosen from a geometric distribution on $[2, \infty)$ with mean $m$, where
+/// $m$ is `mean_bits_numerator / mean_bits_denominator`. Then a prime is chosen uniformly among the
+/// primes with $b$ bits, as in [`random_primes_with_bits`].
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// $T(m) = m^{O(\log\log m)}$
+///
+/// $M(m) = m^{O(\log\log m)}$
+///
+/// where $T$ is time, $M$ is additional memory, and $m$ is `mean_bits_numerator /
+/// mean_bits_denominator`.
+///
+/// # Panics
+/// Panics if `mean_bits_numerator` or `mean_bits_denominator` are zero, or if their ratio is not
+/// greater than 2.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::random::EXAMPLE_SEED;
+/// use malachite_nz::natural::random::random_primes;
+///
+/// assert_eq!(
+///     prefix_to_string(random_primes(EXAMPLE_SEED, 10, 1), 10),
+///     "[7, 19, 991, 1805015791, 23, 13, 97, 1201, 613, 497276407, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_primes(
+    seed: Seed,
+    mean_bits_numerator: u64,
+    mean_bits_denominator: u64,
+) -> RandomPrimes {
+    random_primes_helper(
+        seed,
+        mean_bits_numerator,
+        mean_bits_denominator,
+        Natural::is_prime,
+    )
+}
+
+/// Generates random probable prime [`Natural`]s with a specified mean bit length.
+///
+/// Every output passes the Baillie–PSW test. No composite that passes it is known, and none has
+/// 64 bits or fewer.
+///
+/// The bit length $b$ is chosen from a geometric distribution on $[2, \infty)$ with mean $m$, where
+/// $m$ is `mean_bits_numerator / mean_bits_denominator`. Then a prime is chosen uniformly among the
+/// primes with $b$ bits, as in [`random_probable_primes_with_bits`].
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// $T(m) = O(m^3 \log m \log\log m)$
+///
+/// $M(m) = O(m \log m)$
+///
+/// where $T$ is time, $M$ is additional memory, and $m$ is `mean_bits_numerator /
+/// mean_bits_denominator`.
+///
+/// # Panics
+/// Panics if `mean_bits_numerator` or `mean_bits_denominator` are zero, or if their ratio is not
+/// greater than 2.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::random::EXAMPLE_SEED;
+/// use malachite_nz::natural::random::random_probable_primes;
+///
+/// assert_eq!(
+///     prefix_to_string(random_probable_primes(EXAMPLE_SEED, 10, 1), 10),
+///     "[7, 19, 991, 1805015791, 23, 13, 97, 1201, 613, 497276407, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_probable_primes(
+    seed: Seed,
+    mean_bits_numerator: u64,
+    mean_bits_denominator: u64,
+) -> RandomPrimes {
+    random_primes_helper(
+        seed,
+        mean_bits_numerator,
+        mean_bits_denominator,
+        Natural::is_probable_prime,
+    )
 }

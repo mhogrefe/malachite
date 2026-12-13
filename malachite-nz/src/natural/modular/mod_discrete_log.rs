@@ -15,6 +15,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::natural::Natural;
+use crate::natural::factorization::factor::NaturalFactors;
 use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::{
     AddMul, AddMulAssign, CeilingSqrt, DivExact, DivRound, Pow, PowerOf2,
@@ -35,7 +36,7 @@ use malachite_base::rounding_modes::RoundingMode::*;
 /// multiplicative group modulo $m$) and its prime factors.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct NaturalModDiscreteLogData {
-    factors: Vec<(Natural, u64)>,
+    factors: NaturalFactors,
     lambda: Natural,
     primes: Vec<(Natural, u64)>,
 }
@@ -44,7 +45,7 @@ pub struct NaturalModDiscreteLogData {
 // m, from the factorization of m: lambda(p^k) is p^(k - 1) (p - 1) for odd p, and lambda(2) = 1,
 // lambda(4) = 2, lambda(2^k) = 2^(k - 2) for k >= 3; lambda of a product of coprime prime powers is
 // the LCM of theirs.
-fn carmichael_lambda(factors: &[(Natural, u64)]) -> Natural {
+fn carmichael_lambda(factors: &NaturalFactors) -> Natural {
     let mut lambda = Natural::ONE;
     for (p, k) in factors {
         let k = *k;
@@ -60,7 +61,7 @@ fn carmichael_lambda(factors: &[(Natural, u64)]) -> Natural {
 
 fn precompute_mod_discrete_log_data(m: &Natural) -> NaturalModDiscreteLogData {
     assert_ne!(*m, 0u32);
-    let factors: Vec<(Natural, u64)> = m.factor().into_iter().collect();
+    let factors = m.factor();
     let lambda = carmichael_lambda(&factors);
     let primes = lambda.factor().into_iter().collect();
     NaturalModDiscreteLogData {
@@ -219,14 +220,12 @@ fn mod_discrete_log_precomputed(
         return invertible_log(b, a, m, &data.lambda, &data.primes).map(|p| p.0);
     }
     let mut k_max = 0;
-    let mut m_2_factors = Vec::new();
     for (p, k) in &data.factors {
         if a.divisible_by(p) {
             k_max = k_max.max(*k);
-        } else {
-            m_2_factors.push((p.clone(), *k));
         }
     }
+    let m_2_factors = data.factors.filter_primes(|p| !a.divisible_by(p));
     let mut power = Natural::ONE % m;
     for x in 0..k_max {
         if power == *b {
@@ -234,7 +233,7 @@ fn mod_discrete_log_precomputed(
         }
         power.mod_mul_assign(a, m);
     }
-    let m_2: Natural = m_2_factors.iter().map(|(p, k)| p.pow(*k)).product();
+    let m_2: Natural = (&m_2_factors).into_iter().map(|(p, k)| p.pow(*k)).product();
     let m_1 = m / &m_2;
     if !b.divisible_by(&m_1) {
         return None;

@@ -379,7 +379,6 @@ impl FromOtherTypeSlice<u32> for usize {
                 Self::wrapping_from(xs[0])
             }
         } else {
-            assert_eq!(Self::WIDTH, u64::WIDTH);
             let mut result = 0;
             let mut offset = 0;
             for &u in xs.iter().take(2) {
@@ -410,7 +409,6 @@ impl VecFromOtherTypeSlice<u32> for usize {
                 *x = Self::wrapping_from(u);
             }
         } else {
-            assert_eq!(Self::WIDTH, u64::WIDTH);
             out = vec![0; xs.len().shr_round(1, Ceiling).0];
             for (x, chunk) in out.iter_mut().zip(xs.chunks(2)) {
                 *x = Self::from_other_type_slice(chunk);
@@ -474,7 +472,6 @@ impl VecFromOtherTypeSlice<u64> for usize {
                 }
             }
         } else {
-            assert_eq!(Self::WIDTH, u64::WIDTH);
             out = ::alloc::vec![0; xs.len()];
             for (x, &u) in out.iter_mut().zip(xs.iter()) {
                 *x = Self::wrapping_from(u);
@@ -496,7 +493,6 @@ impl VecFromOtherType<u64> for usize {
             let (upper, lower) = x.split_in_half();
             ::alloc::vec![Self::wrapping_from(lower), Self::wrapping_from(upper)]
         } else {
-            assert_eq!(Self::WIDTH, u64::WIDTH);
             ::alloc::vec![Self::wrapping_from(x)]
         }
     }
@@ -539,7 +535,6 @@ impl VecFromOtherTypeSlice<usize> for u32 {
                 *x = Self::wrapping_from(u);
             }
         } else {
-            assert_eq!(usize::WIDTH, u64::WIDTH);
             out = ::alloc::vec![0; xs.len() << 1];
             for (chunk, &u) in out.as_chunks_mut::<2>().0.iter_mut().zip(xs.iter()) {
                 let mut u = u;
@@ -565,7 +560,6 @@ impl VecFromOtherType<usize> for u32 {
         if USIZE_IS_U32 {
             ::alloc::vec![Self::wrapping_from(x)]
         } else {
-            assert_eq!(usize::WIDTH, u64::WIDTH);
             let (upper, lower) = u64::wrapping_from(x).split_in_half();
             ::alloc::vec![lower, upper]
         }
@@ -589,7 +583,6 @@ impl FromOtherTypeSlice<usize> for u64 {
             }
             result
         } else {
-            assert_eq!(usize::WIDTH, Self::WIDTH);
             if xs.is_empty() {
                 0
             } else {
@@ -618,7 +611,6 @@ impl VecFromOtherTypeSlice<usize> for u64 {
                 *x = Self::from_other_type_slice(chunk);
             }
         } else {
-            assert_eq!(usize::WIDTH, Self::WIDTH);
             out = ::alloc::vec![0; xs.len()];
             for (x, &u) in out.iter_mut().zip(xs.iter()) {
                 *x = Self::wrapping_from(u);

@@ -95,6 +95,7 @@ use malachite_base::test_util::runner::cmd::read_command_line_arguments;
 // cargo run --features bin_build -- -g digits_data
 //
 // cargo run --release --features bin_build -- -r natural_is_prime -t 10
+// cargo run --release --features bin_build -- -r natural_factor -t 10
 // ```
 //
 // The last is a reverse benchmark: it finds the largest n such that a random n-bit prime is proven

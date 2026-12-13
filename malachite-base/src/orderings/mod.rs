@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::named::Named;
 use core::cmp::Ordering::{self, *};
 
 pub(crate) const ORDERINGS: [Ordering; 3] = [Equal, Greater, Less];
@@ -36,6 +37,8 @@ pub fn ordering_from_str(src: &str) -> Option<Ordering> {
         _ => None,
     }
 }
+
+impl_named!(Ordering);
 
 /// Iterators that generate [`Ordering`]s without repetition.
 pub mod exhaustive;

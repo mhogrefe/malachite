@@ -9,7 +9,13 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    factor::register(runner);
+    is_prime::register(runner);
+    is_probable_prime::register(runner);
     remove_one_plus_i::register(runner);
 }
 
+mod factor;
+mod is_prime;
+mod is_probable_prime;
 mod remove_one_plus_i;

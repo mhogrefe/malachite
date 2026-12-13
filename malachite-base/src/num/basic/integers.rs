@@ -73,7 +73,10 @@ use core::ops::{
 use core::panic::{RefUnwindSafe, UnwindSafe};
 use core::str::FromStr;
 
+/// Whether `usize` has 32 bits, like `u32`.
 pub const USIZE_IS_U32: bool = usize::WIDTH == u32::WIDTH;
+
+/// Whether `usize` has 64 bits, like `u64`.
 pub const USIZE_IS_U64: bool = usize::WIDTH == u64::WIDTH;
 
 // Checks that usize is equivalent to u32 or u64, at compile time. The rest of Malachite can assume

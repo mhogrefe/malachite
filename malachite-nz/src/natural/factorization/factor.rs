@@ -513,6 +513,11 @@ impl<'a> IntoIterator for &'a NaturalFactors {
 }
 
 impl NaturalFactors {
+    // The factorization of the largest divisor whose primes all satisfy `f`.
+    pub(crate) fn filter_primes<F: FnMut(&Natural) -> bool>(&self, mut f: F) -> Self {
+        Self(self.0.iter().filter(|(p, _)| f(p)).cloned().collect())
+    }
+
     // Sorts the distinct primes of a factor list.
     fn from_factor_list(factors: FactorList) -> Self {
         let mut factors = factors.factors;

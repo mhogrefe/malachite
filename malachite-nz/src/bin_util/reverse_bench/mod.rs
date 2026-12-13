@@ -15,18 +15,20 @@ use malachite_base::num::factorization::traits::NextProbablePrime;
 use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
 use malachite_base::num::modular::traits::ModPowerOf2Assign;
 use malachite_base::num::random::random_primitive_ints;
-use malachite_base::random::EXAMPLE_SEED;
+use malachite_base::random::{EXAMPLE_SEED, Seed};
 use malachite_base::rounding_modes::RoundingMode::*;
 use malachite_nz::natural::Natural;
 use malachite_nz::platform::Limb;
 use std::cmp::max;
 use std::time::Duration;
 
+pub mod natural_factor;
 pub mod natural_is_prime;
 pub mod natural_is_probable_prime;
 
 pub fn run_reverse_bench(key: &str, seconds: f64) {
     match key {
+        "natural_factor" => natural_factor::reverse_benchmark_natural_factor(seconds),
         "natural_is_prime" => natural_is_prime::reverse_benchmark_natural_is_prime(seconds),
         "natural_is_probable_prime" => {
             natural_is_probable_prime::reverse_benchmark_natural_is_probable_prime(seconds);
@@ -45,8 +47,14 @@ pub fn run_reverse_bench(key: &str, seconds: f64) {
 // 0.02 * `bits` candidates survive the sieve and need one, so finding the prime takes far longer
 // than testing it: about an hour at 65,000 bits, and seconds at 6,500.
 pub(crate) fn random_prime(bits: u64) -> Natural {
+    random_prime_from_seed(EXAMPLE_SEED.fork(&bits.to_string()), bits)
+}
+
+// A random prime with exactly `bits` bits, at least 2, drawn as `random_prime` draws one, from a
+// given seed.
+pub(crate) fn random_prime_from_seed(seed: Seed, bits: u64) -> Natural {
     assert!(bits >= 2);
-    let mut limbs = random_primitive_ints::<Limb>(EXAMPLE_SEED.fork(&bits.to_string()));
+    let mut limbs = random_primitive_ints::<Limb>(seed);
     let limb_count = usize::exact_from(bits.div_ceil(Limb::WIDTH));
     loop {
         let mut x = Natural::from_owned_limbs_asc((&mut limbs).take(limb_count).collect());
@@ -60,9 +68,9 @@ pub(crate) fn random_prime(bits: u64) -> Natural {
     }
 }
 
-// The bounds of the exponent k of the cost model t ~ n^k that predicts the next size to try. A
-// smaller fitted exponent is taken to be noise: underestimating k makes the next size too large,
-// and a run cannot be stopped once it starts.
+// The default bounds of the exponent k of the cost model t ~ n^k that predicts the next size to
+// try, suited to primality proving. A smaller fitted exponent is taken to be noise: underestimating
+// k makes the next size too large, and a run cannot be stopped once it starts.
 const MIN_EXPONENT: f64 = 3.0;
 const MAX_EXPONENT: f64 = 6.0;
 
@@ -88,6 +96,19 @@ pub(crate) fn largest_size_within(
     budget: Duration,
     start: u64,
     unit: &str,
+    run: impl FnMut(u64) -> Duration,
+) -> Option<(u64, Duration)> {
+    largest_size_within_exponents(budget, start, unit, MIN_EXPONENT, MAX_EXPONENT, run)
+}
+
+// Like `largest_size_within`, with given bounds on the exponent of the cost model, for costs that
+// grow faster or slower than primality proving's.
+pub(crate) fn largest_size_within_exponents(
+    budget: Duration,
+    start: u64,
+    unit: &str,
+    min_exponent: f64,
+    max_exponent: f64,
     mut run: impl FnMut(u64) -> Duration,
 ) -> Option<(u64, Duration)> {
     let budget_seconds = budget.as_secs_f64();
@@ -108,14 +129,14 @@ pub(crate) fn largest_size_within(
     let mut lo = (n, t);
     let mut previous: Option<(u64, Duration)> = None;
     let mut hi = loop {
-        let exponent = previous.map_or(MIN_EXPONENT, |(previous_n, previous_t)| {
+        let exponent = previous.map_or(min_exponent, |(previous_n, previous_t)| {
             let k = (t.as_secs_f64() / previous_t.as_secs_f64()).ln()
                 / (f64::rounding_from(n, Nearest).0 / f64::rounding_from(previous_n, Nearest).0)
                     .ln();
             if k.is_finite() {
-                k.clamp(MIN_EXPONENT, MAX_EXPONENT)
+                k.clamp(min_exponent, max_exponent)
             } else {
-                MIN_EXPONENT
+                min_exponent
             }
         });
         let growth = (budget_seconds / t.as_secs_f64().max(1.0e-9))

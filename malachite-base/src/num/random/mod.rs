@@ -17,6 +17,7 @@ use crate::num::basic::integers::{PrimitiveInt, USIZE_IS_U32};
 use crate::num::basic::signeds::PrimitiveSigned;
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
 use crate::num::conversion::traits::WrappingFrom;
+use crate::num::factorization::traits::IsProbablePrime;
 use crate::num::float::NiceFloat;
 use crate::num::iterators::{IteratorToBitChunks, iterator_to_bit_chunks};
 use crate::num::logic::traits::{BitAccess, NotAssign, SignificantBits};
@@ -1695,9 +1696,9 @@ impl<T: PrimitiveFloat> Iterator for SpecialRandomNonzeroFiniteFloats<T> {
 ///             .map(NiceFloat),
 ///         20
 ///     ),
-///     "[-0.6328125, -9.536743e-7, -0.013671875, 0.6875, -70208.0, 0.01550293, -0.028625488, \
-///     -3.3095703, -5.775879, 0.000034958124, 0.4375, 31678.0, -49152.0, -1.0, 49.885254, \
-///     -0.40625, -0.0015869141, -1889.5625, -0.14140439, -0.001449585, ...]"
+///     "[-78912.0, -0.0178833, -14021632.0, 0.013671875, -0.023071289, 2.8330078, -2.890625, \
+///     -0.6640625, -8192.0, 11.894531, 0.0234375, 448.0, -1111.4375, -0.00058486965, 49152.0, \
+///     -0.00005224347, -31.131233, -116.0, -736.0, -408.0, ...]"
 /// );
 /// ```
 #[inline]
@@ -1763,9 +1764,9 @@ pub fn special_random_nonzero_finite_primitive_floats<T: PrimitiveFloat>(
 ///             .map(NiceFloat),
 ///         20
 ///     ),
-///     "[0.65625, 0.0000014255784, 0.013183594, 0.0, -0.8125, -74240.0, -0.0078125, -0.03060913, \
-///     3.331552, 4.75, -0.000038146973, -0.3125, -27136.0, -0.0, -59392.0, -1.75, -41.1875, 0.0, \
-///     0.30940247, -0.0009765625, ...]"
+///     "[3.3737054, 1.891749e-8, 0.078125, 0.0, -864.0, -0.0006371286, -1.75, -0.0000019073486, \
+///     327680.0, 0.00025701523, -5.25, -0.09375, -1.375, -0.0, -3481272300.0, -0.0703125, \
+///     -0.1484375, 0.0, 0.028167725, -0.000006521528, ...]"
 /// );
 /// ```
 #[inline]
@@ -1838,9 +1839,9 @@ pub fn special_random_finite_primitive_floats<T: PrimitiveFloat>(
 ///             .map(NiceFloat),
 ///         20
 ///     ),
-///     "[0.6328125, 9.536743e-7, 0.013671875, Infinity, 0.6875, 70208.0, 0.01550293, \
-///     0.028625488, 3.3095703, 5.775879, 0.000034958124, 0.4375, 31678.0, Infinity, 49152.0, \
-///     1.0, 49.885254, Infinity, 0.40625, 0.0015869141, ...]"
+///     "[78912.0, 0.0178833, 14021632.0, Infinity, 0.013671875, 0.023071289, 2.8330078, 2.890625, \
+///     0.6640625, 8192.0, 11.894531, 0.0234375, 448.0, Infinity, 1111.4375, 0.00058486965, \
+///     49152.0, Infinity, 0.00005224347, 31.131233, ...]"
 /// );
 /// ```
 #[inline]
@@ -1913,9 +1914,9 @@ pub fn special_random_positive_primitive_floats<T: PrimitiveFloat>(
 ///             .map(NiceFloat),
 ///         20
 ///     ),
-///     "[-0.6328125, -9.536743e-7, -0.013671875, -Infinity, -0.6875, -70208.0, -0.01550293, \
-///     -0.028625488, -3.3095703, -5.775879, -0.000034958124, -0.4375, -31678.0, -Infinity, \
-///     -49152.0, -1.0, -49.885254, -Infinity, -0.40625, -0.0015869141, ...]"
+///     "[-78912.0, -0.0178833, -14021632.0, -Infinity, -0.013671875, -0.023071289, -2.8330078, \
+///     -2.890625, -0.6640625, -8192.0, -11.894531, -0.0234375, -448.0, -Infinity, -1111.4375, \
+///     -0.00058486965, -49152.0, -Infinity, -0.00005224347, -31.131233, ...]"
 /// );
 /// ```
 #[inline]
@@ -1988,9 +1989,9 @@ pub fn special_random_negative_primitive_floats<T: PrimitiveFloat>(
 ///             .map(NiceFloat),
 ///         20
 ///     ),
-///     "[0.65625, 0.0000014255784, 0.013183594, Infinity, -0.8125, -74240.0, -0.0078125, \
-///     -0.03060913, 3.331552, 4.75, -0.000038146973, -0.3125, -27136.0, -Infinity, -59392.0, \
-///     -1.75, -41.1875, Infinity, 0.30940247, -0.0009765625, ...]"
+///     "[3.3737054, 1.891749e-8, 0.078125, Infinity, -864.0, -0.0006371286, -1.75, \
+///     -0.0000019073486, 327680.0, 0.00025701523, -5.25, -0.09375, -1.375, -Infinity, \
+///     -3481272300.0, -0.0703125, -0.1484375, Infinity, 0.028167725, -0.000006521528, ...]"
 /// );
 /// ```
 #[inline]
@@ -2061,9 +2062,9 @@ pub fn special_random_nonzero_primitive_floats<T: PrimitiveFloat>(
 ///             .map(NiceFloat),
 ///         20
 ///     ),
-///     "[0.65625, 0.0000014255784, 0.013183594, Infinity, -0.8125, -74240.0, -0.0078125, \
-///     -0.03060913, 3.331552, 4.75, -0.000038146973, -0.3125, -27136.0, Infinity, -59392.0, \
-///     -1.75, -41.1875, Infinity, 0.30940247, -0.0009765625, ...]"
+///     "[3.3737054, 1.891749e-8, 0.078125, Infinity, -864.0, -0.0006371286, -1.75, \
+///     -0.0000019073486, 327680.0, 0.00025701523, -5.25, -0.09375, -1.375, Infinity, \
+///     -3481272300.0, -0.0703125, -0.1484375, Infinity, 0.028167725, -0.000006521528, ...]"
 /// );
 /// ```
 #[inline]
@@ -2946,4 +2947,291 @@ pub fn random_permutation_with_parity(
         }
     }
     (permutation, odd)
+}
+
+// Generates a random prime with exactly `bits` bits, uniformly among all such primes, by rejection
+// sampling: random odd numbers with exactly `bits` bits are drawn until one passes `test` (a proven
+// primality test, or Baillie–PSW). The only prime with 2 bits that is even is 2, so `bits == 2`
+// chooses between 2 and 3 directly.
+fn random_unsigned_prime_with_bits<T: PrimitiveUnsigned>(
+    xs: &mut RandomPrimitiveInts<T>,
+    bits: u64,
+    test: fn(&T) -> bool,
+) -> T {
+    if bits == 2 {
+        return if xs.next().unwrap().odd() {
+            T::exact_from(3u8)
+        } else {
+            T::TWO
+        };
+    }
+    let high = T::power_of_2(bits - 1);
+    loop {
+        let x = xs.next().unwrap().mod_power_of_2(bits) | high | T::ONE;
+        if test(&x) {
+            return x;
+        }
+    }
+}
+
+/// Uniformly generates random primes of a primitive unsigned type with a given bit length.
+///
+/// This `struct` is created by [`random_unsigned_primes_with_bits`] and
+/// [`random_unsigned_probable_primes_with_bits`]; see their documentation for more.
+#[derive(Clone, Debug)]
+pub struct RandomUnsignedPrimesWithBits<T: PrimitiveUnsigned> {
+    xs: RandomPrimitiveInts<T>,
+    bits: u64,
+    test: fn(&T) -> bool,
+}
+
+impl<T: PrimitiveUnsigned> Iterator for RandomUnsignedPrimesWithBits<T> {
+    type Item = T;
+
+    #[inline]
+    fn next(&mut self) -> Option<T> {
+        Some(random_unsigned_prime_with_bits(
+            &mut self.xs,
+            self.bits,
+            self.test,
+        ))
+    }
+}
+
+fn random_unsigned_primes_with_bits_helper<T: PrimitiveUnsigned>(
+    seed: Seed,
+    bits: u64,
+    test: fn(&T) -> bool,
+) -> RandomUnsignedPrimesWithBits<T> {
+    assert!(bits >= 2, "there are no primes with fewer than 2 bits");
+    assert!(bits <= T::WIDTH, "bits must be at most T::WIDTH");
+    RandomUnsignedPrimesWithBits {
+        xs: random_primitive_ints(seed),
+        bits,
+        test,
+    }
+}
+
+/// Uniformly generates random primes of a primitive unsigned type with exactly `bits` bits.
+///
+/// Every output is proven prime.
+///
+/// Each output is chosen by rejection sampling: random odd values with exactly `bits` bits are
+/// generated until one is prime.
+///
+/// $$
+/// P(p) = \\begin{cases}
+///     \\frac{1}{\\pi(2^b) - \\pi(2^{b-1})} & \\text{if} \\quad p \\text{ is prime and }
+///         2^{b-1} \\leq p < 2^b, \\\\
+///     0 & \\text{otherwise,}
+/// \\end{cases}
+/// $$
+/// where $b$ is `bits` and $\pi$ is the prime-counting function.
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// Constant time and additional memory.
+///
+/// # Panics
+/// Panics if `bits` is less than 2 or greater than the width of the type.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::num::random::random_unsigned_primes_with_bits;
+/// use malachite_base::random::EXAMPLE_SEED;
+///
+/// assert_eq!(
+///     prefix_to_string(random_unsigned_primes_with_bits::<u8>(EXAMPLE_SEED, 8), 10),
+///     "[241, 239, 197, 229, 211, 239, 211, 163, 239, 149, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_unsigned_primes_with_bits<T: PrimitiveUnsigned>(
+    seed: Seed,
+    bits: u64,
+) -> RandomUnsignedPrimesWithBits<T> {
+    random_unsigned_primes_with_bits_helper(seed, bits, T::is_prime)
+}
+
+/// Uniformly generates random probable primes of a primitive unsigned type with exactly `bits`
+/// bits.
+///
+/// Every output passes the Baillie–PSW test, which no composite number of 64 bits or fewer
+/// passes.
+///
+/// Each output is chosen by rejection sampling: random odd values with exactly `bits` bits are
+/// generated until one is a probable prime.
+///
+/// $$
+/// P(p) = \\begin{cases}
+///     \\frac{1}{\\pi(2^b) - \\pi(2^{b-1})} & \\text{if} \\quad p \\text{ is prime and }
+///         2^{b-1} \\leq p < 2^b, \\\\
+///     0 & \\text{otherwise,}
+/// \\end{cases}
+/// $$
+/// where $b$ is `bits` and $\pi$ is the prime-counting function.
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// Constant time and additional memory.
+///
+/// # Panics
+/// Panics if `bits` is less than 2 or greater than the width of the type.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::num::random::random_unsigned_probable_primes_with_bits;
+/// use malachite_base::random::EXAMPLE_SEED;
+///
+/// assert_eq!(
+///     prefix_to_string(
+///         random_unsigned_probable_primes_with_bits::<u32>(EXAMPLE_SEED, 32),
+///         5
+///     ),
+///     "[2381873899, 2461602587, 3441745031, 3156494423, 3008075069, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_unsigned_probable_primes_with_bits<T: PrimitiveUnsigned + IsProbablePrime>(
+    seed: Seed,
+    bits: u64,
+) -> RandomUnsignedPrimesWithBits<T> {
+    random_unsigned_primes_with_bits_helper(seed, bits, T::is_probable_prime)
+}
+
+/// Generates random primes of a primitive unsigned type with random bit lengths.
+///
+/// This `struct` is created by [`random_unsigned_primes`] and [`random_unsigned_probable_primes`];
+/// see their documentation for more.
+#[derive(Clone, Debug)]
+pub struct RandomUnsignedPrimes<T: PrimitiveUnsigned> {
+    bits: GeometricRandomNaturalValues<u64>,
+    xs: RandomPrimitiveInts<T>,
+    test: fn(&T) -> bool,
+}
+
+impl<T: PrimitiveUnsigned> Iterator for RandomUnsignedPrimes<T> {
+    type Item = T;
+
+    #[inline]
+    fn next(&mut self) -> Option<T> {
+        Some(random_unsigned_prime_with_bits(
+            &mut self.xs,
+            self.bits.next().unwrap(),
+            self.test,
+        ))
+    }
+}
+
+fn random_unsigned_primes_helper<T: PrimitiveUnsigned>(
+    seed: Seed,
+    mean_bits_numerator: u64,
+    mean_bits_denominator: u64,
+    test: fn(&T) -> bool,
+) -> RandomUnsignedPrimes<T> {
+    RandomUnsignedPrimes {
+        bits: geometric_random_unsigned_inclusive_range(
+            seed.fork("bits"),
+            2,
+            T::WIDTH,
+            mean_bits_numerator,
+            mean_bits_denominator,
+        ),
+        xs: random_primitive_ints(seed.fork("values")),
+        test,
+    }
+}
+
+/// Generates random primes of a primitive unsigned type with a specified mean bit length.
+///
+/// Every output is proven prime.
+///
+/// The bit length $b$ is chosen from a truncated geometric distribution on $[2, W]$, where $W$ is
+/// the width of the type, whose mean (before truncation) is $m$, where $m$ is `mean_bits_numerator
+/// / mean_bits_denominator`. Then a prime is chosen uniformly among the primes with $b$ bits, as in
+/// [`random_unsigned_primes_with_bits`].
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// Constant time and additional memory.
+///
+/// # Panics
+/// Panics if `mean_bits_numerator` or `mean_bits_denominator` are zero, or if their ratio is not
+/// greater than 2.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::num::random::random_unsigned_primes;
+/// use malachite_base::random::EXAMPLE_SEED;
+///
+/// assert_eq!(
+///     prefix_to_string(random_unsigned_primes::<u32>(EXAMPLE_SEED, 16, 1), 10),
+///     "[101, 23, 1319, 2113, 29, 53, 2851, 12553, 65407, 27409, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_unsigned_primes<T: PrimitiveUnsigned>(
+    seed: Seed,
+    mean_bits_numerator: u64,
+    mean_bits_denominator: u64,
+) -> RandomUnsignedPrimes<T> {
+    random_unsigned_primes_helper(
+        seed,
+        mean_bits_numerator,
+        mean_bits_denominator,
+        T::is_prime,
+    )
+}
+
+/// Generates random probable primes of a primitive unsigned type with a specified mean bit length.
+///
+/// Every output passes the Baillie–PSW test, which no composite number of 64 bits or fewer
+/// passes.
+///
+/// The bit length $b$ is chosen from a truncated geometric distribution on $[2, W]$, where $W$ is
+/// the width of the type, whose mean (before truncation) is $m$, where $m$ is `mean_bits_numerator
+/// / mean_bits_denominator`. Then a prime is chosen uniformly among the primes with $b$ bits, as in
+/// [`random_unsigned_probable_primes_with_bits`].
+///
+/// The output length is infinite.
+///
+/// # Expected complexity per iteration
+/// Constant time and additional memory.
+///
+/// # Panics
+/// Panics if `mean_bits_numerator` or `mean_bits_denominator` are zero, or if their ratio is not
+/// greater than 2.
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::num::random::random_unsigned_probable_primes;
+/// use malachite_base::random::EXAMPLE_SEED;
+///
+/// assert_eq!(
+///     prefix_to_string(
+///         random_unsigned_probable_primes::<u8>(EXAMPLE_SEED, 3, 1),
+///         10
+///     ),
+///     "[2, 41, 3, 61, 11, 23, 7, 3, 2, 2, ...]"
+/// )
+/// ```
+#[inline]
+pub fn random_unsigned_probable_primes<T: PrimitiveUnsigned + IsProbablePrime>(
+    seed: Seed,
+    mean_bits_numerator: u64,
+    mean_bits_denominator: u64,
+) -> RandomUnsignedPrimes<T> {
+    random_unsigned_primes_helper(
+        seed,
+        mean_bits_numerator,
+        mean_bits_denominator,
+        T::is_probable_prime,
+    )
 }
