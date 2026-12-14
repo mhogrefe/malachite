@@ -22,6 +22,8 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_natural_to_factoradic_digits_desc);
     register_demo!(runner, demo_natural_from_factoradic_digits_asc);
     register_demo!(runner, demo_natural_from_factoradic_digits_desc);
+    register_demo!(runner, demo_natural_from_factoradic_digits_asc_valid);
+    register_demo!(runner, demo_natural_from_factoradic_digits_desc_valid);
     register_bench!(
         runner,
         benchmark_natural_to_factoradic_digits_asc_algorithms
@@ -66,6 +68,38 @@ fn demo_natural_from_factoradic_digits_asc(gm: GenMode, config: &GenConfig, limi
 fn demo_natural_from_factoradic_digits_desc(gm: GenMode, config: &GenConfig, limit: usize) {
     for xs in unsigned_vec_gen::<u8>().get(gm, config).take(limit) {
         let xs: Vec<u64> = xs.into_iter().map(u64::from).collect();
+        println!(
+            "Natural::from_factoradic_digits_desc({:?}) = {:?}",
+            xs,
+            Natural::from_factoradic_digits_desc(xs.iter().copied())
+        );
+    }
+}
+
+// Random digit vectors are almost never valid factoradic digits, so these take the digits of a
+// random Natural, with up to two trailing zeros (which are allowed) appended.
+fn valid_factoradic_digits_asc(x: &Natural) -> Vec<u64> {
+    let mut xs = x.to_factoradic_digits_asc();
+    let zeros = xs.len() % 3;
+    xs.resize(xs.len() + zeros, 0);
+    xs
+}
+
+fn demo_natural_from_factoradic_digits_asc_valid(gm: GenMode, config: &GenConfig, limit: usize) {
+    for x in natural_gen().get(gm, config).take(limit) {
+        let xs = valid_factoradic_digits_asc(&x);
+        println!(
+            "Natural::from_factoradic_digits_asc({:?}) = {:?}",
+            xs,
+            Natural::from_factoradic_digits_asc(xs.iter().copied())
+        );
+    }
+}
+
+fn demo_natural_from_factoradic_digits_desc_valid(gm: GenMode, config: &GenConfig, limit: usize) {
+    for x in natural_gen().get(gm, config).take(limit) {
+        let mut xs = valid_factoradic_digits_asc(&x);
+        xs.reverse();
         println!(
             "Natural::from_factoradic_digits_desc({:?}) = {:?}",
             xs,

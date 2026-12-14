@@ -79,6 +79,7 @@ pub mod big_exponent_float {
         pub mod dot;
         pub mod fractional_part;
         pub mod hypot;
+        pub mod hypot_rational;
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
@@ -351,6 +352,7 @@ pub mod float {
         pub mod dot;
         pub mod fractional_part;
         pub mod hypot;
+        pub mod hypot_rational;
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;

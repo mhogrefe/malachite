@@ -73,7 +73,7 @@ fn demo_natural_convertible_from_signed<T: PrimitiveSigned>(
 {
     for i in signed_gen::<T>().get(gm, config).take(limit) {
         println!(
-            "{} is {}convertible to a Limb",
+            "{} is {}convertible to a Natural",
             i,
             if Natural::convertible_from(i) {
                 ""

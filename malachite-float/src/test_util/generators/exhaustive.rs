@@ -2233,6 +2233,23 @@ pub fn exhaustive_big_exponent_float_rational_unsigned_rounding_mode_quadruple_g
     )
 }
 
+pub fn exhaustive_big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_23()
+-> It<(BigExponentFloat, Rational, u64, RoundingMode)> {
+    Box::new(
+        lex_pairs(
+            exhaustive_pairs_big_tiny(
+                exhaustive_pairs(exhaustive_big_exponent_floats(), exhaustive_rationals()),
+                exhaustive_positive_primitive_ints(),
+            ),
+            exhaustive_rounding_modes(),
+        )
+        .map(|(((x, y), p), rm)| (x, y, p, rm))
+        .filter(|(x, y, p, rm)| {
+            big_exponent_float_hypot_big_exponent_float_rational_prec_round_valid(x, y, *p, *rm)
+        }),
+    )
+}
+
 // -- Float --
 
 pub fn exhaustive_float_gen() -> It<Float> {
@@ -9023,6 +9040,23 @@ pub fn exhaustive_rational_rational_unsigned_rounding_mode_quadruple_gen_var_1()
     )
 }
 
+pub fn exhaustive_rational_rational_unsigned_rounding_mode_quadruple_gen_var_6()
+-> It<(Rational, Rational, u64, RoundingMode)> {
+    Box::new(
+        reshape_3_1_to_4(Box::new(lex_pairs(
+            exhaustive_triples_xxy_custom_output(
+                exhaustive_rationals(),
+                exhaustive_positive_primitive_ints::<u64>(),
+                BitDistributorOutputType::normal(1),
+                BitDistributorOutputType::normal(1),
+                BitDistributorOutputType::tiny(),
+            ),
+            exhaustive_rounding_modes(),
+        )))
+        .filter(|(x, y, prec, rm)| hypot_rational_prec_round_valid(x, y, *prec, *rm)),
+    )
+}
+
 // The result is exact only when it is zero, which needs y = 0 and a nonnegative x.
 pub fn atan2_rational_prec_round_valid(
     y: &Rational,
@@ -10793,6 +10827,54 @@ pub fn exhaustive_float_rational_unsigned_rounding_mode_quadruple_gen_var_25()
     )
 }
 
+pub fn hypot_float_rational_prec_round_valid(
+    x: &Float,
+    y: &Rational,
+    prec: u64,
+    rm: RoundingMode,
+) -> bool {
+    rm != Exact || x.hypot_float_rational_prec_round_ref_ref(y, prec, Floor).1 == Equal
+}
+
+pub fn hypot_rational_prec_round_valid(
+    x: &Rational,
+    y: &Rational,
+    prec: u64,
+    rm: RoundingMode,
+) -> bool {
+    rm != Exact || Float::hypot_rational_prec_round_ref_ref(x, y, prec, Floor).1 == Equal
+}
+
+pub fn big_exponent_float_hypot_big_exponent_float_rational_prec_round_valid(
+    x: &BigExponentFloat,
+    y: &Rational,
+    prec: u64,
+    rm: RoundingMode,
+) -> bool {
+    rm != Exact
+        || x.hypot_big_exponent_float_rational_prec_round_ref_ref(y, prec, Floor)
+            .1
+            == Equal
+}
+
+pub fn exhaustive_float_rational_unsigned_rounding_mode_quadruple_gen_var_27()
+-> It<(Float, Rational, u64, RoundingMode)> {
+    Box::new(
+        reshape_3_1_to_4(Box::new(lex_pairs(
+            exhaustive_triples_custom_output(
+                exhaustive_floats(),
+                exhaustive_rationals(),
+                exhaustive_positive_primitive_ints(),
+                BitDistributorOutputType::normal(1),
+                BitDistributorOutputType::normal(1),
+                BitDistributorOutputType::tiny(),
+            ),
+            exhaustive_rounding_modes(),
+        )))
+        .filter(|(x, y, prec, rm)| hypot_float_rational_prec_round_valid(x, y, *prec, *rm)),
+    )
+}
+
 pub fn exhaustive_float_rational_unsigned_rounding_mode_quadruple_gen_var_26()
 -> It<(Float, Rational, u64, RoundingMode)> {
     Box::new(
@@ -10811,6 +10893,24 @@ pub fn exhaustive_float_rational_unsigned_rounding_mode_quadruple_gen_var_26()
     )
 }
 
+pub fn exhaustive_float_rational_unsigned_rounding_mode_quadruple_gen_var_28()
+-> It<(Float, Rational, u64, RoundingMode)> {
+    Box::new(
+        reshape_3_1_to_4(Box::new(lex_pairs(
+            exhaustive_triples_custom_output(
+                exhaustive_extreme_floats(),
+                exhaustive_rationals(),
+                exhaustive_positive_primitive_ints(),
+                BitDistributorOutputType::normal(1),
+                BitDistributorOutputType::normal(1),
+                BitDistributorOutputType::tiny(),
+            ),
+            exhaustive_rounding_modes(),
+        )))
+        .filter(|(x, y, prec, rm)| hypot_float_rational_prec_round_valid(x, y, *prec, *rm)),
+    )
+}
+
 pub fn exhaustive_float_rational_rounding_mode_triple_gen_var_24()
 -> It<(Float, Rational, RoundingMode)> {
     Box::new(
@@ -10819,6 +10919,19 @@ pub fn exhaustive_float_rational_rounding_mode_triple_gen_var_24()
             exhaustive_rounding_modes(),
         )))
         .filter(|(x, y, rm)| agm_float_rational_prec_round_valid(x, y, x.significant_bits(), *rm)),
+    )
+}
+
+pub fn exhaustive_float_rational_rounding_mode_triple_gen_var_25()
+-> It<(Float, Rational, RoundingMode)> {
+    Box::new(
+        reshape_2_1_to_3(Box::new(lex_pairs(
+            exhaustive_pairs(exhaustive_floats(), exhaustive_rationals()),
+            exhaustive_rounding_modes(),
+        )))
+        .filter(|(x, y, rm)| {
+            hypot_float_rational_prec_round_valid(x, y, x.significant_bits(), *rm)
+        }),
     )
 }
 
@@ -11501,4 +11614,54 @@ pub fn exhaustive_big_exponent_float_rational_unsigned_rounding_mode_quadruple_g
         .map(|(((x, y), p), rm)| (x, y, p, rm))
         .filter(|(x, y, p, rm)| big_exponent_float_rational_pow_prec_round_valid(y, x, *p, *rm)),
     )
+}
+
+pub fn compound_rational_prec_round_valid(
+    x: &Rational,
+    n: i64,
+    prec: u64,
+    rm: RoundingMode,
+) -> bool {
+    rm != Exact || Float::compound_rational_prec_round_ref(x, n, prec, Floor).1 == Equal
+}
+
+pub fn big_exponent_float_compound_rational_prec_round_valid(
+    x: &Rational,
+    n: i64,
+    prec: u64,
+    rm: RoundingMode,
+) -> bool {
+    rm != Exact || BigExponentFloat::compound_rational_prec_round_ref(x, n, prec, Floor).1 == Equal
+}
+
+pub fn exhaustive_rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+-> It<(Rational, i64, u64, RoundingMode)> {
+    reshape_3_1_to_4(Box::new(
+        lex_pairs(
+            exhaustive_triples(
+                exhaustive_rationals(),
+                exhaustive_signeds(),
+                exhaustive_positive_primitive_ints(),
+            ),
+            exhaustive_rounding_modes(),
+        )
+        .filter(|&((ref x, n, prec), rm)| compound_rational_prec_round_valid(x, n, prec, rm)),
+    ))
+}
+
+pub fn exhaustive_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+-> It<(Rational, i64, u64, RoundingMode)> {
+    reshape_3_1_to_4(Box::new(
+        lex_pairs(
+            exhaustive_triples(
+                exhaustive_rationals(),
+                exhaustive_signeds(),
+                exhaustive_positive_primitive_ints(),
+            ),
+            exhaustive_rounding_modes(),
+        )
+        .filter(|&((ref x, n, prec), rm)| {
+            big_exponent_float_compound_rational_prec_round_valid(x, n, prec, rm)
+        }),
+    ))
 }

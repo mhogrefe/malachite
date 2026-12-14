@@ -28,8 +28,10 @@ use malachite_float::test_util::generators::{
     float_signed_unsigned_rounding_mode_quadruple_gen_var_17_rm,
     float_signed_unsigned_rounding_mode_quadruple_gen_var_18,
     float_signed_unsigned_triple_gen_var_1,
+    rational_signed_unsigned_rounding_mode_quadruple_gen_var_3,
 };
 use malachite_float::{ComparableFloat, Float};
+use malachite_q::test_util::bench::bucketers::quadruple_1_3_rational_bit_u64_max_bucketer;
 
 pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_float_compound_prec_round_extreme);
@@ -51,6 +53,22 @@ pub(crate) fn register(runner: &mut Runner) {
     register_bench!(
         runner,
         benchmark_float_compound_prec_round_library_comparison
+    );
+    register_demo!(runner, demo_float_compound_rational_prec_round);
+    register_demo!(runner, demo_float_compound_rational_prec_round_debug);
+    register_demo!(runner, demo_float_compound_rational_prec_round_ref);
+    register_demo!(runner, demo_float_compound_rational_prec_round_ref_debug);
+    register_demo!(runner, demo_float_compound_rational_prec);
+    register_demo!(runner, demo_float_compound_rational_prec_debug);
+    register_demo!(runner, demo_float_compound_rational_prec_ref);
+    register_demo!(runner, demo_float_compound_rational_prec_ref_debug);
+    register_bench!(
+        runner,
+        benchmark_float_compound_rational_prec_round_evaluation_strategy
+    );
+    register_bench!(
+        runner,
+        benchmark_float_compound_rational_prec_evaluation_strategy
     );
 }
 
@@ -343,5 +361,163 @@ fn benchmark_primitive_float_compound<T: PrimitiveFloat>(
         &mut [("malachite", &mut |(x, n)| {
             no_out!(primitive_float_compound::<T>(x, n));
         })],
+    );
+}
+
+fn demo_float_compound_rational_prec_round(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec_round(x.clone(), n, prec, rm);
+        println!("Float::compound_rational_prec_round({x}, {n}, {prec}, {rm}) = ({c}, {o:?})");
+    }
+}
+
+fn demo_float_compound_rational_prec_round_debug(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec_round(x.clone(), n, prec, rm);
+        println!(
+            "Float::compound_rational_prec_round({x}, {n}, {prec}, {rm}) = ({:#x}, {o:?})",
+            ComparableFloat(c)
+        );
+    }
+}
+
+fn demo_float_compound_rational_prec_round_ref(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec_round_ref(&x, n, prec, rm);
+        println!("Float::compound_rational_prec_round_ref({x}, {n}, {prec}, {rm}) = ({c}, {o:?})");
+    }
+}
+
+fn demo_float_compound_rational_prec_round_ref_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec_round_ref(&x, n, prec, rm);
+        println!(
+            "Float::compound_rational_prec_round({x}, {n}, {prec}, {rm}) = ({:#x}, {o:?})",
+            ComparableFloat(c)
+        );
+    }
+}
+
+fn demo_float_compound_rational_prec(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec(x.clone(), n, prec);
+        println!("Float::compound_rational_prec({x}, {n}, {prec}) = ({c}, {o:?})");
+    }
+}
+
+fn demo_float_compound_rational_prec_debug(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec(x.clone(), n, prec);
+        println!(
+            "Float::compound_rational_prec({x}, {n}, {prec}) = ({:#x}, {o:?})",
+            ComparableFloat(c)
+        );
+    }
+}
+
+fn demo_float_compound_rational_prec_ref(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec_ref(&x, n, prec);
+        println!("Float::compound_rational_prec_ref({x}, {n}, {prec}) = ({c}, {o:?})");
+    }
+}
+
+fn demo_float_compound_rational_prec_ref_debug(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = Float::compound_rational_prec_ref(&x, n, prec);
+        println!(
+            "Float::compound_rational_prec({x}, {n}, {prec}) = ({:#x}, {o:?})",
+            ComparableFloat(c)
+        );
+    }
+}
+
+fn benchmark_float_compound_rational_prec_round_evaluation_strategy(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "Float::compound_rational_prec_round(Rational, i64, u64, RoundingMode)",
+        BenchmarkType::EvaluationStrategy,
+        rational_signed_unsigned_rounding_mode_quadruple_gen_var_3().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &quadruple_1_3_rational_bit_u64_max_bucketer("x", "prec"),
+        &mut [
+            (
+                "Float::compound_rational_prec_round(Rational, i64, u64, RoundingMode)",
+                &mut |(x, n, prec, rm)| {
+                    no_out!(Float::compound_rational_prec_round(x, n, prec, rm));
+                },
+            ),
+            (
+                "Float::compound_rational_prec_round_ref(&Rational, i64, u64, RoundingMode)",
+                &mut |(x, n, prec, rm)| {
+                    no_out!(Float::compound_rational_prec_round_ref(&x, n, prec, rm));
+                },
+            ),
+        ],
+    );
+}
+
+fn benchmark_float_compound_rational_prec_evaluation_strategy(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "Float::compound_rational_prec(Rational, i64, u64)",
+        BenchmarkType::EvaluationStrategy,
+        rational_signed_unsigned_rounding_mode_quadruple_gen_var_3().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &quadruple_1_3_rational_bit_u64_max_bucketer("x", "prec"),
+        &mut [
+            (
+                "Float::compound_rational_prec(Rational, i64, u64)",
+                &mut |(x, n, prec, _)| {
+                    no_out!(Float::compound_rational_prec(x, n, prec));
+                },
+            ),
+            (
+                "Float::compound_rational_prec_ref(&Rational, i64, u64)",
+                &mut |(x, n, prec, _)| {
+                    no_out!(Float::compound_rational_prec_ref(&x, n, prec));
+                },
+            ),
+        ],
     );
 }

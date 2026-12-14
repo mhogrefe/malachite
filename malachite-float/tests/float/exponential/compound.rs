@@ -30,11 +30,13 @@ use malachite_float::test_util::generators::{
     float_signed_pair_gen, float_signed_unsigned_rounding_mode_quadruple_gen_var_17,
     float_signed_unsigned_rounding_mode_quadruple_gen_var_18,
     float_signed_unsigned_triple_gen_var_1,
+    rational_signed_unsigned_rounding_mode_quadruple_gen_var_3,
 };
 use malachite_float::{ComparableFloatRef, Float};
 use malachite_q::Rational;
 use std::cmp::Ordering::{self, *};
 use std::panic::catch_unwind;
+use std::str::FromStr;
 
 #[test]
 fn test_compound() {
@@ -1033,4 +1035,252 @@ where
 #[test]
 fn primitive_float_compound_properties() {
     apply_fn_to_primitive_floats!(primitive_float_compound_properties_helper);
+}
+
+#[test]
+fn test_compound_rational_prec_round() {
+    let test = |s: &str,
+                n: i64,
+                prec: u64,
+                rm: RoundingMode,
+                out: &str,
+                out_hex: &str,
+                o_out: Ordering| {
+        let x = Rational::from_str(s).unwrap();
+        let (c, o) = Float::compound_rational_prec_round(x.clone(), n, prec, rm);
+        assert!(c.is_valid());
+        assert_eq!(c.to_string(), out);
+        assert_eq!(to_hex_string(&c), out_hex);
+        assert_eq!(o, o_out);
+        let (c_alt, o_alt) = Float::compound_rational_prec_round_ref(&x, n, prec, rm);
+        assert_eq!(ComparableFloatRef(&c_alt), ComparableFloatRef(&c));
+        assert_eq!(o_alt, o);
+        if rm == Nearest {
+            let (c_alt, o_alt) = Float::compound_rational_prec(x.clone(), n, prec);
+            assert_eq!(ComparableFloatRef(&c_alt), ComparableFloatRef(&c));
+            assert_eq!(o_alt, o);
+            let (c_alt, o_alt) = Float::compound_rational_prec_ref(&x, n, prec);
+            assert_eq!(ComparableFloatRef(&c_alt), ComparableFloatRef(&c));
+            assert_eq!(o_alt, o);
+        }
+    };
+    // - x = 0: 1
+    test("0", 5, 10, Nearest, "1.0000", "0x1.000#10", Equal);
+    // - n = 0: 1
+    test("1/3", 0, 10, Nearest, "1.0000", "0x1.000#10", Equal);
+    // - x = -1, n = 0: 1
+    test("-1", 0, 10, Nearest, "1.0000", "0x1.000#10", Equal);
+    // - x = -1, n > 0: 0
+    test("-1", 3, 10, Nearest, "0.0", "0x0.0", Equal);
+    // - x = -1, n < 0: infinity
+    test("-1", -3, 10, Nearest, "Infinity", "Infinity", Equal);
+    // - x < -1: NaN, even when n = 0
+    test("-3/2", 0, 10, Nearest, "NaN", "NaN", Equal);
+    test("-3/2", 2, 10, Floor, "NaN", "NaN", Equal);
+    // - exact result
+    test("-1/2", -3, 10, Exact, "8.0000", "0x8.00#10", Equal);
+    test("5/4", 2, 7, Exact, "5.062", "0x5.1#7", Equal);
+    // - general
+    test("1/10", 10, 20, Floor, "2.5937424", "0x2.97ff8#20", Less);
+    test(
+        "1/10",
+        10,
+        20,
+        Ceiling,
+        "2.5937462",
+        "0x2.97ffc#20",
+        Greater,
+    );
+    test("1/10", 10, 20, Nearest, "2.5937424", "0x2.97ff8#20", Less);
+    test("1/3", 3, 10, Nearest, "2.3711", "0x2.5f#10", Greater);
+    test("1/3", -3, 10, Down, "0.42188", "0x0.6c0#10", Equal);
+    test(
+        "-1/3",
+        100,
+        30,
+        Up,
+        "2.4596544286e-18",
+        "0x2.d5f63bfE-15#30",
+        Greater,
+    );
+    test(
+        "123456789/1000",
+        7,
+        100,
+        Floor,
+        "4.3714897516494487862336125343839e35",
+        "0x5.4311bc7bdde0d1247a940a0e8E+29#100",
+        Less,
+    );
+    test(
+        "-999999/1000000",
+        1000,
+        20,
+        Nearest,
+        "9.9999972e-6001",
+        "0x1.593beE-4983#20",
+        Less,
+    );
+    // - x near 0 and |n| large: close to e
+    test(
+        "1/1000000",
+        1000000,
+        50,
+        Nearest,
+        "2.7182804693193781",
+        "0x2.b7e13a95150f#50",
+        Greater,
+    );
+    test(
+        "1/1000000000000",
+        1000000000000,
+        64,
+        Nearest,
+        "2.71828182845768609455",
+        "0x2.b7e15162896e9a00#64",
+        Greater,
+    );
+    test(
+        "-1/1000000000000",
+        1000000000000,
+        64,
+        Nearest,
+        "0.367879441171258381887",
+        "0x0.5e2d58d8b38918da0#64",
+        Greater,
+    );
+    // - 1 + x a power of 2
+    test(
+        "1",
+        -1000000000,
+        20,
+        Nearest,
+        "2.1677980e-301029996",
+        "0x1.00000E-250000000#20",
+        Equal,
+    );
+    // - overflow
+    test(
+        "1",
+        2000000000,
+        20,
+        Floor,
+        "2.0985767e323228496",
+        "0x7.ffff8E+268435455#20",
+        Less,
+    );
+    test(
+        "1", 2000000000, 20, Nearest, "Infinity", "Infinity", Greater,
+    );
+    // - underflow
+    test("1", -2000000000, 20, Nearest, "0.0", "0x0.0", Less);
+    test(
+        "1",
+        -2000000000,
+        20,
+        Up,
+        "2.3825649e-323228497",
+        "0x1.00000E-268435456#20",
+        Greater,
+    );
+    test(
+        "1/10",
+        100000000000,
+        10,
+        Down,
+        "2.0965e323228496",
+        "0x7.feE+268435455#10",
+        Less,
+    );
+}
+
+#[test]
+fn compound_rational_prec_round_fail() {
+    assert_panic!(Float::compound_rational_prec_round(
+        Rational::ONE,
+        2,
+        0,
+        Nearest
+    ));
+    assert_panic!(Float::compound_rational_prec_round_ref(
+        &Rational::ONE,
+        2,
+        0,
+        Nearest
+    ));
+    assert_panic!(Float::compound_rational_prec(Rational::ONE, 2, 0));
+    assert_panic!(Float::compound_rational_prec_ref(&Rational::ONE, 2, 0));
+    // (4/3)^2 = 16/9 is not exactly representable
+    assert_panic!(Float::compound_rational_prec_round(
+        Rational::from_str("1/3").unwrap(),
+        2,
+        10,
+        Exact
+    ));
+}
+
+#[allow(clippy::needless_pass_by_value)]
+fn compound_rational_prec_round_properties_helper(
+    x: Rational,
+    n: i64,
+    prec: u64,
+    rm: RoundingMode,
+) {
+    let (c, o) = Float::compound_rational_prec_round(x.clone(), n, prec, rm);
+    assert!(c.is_valid());
+    let (c_alt, o_alt) = Float::compound_rational_prec_round_ref(&x, n, prec, rm);
+    assert_eq!(ComparableFloatRef(&c_alt), ComparableFloatRef(&c));
+    assert_eq!(o_alt, o);
+    if rm == Nearest {
+        let (c_alt, o_alt) = Float::compound_rational_prec(x.clone(), n, prec);
+        assert_eq!(ComparableFloatRef(&c_alt), ComparableFloatRef(&c));
+        assert_eq!(o_alt, o);
+        let (c_alt, o_alt) = Float::compound_rational_prec_ref(&x, n, prec);
+        assert_eq!(ComparableFloatRef(&c_alt), ComparableFloatRef(&c));
+        assert_eq!(o_alt, o);
+    }
+    assert_rounding_ordering_consistent(&c, rm, o);
+    if rm == Exact {
+        assert_eq!(o, Equal);
+    }
+    if c.is_normal() {
+        assert_eq!(c.get_prec(), Some(prec));
+    }
+    // The result is NaN exactly when 1 + x is negative, and is otherwise never negative.
+    assert_eq!(c.is_nan(), x < -1i32);
+    if !c.is_nan() {
+        assert!(c.is_sign_positive());
+    }
+
+    // Exact-Rational cross-check for small cases (at x = -1 and n < 0 the exact power is
+    // undefined).
+    if x >= -1i32
+        && n != 0
+        && n.unsigned_abs() <= 32
+        && x.significant_bits() <= 1000
+        && !(x == -1i32 && n < 0)
+    {
+        let exact = (Rational::ONE + &x).pow(n);
+        let (cr, or) = Float::from_rational_prec_round(exact, prec, rm);
+        assert_eq!(ComparableFloatRef(&cr), ComparableFloatRef(&c));
+        assert_eq!(or, o);
+    }
+
+    // When x is exactly a `Float`, the result agrees with `compound_prec_round`.
+    if x.significant_bits() <= 4096
+        && let Ok(xf) = Float::try_from(&x)
+    {
+        let (cf, of) = xf.compound_prec_round(n, prec, rm);
+        assert_eq!(ComparableFloatRef(&cf), ComparableFloatRef(&c));
+        assert_eq!(of, o);
+    }
+}
+
+#[test]
+fn compound_rational_prec_round_properties() {
+    rational_signed_unsigned_rounding_mode_quadruple_gen_var_3().test_properties(
+        |(x, n, prec, rm)| {
+            compound_rational_prec_round_properties_helper(x, n, prec, rm);
+        },
+    );
 }

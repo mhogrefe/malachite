@@ -194,6 +194,9 @@ pub mod fractional_part;
 /// );
 /// ```
 pub mod hypot;
+/// Functions for computing the hypotenuse of a [`Float`](crate::Float) and a
+/// [`Rational`](malachite_q::Rational), or of two [`Rational`](malachite_q::Rational)s.
+pub mod hypot_rational;
 /// An implementation of [`IsPowerOf2`](malachite_base::num::arithmetic::traits::IsPowerOf2), a
 /// trait for determining whether a number is an integer power of 2.
 pub mod is_power_of_2;

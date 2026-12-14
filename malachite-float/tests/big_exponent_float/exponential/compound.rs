@@ -6,17 +6,23 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use malachite_base::num::arithmetic::traits::Pow;
 use malachite_base::num::basic::traits::One;
 use malachite_base::num::conversion::traits::FromStringBase;
+use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::big_exponent_float::ComparableBigExponentFloatRef;
 use malachite_float::test_util::big_exponent_float::float_to_big_exponent_float;
 use malachite_float::test_util::generators::{
     big_exponent_float_signed_unsigned_rounding_mode_quadruple_gen_var_5,
     float_signed_unsigned_rounding_mode_quadruple_gen_var_17,
+    rational_signed_unsigned_rounding_mode_quadruple_gen_var_3,
+    rational_signed_unsigned_rounding_mode_quadruple_gen_var_4,
 };
 use malachite_float::{BigExponentFloat, Float};
+use malachite_q::Rational;
 use std::cmp::Ordering::{self, *};
+use std::str::FromStr;
 
 fn same(x: &BigExponentFloat, y: &BigExponentFloat) -> bool {
     ComparableBigExponentFloatRef(x) == ComparableBigExponentFloatRef(y)
@@ -1569,6 +1575,240 @@ fn compound_prec_round_float_agreement_properties() {
             let (f, fo) = x.compound_prec_round_ref(b, prec, rm);
             if float_result_comparable(&f, fo) {
                 let r = compound_prec_round_all(&float_to_big_exponent_float(&x), b, prec, rm);
+                assert!(same(&r.0, &float_to_big_exponent_float(&f)));
+                assert_eq!(r.1, fo);
+            }
+        },
+    );
+}
+
+fn compound_rational_prec_round_all(
+    x: &Rational,
+    n: i64,
+    prec: u64,
+    rm: RoundingMode,
+) -> (BigExponentFloat, Ordering) {
+    let r = BigExponentFloat::compound_rational_prec_round(x.clone(), n, prec, rm);
+    assert!(r.0.is_valid());
+    assert!(same_pair(
+        &BigExponentFloat::compound_rational_prec_round_ref(x, n, prec, rm),
+        &r
+    ));
+    if rm == Nearest {
+        assert!(same_pair(
+            &BigExponentFloat::compound_rational_prec(x.clone(), n, prec),
+            &r
+        ));
+        assert!(same_pair(
+            &BigExponentFloat::compound_rational_prec_ref(x, n, prec),
+            &r
+        ));
+    }
+    r
+}
+
+#[test]
+fn test_compound_rational_prec_round() {
+    let test =
+        |s: &str, n: i64, prec: u64, rm: RoundingMode, out: &str, out_hex: &str, o: Ordering| {
+            let r = compound_rational_prec_round_all(&Rational::from_str(s).unwrap(), n, prec, rm);
+            assert_eq!(r.0.to_string(), out);
+            assert_eq!(format!("{:?}", r.0), out_hex);
+            assert_eq!(r.1, o);
+        };
+    // - x = 0: 1
+    test("0", 5, 10, Nearest, "1.0", "0x1.0", Equal);
+    // - n = 0: 1
+    test("1/3", 0, 10, Nearest, "1.0", "0x1.0", Equal);
+    // - x = -1, n = 0: 1
+    test("-1", 0, 10, Nearest, "1.0", "0x1.0", Equal);
+    // - x = -1, n > 0: 0
+    test("-1", 3, 10, Nearest, "0.0", "0x0.0", Equal);
+    // - x = -1, n < 0: infinity
+    test("-1", -3, 10, Nearest, "Infinity", "Infinity", Equal);
+    // - x < -1: NaN, even when n = 0
+    test("-3/2", 0, 10, Nearest, "NaN", "NaN", Equal);
+    test("-3/2", 2, 10, Floor, "NaN", "NaN", Equal);
+    // - exact result
+    test("-1/2", -3, 10, Exact, "8.0", "0x8.0", Equal);
+    test("5/4", 2, 7, Exact, "5.062", "0x5.1", Equal);
+    // - general
+    test("1/10", 10, 20, Floor, "2.593742", "0x2.97ff8", Less);
+    test("1/10", 10, 20, Ceiling, "2.5937462", "0x2.97ffc", Greater);
+    test("1/10", 10, 20, Nearest, "2.593742", "0x2.97ff8", Less);
+    test("1/3", 3, 10, Nearest, "2.3711", "0x2.5f", Greater);
+    test("1/3", -3, 10, Down, "0.422", "0x0.6c", Equal);
+    test(
+        "-1/3",
+        100,
+        30,
+        Up,
+        "2.4596544286e-18",
+        "0x2.d5f63bfE-15",
+        Greater,
+    );
+    test(
+        "123456789/1000",
+        7,
+        100,
+        Floor,
+        "4.3714897516494487862336125343839e35",
+        "0x5.4311bc7bdde0d1247a940a0e8E+29",
+        Less,
+    );
+    test(
+        "-999999/1000000",
+        1000,
+        20,
+        Nearest,
+        "9.9999972e-6001",
+        "0x1.593beE-4983",
+        Less,
+    );
+    // - x near 0 and |n| large: close to e
+    test(
+        "1/1000000",
+        1000000,
+        50,
+        Nearest,
+        "2.7182804693193781",
+        "0x2.b7e13a95150f",
+        Greater,
+    );
+    test(
+        "1/1000000000000",
+        1000000000000,
+        64,
+        Nearest,
+        "2.718281828457686095",
+        "0x2.b7e15162896e9a",
+        Greater,
+    );
+    test(
+        "-1/1000000000000",
+        1000000000000,
+        64,
+        Nearest,
+        "0.36787944117125838189",
+        "0x0.5e2d58d8b38918da",
+        Greater,
+    );
+    // - 1 + x a power of 2
+    test(
+        "1",
+        -1000000000,
+        20,
+        Nearest,
+        "2.2e-301029996",
+        "0x1.0E-250000000",
+        Equal,
+    );
+    // - results beyond `Float`'s exponent range
+    test(
+        "1",
+        2000000000,
+        20,
+        Exact,
+        "2.1e602059991",
+        "0x1.0E+500000000",
+        Equal,
+    );
+    test(
+        "1",
+        -2000000000,
+        20,
+        Exact,
+        "4.7e-602059992",
+        "0x1.0E-500000000",
+        Equal,
+    );
+    test(
+        "1/10",
+        1000000000000,
+        10,
+        Nearest,
+        "1.6793e41392685158",
+        "0x3.d3E+34375880937",
+        Greater,
+    );
+    test(
+        "-1/10",
+        1000000000000,
+        10,
+        Floor,
+        "2.1126e-45757490561",
+        "0x7.baE-38000773362",
+        Less,
+    );
+}
+
+#[test]
+#[should_panic]
+fn compound_rational_prec_round_fail_1() {
+    BigExponentFloat::compound_rational_prec_round(Rational::ONE, 2, 0, Floor);
+}
+
+#[test]
+#[should_panic]
+fn compound_rational_prec_round_fail_2() {
+    // (4/3)^2 = 16/9 is not exactly representable
+    BigExponentFloat::compound_rational_prec_round(
+        Rational::from_str("1/3").unwrap(),
+        2,
+        10,
+        Exact,
+    );
+}
+
+#[test]
+fn compound_rational_prec_round_properties() {
+    rational_signed_unsigned_rounding_mode_quadruple_gen_var_4().test_properties(
+        |(x, n, prec, rm)| {
+            let r = compound_rational_prec_round_all(&x, n, prec, rm);
+            if !r.0.is_finite() || r.0.is_zero() {
+                assert_eq!(r.1, Equal);
+            } else {
+                assert!(r.0.get_prec().unwrap() <= prec);
+            }
+            if rm == Exact {
+                assert_eq!(r.1, Equal);
+            }
+            assert_eq!(r.0.is_nan(), x < -1i32);
+            if !r.0.is_nan() {
+                assert!(r.0 >= 0u32);
+            }
+            if !r.0.is_nan() && rm != Exact {
+                // The result lies between the results rounded down and up.
+                let floor = compound_rational_prec_round_all(&x, n, prec, Floor);
+                let ceiling = compound_rational_prec_round_all(&x, n, prec, Ceiling);
+                assert!(floor.0 <= r.0 && r.0 <= ceiling.0);
+                assert_ne!(floor.1, Greater);
+                assert_ne!(ceiling.1, Less);
+            }
+            // Exact-Rational cross-check for small cases.
+            if x >= -1i32
+                && n != 0
+                && n.unsigned_abs() <= 32
+                && x.significant_bits() <= 1000
+                && !(x == -1i32 && n < 0)
+            {
+                let exact = (Rational::ONE + &x).pow(n);
+                assert!(same_pair(
+                    &BigExponentFloat::from_rational_prec_round(exact, prec, rm),
+                    &r
+                ));
+            }
+        },
+    );
+}
+
+#[test]
+fn compound_rational_prec_round_float_agreement_properties() {
+    rational_signed_unsigned_rounding_mode_quadruple_gen_var_3().test_properties(
+        |(x, n, prec, rm)| {
+            let (f, fo) = Float::compound_rational_prec_round_ref(&x, n, prec, rm);
+            if float_result_comparable(&f, fo) {
+                let r = compound_rational_prec_round_all(&x, n, prec, rm);
                 assert!(same(&r.0, &float_to_big_exponent_float(&f)));
                 assert_eq!(r.1, fo);
             }

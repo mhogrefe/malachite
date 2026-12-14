@@ -22,6 +22,7 @@ pub(crate) fn register(runner: &mut Runner) {
     div::register(runner);
     dot::register(runner);
     hypot::register(runner);
+    hypot_rational::register(runner);
     is_power_of_2::register(runner);
     is_unit::register(runner);
     mul::register(runner);
@@ -61,6 +62,7 @@ mod conjugate;
 mod div;
 mod dot;
 mod hypot;
+mod hypot_rational;
 mod is_power_of_2;
 mod is_unit;
 mod mul;

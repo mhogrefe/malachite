@@ -255,6 +255,21 @@ impl GmpFormatArg for Natural {
 /// - **conv**: the conversion — `d`, `i`, or `u` (decimal; for a [`Natural`] all three are the
 ///   same), `o` (octal), or `x`/`X` (lowercase/uppercase hexadecimal).
 ///
+/// The rules are GMP's, which differ from C's `printf` in several corners:
+/// - Flags may repeat, and may also follow the width: `%5+Zd` gives ` +255`.
+/// - Of `+` and space, the one written last applies: `%+ Zd` gives ` 255`, and `% +Zd` gives
+///   `+255`.
+/// - `+` and space apply to every conversion, `o`, `x`, and `X` included: `%+Zx` gives `+ff`.
+/// - `-` does not cancel `0`, so a left-justified field is filled with zeros on the right: `%-08Zd`
+///   gives `25500000`.
+/// - A precision does not cancel `0` either: `%08.3Zd` gives `00000255`.
+/// - A `.` with no number is the default precision, all the digits: `%.Zd` of 0 gives `0`.
+/// - `#` adds its prefix unless the digits, before any zeros added for the precision, begin with
+///   `0`. So `%#Zx` of 0 gives `0`, but `%#.0Zx` of 0, whose digits are empty, gives `0x`; and
+///   `%#.3Zo` of 8 gives `0010`, the prefix `0` followed by `10` padded to three digits.
+///
+/// (The examples above format 255 unless stated otherwise.)
+///
 /// Returns [`None`] when the format string is not a single well-formed `%Z` integer conversion: for
 /// instance if it uses `*` for the width or precision (which would need an integer argument that
 /// this single-value entry point does not supply), contains no `%Z` conversion or more than one,

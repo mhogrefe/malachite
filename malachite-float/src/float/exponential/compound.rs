@@ -29,6 +29,7 @@ use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::natural::arithmetic::float::round::float_can_round;
 use malachite_nz::platform::Limb;
+use malachite_q::Rational;
 
 // Rounds (1+x)^n to `prec` bits, assuming |(1+x)^n - 1| < (1/4)ulp(1) = 2^(-prec-2), where `s_pos`
 // is the sign of n*log2(1+x) (true if positive; that quantity is nonzero here).
@@ -338,6 +339,23 @@ fn compound_prec_round_helper(x: &Float, n: i64, prec: u64, rm: RoundingMode) ->
         nloop += 1;
     };
     Float::from_float_prec_round(t, prec, rm)
+}
+
+// (1 + x)^n for a Rational x: 1 + x is formed exactly (it is no longer than x), a negative 1 + x
+// gives NaN, and otherwise the power is `rational_pow_rational_prec_round`, whose special values
+// (r^0 = 1, 0^n = 0 or infinity) are those of the compound function.
+fn compound_rational_prec_round_helper(
+    x: &Rational,
+    n: i64,
+    prec: u64,
+    rm: RoundingMode,
+) -> (Float, Ordering) {
+    assert_ne!(prec, 0);
+    let r = x + Rational::ONE;
+    if r < 0u32 {
+        return (Float::NAN, Equal);
+    }
+    Float::rational_pow_rational_prec_round(r, Rational::from(n), prec, rm)
 }
 
 impl Float {
@@ -813,6 +831,312 @@ impl Float {
     pub fn compound_round_assign(&mut self, n: i64, rm: RoundingMode) -> Ordering {
         let prec = self.significant_bits();
         self.compound_prec_round_assign(n, prec, rm)
+    }
+}
+
+impl Float {
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the specified precision and with the specified rounding mode and returning the
+    /// result as a [`Float`]. The [`Rational`] is taken by value. An [`Ordering`] is also returned,
+    /// indicating whether the rounded value is less than, equal to, or greater than the exact
+    /// value. Although `NaN`s are not comparable to any [`Float`], whenever this function returns a
+    /// `NaN` it also returns `Equal`.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(x,n,p,m) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is not `Nearest`, then $|\varepsilon| <
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p+1}$.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is `Nearest`, then $|\varepsilon| \leq
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p,m)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p,m)=1.0$ if $n=0$, $0.0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p,m)=1.0$
+    /// - $f(x,n,p,m)=1.0$ if $x\geq -1$ and $n=0$
+    ///
+    /// The result is never negative, and a zero result is always positive.
+    ///
+    /// Overflow and underflow:
+    /// - If $f(x,n,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
+    ///   returned instead.
+    /// - If $f(x,n,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Floor` or `Down`, $(1-(1/2)^p)2^{2^{30}-1}$
+    ///   is returned instead.
+    /// - If $0<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Floor` or `Down`, $0.0$ is returned instead.
+    /// - If $0<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Ceiling` or `Up`, $2^{-2^{30}}$ is returned
+    ///   instead.
+    /// - If $0<f(x,n,p,m)\leq 2^{-2^{30}-1}$ and $m$ is `Nearest`, $0.0$ is returned instead.
+    /// - If $2^{-2^{30}-1}<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Nearest`, $2^{-2^{30}}$ is returned
+    ///   instead.
+    ///
+    /// If you know you'll be using `Nearest`, consider using [`Float::compound_rational_prec`]
+    /// instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero, or if `rm` is `Exact` but the result cannot be represented exactly
+    /// with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::Float;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) =
+    ///     Float::compound_rational_prec_round(Rational::from_signeds(1, 10), 10, 20, Floor);
+    /// assert_eq!(c.to_string(), "2.5937424");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) =
+    ///     Float::compound_rational_prec_round(Rational::from_signeds(1, 10), 10, 20, Ceiling);
+    /// assert_eq!(c.to_string(), "2.5937462");
+    /// assert_eq!(o, Greater);
+    ///
+    /// let (c, o) =
+    ///     Float::compound_rational_prec_round(Rational::from_signeds(-1, 2), -3, 10, Floor);
+    /// assert_eq!(c.to_string(), "8.0000");
+    /// assert_eq!(o, Equal);
+    /// ```
+    #[inline]
+    #[allow(clippy::needless_pass_by_value)]
+    pub fn compound_rational_prec_round(
+        x: Rational,
+        n: i64,
+        prec: u64,
+        rm: RoundingMode,
+    ) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(&x, n, prec, rm)
+    }
+
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the specified precision and with the specified rounding mode and returning the
+    /// result as a [`Float`]. The [`Rational`] is taken by reference. An [`Ordering`] is also
+    /// returned, indicating whether the rounded value is less than, equal to, or greater than the
+    /// exact value. Although `NaN`s are not comparable to any [`Float`], whenever this function
+    /// returns a `NaN` it also returns `Equal`.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(x,n,p,m) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is not `Nearest`, then $|\varepsilon| <
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p+1}$.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is `Nearest`, then $|\varepsilon| \leq
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p,m)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p,m)=1.0$ if $n=0$, $0.0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p,m)=1.0$
+    /// - $f(x,n,p,m)=1.0$ if $x\geq -1$ and $n=0$
+    ///
+    /// The result is never negative, and a zero result is always positive.
+    ///
+    /// Overflow and underflow:
+    /// - If $f(x,n,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Ceiling`, `Up`, or `Nearest`, $\infty$ is
+    ///   returned instead.
+    /// - If $f(x,n,p,m)\geq 2^{2^{30}-1}$ and $m$ is `Floor` or `Down`, $(1-(1/2)^p)2^{2^{30}-1}$
+    ///   is returned instead.
+    /// - If $0<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Floor` or `Down`, $0.0$ is returned instead.
+    /// - If $0<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Ceiling` or `Up`, $2^{-2^{30}}$ is returned
+    ///   instead.
+    /// - If $0<f(x,n,p,m)\leq 2^{-2^{30}-1}$ and $m$ is `Nearest`, $0.0$ is returned instead.
+    /// - If $2^{-2^{30}-1}<f(x,n,p,m)<2^{-2^{30}}$ and $m$ is `Nearest`, $2^{-2^{30}}$ is returned
+    ///   instead.
+    ///
+    /// If you know you'll be using `Nearest`, consider using [`Float::compound_rational_prec_ref`]
+    /// instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero, or if `rm` is `Exact` but the result cannot be represented exactly
+    /// with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::Float;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) =
+    ///     Float::compound_rational_prec_round_ref(&Rational::from_signeds(1, 10), 10, 20, Floor);
+    /// assert_eq!(c.to_string(), "2.5937424");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) = Float::compound_rational_prec_round_ref(
+    ///     &Rational::from_signeds(1, 10),
+    ///     10,
+    ///     20,
+    ///     Ceiling,
+    /// );
+    /// assert_eq!(c.to_string(), "2.5937462");
+    /// assert_eq!(o, Greater);
+    ///
+    /// let (c, o) =
+    ///     Float::compound_rational_prec_round_ref(&Rational::from_signeds(-1, 2), -3, 10, Floor);
+    /// assert_eq!(c.to_string(), "8.0000");
+    /// assert_eq!(o, Equal);
+    /// ```
+    #[inline]
+    pub fn compound_rational_prec_round_ref(
+        x: &Rational,
+        n: i64,
+        prec: u64,
+        rm: RoundingMode,
+    ) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(x, n, prec, rm)
+    }
+
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the nearest value of the specified precision and returning the result as a
+    /// [`Float`]. The [`Rational`] is taken by value. An [`Ordering`] is also returned, indicating
+    /// whether the rounded value is less than, equal to, or greater than the exact value. Although
+    /// `NaN`s are not comparable to any [`Float`], whenever this function returns a `NaN` it also
+    /// returns `Equal`.
+    ///
+    /// If the compound value is equidistant from two [`Float`]s with the specified precision, the
+    /// [`Float`] with fewer 1s in its binary expansion is chosen. See [`RoundingMode`] for a
+    /// description of the `Nearest` rounding mode.
+    ///
+    /// $$
+    /// f(x,n,p) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, then $|\varepsilon| \leq 2^{\lfloor\log_2
+    ///   (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p)=1.0$ if $n=0$, $0.0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p)=1.0$
+    /// - $f(x,n,p)=1.0$ if $x\geq -1$ and $n=0$
+    ///
+    /// The result is never negative, and a zero result is always positive.
+    ///
+    /// Overflow and underflow:
+    /// - If $f(x,n,p)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
+    /// - If $0<f(x,n,p)\leq 2^{-2^{30}-1}$, $0.0$ is returned instead.
+    /// - If $2^{-2^{30}-1}<f(x,n,p)<2^{-2^{30}}$, $2^{-2^{30}}$ is returned instead.
+    ///
+    /// If you want to use a rounding mode other than `Nearest`, consider using
+    /// [`Float::compound_rational_prec_round`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_float::Float;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) = Float::compound_rational_prec(Rational::from_signeds(1, 10), 10, 20);
+    /// assert_eq!(c.to_string(), "2.5937424");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) = Float::compound_rational_prec(Rational::from_signeds(-1, 2), -3, 10);
+    /// assert_eq!(c.to_string(), "8.0000");
+    /// assert_eq!(o, Equal);
+    /// ```
+    #[inline]
+    #[allow(clippy::needless_pass_by_value)]
+    pub fn compound_rational_prec(x: Rational, n: i64, prec: u64) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(&x, n, prec, Nearest)
+    }
+
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the nearest value of the specified precision and returning the result as a
+    /// [`Float`]. The [`Rational`] is taken by reference. An [`Ordering`] is also returned,
+    /// indicating whether the rounded value is less than, equal to, or greater than the exact
+    /// value. Although `NaN`s are not comparable to any [`Float`], whenever this function returns a
+    /// `NaN` it also returns `Equal`.
+    ///
+    /// If the compound value is equidistant from two [`Float`]s with the specified precision, the
+    /// [`Float`] with fewer 1s in its binary expansion is chosen. See [`RoundingMode`] for a
+    /// description of the `Nearest` rounding mode.
+    ///
+    /// $$
+    /// f(x,n,p) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, then $|\varepsilon| \leq 2^{\lfloor\log_2
+    ///   (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p)=1.0$ if $n=0$, $0.0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p)=1.0$
+    /// - $f(x,n,p)=1.0$ if $x\geq -1$ and $n=0$
+    ///
+    /// The result is never negative, and a zero result is always positive.
+    ///
+    /// Overflow and underflow:
+    /// - If $f(x,n,p)\geq 2^{2^{30}-1}$, $\infty$ is returned instead.
+    /// - If $0<f(x,n,p)\leq 2^{-2^{30}-1}$, $0.0$ is returned instead.
+    /// - If $2^{-2^{30}-1}<f(x,n,p)<2^{-2^{30}}$, $2^{-2^{30}}$ is returned instead.
+    ///
+    /// If you want to use a rounding mode other than `Nearest`, consider using
+    /// [`Float::compound_rational_prec_round_ref`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_float::Float;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) = Float::compound_rational_prec_ref(&Rational::from_signeds(1, 10), 10, 20);
+    /// assert_eq!(c.to_string(), "2.5937424");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) = Float::compound_rational_prec_ref(&Rational::from_signeds(-1, 2), -3, 10);
+    /// assert_eq!(c.to_string(), "8.0000");
+    /// assert_eq!(o, Equal);
+    /// ```
+    #[inline]
+    pub fn compound_rational_prec_ref(x: &Rational, n: i64, prec: u64) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(x, n, prec, Nearest)
     }
 }
 

@@ -39,6 +39,11 @@ use malachite_nz::natural::conversion::string::format_natural::{
 /// A negative value is written as a `-` followed by the absolute value, and with the `#` flag the
 /// sign precedes the numerator's base prefix, as in `-0xff/0x10`.
 ///
+/// The flags, width, and precision follow GMP's rules rather than C's, as listed in full for
+/// `malachite_nz`'s `format_natural_str`: among them, `-` does not cancel `0`, a precision does not
+/// cancel `0`, the last of `+` and space applies, and a `.` with no number is the default
+/// precision.
+///
 /// Returns [`None`] when the format string is not a single well-formed `%Q` conversion: for
 /// instance if it uses `*` for the width or precision (which would need an integer argument that
 /// this single-value entry point does not supply), contains no `%Q` conversion or more than one,

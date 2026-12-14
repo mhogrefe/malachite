@@ -25,6 +25,7 @@ pub(crate) fn register(runner: &mut Runner) {
     dot::register(runner);
     fractional_part::register(runner);
     hypot::register(runner);
+    hypot_rational::register(runner);
     is_power_of_2::register(runner);
     is_unit::register(runner);
     mul::register(runner);
@@ -69,6 +70,7 @@ mod div_rational;
 mod dot;
 mod fractional_part;
 mod hypot;
+mod hypot_rational;
 mod is_power_of_2;
 mod is_unit;
 mod mul;

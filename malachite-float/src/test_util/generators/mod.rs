@@ -1205,6 +1205,16 @@ pub fn big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_19()
     )
 }
 
+// All valid inputs to `BigExponentFloat::hypot_big_exponent_float_rational_prec_round`.
+pub fn big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_23()
+-> Generator<(BigExponentFloat, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_23,
+        &random_big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_23,
+        &special_random_big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_23,
+    )
+}
+
 // Like `big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_19`, paired with the
 // equal `Float`s, excluding `Exact`.
 pub fn big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_19_float() -> Generator<
@@ -8466,6 +8476,17 @@ pub fn rational_rational_unsigned_rounding_mode_quadruple_gen_var_1()
 }
 
 // All `(Rational, Rational, u64, RoundingMode)` that are valid inputs to
+// `Float::hypot_rational_prec_round`.
+pub fn rational_rational_unsigned_rounding_mode_quadruple_gen_var_6()
+-> Generator<(Rational, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_rational_rational_unsigned_rounding_mode_quadruple_gen_var_6,
+        &random_rational_rational_unsigned_rounding_mode_quadruple_gen_var_6,
+        &special_random_rational_rational_unsigned_rounding_mode_quadruple_gen_var_6,
+    )
+}
+
+// All `(Rational, Rational, u64, RoundingMode)` that are valid inputs to
 // `Float::log_base_rational_rational_base_prec_round`.
 pub fn rational_rational_unsigned_rounding_mode_quadruple_gen_var_2()
 -> Generator<(Rational, Rational, u64, RoundingMode)> {
@@ -9539,6 +9560,17 @@ pub fn float_rational_unsigned_rounding_mode_quadruple_gen_var_25()
 }
 
 // All `(Float, Rational, u64, RoundingMode)` that are valid inputs to
+// `Float::hypot_float_rational_prec_round`.
+pub fn float_rational_unsigned_rounding_mode_quadruple_gen_var_27()
+-> Generator<(Float, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_float_rational_unsigned_rounding_mode_quadruple_gen_var_27,
+        &random_float_rational_unsigned_rounding_mode_quadruple_gen_var_27,
+        &special_random_float_rational_unsigned_rounding_mode_quadruple_gen_var_27,
+    )
+}
+
+// All `(Float, Rational, u64, RoundingMode)` that are valid inputs to
 // `Float::agm_float_rational_prec_round`, where the `Float` is extreme.
 pub fn float_rational_unsigned_rounding_mode_quadruple_gen_var_26()
 -> Generator<(Float, Rational, u64, RoundingMode)> {
@@ -9549,12 +9581,33 @@ pub fn float_rational_unsigned_rounding_mode_quadruple_gen_var_26()
     )
 }
 
+// All `(Float, Rational, u64, RoundingMode)` that are valid inputs to
+// `Float::hypot_float_rational_prec_round`, where the `Float` is extreme.
+pub fn float_rational_unsigned_rounding_mode_quadruple_gen_var_28()
+-> Generator<(Float, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_float_rational_unsigned_rounding_mode_quadruple_gen_var_28,
+        &random_float_rational_unsigned_rounding_mode_quadruple_gen_var_28,
+        &special_random_float_rational_unsigned_rounding_mode_quadruple_gen_var_28,
+    )
+}
+
 // All `(Float, Rational, RoundingMode)` that are valid inputs to `Float::agm_float_rational_round`.
 pub fn float_rational_rounding_mode_triple_gen_var_24() -> FRR {
     Generator::new(
         &exhaustive_float_rational_rounding_mode_triple_gen_var_24,
         &random_float_rational_rounding_mode_triple_gen_var_24,
         &special_random_float_rational_rounding_mode_triple_gen_var_24,
+    )
+}
+
+// All `(Float, Rational, RoundingMode)` that are valid inputs to
+// `Float::hypot_float_rational_round`.
+pub fn float_rational_rounding_mode_triple_gen_var_25() -> FRR {
+    Generator::new(
+        &exhaustive_float_rational_rounding_mode_triple_gen_var_25,
+        &random_float_rational_rounding_mode_triple_gen_var_25,
+        &special_random_float_rational_rounding_mode_triple_gen_var_25,
     )
 }
 
@@ -10863,5 +10916,27 @@ pub fn float_float_unsigned_rounding_mode_quadruple_gen_var_28()
                     }),
             )
         },
+    )
+}
+
+// All `(Rational, i64, u64, RoundingMode)` that are valid inputs to
+// `Float::compound_rational_prec_round`.
+pub fn rational_signed_unsigned_rounding_mode_quadruple_gen_var_3()
+-> Generator<(Rational, i64, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_rational_signed_unsigned_rounding_mode_quadruple_gen_var_3,
+        &random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_3,
+        &special_random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_3,
+    )
+}
+
+// All `(Rational, i64, u64, RoundingMode)` that are valid inputs to
+// `BigExponentFloat::compound_rational_prec_round`.
+pub fn rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+-> Generator<(Rational, i64, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4,
+        &random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4,
+        &special_random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4,
     )
 }

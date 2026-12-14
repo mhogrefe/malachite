@@ -53,14 +53,15 @@ use crate::test_util::generators::exhaustive::{
     big_exponent_float_agm_big_exponent_float_rational_prec_round_valid,
     big_exponent_float_agm_prec_round_valid, big_exponent_float_average_prec_round_valid,
     big_exponent_float_cbrt_prec_round_valid, big_exponent_float_compound_prec_round_valid,
-    big_exponent_float_div_prec_round_valid, big_exponent_float_div_rational_prec_round_valid,
-    big_exponent_float_dot_prec_round_valid, big_exponent_float_exp_prec_round_valid,
-    big_exponent_float_exp_rational_prec_round_valid,
+    big_exponent_float_compound_rational_prec_round_valid, big_exponent_float_div_prec_round_valid,
+    big_exponent_float_div_rational_prec_round_valid, big_exponent_float_dot_prec_round_valid,
+    big_exponent_float_exp_prec_round_valid, big_exponent_float_exp_rational_prec_round_valid,
     big_exponent_float_exp_x_minus_1_prec_round_valid,
     big_exponent_float_exp_x_minus_1_rational_prec_round_valid,
     big_exponent_float_fractional_part_prec_round_valid,
-    big_exponent_float_general_pow_prec_round_valid, big_exponent_float_hypot_prec_round_valid,
-    big_exponent_float_ieee_remainder_prec_round_valid,
+    big_exponent_float_general_pow_prec_round_valid,
+    big_exponent_float_hypot_big_exponent_float_rational_prec_round_valid,
+    big_exponent_float_hypot_prec_round_valid, big_exponent_float_ieee_remainder_prec_round_valid,
     big_exponent_float_ieee_remainder_rational_prec_round_valid,
     big_exponent_float_lambert_w_prec_round_valid, big_exponent_float_ln_1_plus_x_prec_round_valid,
     big_exponent_float_ln_prec_round_valid, big_exponent_float_log_base_1_plus_x_prec_round_valid,
@@ -106,11 +107,13 @@ use crate::test_util::generators::exhaustive::{
     big_exponent_float_sum_prec_round_valid, big_exponent_float_to_sci_options_valid,
     big_exponent_float_trig_argument_is_small, big_exponent_float_trig_prec_round_valid,
     big_exponent_float_trig_with_period_prec_round_valid, cbrt_prec_round_valid, cbrt_round_valid,
-    compound_prec_round_valid, cos_with_period_prec_round_valid,
-    cos_with_period_rational_prec_round_valid, cos_with_period_round_valid, div_prec_round_valid,
-    div_rational_prec_round_valid, div_rational_round_valid, div_round_valid, dot_prec_round_valid,
-    dot_round_valid, exp_prec_round_valid, exp_rational_prec_round_valid, exp_round_valid,
-    float_to_sci_options_valid, from_primitive_float_prec_round_valid, hypot_prec_round_valid,
+    compound_prec_round_valid, compound_rational_prec_round_valid,
+    cos_with_period_prec_round_valid, cos_with_period_rational_prec_round_valid,
+    cos_with_period_round_valid, div_prec_round_valid, div_rational_prec_round_valid,
+    div_rational_round_valid, div_round_valid, dot_prec_round_valid, dot_round_valid,
+    exp_prec_round_valid, exp_rational_prec_round_valid, exp_round_valid,
+    float_to_sci_options_valid, from_primitive_float_prec_round_valid,
+    hypot_float_rational_prec_round_valid, hypot_prec_round_valid, hypot_rational_prec_round_valid,
     hypot_round_valid, integer_rounding_from_float_valid, ln_1_plus_x_prec_round_valid,
     ln_1_plus_x_round_valid, ln_prec_round_valid, ln_rational_prec_round_valid, ln_round_valid,
     log_base_1_plus_x_prec_round_valid, log_base_1_plus_x_round_valid,
@@ -3341,6 +3344,49 @@ pub fn special_random_big_exponent_float_rational_unsigned_rounding_mode_quadrup
         )
         .filter(|(x, y, p, rm)| {
             big_exponent_float_agm_big_exponent_float_rational_prec_round_valid(x, y, *p, *rm)
+        }),
+    )
+}
+
+pub fn special_random_big_exponent_float_rational_unsigned_rounding_mode_quadruple_gen_var_23(
+    config: &GenConfig,
+) -> It<(BigExponentFloat, Rational, u64, RoundingMode)> {
+    Box::new(
+        random_quadruples(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_big_exponent_floats(
+                    seed,
+                    config.get_or("mean_exponent_bits_n", 8),
+                    config.get_or("mean_exponent_bits_d", 1),
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_precision_n", 64),
+                    config.get_or("mean_precision_d", 1),
+                    config.get_or("mean_special_p_n", 1),
+                    config.get_or("mean_special_p_d", 64),
+                )
+            },
+            &|seed| {
+                striped_random_rationals(
+                    seed,
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_bits_n", 64),
+                    config.get_or("mean_bits_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_positive_unsigneds(
+                    seed,
+                    config.get_or("mean_small_n", 64),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &random_rounding_modes,
+        )
+        .filter(|(x, y, p, rm)| {
+            big_exponent_float_hypot_big_exponent_float_rational_prec_round_valid(x, y, *p, *rm)
         }),
     )
 }
@@ -15329,6 +15375,34 @@ pub fn special_random_rational_rational_unsigned_rounding_mode_quadruple_gen_var
     )
 }
 
+pub fn special_random_rational_rational_unsigned_rounding_mode_quadruple_gen_var_6(
+    config: &GenConfig,
+) -> It<(Rational, Rational, u64, RoundingMode)> {
+    Box::new(
+        random_quadruples_xxyz(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_rationals(
+                    seed,
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_bits_n", 64),
+                    config.get_or("mean_bits_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_positive_unsigneds(
+                    seed,
+                    config.get_or("mean_small_n", 64),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &random_rounding_modes,
+        )
+        .filter(|(x, y, prec, rm)| hypot_rational_prec_round_valid(x, y, *prec, *rm)),
+    )
+}
+
 pub fn special_random_rational_rational_unsigned_rounding_mode_quadruple_gen_var_4(
     config: &GenConfig,
 ) -> It<(Rational, Rational, u64, RoundingMode)> {
@@ -18132,6 +18206,47 @@ pub fn special_random_float_rational_unsigned_rounding_mode_quadruple_gen_var_25
     )
 }
 
+pub fn special_random_float_rational_unsigned_rounding_mode_quadruple_gen_var_27(
+    config: &GenConfig,
+) -> It<(Float, Rational, u64, RoundingMode)> {
+    Box::new(
+        random_quadruples(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_floats(
+                    seed,
+                    config.get_or("mean_exponent_n", 64),
+                    config.get_or("mean_exponent_d", 1),
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_precision_n", 64),
+                    config.get_or("mean_precision_d", 1),
+                    config.get_or("mean_zero_p_n", 1),
+                    config.get_or("mean_zero_p_d", 64),
+                )
+            },
+            &|seed| {
+                striped_random_rationals(
+                    seed,
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_bits_n", 64),
+                    config.get_or("mean_bits_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_positive_unsigneds(
+                    seed,
+                    config.get_or("mean_small_n", 64),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &random_rounding_modes,
+        )
+        .filter(|(x, y, prec, rm)| hypot_float_rational_prec_round_valid(x, y, *prec, *rm)),
+    )
+}
+
 pub fn special_random_float_rational_unsigned_rounding_mode_quadruple_gen_var_26(
     config: &GenConfig,
 ) -> It<(Float, Rational, u64, RoundingMode)> {
@@ -18173,6 +18288,47 @@ pub fn special_random_float_rational_unsigned_rounding_mode_quadruple_gen_var_26
     )
 }
 
+pub fn special_random_float_rational_unsigned_rounding_mode_quadruple_gen_var_28(
+    config: &GenConfig,
+) -> It<(Float, Rational, u64, RoundingMode)> {
+    Box::new(
+        random_quadruples(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_extreme_floats(
+                    seed,
+                    config.get_or("mean_exponent_n", 64),
+                    config.get_or("mean_exponent_d", 1),
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_precision_n", 64),
+                    config.get_or("mean_precision_d", 1),
+                    config.get_or("mean_zero_p_n", 1),
+                    config.get_or("mean_zero_p_d", 64),
+                )
+            },
+            &|seed| {
+                striped_random_rationals(
+                    seed,
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_bits_n", 64),
+                    config.get_or("mean_bits_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_positive_unsigneds(
+                    seed,
+                    config.get_or("mean_small_n", 64),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &random_rounding_modes,
+        )
+        .filter(|(x, y, prec, rm)| hypot_float_rational_prec_round_valid(x, y, *prec, *rm)),
+    )
+}
+
 pub fn special_random_float_rational_rounding_mode_triple_gen_var_24(
     config: &GenConfig,
 ) -> It<(Float, Rational, RoundingMode)> {
@@ -18204,6 +18360,42 @@ pub fn special_random_float_rational_rounding_mode_triple_gen_var_24(
             &random_rounding_modes,
         )
         .filter(|(x, y, rm)| agm_float_rational_prec_round_valid(x, y, x.significant_bits(), *rm)),
+    )
+}
+
+pub fn special_random_float_rational_rounding_mode_triple_gen_var_25(
+    config: &GenConfig,
+) -> It<(Float, Rational, RoundingMode)> {
+    Box::new(
+        random_triples(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_floats(
+                    seed,
+                    config.get_or("mean_exponent_n", 64),
+                    config.get_or("mean_exponent_d", 1),
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_precision_n", 64),
+                    config.get_or("mean_precision_d", 1),
+                    config.get_or("mean_zero_p_n", 1),
+                    config.get_or("mean_zero_p_d", 64),
+                )
+            },
+            &|seed| {
+                striped_random_rationals(
+                    seed,
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_bits_n", 64),
+                    config.get_or("mean_bits_d", 1),
+                )
+            },
+            &random_rounding_modes,
+        )
+        .filter(|(x, y, rm)| {
+            hypot_float_rational_prec_round_valid(x, y, x.significant_bits(), *rm)
+        }),
     )
 }
 
@@ -19199,5 +19391,77 @@ pub fn special_random_big_exponent_float_rational_unsigned_rounding_mode_quadrup
             &random_rounding_modes,
         )
         .filter(|(x, y, p, rm)| big_exponent_float_rational_pow_prec_round_valid(y, x, *p, *rm)),
+    )
+}
+
+pub fn special_random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_3(
+    config: &GenConfig,
+) -> It<(Rational, i64, u64, RoundingMode)> {
+    Box::new(
+        random_quadruples(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_rationals(
+                    seed,
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_bits_n", 64),
+                    config.get_or("mean_bits_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_signeds(
+                    seed,
+                    config.get_or("mean_small_n", 32),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_positive_unsigneds(
+                    seed,
+                    config.get_or("mean_small_n", 64),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &random_rounding_modes,
+        )
+        .filter(|&(ref x, n, prec, rm)| compound_rational_prec_round_valid(x, n, prec, rm)),
+    )
+}
+
+pub fn special_random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4(
+    config: &GenConfig,
+) -> It<(Rational, i64, u64, RoundingMode)> {
+    Box::new(
+        random_quadruples(
+            EXAMPLE_SEED,
+            &|seed| {
+                striped_random_rationals(
+                    seed,
+                    config.get_or("mean_stripe_n", 32),
+                    config.get_or("mean_stripe_d", 1),
+                    config.get_or("mean_bits_n", 64),
+                    config.get_or("mean_bits_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_signeds(
+                    seed,
+                    config.get_or("mean_small_n", 32),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &|seed| {
+                geometric_random_positive_unsigneds(
+                    seed,
+                    config.get_or("mean_small_n", 64),
+                    config.get_or("mean_small_d", 1),
+                )
+            },
+            &random_rounding_modes,
+        )
+        .filter(|&(ref x, n, prec, rm)| {
+            big_exponent_float_compound_rational_prec_round_valid(x, n, prec, rm)
+        }),
     )
 }

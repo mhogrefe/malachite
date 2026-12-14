@@ -301,6 +301,22 @@ documented by git history.
   1.35 to 2 times faster than before for moduli of 256 to 3000 bits; this also speeds up the
   probable prime and primality tests, which start with a base-2 strong probable prime test.
 
+### malachite-float
+
+- The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and
+  `hypot_rational_prec` compute $\sqrt{x^2+y^2}$ for two `Rational`s, and
+  `Float::hypot_float_rational_prec_round`, `hypot_float_rational_prec`, and
+  `hypot_float_rational_round`, with their in-place forms and `Hypot<Rational>` and
+  `HypotAssign<Rational>` for `Float`, compute it for a `Float` and a `Rational`.
+  `BigExponentFloat` has `hypot_rational_prec_round`, `hypot_rational_prec`,
+  `hypot_big_exponent_float_rational_prec_round`, and `hypot_big_exponent_float_rational_prec`.
+  All are correctly rounded. A float far above or far below the `Rational` is never converted to a
+  `Rational`, so an extreme exponent costs no more than a moderate one.
+- The compound function of a `Rational`. `Float::compound_rational_prec_round` and
+  `compound_rational_prec`, and the `BigExponentFloat` functions of the same names, compute
+  $(1+x)^n$ for a `Rational` $x$ and an `i64` $n$, correctly rounded, with the special values of
+  `compound_prec_round`.
+
 ## 0.15.0 — 2026-11-22
 
 ### Breaking and behavioral changes

@@ -9,8 +9,10 @@
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
 use malachite_base::test_util::runner::Runner;
+use malachite_float::BigExponentFloat;
 use malachite_float::test_util::bench::bucketers::*;
 use malachite_float::test_util::generators::*;
+use malachite_q::test_util::bench::bucketers::quadruple_1_3_rational_bit_u64_max_bucketer;
 
 pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_big_exponent_float_compound_prec_round);
@@ -29,6 +31,34 @@ pub(crate) fn register(runner: &mut Runner) {
     register_bench!(
         runner,
         benchmark_big_exponent_float_compound_prec_round_float_comparison
+    );
+    register_demo!(runner, demo_big_exponent_float_compound_rational_prec_round);
+    register_demo!(
+        runner,
+        demo_big_exponent_float_compound_rational_prec_round_debug
+    );
+    register_demo!(
+        runner,
+        demo_big_exponent_float_compound_rational_prec_round_ref
+    );
+    register_demo!(
+        runner,
+        demo_big_exponent_float_compound_rational_prec_round_ref_debug
+    );
+    register_demo!(runner, demo_big_exponent_float_compound_rational_prec);
+    register_demo!(runner, demo_big_exponent_float_compound_rational_prec_debug);
+    register_demo!(runner, demo_big_exponent_float_compound_rational_prec_ref);
+    register_demo!(
+        runner,
+        demo_big_exponent_float_compound_rational_prec_ref_debug
+    );
+    register_bench!(
+        runner,
+        benchmark_big_exponent_float_compound_rational_prec_round_evaluation_strategy
+    );
+    register_bench!(
+        runner,
+        benchmark_big_exponent_float_compound_rational_prec_evaluation_strategy
     );
 }
 
@@ -172,6 +202,188 @@ fn benchmark_big_exponent_float_compound_prec_round_float_comparison(
             ("Float", &mut |((x, b, prec, rm), _)| {
                 no_out!(x.compound_prec_round_ref(b, prec, rm));
             }),
+        ],
+    );
+}
+
+fn demo_big_exponent_float_compound_rational_prec_round(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec_round(x.clone(), n, prec, rm);
+        println!(
+            "BigExponentFloat::compound_rational_prec_round({x}, {n}, {prec}, {rm}) = ({c}, {o:?})"
+        );
+    }
+}
+
+fn demo_big_exponent_float_compound_rational_prec_round_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec_round(x.clone(), n, prec, rm);
+        println!(
+            "BigExponentFloat::compound_rational_prec_round({x}, {n}, {prec}, {rm}) = ({c:#x}, {o:?})"
+        );
+    }
+}
+
+fn demo_big_exponent_float_compound_rational_prec_round_ref(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec_round_ref(&x, n, prec, rm);
+        println!(
+            "BigExponentFloat::compound_rational_prec_round_ref({x}, {n}, {prec}, {rm}) = ({c}, {o:?})"
+        );
+    }
+}
+
+fn demo_big_exponent_float_compound_rational_prec_round_ref_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, rm) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec_round_ref(&x, n, prec, rm);
+        println!(
+            "BigExponentFloat::compound_rational_prec_round({x}, {n}, {prec}, {rm}) = ({c:#x}, {o:?})"
+        );
+    }
+}
+
+fn demo_big_exponent_float_compound_rational_prec(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec(x.clone(), n, prec);
+        println!("BigExponentFloat::compound_rational_prec({x}, {n}, {prec}) = ({c}, {o:?})");
+    }
+}
+
+fn demo_big_exponent_float_compound_rational_prec_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec(x.clone(), n, prec);
+        println!("BigExponentFloat::compound_rational_prec({x}, {n}, {prec}) = ({c:#x}, {o:?})");
+    }
+}
+
+fn demo_big_exponent_float_compound_rational_prec_ref(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec_ref(&x, n, prec);
+        println!("BigExponentFloat::compound_rational_prec_ref({x}, {n}, {prec}) = ({c}, {o:?})");
+    }
+}
+
+fn demo_big_exponent_float_compound_rational_prec_ref_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, n, prec, _) in rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (c, o) = BigExponentFloat::compound_rational_prec_ref(&x, n, prec);
+        println!("BigExponentFloat::compound_rational_prec({x}, {n}, {prec}) = ({c:#x}, {o:?})");
+    }
+}
+
+fn benchmark_big_exponent_float_compound_rational_prec_round_evaluation_strategy(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "BigExponentFloat::compound_rational_prec_round(Rational, i64, u64, RoundingMode)",
+        BenchmarkType::EvaluationStrategy,
+        rational_signed_unsigned_rounding_mode_quadruple_gen_var_4().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &quadruple_1_3_rational_bit_u64_max_bucketer("x", "prec"),
+        &mut [
+            (
+                "BigExponentFloat::compound_rational_prec_round(Rational, i64, u64, RoundingMode)",
+                &mut |(x, n, prec, rm)| {
+                    no_out!(BigExponentFloat::compound_rational_prec_round(
+                        x, n, prec, rm
+                    ));
+                },
+            ),
+            (
+                "BigExponentFloat::compound_rational_prec_round_ref(&Rational, i64, u64, RoundingMode)",
+                &mut |(x, n, prec, rm)| {
+                    no_out!(BigExponentFloat::compound_rational_prec_round_ref(
+                        &x, n, prec, rm
+                    ));
+                },
+            ),
+        ],
+    );
+}
+
+fn benchmark_big_exponent_float_compound_rational_prec_evaluation_strategy(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "BigExponentFloat::compound_rational_prec(Rational, i64, u64)",
+        BenchmarkType::EvaluationStrategy,
+        rational_signed_unsigned_rounding_mode_quadruple_gen_var_4().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &quadruple_1_3_rational_bit_u64_max_bucketer("x", "prec"),
+        &mut [
+            (
+                "BigExponentFloat::compound_rational_prec(Rational, i64, u64)",
+                &mut |(x, n, prec, _)| {
+                    no_out!(BigExponentFloat::compound_rational_prec(x, n, prec));
+                },
+            ),
+            (
+                "BigExponentFloat::compound_rational_prec_ref(&Rational, i64, u64)",
+                &mut |(x, n, prec, _)| {
+                    no_out!(BigExponentFloat::compound_rational_prec_ref(&x, n, prec));
+                },
+            ),
         ],
     );
 }

@@ -22,13 +22,14 @@ use core::cmp::{
     Ordering::{self, *},
     max,
 };
-use malachite_base::num::arithmetic::traits::{IsPowerOf2, Pow};
+use malachite_base::num::arithmetic::traits::{IsPowerOf2, Pow, Sign};
 use malachite_base::num::basic::traits::{
     Infinity as InfinityTrait, NaN as NaNTrait, One, Zero as ZeroTrait,
 };
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
+use malachite_q::Rational;
 
 // (1 + x)^n, rounded to `prec` bits with `rm`.
 //
@@ -167,6 +168,31 @@ pub(crate) fn compound_helper(
             .0;
         (power.mul_prec(c, wp).0, wp - 2)
     })
+}
+
+// (1 + x)^n for a Rational x, as for `Float`: 1 + x is formed exactly, a negative 1 + x gives NaN,
+// and otherwise the power is `rational_pow_rational_prec_round`. 1 + x = 0 is handled first: with
+// no signed zero, `rational_pow_rational_prec_round` gives NaN for 0 to an odd negative power, but
+// (1 + x)^n is the one-sided limit from x > -1, infinity for every n < 0.
+fn compound_rational_prec_round_helper(
+    x: &Rational,
+    n: i64,
+    prec: u64,
+    rm: RoundingMode,
+) -> (BigExponentFloat, Ordering) {
+    assert_ne!(prec, 0);
+    let r = x + Rational::ONE;
+    if r < 0u32 {
+        return (BigExponentFloat::NAN, Equal);
+    }
+    if r == 0u32 {
+        return match n.sign() {
+            Less => (BigExponentFloat::INFINITY, Equal),
+            Equal => (BigExponentFloat::ONE, Equal),
+            Greater => (BigExponentFloat::ZERO, Equal),
+        };
+    }
+    BigExponentFloat::rational_pow_rational_prec_round(r, Rational::from(n), prec, rm)
 }
 
 impl BigExponentFloat {
@@ -568,5 +594,321 @@ impl BigExponentFloat {
         let (result, o) = compound_helper(self, n, prec, Nearest);
         *self = result;
         o
+    }
+}
+
+impl BigExponentFloat {
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the specified precision and with the specified rounding mode and returning the
+    /// result as a [`BigExponentFloat`]. The [`Rational`] is taken by value. An [`Ordering`] is
+    /// also returned, indicating whether the rounded value is less than, equal to, or greater than
+    /// the exact value. Although `NaN`s are not comparable to any [`BigExponentFloat`], whenever
+    /// this function returns a `NaN` it also returns `Equal`.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(x,n,p,m) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is not `Nearest`, then $|\varepsilon| <
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p+1}$.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is `Nearest`, then $|\varepsilon| \leq
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p,m)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p,m)=1$ if $n=0$, $0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p,m)=1$
+    /// - $f(x,n,p,m)=1$ if $x\geq -1$ and $n=0$
+    ///
+    /// Unlike [its `Float` counterpart](crate::Float::compound_rational_prec_round), this
+    /// function's result never overflows or underflows.
+    ///
+    /// If you know you'll be using `Nearest`, consider using
+    /// [`BigExponentFloat::compound_rational_prec`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero, or if `rm` is `Exact` but the result cannot be represented exactly
+    /// with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::BigExponentFloat;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec_round(
+    ///     Rational::from_signeds(1, 10),
+    ///     10,
+    ///     20,
+    ///     Floor,
+    /// );
+    /// assert_eq!(c.to_string(), "2.593742");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec_round(
+    ///     Rational::from_signeds(1, 10),
+    ///     10,
+    ///     20,
+    ///     Ceiling,
+    /// );
+    /// assert_eq!(c.to_string(), "2.5937462");
+    /// assert_eq!(o, Greater);
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec_round(
+    ///     Rational::from_signeds(-1, 2),
+    ///     -3,
+    ///     10,
+    ///     Floor,
+    /// );
+    /// assert_eq!(c.to_string(), "8.0");
+    /// assert_eq!(o, Equal);
+    /// ```
+    #[inline]
+    #[allow(clippy::needless_pass_by_value)]
+    pub fn compound_rational_prec_round(
+        x: Rational,
+        n: i64,
+        prec: u64,
+        rm: RoundingMode,
+    ) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(&x, n, prec, rm)
+    }
+
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the specified precision and with the specified rounding mode and returning the
+    /// result as a [`BigExponentFloat`]. The [`Rational`] is taken by reference. An [`Ordering`] is
+    /// also returned, indicating whether the rounded value is less than, equal to, or greater than
+    /// the exact value. Although `NaN`s are not comparable to any [`BigExponentFloat`], whenever
+    /// this function returns a `NaN` it also returns `Equal`.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(x,n,p,m) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is not `Nearest`, then $|\varepsilon| <
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p+1}$.
+    /// - If $(1+x)^n$ is finite and nonzero, and $m$ is `Nearest`, then $|\varepsilon| \leq
+    ///   2^{\lfloor\log_2 (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p,m)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p,m)=1$ if $n=0$, $0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p,m)=1$
+    /// - $f(x,n,p,m)=1$ if $x\geq -1$ and $n=0$
+    ///
+    /// Unlike [its `Float` counterpart](crate::Float::compound_rational_prec_round), this
+    /// function's result never overflows or underflows.
+    ///
+    /// If you know you'll be using `Nearest`, consider using
+    /// [`BigExponentFloat::compound_rational_prec_ref`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero, or if `rm` is `Exact` but the result cannot be represented exactly
+    /// with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::BigExponentFloat;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec_round_ref(
+    ///     &Rational::from_signeds(1, 10),
+    ///     10,
+    ///     20,
+    ///     Floor,
+    /// );
+    /// assert_eq!(c.to_string(), "2.593742");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec_round_ref(
+    ///     &Rational::from_signeds(1, 10),
+    ///     10,
+    ///     20,
+    ///     Ceiling,
+    /// );
+    /// assert_eq!(c.to_string(), "2.5937462");
+    /// assert_eq!(o, Greater);
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec_round_ref(
+    ///     &Rational::from_signeds(-1, 2),
+    ///     -3,
+    ///     10,
+    ///     Floor,
+    /// );
+    /// assert_eq!(c.to_string(), "8.0");
+    /// assert_eq!(o, Equal);
+    /// ```
+    #[inline]
+    pub fn compound_rational_prec_round_ref(
+        x: &Rational,
+        n: i64,
+        prec: u64,
+        rm: RoundingMode,
+    ) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(x, n, prec, rm)
+    }
+
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the nearest value of the specified precision and returning the result as a
+    /// [`BigExponentFloat`]. The [`Rational`] is taken by value. An [`Ordering`] is also returned,
+    /// indicating whether the rounded value is less than, equal to, or greater than the exact
+    /// value. Although `NaN`s are not comparable to any [`BigExponentFloat`], whenever this
+    /// function returns a `NaN` it also returns `Equal`.
+    ///
+    /// If the compound value is equidistant from two [`BigExponentFloat`]s with the specified
+    /// precision, the [`BigExponentFloat`] with fewer 1s in its binary expansion is chosen. See
+    /// [`RoundingMode`] for a description of the `Nearest` rounding mode.
+    ///
+    /// $$
+    /// f(x,n,p) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, then $|\varepsilon| \leq 2^{\lfloor\log_2
+    ///   (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p)=1$ if $n=0$, $0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p)=1$
+    /// - $f(x,n,p)=1$ if $x\geq -1$ and $n=0$
+    ///
+    /// Unlike [its `Float` counterpart](crate::Float::compound_rational_prec), this function's
+    /// result never overflows or underflows.
+    ///
+    /// If you want to use a rounding mode other than `Nearest`, consider using
+    /// [`BigExponentFloat::compound_rational_prec_round`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_float::BigExponentFloat;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) =
+    ///     BigExponentFloat::compound_rational_prec(Rational::from_signeds(1, 10), 10, 20);
+    /// assert_eq!(c.to_string(), "2.593742");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) =
+    ///     BigExponentFloat::compound_rational_prec(Rational::from_signeds(-1, 2), -3, 10);
+    /// assert_eq!(c.to_string(), "8.0");
+    /// assert_eq!(o, Equal);
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec(
+    ///     Rational::from_signeds(1, 10),
+    ///     1000000000000,
+    ///     10,
+    /// );
+    /// assert_eq!(c.to_string(), "1.6793e41392685158");
+    /// assert_eq!(o, Greater);
+    /// ```
+    #[inline]
+    #[allow(clippy::needless_pass_by_value)]
+    pub fn compound_rational_prec(x: Rational, n: i64, prec: u64) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(&x, n, prec, Nearest)
+    }
+
+    /// Computes the compound function $(1+x)^n$ of a [`Rational`] $x$ and an [`i64`] $n$, rounding
+    /// the result to the nearest value of the specified precision and returning the result as a
+    /// [`BigExponentFloat`]. The [`Rational`] is taken by reference. An [`Ordering`] is also
+    /// returned, indicating whether the rounded value is less than, equal to, or greater than the
+    /// exact value. Although `NaN`s are not comparable to any [`BigExponentFloat`], whenever this
+    /// function returns a `NaN` it also returns `Equal`.
+    ///
+    /// If the compound value is equidistant from two [`BigExponentFloat`]s with the specified
+    /// precision, the [`BigExponentFloat`] with fewer 1s in its binary expansion is chosen. See
+    /// [`RoundingMode`] for a description of the `Nearest` rounding mode.
+    ///
+    /// $$
+    /// f(x,n,p) = (1+x)^n+\varepsilon.
+    /// $$
+    /// - If $(1+x)^n$ is infinite, zero, or `NaN`, $\varepsilon$ may be ignored or assumed to be 0.
+    /// - If $(1+x)^n$ is finite and nonzero, then $|\varepsilon| \leq 2^{\lfloor\log_2
+    ///   (1+x)^n\rfloor-p}$.
+    ///
+    /// Special cases:
+    /// - $f(x,n,p)=\text{NaN}$ if $x<-1$, even if $n=0$
+    /// - $f(-1,n,p)=1$ if $n=0$, $0$ if $n>0$, and $\infty$ if $n<0$
+    /// - $f(0,n,p)=1$
+    /// - $f(x,n,p)=1$ if $x\geq -1$ and $n=0$
+    ///
+    /// Unlike [its `Float` counterpart](crate::Float::compound_rational_prec), this function's
+    /// result never overflows or underflows.
+    ///
+    /// If you want to use a rounding mode other than `Nearest`, consider using
+    /// [`BigExponentFloat::compound_rational_prec_round_ref`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(mn^{3/2} \log n \log\log n)$
+    ///
+    /// $M(n) = O(n \log n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec, x.significant_bits())`, and
+    /// $m$ is the number of significant bits of the exponent `n`.
+    ///
+    /// # Panics
+    /// Panics if `prec` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_float::BigExponentFloat;
+    /// use malachite_q::Rational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let (c, o) =
+    ///     BigExponentFloat::compound_rational_prec_ref(&Rational::from_signeds(1, 10), 10, 20);
+    /// assert_eq!(c.to_string(), "2.593742");
+    /// assert_eq!(o, Less);
+    ///
+    /// let (c, o) =
+    ///     BigExponentFloat::compound_rational_prec_ref(&Rational::from_signeds(-1, 2), -3, 10);
+    /// assert_eq!(c.to_string(), "8.0");
+    /// assert_eq!(o, Equal);
+    ///
+    /// let (c, o) = BigExponentFloat::compound_rational_prec_ref(
+    ///     &Rational::from_signeds(1, 10),
+    ///     1000000000000,
+    ///     10,
+    /// );
+    /// assert_eq!(c.to_string(), "1.6793e41392685158");
+    /// assert_eq!(o, Greater);
+    /// ```
+    #[inline]
+    pub fn compound_rational_prec_ref(x: &Rational, n: i64, prec: u64) -> (Self, Ordering) {
+        compound_rational_prec_round_helper(x, n, prec, Nearest)
     }
 }
