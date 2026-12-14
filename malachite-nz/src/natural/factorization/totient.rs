@@ -14,7 +14,7 @@ use crate::natural::Natural;
 use crate::natural::factorization::factor::NaturalFactors;
 use malachite_base::num::arithmetic::traits::Pow;
 use malachite_base::num::basic::traits::One;
-use malachite_base::num::factorization::traits::{EulerPhi, Factor};
+use malachite_base::num::factorization::traits::{Factor, Totient};
 
 impl NaturalFactors {
     /// Computes Euler's totient function of the number with this factorization: the number of
@@ -39,20 +39,20 @@ impl NaturalFactors {
     /// use malachite_base::num::factorization::traits::Factor;
     /// use malachite_nz::natural::Natural;
     ///
-    /// assert_eq!(Natural::from(36u32).factor().euler_phi(), 12u32);
+    /// assert_eq!(Natural::from(36u32).factor().totient(), 12u32);
     ///
     /// // 50!
     /// let n =
     ///     Natural::from_str("30414093201713378043612608166064768844377641568960512000000000000")
     ///         .unwrap();
     /// assert_eq!(
-    ///     n.factor().euler_phi().to_string(),
+    ///     n.factor().totient().to_string(),
     ///     "4218559200885839042679312107816703841788854953574400000000000000"
     /// );
     /// ```
     ///
     /// This is equivalent to `fmpz_factor_euler_phi` from `fmpz_factor.h`, FLINT 3.7.0-dev.
-    pub fn euler_phi(&self) -> Natural {
+    pub fn totient(&self) -> Natural {
         let mut phi = Natural::ONE;
         for (p, e) in self {
             phi *= p - Natural::ONE;
@@ -64,7 +64,7 @@ impl NaturalFactors {
     }
 }
 
-impl EulerPhi for Natural {
+impl Totient for Natural {
     type Output = Self;
 
     /// Computes Euler's totient function of a [`Natural`]: the number of integers in $[1, n]$ that
@@ -88,25 +88,25 @@ impl EulerPhi for Natural {
     /// ```
     /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::Zero;
-    /// use malachite_base::num::factorization::traits::EulerPhi;
+    /// use malachite_base::num::factorization::traits::Totient;
     /// use malachite_nz::natural::Natural;
     ///
-    /// assert_eq!(Natural::ZERO.euler_phi(), 0u32);
-    /// assert_eq!(Natural::from(36u32).euler_phi(), 12u32);
+    /// assert_eq!(Natural::ZERO.totient(), 0u32);
+    /// assert_eq!(Natural::from(36u32).totient(), 12u32);
     ///
     /// // 2^128 + 1 = 59649589127497217 * 5704689200685129054721
     /// let n = Natural::from_str("340282366920938463463374607431768211457").unwrap();
     /// assert_eq!(
-    ///     n.euler_phi().to_string(),
+    ///     n.totient().to_string(),
     ///     "340282366920938457758625757157511659520"
     /// );
     /// ```
     ///
     /// This is equivalent to `fmpz_euler_phi` from `fmpz.h`, FLINT 3.7.0-dev.
-    fn euler_phi(&self) -> Self {
+    fn totient(&self) -> Self {
         if let Ok(n) = u64::try_from(self) {
-            return Self::from(n.euler_phi());
+            return Self::from(n.totient());
         }
-        self.factor().euler_phi()
+        self.factor().totient()
     }
 }

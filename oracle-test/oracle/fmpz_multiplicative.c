@@ -11,7 +11,7 @@
     Four modes for the multiplicative functions computed from a factorization, for primitive
     unsigned and Natural inputs alike.
 
-    fmpz_euler_phi diffs `euler_phi(n) = r` lines against fmpz_euler_phi, and fmpz_moebius_mu
+    fmpz_euler_phi diffs `totient(n) = r` lines against fmpz_euler_phi, and fmpz_moebius_mu
     diffs `moebius_mu(n) = r` lines against fmpz_moebius_mu. For n < 2^64 these call
     n_euler_phi and n_moebius_mu.
 
@@ -35,7 +35,7 @@
 
 #include "oracle.h"
 
-static long euler_phi_checked = 0;
+static long totient_checked = 0;
 static long moebius_mu_checked = 0;
 static long is_squarefree_checked = 0;
 static long divisor_sigma_checked = 0;
@@ -108,7 +108,7 @@ parse_unary(const char * line, const char * prefix, fmpz_t n)
 }
 
 static int
-check_euler_phi_line(char * line, int line_number)
+check_totient_line(char * line, int line_number)
 {
     if (trim(line) == 0)
     {
@@ -118,7 +118,7 @@ check_euler_phi_line(char * line, int line_number)
     fmpz_init(n);
     fmpz_init(r);
     fmpz_init(expected);
-    const char * rest = parse_unary(line, "euler_phi(", n);
+    const char * rest = parse_unary(line, "totient(", n);
     int result = 0;
     if (rest == NULL || !read_natural(r, rest, strlen(rest)))
     {
@@ -127,7 +127,7 @@ check_euler_phi_line(char * line, int line_number)
     else
     {
         fmpz_euler_phi(expected, n);
-        euler_phi_checked += 1;
+        totient_checked += 1;
         if (!fmpz_equal(expected, r))
         {
             char * e = fmpz_get_str(NULL, 10, expected);
@@ -326,7 +326,7 @@ run(const char * name, const char * arg, int (* check)(char *, int), long * chec
 int
 run_fmpz_euler_phi(const char * arg)
 {
-    return run("fmpz_euler_phi", arg, check_euler_phi_line, &euler_phi_checked);
+    return run("fmpz_euler_phi", arg, check_totient_line, &totient_checked);
 }
 
 int

@@ -8,19 +8,19 @@
 
 use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::Parity;
-use malachite_base::num::factorization::traits::{EulerPhi, Factor, InverseEulerPhi};
+use malachite_base::num::factorization::traits::{Factor, InverseTotient, Totient};
 use malachite_base::num::modular::traits::ModPowerOf2;
 use malachite_base::strings::ToDebugString;
 use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::natural_gen;
 
 #[test]
-fn test_inverse_euler_phi() {
+fn test_inverse_totient() {
     let test = |n: &str, out: &str| {
         let n = Natural::from_str(n).unwrap();
-        assert_eq!(n.inverse_euler_phi().to_debug_string(), out);
+        assert_eq!(n.inverse_totient().to_debug_string(), out);
         if n != 0u32 {
-            assert_eq!(n.factor().inverse_euler_phi().to_debug_string(), out);
+            assert_eq!(n.factor().inverse_totient().to_debug_string(), out);
         }
     };
     test("0", "[0]");
@@ -100,41 +100,41 @@ fn test_inverse_euler_phi() {
     );
 
     // 6 * 10^8 has 848 preimages
-    let ms = Natural::from_str("600000000").unwrap().inverse_euler_phi();
+    let ms = Natural::from_str("600000000").unwrap().inverse_totient();
     assert_eq!(ms.len(), 848);
     assert_eq!(ms[0].to_string(), "600000001");
     assert_eq!(ms[847].to_string(), "3067968750");
 }
 
 #[test]
-fn inverse_euler_phi_properties() {
+fn inverse_totient_properties() {
     natural_gen().test_properties(|n| {
         // At most 40 bits, so that factoring and the search are quick.
         let n = n.mod_power_of_2(40);
-        let ms = n.inverse_euler_phi();
+        let ms = n.inverse_totient();
         assert!(ms.windows(2).all(|w| w[0] < w[1]));
         for m in &ms {
-            assert_eq!(m.euler_phi(), n);
+            assert_eq!(m.totient(), n);
         }
         if n > 1u32 && n.odd() {
             assert!(ms.is_empty());
         }
         if n != 0u32 {
-            assert_eq!(n.factor().inverse_euler_phi(), ms);
+            assert_eq!(n.factor().inverse_totient(), ms);
         }
     });
 
     natural_gen().test_properties(|k| {
         let k = k.mod_power_of_2(40);
-        assert!(k.euler_phi().inverse_euler_phi().contains(&k));
+        assert!(k.totient().inverse_totient().contains(&k));
     });
 
     // Against brute force: phi(m) >= sqrt(m / 2), so every m with phi(m) = n is at most 2n^2.
     for n in 1u64..300 {
         let expected: Vec<Natural> = (1..=2 * n * n)
-            .filter(|&m| m.euler_phi() == n)
+            .filter(|&m| m.totient() == n)
             .map(Natural::from)
             .collect();
-        assert_eq!(Natural::from(n).inverse_euler_phi(), expected);
+        assert_eq!(Natural::from(n).inverse_totient(), expected);
     }
 }

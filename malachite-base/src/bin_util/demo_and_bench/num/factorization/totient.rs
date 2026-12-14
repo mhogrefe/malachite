@@ -14,30 +14,30 @@ use malachite_base::test_util::generators::unsigned_gen;
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
-    register_unsigned_demos!(runner, demo_euler_phi);
-    register_unsigned_benches!(runner, benchmark_euler_phi);
+    register_unsigned_demos!(runner, demo_totient);
+    register_unsigned_benches!(runner, benchmark_totient);
 }
 
-fn demo_euler_phi<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
+fn demo_totient<T: PrimitiveUnsigned>(gm: GenMode, config: &GenConfig, limit: usize) {
     for n in unsigned_gen::<T>().get(gm, config).take(limit) {
-        println!("euler_phi({n}) = {}", n.euler_phi());
+        println!("totient({n}) = {}", n.totient());
     }
 }
 
-fn benchmark_euler_phi<T: PrimitiveUnsigned>(
+fn benchmark_totient<T: PrimitiveUnsigned>(
     gm: GenMode,
     config: &GenConfig,
     limit: usize,
     file_name: &str,
 ) {
     run_benchmark(
-        &format!("{}.euler_phi()", T::NAME),
+        &format!("{}.totient()", T::NAME),
         BenchmarkType::Single,
         unsigned_gen::<T>().get(gm, config),
         gm.name(),
         limit,
         file_name,
         &unsigned_bit_bucketer(),
-        &mut [("Malachite", &mut |n| no_out!(n.euler_phi()))],
+        &mut [("Malachite", &mut |n| no_out!(n.totient()))],
     );
 }

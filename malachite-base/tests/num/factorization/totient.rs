@@ -7,23 +7,23 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
-use malachite_base::num::factorization::traits::EulerPhi;
+use malachite_base::num::factorization::traits::Totient;
 use malachite_base::num::number_theory::traits::CoprimeWith;
 use malachite_base::oracle_row;
 use malachite_base::test_util::generators::{unsigned_gen, unsigned_pair_gen};
 
-fn euler_phi_helper<T: PrimitiveUnsigned>() {
+fn totient_helper<T: PrimitiveUnsigned>() {
     let test = |n: &str, out: &str| {
-        oracle_row!("flint", "fmpz_euler_phi", "euler_phi({n}) = {out}");
+        oracle_row!("flint", "fmpz_euler_phi", "totient({n}) = {out}");
         if let Ok(n) = T::from_str(n) {
-            assert_eq!(n.euler_phi(), T::from_str(out).ok().unwrap());
+            assert_eq!(n.totient(), T::from_str(out).ok().unwrap());
         }
     };
-    // - in euler_phi
-    // - n < 2 in euler_phi
+    // - in totient
+    // - n < 2 in totient
     test("0", "0");
     test("1", "1");
-    // - n >= 2 in euler_phi
+    // - n >= 2 in totient
     test("2", "1");
     test("3", "2");
     test("4", "2");
@@ -75,18 +75,18 @@ fn euler_phi_helper<T: PrimitiveUnsigned>() {
 }
 
 #[test]
-fn test_euler_phi() {
-    euler_phi_helper::<u8>();
-    euler_phi_helper::<u16>();
-    euler_phi_helper::<u32>();
-    euler_phi_helper::<u64>();
-    euler_phi_helper::<usize>();
-    euler_phi_helper::<u128>();
+fn test_totient() {
+    totient_helper::<u8>();
+    totient_helper::<u16>();
+    totient_helper::<u32>();
+    totient_helper::<u64>();
+    totient_helper::<usize>();
+    totient_helper::<u128>();
 }
 
-fn euler_phi_properties_helper<T: PrimitiveUnsigned>() {
+fn totient_properties_helper<T: PrimitiveUnsigned>() {
     unsigned_gen::<T>().test_properties(|n| {
-        let phi = n.euler_phi();
+        let phi = n.totient();
         assert!(phi <= n);
         if n > T::ONE {
             assert_eq!(phi == n - T::ONE, n.is_prime());
@@ -98,23 +98,23 @@ fn euler_phi_properties_helper<T: PrimitiveUnsigned>() {
         if m.coprime_with(n)
             && let Some(mn) = m.checked_mul(n)
         {
-            assert_eq!(mn.euler_phi(), m.euler_phi() * n.euler_phi());
+            assert_eq!(mn.totient(), m.totient() * n.totient());
         }
     });
 }
 
 #[test]
-fn euler_phi_properties() {
-    euler_phi_properties_helper::<u8>();
-    euler_phi_properties_helper::<u16>();
-    euler_phi_properties_helper::<u32>();
-    euler_phi_properties_helper::<u64>();
-    euler_phi_properties_helper::<usize>();
-    euler_phi_properties_helper::<u128>();
+fn totient_properties() {
+    totient_properties_helper::<u8>();
+    totient_properties_helper::<u16>();
+    totient_properties_helper::<u32>();
+    totient_properties_helper::<u64>();
+    totient_properties_helper::<usize>();
+    totient_properties_helper::<u128>();
 
     // compare with a direct count for small n
     for n in 1u32..2000 {
         let count = u32::try_from((1..=n).filter(|&k| k.coprime_with(n)).count()).unwrap();
-        assert_eq!(n.euler_phi(), count);
+        assert_eq!(n.totient(), count);
     }
 }

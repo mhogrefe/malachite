@@ -16,14 +16,14 @@ use alloc::vec;
 use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::{DivExactAssign, Parity, Pow};
 use malachite_base::num::basic::traits::{One, Zero};
-use malachite_base::num::factorization::traits::{Factor, InverseEulerPhi, IsPrime};
+use malachite_base::num::factorization::traits::{Factor, InverseTotient, IsPrime};
 use malachite_base::num::modular::traits::DivisibleBy;
 
 // Adds to `out` every m * k such that k is a product of powers of distinct primes from `primes`
 // with φ(k) = r. The primes are in decreasing order, and the first one used is chosen by a loop
 // rather than by recursing past the skipped ones, so the recursion is only as deep as the number of
 // primes used.
-fn inverse_euler_phi_search(primes: &[Natural], r: &Natural, m: &Natural, out: &mut Vec<Natural>) {
+fn inverse_totient_search(primes: &[Natural], r: &Natural, m: &Natural, out: &mut Vec<Natural>) {
     if *r == 1u32 {
         out.push(m.clone());
     }
@@ -42,7 +42,7 @@ fn inverse_euler_phi_search(primes: &[Natural], r: &Natural, m: &Natural, out: &
                 .filter(|q| (&r).divisible_by(*q - Natural::ONE))
                 .cloned()
                 .collect();
-            inverse_euler_phi_search(&rest, &r, &m, out);
+            inverse_totient_search(&rest, &r, &m, out);
             if !(&r).divisible_by(l) {
                 break;
             }
@@ -80,20 +80,20 @@ impl NaturalFactors {
     /// use malachite_nz::natural::Natural;
     ///
     /// assert_eq!(
-    ///     Natural::ONE.factor().inverse_euler_phi().to_debug_string(),
+    ///     Natural::ONE.factor().inverse_totient().to_debug_string(),
     ///     "[1, 2]"
     /// );
     /// assert_eq!(
     ///     Natural::from(24u32)
     ///         .factor()
-    ///         .inverse_euler_phi()
+    ///         .inverse_totient()
     ///         .to_debug_string(),
     ///     "[35, 39, 45, 52, 56, 70, 72, 78, 84, 90]"
     /// );
     /// ```
     ///
     /// This is equivalent to `inverseTotientOfFactor` from `Azurite.AzNat.Factor.InverseTotient`.
-    pub fn inverse_euler_phi(&self) -> Vec<Natural> {
+    pub fn inverse_totient(&self) -> Vec<Natural> {
         let n: Natural = self.iter().map(|(p, e)| p.pow(*e)).product();
         // The primes l with l - 1 a divisor of n: the only primes that can divide an m with φ(m) =
         // n. Largest first, so that once one is used, few of the rest still have l - 1 dividing
@@ -106,14 +106,14 @@ impl NaturalFactors {
             .collect();
         primes.reverse();
         let mut out = Vec::new();
-        inverse_euler_phi_search(&primes, &n, &Natural::ONE, &mut out);
+        inverse_totient_search(&primes, &n, &Natural::ONE, &mut out);
         out.sort_unstable();
         out.dedup();
         out
     }
 }
 
-impl InverseEulerPhi for Natural {
+impl InverseTotient for Natural {
     /// Lists, in ascending order, every $m$ such that $\varphi(m) = n$, where $\varphi$ is Euler's
     /// totient function.
     ///
@@ -147,37 +147,37 @@ impl InverseEulerPhi for Natural {
     /// ```
     /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::{One, Zero};
-    /// use malachite_base::num::factorization::traits::InverseEulerPhi;
+    /// use malachite_base::num::factorization::traits::InverseTotient;
     /// use malachite_base::strings::ToDebugString;
     /// use malachite_nz::natural::Natural;
     ///
-    /// assert_eq!(Natural::ZERO.inverse_euler_phi().to_debug_string(), "[0]");
-    /// assert_eq!(Natural::ONE.inverse_euler_phi().to_debug_string(), "[1, 2]");
+    /// assert_eq!(Natural::ZERO.inverse_totient().to_debug_string(), "[0]");
+    /// assert_eq!(Natural::ONE.inverse_totient().to_debug_string(), "[1, 2]");
     /// assert_eq!(
-    ///     Natural::from(12u32).inverse_euler_phi().to_debug_string(),
+    ///     Natural::from(12u32).inverse_totient().to_debug_string(),
     ///     "[13, 21, 26, 28, 36, 42]"
     /// );
     /// // 14 is not a totient
     /// assert_eq!(
-    ///     Natural::from(14u32).inverse_euler_phi().to_debug_string(),
+    ///     Natural::from(14u32).inverse_totient().to_debug_string(),
     ///     "[]"
     /// );
     ///
     /// // 2^32 has 32 preimages, from 2^33 to 4 * (2^32 - 1)
-    /// let xs = Natural::from_str("4294967296").unwrap().inverse_euler_phi();
+    /// let xs = Natural::from_str("4294967296").unwrap().inverse_totient();
     /// assert_eq!(xs.len(), 32);
     /// assert_eq!(xs[0].to_string(), "8589934592");
     /// assert_eq!(xs[31].to_string(), "17179869180");
     /// ```
     ///
     /// This is equivalent to `inverseTotient` from `Azurite.AzNat.Factor.InverseTotient`.
-    fn inverse_euler_phi(&self) -> Vec<Self> {
+    fn inverse_totient(&self) -> Vec<Self> {
         if *self == 0u32 {
             return vec![Self::ZERO];
         }
         if *self != 1u32 && self.odd() {
             return Vec::new();
         }
-        self.factor().inverse_euler_phi()
+        self.factor().inverse_totient()
     }
 }

@@ -15061,7 +15061,7 @@ fn test_against_azurite(build: bool) {
     // Ramanujan tau function, against Azurite's proven counterparts, which factor the input. The
     // tau demos use small inputs, from a generator without a special_random mode.
     for (op, azurite_mode, special) in [
-        ("euler_phi", "az_nat_euler_phi", true),
+        ("totient", "az_nat_totient", true),
         ("radical", "az_nat_radical", true),
         ("squarefree_part", "az_nat_squarefree_part", true),
         ("moebius_mu", "az_nat_moebius_mu", true),
@@ -15083,16 +15083,16 @@ fn test_against_azurite(build: bool) {
     }
     // As for factor, Azurite's factoring limits the Naturals checked.
     for (demo, azurite_mode) in [
-        ("demo_natural_euler_phi", "az_nat_euler_phi"),
-        ("demo_natural_factors_euler_phi", "az_nat_euler_phi"),
-        ("demo_natural_inverse_euler_phi", "az_nat_inverse_euler_phi"),
+        ("demo_natural_totient", "az_nat_totient"),
+        ("demo_natural_factors_totient", "az_nat_totient"),
+        ("demo_natural_inverse_totient", "az_nat_inverse_totient"),
         (
-            "demo_natural_inverse_euler_phi_totients",
-            "az_nat_inverse_euler_phi",
+            "demo_natural_inverse_totient_of_totients",
+            "az_nat_inverse_totient",
         ),
         (
-            "demo_natural_factors_inverse_euler_phi",
-            "az_nat_inverse_euler_phi",
+            "demo_natural_factors_inverse_totient",
+            "az_nat_inverse_totient",
         ),
         ("demo_natural_radical", "az_nat_radical"),
         ("demo_natural_factors_radical", "az_nat_radical"),
@@ -18357,7 +18357,7 @@ fn test_against_flint(build: bool) {
     // the primitive unsigneds, against the fmpz functions (which call the word-sized ones below
     // 2^64).
     for (op, flint_mode) in [
-        ("euler_phi", "fmpz_euler_phi"),
+        ("totient", "fmpz_euler_phi"),
         ("moebius_mu", "fmpz_moebius_mu"),
         ("is_squarefree", "fmpz_is_squarefree"),
         ("divisor_sigma", "fmpz_divisor_sigma"),
@@ -18374,8 +18374,8 @@ fn test_against_flint(build: bool) {
     }
     // The same functions of Naturals, directly and from a factorization.
     for (demo_name, flint_mode) in [
-        ("demo_natural_euler_phi", "fmpz_euler_phi"),
-        ("demo_natural_factors_euler_phi", "fmpz_euler_phi"),
+        ("demo_natural_totient", "fmpz_euler_phi"),
+        ("demo_natural_factors_totient", "fmpz_euler_phi"),
         ("demo_natural_moebius_mu", "fmpz_moebius_mu"),
         ("demo_natural_factors_moebius_mu", "fmpz_moebius_mu"),
         ("demo_natural_is_squarefree", "fmpz_is_squarefree"),

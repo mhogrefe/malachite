@@ -757,8 +757,8 @@ impl Config {
             .map(|&(q, k)| {
                 let mut w = 0.0;
                 for (p, e) in (q - 1).factor() {
-                    let euler_phi = p.pow(u32::from(e - 1)) * (p - 1);
-                    w += pow_f64(f64_from_u64(euler_phi), JACOBI_COST_EXPONENT);
+                    let totient = p.pow(u32::from(e - 1)) * (p - 1);
+                    w += pow_f64(f64_from_u64(totient), JACOBI_COST_EXPONENT);
                 }
                 w /= ln_f64(pow_f64(f64_from_u64(q), f64_from_u64(k)));
                 if q > MAX_Q {

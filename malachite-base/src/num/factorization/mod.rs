@@ -123,20 +123,6 @@ pub mod divisor_sigma;
 /// assert_eq!(divisors, &[1, 274177, 67280421310721, 18446744073709551617]);
 /// ```
 pub mod divisors;
-/// [`EulerPhi`](traits::EulerPhi), a trait for computing Euler's totient function.
-///
-/// # euler_phi
-/// ```
-/// use malachite_base::num::factorization::traits::EulerPhi;
-///
-/// assert_eq!(0u8.euler_phi(), 0);
-/// assert_eq!(1u16.euler_phi(), 1);
-/// assert_eq!(36u32.euler_phi(), 12);
-/// assert_eq!(97u64.euler_phi(), 96);
-/// // 2^64 + 1 = 274177 * 67280421310721
-/// assert_eq!(18446744073709551617u128.euler_phi(), 18446676793287966720);
-/// ```
-pub mod euler_phi;
 /// [`Factor`](traits::Factor), a trait for computing the prime factorization of a number.
 pub mod factor;
 /// The elliptic curve method of factorization, as used in factorization.
@@ -520,6 +506,20 @@ pub mod squarefree_part;
 /// );
 /// ```
 pub mod sum_of_squares_count;
+/// [`Totient`](traits::Totient), a trait for computing Euler's totient function.
+///
+/// # totient
+/// ```
+/// use malachite_base::num::factorization::traits::Totient;
+///
+/// assert_eq!(0u8.totient(), 0);
+/// assert_eq!(1u16.totient(), 1);
+/// assert_eq!(36u32.totient(), 12);
+/// assert_eq!(97u64.totient(), 96);
+/// // 2^64 + 1 = 274177 * 67280421310721
+/// assert_eq!(18446744073709551617u128.totient(), 18446676793287966720);
+/// ```
+pub mod totient;
 /// Various traits for generating primes, primality testing, and factorization.
 pub mod traits;
 /// The implementation of [`ToTypst`](crate::strings::typst::ToTypst) for a prime factorization.

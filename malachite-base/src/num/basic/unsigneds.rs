@@ -26,10 +26,10 @@ use crate::num::exponential::traits::{
 use crate::num::factorization::primes::{PrimesIterator, PrimesLessThanIterator};
 use crate::num::factorization::traits::{
     CheckedDivisorSigma, CheckedNextPrime, CheckedNextProbablePrime, CheckedRamanujanTau,
-    CheckedSumOfSquaresCount, DivisorSigma, Divisors, EulerPhi, Factor, IsLucasProbablePrime,
-    IsPrime, IsProbablePrime, IsSquarefree, IsStrongProbablePrime, MoebiusMu, NextPrime,
-    NextPrimeAssign, NextProbablePrime, NextProbablePrimeAssign, Primes, PrimitiveRootPrime,
-    Radical, SquarefreePart, UnorderedDivisors,
+    CheckedSumOfSquaresCount, DivisorSigma, Divisors, Factor, IsLucasProbablePrime, IsPrime,
+    IsProbablePrime, IsSquarefree, IsStrongProbablePrime, MoebiusMu, NextPrime, NextPrimeAssign,
+    NextProbablePrime, NextProbablePrimeAssign, Primes, PrimitiveRootPrime, Radical,
+    SquarefreePart, Totient, UnorderedDivisors,
 };
 use crate::num::logic::traits::{BitBlockAccess, HammingDistance};
 use crate::num::modular::traits::{
@@ -107,7 +107,7 @@ pub trait PrimitiveUnsigned:
     + Digits<u64>
     + Digits<u128>
     + Digits<usize>
-    + EulerPhi<Output = Self>
+    + Totient<Output = Self>
     + ExtendedGcd<Self, Gcd = Self>
     + Factor<FACTORS: IntoIterator<Item = (Self, u8)>>
     + Factorial

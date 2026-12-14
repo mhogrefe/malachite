@@ -50,7 +50,7 @@ documented by git history.
   `ModDiscreteLogPrecomputed` as supertraits, so a type implementing it must also implement them.
   It also now has as supertraits the recent number-theoretic and modular traits, from this
   release and the last, that every primitive unsigned type implements: `IsProbablePrime`, `IsStrongProbablePrime`, `IsLucasProbablePrime`,
-  `EulerPhi`, `MoebiusMu`, `IsSquarefree`, `Radical`, `SquarefreePart`, `DivisorSigma`,
+  `Totient`, `MoebiusMu`, `IsSquarefree`, `Radical`, `SquarefreePart`, `DivisorSigma`,
   `CheckedDivisorSigma`, `Divisors`, `UnorderedDivisors`, `CheckedRamanujanTau`,
   `CheckedSumOfSquaresCount`, `Crt`, `ModSqrt`, `RisingFactorial`, `CheckedRisingFactorial`,
   `FallingFactorial`, `CheckedFallingFactorial`, and, for each primitive integer shift type,
@@ -151,7 +151,7 @@ documented by git history.
   greater than a number. They are implemented for the primitive unsigned types, following FLINT
   3.7's `n_nextprime`; the plain versions panic if the result is not representable, and the
   checked ones return `None`. `PrimitiveUnsigned` now has all six as supertraits.
-- The `EulerPhi`, `MoebiusMu`, `IsSquarefree`, `DivisorSigma`, and `CheckedDivisorSigma` traits, in
+- The `Totient`, `MoebiusMu`, `IsSquarefree`, `DivisorSigma`, and `CheckedDivisorSigma` traits, in
   `num::factorization::traits`, for Euler's totient function, the Möbius function, squarefreeness,
   and the divisor function $\sigma_k$ (the sum of the $k$th powers of the divisors). They are
   implemented for the primitive unsigned types, following FLINT 3.7's `n_euler_phi`,
@@ -238,12 +238,12 @@ documented by git history.
 - `Natural::factor_smooth`, following FLINT 3.7's `fmpz_factor_smooth`, which looks for the prime
   factors of up to a given number of bits with trial division and elliptic curve factorization,
   returning the primes found and the composite part left over, if any.
-- `EulerPhi`, `MoebiusMu`, `IsSquarefree`, and `DivisorSigma` for `Natural`, following FLINT 3.7's
-  `fmpz_euler_phi`, `fmpz_moebius_mu`, and `fmpz_divisor_sigma`, and the methods `euler_phi`,
+- `Totient`, `MoebiusMu`, `IsSquarefree`, and `DivisorSigma` for `Natural`, following FLINT 3.7's
+  `fmpz_euler_phi`, `fmpz_moebius_mu`, and `fmpz_divisor_sigma`, and the methods `totient`,
   `moebius_mu`, `is_squarefree`, and `divisor_sigma` on `NaturalFactors`, which compute the same
   functions from a factorization that is already known, following FLINT's `fmpz_factor_` versions.
-- The `InverseEulerPhi` trait, in `num::factorization::traits`, implemented for `Natural`, and the
-  method `inverse_euler_phi` on `NaturalFactors`: every $m$ with $\varphi(m) = n$, in ascending
+- The `InverseTotient` trait, in `num::factorization::traits`, implemented for `Natural`, and the
+  method `inverse_totient` on `NaturalFactors`: every $m$ with $\varphi(m) = n$, in ascending
   order, by the method of Contini, Croot, and Shparlinski, following Azurite's `inverseTotient`.
   FLINT 3.7 has no counterpart.
 - `Radical` and `SquarefreePart` for `Natural`, and the methods `radical` and `squarefree_part` on

@@ -8,7 +8,7 @@
 
 use core::str::FromStr;
 use malachite_base::num::basic::traits::One;
-use malachite_base::num::factorization::traits::{EulerPhi, Factor, IsPrime};
+use malachite_base::num::factorization::traits::{Factor, IsPrime, Totient};
 use malachite_base::num::modular::traits::ModPowerOf2;
 use malachite_base::num::number_theory::traits::CoprimeWith;
 use malachite_nz::natural::Natural;
@@ -20,21 +20,21 @@ fn reduced(n: Natural) -> Natural {
 }
 
 #[test]
-fn test_euler_phi() {
+fn test_totient() {
     let test = |n: &str, out: &str| {
         let n = Natural::from_str(n).unwrap();
-        assert_eq!(n.euler_phi().to_string(), out);
+        assert_eq!(n.totient().to_string(), out);
         if n != 0u32 {
-            assert_eq!(n.factor().euler_phi().to_string(), out);
+            assert_eq!(n.factor().totient().to_string(), out);
         }
     };
-    // - self fits in a u64 in Natural::euler_phi
+    // - self fits in a u64 in Natural::totient
     test("0", "0");
-    // - in NaturalFactors::euler_phi
+    // - in NaturalFactors::totient
     test("1", "1");
     test("2", "1");
     test("3", "2");
-    // - e != 1 in NaturalFactors::euler_phi
+    // - e != 1 in NaturalFactors::totient
     test("4", "2");
     test("6", "2");
     test("8", "4");
@@ -60,7 +60,7 @@ fn test_euler_phi() {
     test("18446744073709551557", "18446744073709551556");
     test("18446744073709551615", "9208981628670443520");
     test("12157665459056928801", "8105110306037952534");
-    // - self does not fit in a u64 in Natural::euler_phi
+    // - self does not fit in a u64 in Natural::totient
     test("18446744073709551617", "18446676793287966720");
     test(
         "193434157622206251566810029741581937417",
@@ -105,19 +105,19 @@ fn test_euler_phi() {
 }
 
 #[test]
-fn euler_phi_properties() {
+fn totient_properties() {
     natural_gen().test_properties(|n| {
         let n = reduced(n);
-        let phi = n.euler_phi();
+        let phi = n.totient();
         assert!(phi <= n);
         if n != 0u32 {
-            assert_eq!(n.factor().euler_phi(), phi);
+            assert_eq!(n.factor().totient(), phi);
         }
         if n > 1u32 {
             assert_eq!(phi == &n - Natural::ONE, n.is_prime());
         }
         if let Ok(m) = u128::try_from(&n) {
-            assert_eq!(phi, m.euler_phi());
+            assert_eq!(phi, m.totient());
         }
     });
 
@@ -125,7 +125,7 @@ fn euler_phi_properties() {
         let m = m.mod_power_of_2(50);
         let n = n.mod_power_of_2(50);
         if (&m).coprime_with(&n) {
-            assert_eq!((&m * &n).euler_phi(), m.euler_phi() * n.euler_phi());
+            assert_eq!((&m * &n).totient(), m.totient() * n.totient());
         }
     });
 }

@@ -139,10 +139,10 @@ pub trait PrimitiveRootPrime {
 
 /// A trait for computing Euler's totient function $\varphi(n)$: the number of integers in $[1, n]$
 /// that are coprime to $n$.
-pub trait EulerPhi {
+pub trait Totient {
     type Output;
 
-    fn euler_phi(&self) -> Self::Output;
+    fn totient(&self) -> Self::Output;
 }
 
 /// A trait for computing the Möbius function $\mu(n)$.
@@ -157,8 +157,8 @@ pub trait IsSquarefree {
 
 /// A trait for inverting Euler's totient function: listing, in ascending order, every $m$ with
 /// $\varphi(m) = n$.
-pub trait InverseEulerPhi: Sized {
-    fn inverse_euler_phi(&self) -> Vec<Self>;
+pub trait InverseTotient: Sized {
+    fn inverse_totient(&self) -> Vec<Self>;
 }
 
 /// A trait for computing the radical of a number: the product of its distinct prime factors, which

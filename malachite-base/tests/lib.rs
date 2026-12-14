@@ -449,7 +449,6 @@ pub mod num {
         pub mod checked_next_probable_prime;
         pub mod divisor_sigma;
         pub mod divisors;
-        pub mod euler_phi;
         pub mod factor;
         pub mod factor_ecm;
         pub mod factor_pollard_brent;
@@ -479,6 +478,7 @@ pub mod num {
         pub mod remove_power;
         pub mod squarefree_part;
         pub mod sum_of_squares_count;
+        pub mod totient;
         pub mod typst;
     }
     pub mod float {

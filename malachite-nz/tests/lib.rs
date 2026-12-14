@@ -877,7 +877,6 @@ pub mod natural {
             pub mod weber_to_j;
             pub mod weber_value;
         }
-        pub mod euler_phi;
         pub mod factor;
         pub mod factor_ecm;
         pub mod factor_pollard_brent;
@@ -885,7 +884,7 @@ pub mod natural {
         pub mod factor_smooth;
         pub mod factor_trial;
         pub mod factor_trial_range;
-        pub mod inverse_euler_phi;
+        pub mod inverse_totient;
         pub mod is_lucas_probable_prime;
         pub mod is_power;
         pub mod is_prime;
@@ -904,6 +903,7 @@ pub mod natural {
         pub mod ramanujan_tau;
         pub mod squarefree_part;
         pub mod sum_of_squares_count;
+        pub mod totient;
         pub mod trial_divide;
     }
     pub mod logic {

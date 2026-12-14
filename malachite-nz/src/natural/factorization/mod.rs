@@ -19,10 +19,6 @@ pub mod divisors;
 /// Elliptic curve primality certificates: [`EcppCertificate`](ecpp::EcppCertificate), a proof that
 /// a number is prime, its steps, and functions for checking, printing, and reading them.
 pub mod ecpp;
-/// An implementation of [`EulerPhi`](malachite_base::num::factorization::traits::EulerPhi), a trait
-/// for computing Euler's totient function, and of
-/// [`NaturalFactors::euler_phi`](factor::NaturalFactors::euler_phi).
-pub mod euler_phi;
 /// Prime factorization of [`Natural`](crate::natural::Natural)s.
 pub mod factor;
 /// The elliptic curve method of factorization, as used in factorization.
@@ -38,10 +34,10 @@ pub mod factor_refine;
 #[doc(hidden)]
 pub mod factor_trial;
 /// An implementation of
-/// [`InverseEulerPhi`](malachite_base::num::factorization::traits::InverseEulerPhi), a trait for
+/// [`InverseTotient`](malachite_base::num::factorization::traits::InverseTotient), a trait for
 /// inverting Euler's totient function, and of
-/// [`NaturalFactors::inverse_euler_phi`](factor::NaturalFactors::inverse_euler_phi).
-pub mod inverse_euler_phi;
+/// [`NaturalFactors::inverse_totient`](factor::NaturalFactors::inverse_totient).
+pub mod inverse_totient;
 /// An implementation of
 /// [`IsLucasProbablePrime`](malachite_base::num::factorization::traits::IsLucasProbablePrime), a
 /// trait for testing whether a number is a Lucas probable prime.
@@ -111,5 +107,9 @@ pub mod squarefree_part;
 /// malachite_base::num::factorization::traits::SumOfSquaresCount), a trait for counting the ways of
 /// writing a number as a sum of squares.
 pub mod sum_of_squares_count;
+/// An implementation of [`Totient`](malachite_base::num::factorization::traits::Totient), a trait
+/// for computing Euler's totient function, and of
+/// [`NaturalFactors::totient`](factor::NaturalFactors::totient).
+pub mod totient;
 #[doc(hidden)]
 pub mod trial_divide;

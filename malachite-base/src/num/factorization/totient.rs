@@ -11,10 +11,10 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
-use crate::num::factorization::traits::EulerPhi;
+use crate::num::factorization::traits::Totient;
 
-// This is n_euler_phi from ulong_extras/euler_phi.c, FLINT 3.7.0-dev.
-fn euler_phi<T: PrimitiveUnsigned>(n: T) -> T {
+// This is n_euler_phi from ulong_extras/totient.c, FLINT 3.7.0-dev.
+fn totient<T: PrimitiveUnsigned>(n: T) -> T {
     if n < T::TWO {
         return n;
     }
@@ -25,9 +25,9 @@ fn euler_phi<T: PrimitiveUnsigned>(n: T) -> T {
     phi
 }
 
-macro_rules! impl_euler_phi {
+macro_rules! impl_totient {
     ($t:ident) => {
-        impl EulerPhi for $t {
+        impl Totient for $t {
             type Output = $t;
 
             /// Computes Euler's totient function of a number: the number of integers in $[1, n]$
@@ -50,12 +50,12 @@ macro_rules! impl_euler_phi {
             /// at most 64 bits, that takes $O(2^{n/4})$ time and constant memory.
             ///
             /// # Examples
-            /// See [here](super::euler_phi#euler_phi).
+            /// See [here](super::totient#totient).
             #[inline]
-            fn euler_phi(&self) -> $t {
-                euler_phi(*self)
+            fn totient(&self) -> $t {
+                totient(*self)
             }
         }
     };
 }
-apply_to_unsigneds!(impl_euler_phi);
+apply_to_unsigneds!(impl_totient);
