@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use itertools::Itertools;
 use malachite_base::num::number_theory::traits::BellNumber;
 use malachite_base::test_util::bench::bucketers::unsigned_direct_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
@@ -13,11 +14,14 @@ use malachite_base::test_util::generators::common::{GenConfig, GenMode};
 use malachite_base::test_util::generators::unsigned_gen_var_5;
 use malachite_base::test_util::runner::Runner;
 use malachite_nz::natural::Natural;
-use malachite_nz::natural::number_theory::bell_number::bell_numbers_prefix;
+use malachite_nz::natural::number_theory::bell_number::{
+    bell_numbers_prefix, exhaustive_bell_numbers,
+};
 
 pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_natural_bell_number);
     register_demo!(runner, demo_natural_bell_numbers_prefix);
+    register_demo!(runner, demo_natural_exhaustive_bell_numbers);
     register_bench!(runner, benchmark_natural_bell_number);
     register_bench!(runner, benchmark_natural_bell_numbers_prefix);
 }
@@ -56,6 +60,17 @@ fn demo_natural_bell_numbers_prefix(gm: GenMode, config: &GenConfig, limit: usiz
             "bell_numbers_prefix({}) = {:?}",
             n,
             bell_numbers_prefix(u64::from(n))
+        );
+    }
+}
+
+fn demo_natural_exhaustive_bell_numbers(gm: GenMode, config: &GenConfig, limit: usize) {
+    // Prefix lengths stay at u8 scale, as for `bell_numbers_prefix`.
+    for n in unsigned_gen_var_5::<u8>().get(gm, config).take(limit) {
+        println!(
+            "exhaustive_bell_numbers().take({}) = {:?}",
+            n,
+            exhaustive_bell_numbers().take(usize::from(n)).collect_vec()
         );
     }
 }

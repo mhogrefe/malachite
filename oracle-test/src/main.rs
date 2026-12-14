@@ -26,8 +26,8 @@ use std::io::{self, Write};
 use std::mem;
 use std::path::{Path, PathBuf};
 use std::process::{self, Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::thread;
 
 const MODES: [&str; 3] = ["exhaustive", "random", "special_random"];
@@ -354,11 +354,7 @@ fn tests_reaching<'a>(fns: &[TopLevelFn<'a>], position: usize) -> Option<BTreeSe
             }
         }
     }
-    if tests.is_empty() {
-        None
-    } else {
-        Some(tests)
-    }
+    if tests.is_empty() { None } else { Some(tests) }
 }
 
 // Plans one check per oracle mode of `backend` (`FLINT` or `Azurite`) that a crate's unit tests
@@ -1506,6 +1502,18 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
         "az_nat_canonicalize_unit",
     ),
     (
+        "demo_natural_canonicalize_gaussian_unit",
+        "az_nat_canonicalize_gaussian_unit",
+    ),
+    (
+        "demo_natural_canonicalize_gaussian_unit_ref",
+        "az_nat_canonicalize_gaussian_unit",
+    ),
+    (
+        "demo_natural_canonicalize_gaussian_unit_assign",
+        "az_nat_canonicalize_gaussian_unit",
+    ),
+    (
         "demo_natural_canonical_unit_i_pow",
         "az_nat_canonical_unit_i_pow",
     ),
@@ -1513,8 +1521,19 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     ("demo_natural_gcd_val_ref", "az_nat_gcd"),
     ("demo_natural_gcd_ref_val", "az_nat_gcd"),
     ("demo_natural_gcd_ref_ref", "az_nat_gcd"),
+    ("demo_natural_gcd_assign", "az_nat_gcd"),
+    ("demo_natural_gcd_assign_ref", "az_nat_gcd"),
+    ("demo_natural_gcd_2", "az_nat_gcd"),
+    ("demo_natural_lcm", "az_nat_lcm"),
+    ("demo_natural_lcm_val_ref", "az_nat_lcm"),
+    ("demo_natural_lcm_ref_val", "az_nat_lcm"),
+    ("demo_natural_lcm_ref_ref", "az_nat_lcm"),
+    ("demo_natural_lcm_assign", "az_nat_lcm"),
+    ("demo_natural_lcm_assign_ref", "az_nat_lcm"),
     ("demo_natural_coprime_with", "az_nat_coprime_with"),
     ("demo_natural_coprime_with_ref_ref", "az_nat_coprime_with"),
+    ("demo_natural_coprime_with_val_ref", "az_nat_coprime_with"),
+    ("demo_natural_coprime_with_ref_val", "az_nat_coprime_with"),
     ("demo_natural_mod_inverse", "az_nat_mod_inverse"),
     ("demo_natural_mod_inverse_ref_ref", "az_nat_mod_inverse"),
     ("demo_natural_jacobi_symbol", "az_nat_jacobi_symbol"),
@@ -1625,6 +1644,9 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     ("demo_natural_assign_bits", "az_nat_assign_bits"),
     ("demo_natural_to_bits_asc", "az_nat_to_bits"),
     ("demo_natural_to_bits_desc", "az_nat_to_bits"),
+    ("demo_natural_bits", "az_nat_bits"),
+    ("demo_natural_bits_rev", "az_nat_bits"),
+    ("demo_natural_bits_size_hint", "az_nat_bits"),
     ("demo_natural_from_bits_asc", "az_nat_from_bits"),
     ("demo_natural_from_bits_desc", "az_nat_from_bits"),
     ("demo_natural_index_of_next_true_bit", "az_nat_bit_scan"),
@@ -2135,6 +2157,65 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     ("demo_natural_rem_power_of_2", "az_nat_rem_power_of_2"),
     ("demo_natural_rem_power_of_2_ref", "az_nat_rem_power_of_2"),
     ("demo_natural_neg_mod_power_of_2", "az_nat_rem_power_of_2"),
+    ("demo_natural_mod_discrete_log", "az_zmod_discrete_log"),
+    (
+        "demo_natural_mod_discrete_log_ref_ref_ref",
+        "az_zmod_discrete_log",
+    ),
+    (
+        "demo_natural_mod_discrete_log_precomputed",
+        "az_zmod_discrete_log",
+    ),
+    (
+        "demo_natural_mod_power_of_2_div_val_val",
+        "az_zmod_pow2_div",
+    ),
+    (
+        "demo_natural_mod_power_of_2_div_val_ref",
+        "az_zmod_pow2_div",
+    ),
+    (
+        "demo_natural_mod_power_of_2_div_ref_val",
+        "az_zmod_pow2_div",
+    ),
+    (
+        "demo_natural_mod_power_of_2_div_ref_ref",
+        "az_zmod_pow2_div",
+    ),
+    (
+        "demo_natural_balanced_mod_power_of_2",
+        "az_nat_balanced_mod_power_of_2",
+    ),
+    (
+        "demo_natural_balanced_mod_power_of_2_ref",
+        "az_nat_balanced_mod_power_of_2",
+    ),
+    (
+        "demo_natural_neg_mod_power_of_2_assign",
+        "az_nat_rem_power_of_2",
+    ),
+    (
+        "demo_natural_rem_power_of_2_assign",
+        "az_nat_rem_power_of_2",
+    ),
+    ("demo_natural_mod_abs_squared", "az_zmod_abs_squared"),
+    (
+        "demo_natural_mod_abs_squared_ref_ref",
+        "az_zmod_abs_squared",
+    ),
+    ("demo_natural_mod_abs_squared_assign", "az_zmod_abs_squared"),
+    (
+        "demo_natural_mod_power_of_2_abs_squared",
+        "az_zmod_pow2_abs_squared",
+    ),
+    (
+        "demo_natural_mod_power_of_2_abs_squared_ref",
+        "az_zmod_pow2_abs_squared",
+    ),
+    (
+        "demo_natural_mod_power_of_2_abs_squared_assign",
+        "az_zmod_pow2_abs_squared",
+    ),
     (
         "demo_natural_neg_mod_power_of_2_ref",
         "az_nat_rem_power_of_2",
@@ -2184,6 +2265,14 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     ("demo_exhaustive_natural_range", "az_nat_exhaustive_range"),
     (
         "demo_exhaustive_natural_inclusive_range",
+        "az_nat_exhaustive_range",
+    ),
+    (
+        "demo_exhaustive_natural_range_rev",
+        "az_nat_exhaustive_range",
+    ),
+    (
+        "demo_exhaustive_natural_inclusive_range_rev",
         "az_nat_exhaustive_range",
     ),
     (
@@ -2239,6 +2328,54 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
     (
         "demo_natural_to_power_of_2_digits_desc_natural",
         "az_nat_to_power_of_2_digits",
+    ),
+    (
+        "demo_natural_power_of_2_digits_u8",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_u64",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_natural",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_rev_u8",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_rev_u64",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_rev_natural",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_size_hint_u8",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_size_hint_u64",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_size_hint_natural",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_get_digit_u8",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_get_digit_u64",
+        "az_nat_power_of_2_digit_iterable",
+    ),
+    (
+        "demo_natural_power_of_2_digits_get_digit_natural",
+        "az_nat_power_of_2_digit_iterable",
     ),
     (
         "demo_from_power_of_2_digits_asc_u8",
@@ -2760,6 +2897,22 @@ const AZURITE_NATURAL_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     ),
     ("demo_natural_from_str_targeted", "az_nat_from_str"),
     ("demo_natural_primes_less_than", "az_nat_primes_less_than"),
+    ("demo_natural_next_prime", "az_nat_next_prime"),
+    ("demo_natural_next_prime_ref", "az_nat_next_prime"),
+    ("demo_natural_next_prime_assign", "az_nat_next_prime"),
+    (
+        "demo_natural_next_probable_prime",
+        "az_nat_next_probable_prime",
+    ),
+    (
+        "demo_natural_next_probable_prime_ref",
+        "az_nat_next_probable_prime",
+    ),
+    (
+        "demo_natural_next_probable_prime_assign",
+        "az_nat_next_probable_prime",
+    ),
+    ("demo_natural_primes_take", "az_nat_primes_take"),
     ("demo_factorial", "az_nat_factorial"),
     ("demo_double_factorial", "az_nat_double_factorial"),
     ("demo_multifactorial", "az_nat_multifactorial"),
@@ -2777,6 +2930,10 @@ const AZURITE_NATURAL_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     (
         "demo_natural_bell_numbers_prefix",
         "az_nat_bell_numbers_prefix",
+    ),
+    (
+        "demo_natural_exhaustive_bell_numbers",
+        "az_nat_exhaustive_bell_numbers",
     ),
     (
         "demo_natural_landau_function_prefix",
@@ -7051,58 +7208,187 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
     ("demo_float_hypot_round_assign_ref_debug", "az_float_hypot"),
     ("demo_float_hypot_round_extreme_debug", "az_float_hypot"),
     ("demo_float_hypot_prec_round_debug", "az_float_hypot"),
-    ("demo_float_hypot_prec_round_extreme_debug", "az_float_hypot"),
-    ("demo_float_hypot_prec_round_val_ref_debug", "az_float_hypot"),
-    ("demo_float_hypot_prec_round_ref_val_debug", "az_float_hypot"),
+    (
+        "demo_float_hypot_prec_round_extreme_debug",
+        "az_float_hypot",
+    ),
+    (
+        "demo_float_hypot_prec_round_val_ref_debug",
+        "az_float_hypot",
+    ),
+    (
+        "demo_float_hypot_prec_round_ref_val_debug",
+        "az_float_hypot",
+    ),
     ("demo_float_hypot_prec_round_assign_debug", "az_float_hypot"),
-    ("demo_float_hypot_prec_round_assign_ref_debug", "az_float_hypot"),
-    ("demo_float_hypot_prec_round_ref_ref_debug", "az_float_hypot"),
-    ("demo_float_hypot_rational_prec_round_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_rational_prec_round_val_ref_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_rational_prec_round_ref_val_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_rational_prec_round_ref_ref_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_rational_prec_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_rational_prec_val_ref_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_rational_prec_ref_val_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_rational_prec_ref_ref_debug", "az_float_hypot_rational"),
-    ("demo_float_hypot_float_rational_prec_round_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_round_extreme_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_round_val_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_round_ref_val_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_round_ref_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_round_assign_debug", "az_float_hypot_float_rational"),
+    (
+        "demo_float_hypot_prec_round_assign_ref_debug",
+        "az_float_hypot",
+    ),
+    (
+        "demo_float_hypot_prec_round_ref_ref_debug",
+        "az_float_hypot",
+    ),
+    (
+        "demo_float_hypot_rational_prec_round_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_rational_prec_round_val_ref_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_rational_prec_round_ref_val_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_rational_prec_round_ref_ref_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_rational_prec_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_rational_prec_val_ref_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_rational_prec_ref_val_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_rational_prec_ref_ref_debug",
+        "az_float_hypot_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_round_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_round_extreme_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_round_val_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_round_ref_val_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_round_ref_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_round_assign_debug",
+        "az_float_hypot_float_rational",
+    ),
     (
         "demo_float_hypot_float_rational_prec_round_assign_ref_debug",
         "az_float_hypot_float_rational",
     ),
-    ("demo_float_hypot_float_rational_prec_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_extreme_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_val_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_ref_val_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_ref_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_assign_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_prec_assign_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_round_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_round_val_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_round_ref_val_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_round_ref_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_round_assign_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_round_assign_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_extreme_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_val_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_ref_val_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_ref_ref_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_assign_debug", "az_float_hypot_float_rational"),
-    ("demo_float_hypot_float_rational_assign_ref_debug", "az_float_hypot_float_rational"),
+    (
+        "demo_float_hypot_float_rational_prec_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_extreme_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_val_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_ref_val_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_ref_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_assign_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_prec_assign_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_round_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_round_val_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_round_ref_val_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_round_ref_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_round_assign_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_round_assign_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_extreme_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_val_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_ref_val_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_ref_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_assign_debug",
+        "az_float_hypot_float_rational",
+    ),
+    (
+        "demo_float_hypot_float_rational_assign_ref_debug",
+        "az_float_hypot_float_rational",
+    ),
     ("demo_float_compound_prec_round_debug", "az_float_compound"),
     ("demo_float_compound_prec_debug", "az_float_compound"),
     ("demo_float_compound_round_debug", "az_float_compound"),
     ("demo_float_compound_debug", "az_float_compound"),
-    ("demo_float_compound_rational_prec_round_debug", "az_float_compound_rational"),
-    ("demo_float_compound_rational_prec_round_ref_debug", "az_float_compound_rational"),
-    ("demo_float_compound_rational_prec_debug", "az_float_compound_rational"),
-    ("demo_float_compound_rational_prec_ref_debug", "az_float_compound_rational"),
+    (
+        "demo_float_compound_rational_prec_round_debug",
+        "az_float_compound_rational",
+    ),
+    (
+        "demo_float_compound_rational_prec_round_ref_debug",
+        "az_float_compound_rational",
+    ),
+    (
+        "demo_float_compound_rational_prec_debug",
+        "az_float_compound_rational",
+    ),
+    (
+        "demo_float_compound_rational_prec_ref_debug",
+        "az_float_compound_rational",
+    ),
     ("demo_float_ln_debug", "az_float_ln"),
     ("demo_float_ln_extreme_debug", "az_float_ln"),
     ("demo_float_ln_ref_debug", "az_float_ln"),
@@ -11343,6 +11629,12 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
 // The line limit for the Natural APR-CL demo on primes, whose lines are slow for Azurite to check.
 const AZURITE_APRCL_PRIMES_LIMIT: usize = 1000;
 
+// The input limit for the Natural sum_of_squares_count demo, which prints 11 lines per input and
+// has no special_random mode. Azurite counts representations with a table up to n, about n k
+// sqrt(n) operations per line, so the exhaustive inputs, whose n grows with the input number, are
+// checked only while n stays below 1000 (about 20 seconds).
+const AZURITE_SUM_OF_SQUARES_COUNT_LIMIT: usize = 1000;
+
 // Float demos whose extreme inputs make each line slow on Malachite's side (about a tenth of a
 // second per line for the sums and differences, a fiftieth for the `_round` products and
 // quotients), checked on fewer lines.
@@ -12280,18 +12572,54 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_big_exponent_float_agm_big_exponent_float_rational_prec_round_debug",
         "az_big_exponent_float_agm_float_rational",
     ),
-    ("demo_big_exponent_float_hypot_prec_round_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_round_ref_ref_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_round_val_ref_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_round_ref_val_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_round_assign_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_round_assign_ref_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_ref_ref_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_val_ref_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_ref_val_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_assign_debug", "az_big_exponent_float_hypot"),
-    ("demo_big_exponent_float_hypot_prec_assign_ref_debug", "az_big_exponent_float_hypot"),
+    (
+        "demo_big_exponent_float_hypot_prec_round_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_round_ref_ref_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_round_val_ref_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_round_ref_val_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_round_assign_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_round_assign_ref_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_ref_ref_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_val_ref_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_ref_val_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_assign_debug",
+        "az_big_exponent_float_hypot",
+    ),
+    (
+        "demo_big_exponent_float_hypot_prec_assign_ref_debug",
+        "az_big_exponent_float_hypot",
+    ),
     (
         "demo_big_exponent_float_hypot_rational_prec_round_debug",
         "az_big_exponent_float_hypot_rational",
@@ -12308,7 +12636,10 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_big_exponent_float_hypot_rational_prec_round_ref_ref_debug",
         "az_big_exponent_float_hypot_rational",
     ),
-    ("demo_big_exponent_float_hypot_rational_prec_debug", "az_big_exponent_float_hypot_rational"),
+    (
+        "demo_big_exponent_float_hypot_rational_prec_debug",
+        "az_big_exponent_float_hypot_rational",
+    ),
     (
         "demo_big_exponent_float_hypot_rational_prec_val_ref_debug",
         "az_big_exponent_float_hypot_rational",
@@ -12325,7 +12656,10 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_big_exponent_float_compound_prec_round_debug",
         "az_big_exponent_float_compound",
     ),
-    ("demo_big_exponent_float_compound_prec_debug", "az_big_exponent_float_compound"),
+    (
+        "demo_big_exponent_float_compound_prec_debug",
+        "az_big_exponent_float_compound",
+    ),
     (
         "demo_big_exponent_float_compound_rational_prec_round_debug",
         "az_big_exponent_float_compound_rational",
@@ -15064,6 +15398,7 @@ fn test_against_azurite(build: bool) {
         ("totient", "az_nat_totient", true),
         ("radical", "az_nat_radical", true),
         ("squarefree_part", "az_nat_squarefree_part", true),
+        ("is_squarefree", "az_nat_is_squarefree", true),
         ("moebius_mu", "az_nat_moebius_mu", true),
         ("divisor_sigma", "az_nat_divisor_sigma", true),
         ("checked_divisor_sigma", "az_nat_divisor_sigma", true),
@@ -15092,7 +15427,7 @@ fn test_against_azurite(build: bool) {
         ),
         (
             "demo_natural_factors_inverse_totient",
-            "az_nat_inverse_totient",
+            "az_nat_inverse_totient_of_factor",
         ),
         ("demo_natural_radical", "az_nat_radical"),
         ("demo_natural_factors_radical", "az_nat_radical"),
@@ -15101,6 +15436,8 @@ fn test_against_azurite(build: bool) {
             "demo_natural_factors_squarefree_part",
             "az_nat_squarefree_part",
         ),
+        ("demo_natural_is_squarefree", "az_nat_is_squarefree"),
+        ("demo_natural_factors_is_squarefree", "az_nat_is_squarefree"),
         ("demo_natural_moebius_mu", "az_nat_moebius_mu"),
         ("demo_natural_factors_moebius_mu", "az_nat_moebius_mu"),
         ("demo_natural_divisor_sigma", "az_nat_divisor_sigma"),
@@ -15157,6 +15494,14 @@ fn test_against_azurite(build: bool) {
         "az_nat_is_prime_proven",
         &MODES,
         AZURITE_APRCL_PRIMES_LIMIT,
+    );
+    check_demo_against_azurite_with_limit(
+        &oracle,
+        "../malachite-nz",
+        "demo_natural_sum_of_squares_count",
+        "az_nat_sum_of_squares_count",
+        &MODES[..2],
+        AZURITE_SUM_OF_SQUARES_COUNT_LIMIT,
     );
     // Elliptic curve primality certificates, checked by Azurite's proven certificate checker, and
     // printed in the Pari format, which Azurite must read and print back unchanged.

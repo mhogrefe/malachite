@@ -24,6 +24,8 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_exhaustive_positive_naturals);
     register_demo!(runner, demo_exhaustive_natural_range);
     register_demo!(runner, demo_exhaustive_natural_inclusive_range);
+    register_demo!(runner, demo_exhaustive_natural_range_rev);
+    register_demo!(runner, demo_exhaustive_natural_inclusive_range_rev);
     register_demo!(runner, demo_exhaustive_natural_range_to_infinity);
 }
 
@@ -62,6 +64,32 @@ fn demo_exhaustive_natural_inclusive_range(gm: GenMode, config: &GenConfig, limi
         println!(
             "exhaustive_natural_inclusive_range({a}, {b}) = {:?}",
             exhaustive_natural_inclusive_range(a.clone(), b.clone())
+                .take(PREFIX_LENGTH)
+                .collect_vec()
+        );
+    }
+}
+
+fn demo_exhaustive_natural_range_rev(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, y) in natural_pair_gen().get(gm, config).take(limit) {
+        let (a, b) = ordered(x, y);
+        println!(
+            "exhaustive_natural_range({a}, {b}).rev() = {:?}",
+            exhaustive_natural_range(a.clone(), b.clone())
+                .rev()
+                .take(PREFIX_LENGTH)
+                .collect_vec()
+        );
+    }
+}
+
+fn demo_exhaustive_natural_inclusive_range_rev(gm: GenMode, config: &GenConfig, limit: usize) {
+    for (x, y) in natural_pair_gen().get(gm, config).take(limit) {
+        let (a, b) = ordered(x, y);
+        println!(
+            "exhaustive_natural_inclusive_range({a}, {b}).rev() = {:?}",
+            exhaustive_natural_inclusive_range(a.clone(), b.clone())
+                .rev()
                 .take(PREFIX_LENGTH)
                 .collect_vec()
         );

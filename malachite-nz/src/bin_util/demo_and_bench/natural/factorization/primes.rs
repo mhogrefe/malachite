@@ -10,6 +10,7 @@ use itertools::Itertools;
 use malachite_base::num::factorization::traits::Primes;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
+use malachite_base::test_util::generators::unsigned_gen_var_5;
 use malachite_base::test_util::runner::Runner;
 use malachite_nz::natural::Natural;
 use malachite_nz::test_util::bench::bucketers::natural_bucketer;
@@ -19,6 +20,7 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_natural_primes_less_than);
     register_demo!(runner, demo_natural_primes_less_than_or_equal_to);
     register_demo!(runner, demo_natural_primes);
+    register_demo!(runner, demo_natural_primes_take);
 
     register_bench!(runner, benchmark_natural_primes_less_than_algorithms);
     register_bench!(
@@ -49,6 +51,16 @@ fn demo_natural_primes_less_than_or_equal_to(gm: GenMode, config: &GenConfig, li
 fn demo_natural_primes(_gm: GenMode, _config: &GenConfig, limit: usize) {
     for p in Natural::primes().take(limit) {
         println!("{p}");
+    }
+}
+
+fn demo_natural_primes_take(gm: GenMode, config: &GenConfig, limit: usize) {
+    for n in unsigned_gen_var_5::<u16>().get(gm, config).take(limit) {
+        println!(
+            "primes().take({}) = {:?}",
+            n,
+            Natural::primes().take(usize::from(n)).collect_vec()
+        );
     }
 }
 
