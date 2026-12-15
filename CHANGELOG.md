@@ -320,6 +320,11 @@ documented by git history.
   `mpn_2powm`, that doubles instead of multiplying. Together with the faster kernels, it is about
   1.35 to 2 times faster than before for moduli of 256 to 3000 bits; this also speeds up the
   probable prime and primality tests, which start with a base-2 strong probable prime test.
+- New `IntegerMatrix::solve_p_adic`: solves $AX = B$ for a nonsingular square $A$ modulo a power
+  $M$ of a prime by Dixon's $p$-adic lifting, returning $X$ as a `NaturalMatrix` with elements in
+  $[0, M)$ and $M$ as a `Natural`, with $M$ large enough for `RationalMatrix::reconstruct` to
+  recover the rational solution, or `None` if $A$ is singular. Like FLINT's `fmpz_mat_solve_dixon`,
+  with the same prime and modulus.
 
 ### malachite-float
 

@@ -20930,6 +20930,11 @@ fn test_against_flint(build: bool) {
         ),
         (
             "../malachite-nz",
+            "integer_matrix_solve_p_adic",
+            "fmpz_mat_solve_dixon",
+        ),
+        (
+            "../malachite-nz",
             "integer_matrix_minimal_polynomial",
             "fmpz_mat_minpoly",
         ),

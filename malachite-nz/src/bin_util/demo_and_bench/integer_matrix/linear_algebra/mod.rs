@@ -39,6 +39,7 @@ pub(crate) fn register(runner: &mut Runner) {
     solve_bounds::register(runner);
     solve_dixon::register(runner);
     solve_multi_mod::register(runner);
+    solve_p_adic::register(runner);
     submatrix_determinant_bound::register(runner);
     trace::register(runner);
 }
@@ -73,5 +74,6 @@ mod solve;
 mod solve_bounds;
 mod solve_dixon;
 mod solve_multi_mod;
+mod solve_p_adic;
 mod submatrix_determinant_bound;
 mod trace;

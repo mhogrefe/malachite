@@ -436,6 +436,7 @@ static const oracle_mode modes[] = {
     {"fmpz_mod_mat_charpoly", run_fmpz_mod_mat_charpoly},
     {"fmpz_mat_minpoly", run_fmpz_mat_minpoly},
     {"fmpz_mat_col_partition", run_fmpz_mat_col_partition},
+    {"fmpz_mat_solve_dixon", run_fmpz_mat_solve_dixon},
     {"fmpz_mat_col_partition_checked", run_fmpz_mat_col_partition_checked},
     {"fmpq_mat_minpoly", run_fmpq_mat_minpoly},
     {"fmpz_mod_mat_minpoly", run_fmpz_mod_mat_minpoly},

@@ -456,6 +456,7 @@ pub mod integer_matrix {
         pub mod solve_bounds;
         pub mod solve_dixon;
         pub mod solve_multi_mod;
+        pub mod solve_p_adic;
         pub mod submatrix_determinant_bound;
         pub mod trace;
         pub mod word_lu;
