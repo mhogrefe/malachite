@@ -218,6 +218,12 @@ documented by git history.
   by value or by reference: the minimal polynomial modulo a prime, by the Krylov method of FLINT's
   `nmod_mat_minpoly`, agreeing with `nmod_mat_minpoly` and `fmpz_mod_mat_minpoly`. It panics if the
   modulus is not prime.
+- New `column_partition` and `checked_column_partition` methods of the `Matrix` trait, for every
+  matrix type: the classes of equal columns, numbered from 0 in order of first appearance, and
+  their number; the checked form returns `None` if there are more classes than a given maximum.
+  Like FLINT's `fmpz_mat_col_partition`, whose `short_circuit` option corresponds to a maximum
+  equal to the height, but with predictable labels: FLINT numbers the classes from 1 in an order
+  that depends on a hash of the columns.
 
 ### malachite-nz
 

@@ -646,6 +646,8 @@ int run_fmpq_mat_charpoly(const char * arg);
 int run_fmpz_mod_mat_charpoly_power_of_2(const char * arg);
 int run_fmpz_mod_mat_charpoly(const char * arg);
 int run_fmpz_mat_minpoly(const char * arg);
+int run_fmpz_mat_col_partition(const char * arg);
+int run_fmpz_mat_col_partition_checked(const char * arg);
 int run_fmpq_mat_minpoly(const char * arg);
 int run_fmpz_mod_mat_minpoly(const char * arg);
 int run_fmpq_mat_similarity(const char * arg);

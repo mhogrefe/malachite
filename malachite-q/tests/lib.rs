@@ -199,6 +199,7 @@ pub mod rational_matrix {
     }
     pub mod column;
     pub mod column_iter;
+    pub mod column_partition;
     pub mod columns;
     pub mod comparison {
         pub mod partial_eq_integer_matrix;

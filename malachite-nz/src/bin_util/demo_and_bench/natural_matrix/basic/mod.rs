@@ -11,6 +11,7 @@ use malachite_base::test_util::runner::Runner;
 pub(crate) fn register(runner: &mut Runner) {
     column::register(runner);
     column_iter::register(runner);
+    column_partition::register(runner);
     columns::register(runner);
     concat_horizontal::register(runner);
     concat_vertical::register(runner);
@@ -52,6 +53,7 @@ pub(crate) fn register(runner: &mut Runner) {
 
 mod column;
 mod column_iter;
+mod column_partition;
 mod columns;
 mod concat_horizontal;
 mod concat_vertical;

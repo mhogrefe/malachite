@@ -20899,6 +20899,36 @@ fn test_against_flint(build: bool) {
             "fmpz_mat_charpoly_bound",
         ),
         (
+            "../malachite-base",
+            "unsigned_matrix_column_partition",
+            "fmpz_mat_col_partition",
+        ),
+        (
+            "../malachite-base",
+            "unsigned_matrix_checked_column_partition",
+            "fmpz_mat_col_partition_checked",
+        ),
+        (
+            "../malachite-nz",
+            "natural_matrix_column_partition",
+            "fmpz_mat_col_partition",
+        ),
+        (
+            "../malachite-nz",
+            "natural_matrix_checked_column_partition",
+            "fmpz_mat_col_partition_checked",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_column_partition",
+            "fmpz_mat_col_partition",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_checked_column_partition",
+            "fmpz_mat_col_partition_checked",
+        ),
+        (
             "../malachite-nz",
             "integer_matrix_minimal_polynomial",
             "fmpz_mat_minpoly",

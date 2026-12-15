@@ -944,6 +944,7 @@ pub mod unsigned_matrix {
     }
     pub mod column;
     pub mod column_iter;
+    pub mod column_partition;
     pub mod columns;
     pub mod comparison {
         pub mod shortlex_cmp;

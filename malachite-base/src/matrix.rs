@@ -6,7 +6,10 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::num::conversion::traits::WrappingFrom;
+use alloc::vec;
 use alloc::vec::Vec;
+use core::cmp::Ordering;
 use core::ops::Range;
 
 /// What every matrix type has in common: a matrix of a fixed height and width, stored as its
@@ -239,4 +242,151 @@ pub trait Matrix: Sized {
     ///
     /// The result equals what [`concat_horizontal`](Self::concat_horizontal) returns.
     fn into_concat_horizontal(self, other: Self) -> Self;
+
+    /// Partitions the columns of a matrix into classes of equal columns, returning the class of
+    /// each column and the number of classes.
+    ///
+    /// The classes are numbered from 0 in order of first appearance: column 0 is in class 0, and
+    /// each column that differs from all the columns before it starts the next class. So two
+    /// columns are in the same class exactly when they are equal, and the classes are $0, 1,
+    /// \ldots, p - 1$, where $p$ is the number of classes. A matrix with no columns has no classes,
+    /// and the columns of a matrix with no rows are all equal.
+    ///
+    /// The columns are sorted lexicographically, so that equal columns become adjacent, and the
+    /// runs of equal columns are then numbered.
+    ///
+    /// # Worst-case complexity
+    /// $T(m, n) = O(mn \log n)$
+    ///
+    /// $M(n) = O(n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $m$ is the height of the matrix, $n$ is its
+    /// width, and comparing two elements takes constant time; for elements of unbounded size, a
+    /// comparison costs up to the size of the smaller element.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::matrix::Matrix;
+    /// use malachite_base::unsigned_matrix::UnsignedMatrix;
+    ///
+    /// let a = UnsignedMatrix::<u8>::from_str("[1, 2, 1, 3, 2; 4, 5, 4, 6, 5]").unwrap();
+    /// assert_eq!(a.column_partition(), (vec![0, 1, 0, 2, 1], 3));
+    ///
+    /// let a = UnsignedMatrix::<u8>::from_str("[]_{0,3}").unwrap();
+    /// assert_eq!(a.column_partition(), (vec![0, 0, 0], 1));
+    ///
+    /// let a = UnsignedMatrix::<u8>::from_str("[]_{2,0}").unwrap();
+    /// assert_eq!(a.column_partition(), (vec![], 0));
+    /// ```
+    ///
+    /// This is equivalent to `fmpz_mat_col_partition` from `fmpz_mat/col_partition.c`, FLINT
+    /// 3.7.0-dev, with `short_circuit` set to 0, except that FLINT numbers the classes from 1 in an
+    /// order that depends on a hash of the columns.
+    #[inline]
+    fn column_partition(&self) -> (Vec<u64>, u64)
+    where
+        Self::Element: Ord,
+    {
+        column_partition_helper(self.elements_ref(), self.height(), self.width(), u64::MAX).unwrap()
+    }
+
+    /// Partitions the columns of a matrix into classes of equal columns, as
+    /// [`column_partition`](Self::column_partition) does, unless there are more than `max_classes`
+    /// classes, in which case it returns `None`.
+    ///
+    /// With `max_classes` equal to the height of the matrix, this returns `None` when there are
+    /// more classes than rows, as FLINT's `short_circuit` option does.
+    ///
+    /// # Worst-case complexity
+    /// $T(m, n) = O(mn \log n)$
+    ///
+    /// $M(n) = O(n)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $m$ is the height of the matrix, $n$ is its
+    /// width, and comparing two elements takes constant time; for elements of unbounded size, a
+    /// comparison costs up to the size of the smaller element.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::matrix::Matrix;
+    /// use malachite_base::unsigned_matrix::UnsignedMatrix;
+    ///
+    /// let a = UnsignedMatrix::<u8>::from_str("[1, 2, 1, 3, 2; 4, 5, 4, 6, 5]").unwrap();
+    /// assert_eq!(
+    ///     a.checked_column_partition(3),
+    ///     Some((vec![0, 1, 0, 2, 1], 3))
+    /// );
+    /// assert_eq!(a.checked_column_partition(2), None);
+    /// ```
+    ///
+    /// This is equivalent to `fmpz_mat_col_partition` from `fmpz_mat/col_partition.c`, FLINT
+    /// 3.7.0-dev, with `short_circuit` set to 1 and `max_classes` equal to the height of the
+    /// matrix, except that FLINT numbers the classes from 1 in an order that depends on a hash of
+    /// the columns, and returns 0 where Malachite returns `None`.
+    #[inline]
+    fn checked_column_partition(&self, max_classes: u64) -> Option<(Vec<u64>, u64)>
+    where
+        Self::Element: Ord,
+    {
+        column_partition_helper(
+            self.elements_ref(),
+            self.height(),
+            self.width(),
+            max_classes,
+        )
+    }
+}
+
+// The classes of equal columns of the matrix with row-major elements `xs`, numbered in order of
+// first appearance, and their number, or `None` if there are more than `max_classes` of them.
+fn column_partition_helper<E: Ord>(
+    xs: &[E],
+    height: u64,
+    width: u64,
+    max_classes: u64,
+) -> Option<(Vec<u64>, u64)> {
+    // The dimensions fit in a usize, since the matrix has height * width elements in memory.
+    let height = usize::wrapping_from(height);
+    let width = usize::wrapping_from(width);
+    if width == 0 {
+        return Some((Vec::new(), 0));
+    }
+    let compare = |&a: &usize, &b: &usize| {
+        (0..height)
+            .map(|i| xs[i * width + a].cmp(&xs[i * width + b]))
+            .find(|o| *o != Ordering::Equal)
+            .unwrap_or(Ordering::Equal)
+    };
+    // The columns in sorted order; equal columns are adjacent.
+    let mut order: Vec<usize> = (0..width).collect();
+    order.sort_unstable_by(compare);
+    // `run[j]` is the index of the run of equal columns that contains column j.
+    let mut run = vec![0; width];
+    let mut runs = 1;
+    for k in 1..width {
+        if compare(&order[k - 1], &order[k]) != Ordering::Equal {
+            runs += 1;
+        }
+        run[order[k]] = runs - 1;
+    }
+    if runs > max_classes {
+        return None;
+    }
+    // Number the runs in order of first appearance.
+    let mut label = vec![u64::MAX; usize::wrapping_from(runs)];
+    let mut next = 0;
+    let classes = run
+        .into_iter()
+        .map(|r| {
+            let l = &mut label[usize::wrapping_from(r)];
+            if *l == u64::MAX {
+                *l = next;
+                next += 1;
+            }
+            *l
+        })
+        .collect();
+    Some((classes, runs))
 }
