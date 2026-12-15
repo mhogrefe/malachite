@@ -210,12 +210,27 @@ pub trait CharacteristicPolynomial {
     fn characteristic_polynomial(self) -> Self::Output;
 }
 
+/// Computes the minimal polynomial of a square matrix.
+pub trait MinimalPolynomial {
+    type Output;
+
+    fn minimal_polynomial(self) -> Self::Output;
+}
+
 /// Computes the characteristic polynomial of a square matrix modulo $m$. The elements of the matrix
 /// must already be reduced modulo $m$.
 pub trait ModCharacteristicPolynomial<M = Self> {
     type Output;
 
     fn mod_characteristic_polynomial(self, m: M) -> Self::Output;
+}
+
+/// Computes the minimal polynomial of a square matrix modulo a prime $p$. The elements of the
+/// matrix must already be reduced modulo $p$.
+pub trait ModMinimalPolynomial<M = Self> {
+    type Output;
+
+    fn mod_minimal_polynomial(self, p: M) -> Self::Output;
 }
 
 /// Computes the characteristic polynomial of a square matrix modulo $2^k$. The elements of the

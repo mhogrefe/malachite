@@ -981,6 +981,7 @@ pub mod unsigned_matrix {
         pub mod mod_howell_form;
         pub mod mod_inverse;
         pub mod mod_lu_decomposition;
+        pub mod mod_minimal_polynomial;
         pub mod mod_minor;
         pub mod mod_nullspace;
         pub mod mod_permanent;

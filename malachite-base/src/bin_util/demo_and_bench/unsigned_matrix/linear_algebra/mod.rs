@@ -18,6 +18,7 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_inverse::register(runner);
     mod_left_nullspace::register(runner);
     mod_lu_decomposition::register(runner);
+    mod_minimal_polynomial::register(runner);
     mod_minor::register(runner);
     mod_nullspace::register(runner);
     mod_permanent::register(runner);
@@ -55,6 +56,7 @@ mod mod_howell_form;
 mod mod_inverse;
 mod mod_left_nullspace;
 mod mod_lu_decomposition;
+mod mod_minimal_polynomial;
 mod mod_minor;
 mod mod_nullspace;
 mod mod_permanent;

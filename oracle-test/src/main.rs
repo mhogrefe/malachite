@@ -11629,6 +11629,9 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
 // The line limit for the Natural APR-CL demo on primes, whose lines are slow for Azurite to check.
 const AZURITE_APRCL_PRIMES_LIMIT: usize = 1000;
 
+// The line limit for the RationalMatrix minimal polynomial demos, whose lines are slow to check.
+const FMPQ_MAT_MINPOLY_LIMIT: usize = 1000;
+
 // The input limit for the Natural sum_of_squares_count demo, which prints 11 lines per input and
 // has no special_random mode. Azurite counts representations with a table up to n, about n k
 // sqrt(n) operations per line, so the exhaustive inputs, whose n grows with the input number, are
@@ -20896,6 +20899,46 @@ fn test_against_flint(build: bool) {
             "fmpz_mat_charpoly_bound",
         ),
         (
+            "../malachite-nz",
+            "integer_matrix_minimal_polynomial",
+            "fmpz_mat_minpoly",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_minimal_polynomial_ref",
+            "fmpz_mat_minpoly",
+        ),
+        (
+            "../malachite-nz",
+            "natural_matrix_minimal_polynomial",
+            "fmpz_mat_minpoly",
+        ),
+        (
+            "../malachite-nz",
+            "natural_matrix_minimal_polynomial_ref",
+            "fmpz_mat_minpoly",
+        ),
+        (
+            "../malachite-base",
+            "unsigned_matrix_mod_minimal_polynomial",
+            "fmpz_mod_mat_minpoly",
+        ),
+        (
+            "../malachite-base",
+            "unsigned_matrix_mod_minimal_polynomial_ref",
+            "fmpz_mod_mat_minpoly",
+        ),
+        (
+            "../malachite-nz",
+            "natural_matrix_mod_minimal_polynomial",
+            "fmpz_mod_mat_minpoly",
+        ),
+        (
+            "../malachite-nz",
+            "natural_matrix_mod_minimal_polynomial_ref",
+            "fmpz_mod_mat_minpoly",
+        ),
+        (
             "../malachite-q",
             "rational_matrix_characteristic_polynomial",
             "fmpq_mat_charpoly",
@@ -20987,6 +21030,21 @@ fn test_against_flint(build: bool) {
         ),
     ] {
         check_demo_against_flint(&oracle, crate_dir, &format!("demo_{demo}"), flint_mode);
+    }
+    // Minimal polynomials of RationalMatrixes: the oracle checks each line by clearing the
+    // denominators, factoring the scaled polynomial, and evaluating its factors at a matrix with
+    // elements of O(n^2 b) bits, so the random modes would take tens of minutes per stage.
+    for demo_name in [
+        "demo_rational_matrix_minimal_polynomial",
+        "demo_rational_matrix_minimal_polynomial_ref",
+    ] {
+        check_demo_against_flint_with_limit(
+            &oracle,
+            "../malachite-q",
+            demo_name,
+            "fmpq_mat_minpoly",
+            FMPQ_MAT_MINPOLY_LIMIT,
+        );
     }
     // Hermite normal forms of IntegerMatrixes, against fmpz_mat_hnf and its classical, xgcd,
     // minors, Pernet-Stein, and modular forms, fmpz_mat_hnf_transform and its minors and naive

@@ -24,16 +24,16 @@ use malachite_base::matrix::Matrix;
 use malachite_base::num::arithmetic::traits::{BalancedCrt, UnsignedAbs};
 use malachite_base::unsigned_matrix::UnsignedMatrix;
 
-// Combines elements already checked to lie in `[-m1, m1)` with the elements of `r2`, returning the
+// Combines elements already checked to lie in `[-m1, m1)` with the residues `r2`, returning the
 // balanced representatives.
 //
 // This is _fmpz_CRT_ui_precomp from fmpz/CRT.c, FLINT 3.6.0, with sign = 1. FLINT compares the
 // canonical solution against itself minus the product; comparing it with half the product is
 // equivalent, and keeps the positive representative at exactly half.
-fn balanced_crt_elements(
+pub(crate) fn balanced_crt_elements(
     xs: impl Iterator<Item = Integer>,
     m1: &Natural,
-    r2: &UnsignedMatrix<Limb>,
+    r2: &[Limb],
     m2: Limb,
 ) -> Option<Vec<Integer>> {
     let inverse = crt_limb_inverse(m1, m2)?;
@@ -41,7 +41,7 @@ fn balanced_crt_elements(
     let m = m1 * &m2_natural;
     let half = &m >> 1u32;
     Some(
-        xs.zip(r2.elements_ref())
+        xs.zip(r2)
             .map(|(x, &r)| {
                 // Lift x into [0, m1), as _fmpz_CRT_ui_precomp does for negative residues.
                 let x = if x < 0u32 {
@@ -85,7 +85,7 @@ fn balanced_crt_matrix_owned(
     Some(IntegerMatrix::from_owned_elements(
         height,
         width,
-        balanced_crt_elements(a.elements.into_iter(), m1, r2, m2)?,
+        balanced_crt_elements(a.elements.into_iter(), m1, r2.elements_ref(), m2)?,
     ))
 }
 
@@ -101,7 +101,7 @@ fn balanced_crt_matrix_ref(
     Some(IntegerMatrix::from_owned_elements(
         height,
         width,
-        balanced_crt_elements(a.elements.iter().cloned(), m1, r2, m2)?,
+        balanced_crt_elements(a.elements.iter().cloned(), m1, r2.elements_ref(), m2)?,
     ))
 }
 

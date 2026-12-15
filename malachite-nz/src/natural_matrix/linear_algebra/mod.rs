@@ -9,10 +9,10 @@
 #[cfg(doc)]
 use malachite_base::num::linear_algebra::traits::{
     Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, ElementaryDivisors,
-    Minor, ModAdjugate, ModCharacteristicPolynomial, ModCofactor, ModDeterminant, ModGramSchmidt,
-    ModLeftNullspace, ModLuDecomposition, ModMinor, ModNullspace, ModPermanent,
-    ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial, ModPowerOf2Cofactor,
-    ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
+    MinimalPolynomial, Minor, ModAdjugate, ModCharacteristicPolynomial, ModCofactor,
+    ModDeterminant, ModGramSchmidt, ModLeftNullspace, ModLuDecomposition, ModMinimalPolynomial,
+    ModMinor, ModNullspace, ModPermanent, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
+    ModPowerOf2Cofactor, ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
     ModPowerOf2HowellFormAssign, ModPowerOf2Minor, ModPowerOf2Permanent,
     ModPowerOf2SimilarityTransform, ModPowerOf2SimilarityTransformAssign,
     ModPowerOf2SmithNormalForm, ModPowerOf2SmithNormalFormAssign, ModPowerOf2Solve,
@@ -38,6 +38,9 @@ pub mod determinant_sign;
 /// Implementations of [`ElementaryDivisors`], for computing the elementary divisors of matrices of
 /// naturals.
 pub mod elementary_divisors;
+/// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
+/// matrix of naturals.
+pub mod minimal_polynomial;
 /// Implementations of [`Minor`], for computing the minors of square matrices.
 pub mod minor;
 /// Implementations of [`ModAdjugate`], for computing the adjugates of square matrices modulo a
@@ -71,6 +74,9 @@ pub mod mod_left_nullspace;
 /// Implementations of [`ModLuDecomposition`], for computing an LU decomposition of a matrix modulo
 /// a prime.
 pub mod mod_lu_decomposition;
+/// Implementations of [`ModMinimalPolynomial`], for computing the minimal polynomial of a square
+/// matrix modulo a prime.
+pub mod mod_minimal_polynomial;
 /// Implementations of [`ModMinor`], for computing the minors of square matrices modulo a number.
 pub mod mod_minor;
 /// Implementations of [`ModNullspace`], for computing a basis of the right nullspace of a matrix

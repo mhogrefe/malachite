@@ -16,6 +16,7 @@ pub(crate) fn register(runner: &mut Runner) {
     determinant_sign::register(runner);
     gram_schmidt::register(runner);
     inverse::register(runner);
+    minimal_polynomial::register(runner);
     minor::register(runner);
     permanent::register(runner);
     reduced_row_echelon_form::register(runner);
@@ -31,6 +32,7 @@ mod determinant;
 mod determinant_sign;
 mod gram_schmidt;
 mod inverse;
+mod minimal_polynomial;
 mod minor;
 mod permanent;
 mod reduced_row_echelon_form;

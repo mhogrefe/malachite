@@ -26,6 +26,7 @@ pub(crate) fn register(runner: &mut Runner) {
     is_in_hermite_normal_form::register(runner);
     is_in_reduced_row_echelon_form_with_rank::register(runner);
     is_in_smith_normal_form::register(runner);
+    minimal_polynomial::register(runner);
     minor::register(runner);
     nullspace::register(runner);
     permanent::register(runner);
@@ -59,6 +60,7 @@ mod inverse;
 mod is_in_hermite_normal_form;
 mod is_in_reduced_row_echelon_form_with_rank;
 mod is_in_smith_normal_form;
+mod minimal_polynomial;
 mod minor;
 mod nullspace;
 mod permanent;

@@ -9,7 +9,7 @@
 #[cfg(doc)]
 use malachite_base::num::linear_algebra::traits::{
     Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, GramSchmidt,
-    GramSchmidtAssign, Minor, Nullspace, Permanent, Rank, ReducedRowEchelonForm,
+    GramSchmidtAssign, MinimalPolynomial, Minor, Nullspace, Permanent, Rank, ReducedRowEchelonForm,
     ReducedRowEchelonFormAssign, SimilarityTransform, SimilarityTransformAssign, Solve, Trace,
 };
 
@@ -31,6 +31,9 @@ pub mod gram_schmidt;
 /// Implementations of [`Inverse`](malachite_base::num::arithmetic::traits::Inverse), for inverting
 /// square rational matrices.
 pub mod inverse;
+/// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
+/// matrix.
+pub mod minimal_polynomial;
 /// Implementations of [`Minor`], for computing the minors of square matrices.
 pub mod minor;
 /// Implementations of [`Nullspace`], for finding bases of the right nullspaces of rational

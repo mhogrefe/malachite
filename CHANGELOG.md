@@ -204,6 +204,20 @@ documented by git history.
   `random_nonzero_primitive_floats` generates `NaN`, and describes what the specified mean
   sci-exponent and mean precision of the `special_random_` float generators are the means of, with
   the panic condition on the mean precision corrected to "greater than 1".
+- New `MinimalPolynomial` trait in malachite-base, implemented for `IntegerMatrix` and
+  `NaturalMatrix`, by value or by reference, returning an `IntegerPolynomial`: the monic polynomial
+  of least degree that annihilates the matrix. Like FLINT's `fmpz_mat_minpoly`, it is computed
+  modulo word-sized primes by the Krylov method and recovered by the Chinese remainder theorem,
+  stopping at a bound on the coefficients or once the result stops changing and passes an exact
+  check. Unlike FLINT, the bound on the spectral radius uses the diagonal of $|A|^T|A|$, and a
+  prime modulo which the degree drops is always detected; FLINT can return a different
+  polynomial, which may not be monic, in these cases. In malachite-q, `RationalMatrix` implements
+  it too, returning a `RationalPolynomial`, like FLINT's `fmpq_mat_minpoly`.
+- New `ModMinimalPolynomial` trait in malachite-base, implemented for `UnsignedMatrix<T>`
+  (returning an `UnsignedPolynomial<T>`) and `NaturalMatrix` (returning a `NaturalPolynomial`),
+  by value or by reference: the minimal polynomial modulo a prime, by the Krylov method of FLINT's
+  `nmod_mat_minpoly`, agreeing with `nmod_mat_minpoly` and `fmpz_mod_mat_minpoly`. It panics if the
+  modulus is not prime.
 
 ### malachite-nz
 

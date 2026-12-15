@@ -11,6 +11,7 @@ pub mod mod_characteristic_polynomial;
 pub mod mod_determinant;
 pub mod mod_howell_form;
 pub mod mod_lu_decomposition;
+pub mod mod_minimal_polynomial;
 pub mod mod_nullspace;
 pub mod mod_rank;
 pub mod mod_reduced_row_echelon_form;

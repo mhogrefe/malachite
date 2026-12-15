@@ -192,7 +192,7 @@ impl<T, U: ExactFrom<T>> ExactInto<U> for T {
     }
 }
 
-/// Converts a value from one type to another. where if the conversion is not exact the result will
+/// Converts a value from one type to another, where if the conversion is not exact the result will
 /// wrap around.
 ///
 /// If `WrappingFrom` is implemented, it usually makes sense to implement [`OverflowingFrom`] as
@@ -342,7 +342,7 @@ pub trait SplitInHalf: HasHalf {
     /// Extracts the lower, or least-significant, half of a number.
     fn lower_half(&self) -> Self::Half;
 
-    /// Extracts the upper, or most-significant half of a number.
+    /// Extracts the upper, or most-significant, half of a number.
     fn upper_half(&self) -> Self::Half;
 
     /// Extracts both halves of a number; the upper, or most-significant, half comes first.

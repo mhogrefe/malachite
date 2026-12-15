@@ -9,8 +9,8 @@
 #[cfg(doc)]
 use malachite_base::num::linear_algebra::traits::{
     Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, ElementaryDivisors,
-    HermiteNormalForm, HermiteNormalFormAssign, Minor, Nullspace, Permanent, Rank,
-    ReducedRowEchelonForm, ReducedRowEchelonFormAssign, SimilarityTransform,
+    HermiteNormalForm, HermiteNormalFormAssign, MinimalPolynomial, Minor, Nullspace, Permanent,
+    Rank, ReducedRowEchelonForm, ReducedRowEchelonFormAssign, SimilarityTransform,
     SimilarityTransformAssign, SmithNormalForm, SmithNormalFormAndTransforms,
     SmithNormalFormAssign, Solve, Trace,
 };
@@ -94,6 +94,9 @@ crate_test_mod! {
 /// The method [`is_in_smith_normal_form`](super::IntegerMatrix::is_in_smith_normal_form), which
 /// checks whether a matrix is in Smith normal form.
 pub mod is_in_smith_normal_form;
+/// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
+/// matrix.
+pub mod minimal_polynomial;
 /// Implementations of [`Minor`], for computing the minors of square matrices.
 pub mod minor;
 /// Implementations of [`Nullspace`], for finding bases of the right nullspaces of integer matrices.

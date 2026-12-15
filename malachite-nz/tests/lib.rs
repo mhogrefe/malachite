@@ -444,6 +444,7 @@ pub mod integer_matrix {
         pub mod is_in_hermite_normal_form;
         pub mod is_in_reduced_row_echelon_form_with_rank;
         pub mod is_in_smith_normal_form;
+        pub mod minimal_polynomial;
         pub mod minor;
         pub mod permanent;
         pub mod reduced_row_echelon_form;
@@ -1429,6 +1430,7 @@ pub mod natural_matrix {
         pub mod determinant;
         pub mod determinant_sign;
         pub mod elementary_divisors;
+        pub mod minimal_polynomial;
         pub mod minor;
         pub mod mod_adjugate;
         pub mod mod_characteristic_polynomial;
@@ -1438,6 +1440,7 @@ pub mod natural_matrix {
         pub mod mod_howell_form;
         pub mod mod_inverse;
         pub mod mod_lu_decomposition;
+        pub mod mod_minimal_polynomial;
         pub mod mod_minor;
         pub mod mod_nullspace;
         pub mod mod_permanent;

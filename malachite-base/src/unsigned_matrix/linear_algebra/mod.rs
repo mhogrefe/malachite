@@ -9,8 +9,8 @@
 #[cfg(doc)]
 use crate::num::linear_algebra::traits::{
     ModAdjugate, ModCharacteristicPolynomial, ModCofactor, ModDeterminant, ModGramSchmidt,
-    ModHowellForm, ModHowellFormAssign, ModLeftNullspace, ModLuDecomposition, ModMinor,
-    ModNullspace, ModPermanent, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
+    ModHowellForm, ModHowellFormAssign, ModLeftNullspace, ModLuDecomposition, ModMinimalPolynomial,
+    ModMinor, ModNullspace, ModPermanent, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
     ModPowerOf2Cofactor, ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
     ModPowerOf2HowellFormAssign, ModPowerOf2Minor, ModPowerOf2Permanent,
     ModPowerOf2SimilarityTransform, ModPowerOf2SimilarityTransformAssign,
@@ -32,6 +32,10 @@ pub mod charpoly_over_ring;
 /// generic over the ring of elements.
 #[doc(hidden)]
 pub mod gram_schmidt_over_ring;
+/// The algorithm for minimal polynomials shared by the minimal polynomials of all the matrix types,
+/// generic over the field of elements.
+#[doc(hidden)]
+pub mod minpoly_over_ring;
 /// Implementations of [`ModAdjugate`], for computing the adjugates of square matrices modulo a
 /// number.
 pub mod mod_adjugate;
@@ -95,6 +99,9 @@ pub mod mod_left_nullspace;
 /// Implementations of [`ModLuDecomposition`], for computing an LU decomposition of a matrix modulo
 /// a prime.
 pub mod mod_lu_decomposition;
+/// Implementations of [`ModMinimalPolynomial`], for computing the minimal polynomial of a square
+/// matrix modulo a prime.
+pub mod mod_minimal_polynomial;
 /// Implementations of [`ModMinor`], for computing the minors of square matrices modulo a number.
 pub mod mod_minor;
 /// Implementations of [`ModNullspace`], for computing a basis of the right nullspace of a matrix
