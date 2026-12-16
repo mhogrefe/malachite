@@ -96,7 +96,7 @@ use crate::test_util::extra_variadic::{
     random_triples_from_single, random_triples_xxy, random_triples_xyx, random_triples_xyy,
 };
 use crate::test_util::generators::common::{
-    GMP_FORMAT_COMBO_COUNT, gmp_format_string_from_parts, has_full_column_rank,
+    GMP_FORMAT_COMBO_COUNT, gmp_format_string_from_parts, has_full_column_rank, has_full_row_rank,
     random_adjust_limbs, random_basecase, random_get_fft, random_ss, ss_spec_var_29,
     ss_spec_var_30, ss_spec_var_31, ss_spec_var_32, ss_spec_var_33, ss_spec_var_34, ss_spec_var_35,
     ss_spec_var_36, ss_spec_var_37, ss_spec_var_38, ss_spec_var_39, ss_spec_var_40, ss_spec_var_41,
@@ -8008,6 +8008,10 @@ pub fn random_integer_matrix_gen_var_2(config: &GenConfig) -> It<IntegerMatrix> 
 
 pub fn random_integer_matrix_gen_var_3(config: &GenConfig) -> It<IntegerMatrix> {
     Box::new(random_integer_matrix_gen(config).filter(has_full_column_rank))
+}
+
+pub fn random_integer_matrix_gen_var_6(config: &GenConfig) -> It<IntegerMatrix> {
+    Box::new(random_integer_matrix_gen(config).filter(has_full_row_rank))
 }
 
 pub fn random_integer_matrix_pair_gen(config: &GenConfig) -> It<(IntegerMatrix, IntegerMatrix)> {

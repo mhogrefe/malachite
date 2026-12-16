@@ -1,0 +1,362 @@
+/*
+    Copyright © 2026 Mikhail Hogrefe
+
+    This file is part of Malachite.
+
+    Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+    Lesser General Public License (LGPL) as published by the Free Software Foundation; either
+    version 3 of the License, or (at your option) any later version. See
+    <https://www.gnu.org/licenses/>.
+
+    Oracles for Malachite's LLL reduction of `IntegerMatrix`es.
+
+    Every line contains `LllParams::new(D, E)`, the parameters delta and eta, which are read with
+    strtod; Rust prints an f64 so that it reads back exactly. The input matrix A starts the line,
+    after an optional `(&` or `a := `, and the result follows the last ` = `.
+
+    The `fmpz_mat_lll_original` mode reads `a := A; a.lll_reduce_original_assign(...); a = B` and
+    requires B to equal the result of `fmpz_mat_lll_original` with delta and eta converted exactly
+    to rationals.
+
+    The `fmpz_lll` mode reads lines ending in `= B`, and the `fmpz_lll_transform` mode lines ending
+    in `= (B, U)`. A reduced basis is not unique, so B is checked rather than compared: it must have
+    the shape of A, begin with as many zero rows as A has rows beyond its rank, have the Hermite
+    normal form of A (so that its rows generate the same lattice), and be reduced according to
+    `fmpz_lll_is_reduced`. With a transform, U must be square with determinant 1 or -1, and UA must
+    equal B.
+
+    The `fmpz_lll_is_reduced` mode reads `A.is_lll_reduced(...) = b` and recomputes b with
+    `fmpz_lll_is_reduced`, for a basis, which ignores leading zero rows.
+
+    Matrices are read by fmpz_mat_init_set_str_malachite in util.c. Any other nonempty line is an
+    error, and so is an input with no lines at all.
+*/
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <flint/fmpq.h>
+#include <flint/fmpz.h>
+#include <flint/fmpz_lll.h>
+#include <flint/fmpz_mat.h>
+
+#include "oracle.h"
+
+enum
+{
+    KIND_ORIGINAL,
+    KIND_REDUCE,
+    KIND_TRANSFORM,
+    KIND_IS_REDUCED
+};
+
+static long checked;
+static const char * current_name;
+static int current_kind;
+
+static int
+error(const char * message, int line_number)
+{
+    flint_printf("error in %s test, line %d: %s\n", current_name, line_number, message);
+    return 1;
+}
+
+/* The length of the matrix string at the start of `s`: `[]_{h,w}` or `[...]`. */
+static size_t
+matrix_length(const char * s)
+{
+    const char * end = strncmp(s, "[]_{", 4) == 0 ? strchr(s, '}') : strchr(s, ']');
+    return end == NULL ? 0 : (size_t) (end - s + 1);
+}
+
+/* Sets `q` to the double `x` exactly. */
+static void
+fmpq_set_d_exact(fmpq_t q, double x)
+{
+    int e;
+    double m = frexp(x, &e);
+    /* x = m 2^e with 1/2 <= |m| < 1, so m 2^53 is an integer. */
+    fmpz_t num, den;
+    fmpz_init(num);
+    fmpz_init(den);
+    fmpz_set_d(num, ldexp(m, 53));
+    fmpz_one(den);
+    e -= 53;
+    if (e >= 0)
+    {
+        fmpz_mul_2exp(num, num, e);
+    }
+    else
+    {
+        fmpz_mul_2exp(den, den, -e);
+    }
+    fmpq_set_fmpz_frac(q, num, den);
+    fmpz_clear(num);
+    fmpz_clear(den);
+}
+
+/* The number of leading zero rows of `a`. */
+static slong
+leading_zero_rows(const fmpz_mat_t a)
+{
+    slong i, j;
+    for (i = 0; i < fmpz_mat_nrows(a); i++)
+    {
+        for (j = 0; j < fmpz_mat_ncols(a); j++)
+        {
+            if (!fmpz_is_zero(fmpz_mat_entry(a, i, j)))
+            {
+                return i;
+            }
+        }
+    }
+    return fmpz_mat_nrows(a);
+}
+
+/* Checks that `b` is an LLL reduction of `a`: see the comment at the top. */
+static int
+check_reduction(const fmpz_mat_t a, const fmpz_mat_t b, double delta, double eta,
+                int line_number)
+{
+    if (fmpz_mat_nrows(b) != fmpz_mat_nrows(a) || fmpz_mat_ncols(b) != fmpz_mat_ncols(a))
+    {
+        return error("the result has the wrong shape", line_number);
+    }
+    if (leading_zero_rows(b) != fmpz_mat_nrows(a) - fmpz_mat_rank(a))
+    {
+        return error("the result has the wrong number of leading zero rows", line_number);
+    }
+    int result = 0;
+    fmpz_mat_t ha, hb;
+    fmpz_mat_init(ha, fmpz_mat_nrows(a), fmpz_mat_ncols(a));
+    fmpz_mat_init(hb, fmpz_mat_nrows(a), fmpz_mat_ncols(a));
+    fmpz_mat_hnf(ha, a);
+    fmpz_mat_hnf(hb, b);
+    if (!fmpz_mat_equal(ha, hb))
+    {
+        result = error("the result generates a different lattice", line_number);
+    }
+    fmpz_mat_clear(ha);
+    fmpz_mat_clear(hb);
+    if (result == 0)
+    {
+        fmpz_lll_t fl;
+        fmpz_lll_context_init(fl, delta, eta, Z_BASIS, APPROX);
+        if (!fmpz_lll_is_reduced(b, fl, 128))
+        {
+            result = error("the result is not reduced", line_number);
+        }
+    }
+    return result;
+}
+
+static int
+check_transform(const fmpz_mat_t a, const fmpz_mat_t b, const fmpz_mat_t u, int line_number)
+{
+    slong m = fmpz_mat_nrows(a);
+    if (fmpz_mat_nrows(u) != m || fmpz_mat_ncols(u) != m)
+    {
+        return error("the transform has the wrong shape", line_number);
+    }
+    int result = 0;
+    fmpz_t det;
+    fmpz_init(det);
+    fmpz_mat_det(det, u);
+    if (!fmpz_is_pm1(det))
+    {
+        result = error("the transform is not unimodular", line_number);
+    }
+    fmpz_clear(det);
+    if (result == 0)
+    {
+        fmpz_mat_t ua;
+        fmpz_mat_init(ua, m, fmpz_mat_ncols(a));
+        fmpz_mat_mul(ua, u, a);
+        if (!fmpz_mat_equal(ua, b))
+        {
+            result = error("UA is not the result", line_number);
+        }
+        fmpz_mat_clear(ua);
+    }
+    return result;
+}
+
+static int
+check_line(char * line, int line_number)
+{
+    line[strcspn(line, "\r\n")] = '\0';
+    if (line[0] == '\0')
+    {
+        return 0;
+    }
+    checked++;
+    char * params = strstr(line, "LllParams::new(");
+    char * rest = NULL;
+    for (char * p = strstr(line, " = "); p != NULL; p = strstr(p + 1, " = "))
+    {
+        rest = p + 3;
+    }
+    if (params == NULL || rest == NULL)
+    {
+        return error("unrecognized line", line_number);
+    }
+    char * end;
+    double delta = strtod(params + strlen("LllParams::new("), &end);
+    if (strncmp(end, ", ", 2) != 0)
+    {
+        return error("unreadable delta", line_number);
+    }
+    double eta = strtod(end + 2, &end);
+    if (*end != ')')
+    {
+        return error("unreadable eta", line_number);
+    }
+    char * input = line;
+    if (strncmp(input, "a := ", 5) == 0)
+    {
+        input += 5;
+    }
+    else if (strncmp(input, "(&", 2) == 0)
+    {
+        input += 2;
+    }
+    size_t input_length = matrix_length(input);
+    if (input_length == 0)
+    {
+        return error("unreadable input", line_number);
+    }
+    input[input_length] = '\0';
+    fmpz_mat_t a;
+    if (!fmpz_mat_init_set_str_malachite(a, input))
+    {
+        return error("unreadable input", line_number);
+    }
+    int result = 0;
+    if (current_kind == KIND_IS_REDUCED)
+    {
+        int expected;
+        if (strcmp(rest, "true") == 0)
+        {
+            expected = 1;
+        }
+        else if (strcmp(rest, "false") == 0)
+        {
+            expected = 0;
+        }
+        else
+        {
+            fmpz_mat_clear(a);
+            return error("unreadable result", line_number);
+        }
+        fmpz_lll_t fl;
+        fmpz_lll_context_init(fl, delta, eta, Z_BASIS, APPROX);
+        if (fmpz_lll_is_reduced(a, fl, 128) != expected)
+        {
+            result = error("the answers differ", line_number);
+        }
+        fmpz_mat_clear(a);
+        return result;
+    }
+    char * b_str = rest;
+    char * u_str = NULL;
+    if (current_kind == KIND_TRANSFORM)
+    {
+        size_t len = strlen(rest);
+        if (len < 2 || rest[0] != '(' || rest[len - 1] != ')')
+        {
+            fmpz_mat_clear(a);
+            return error("expected (B, U)", line_number);
+        }
+        rest[len - 1] = '\0';
+        b_str = rest + 1;
+        size_t b_length = matrix_length(b_str);
+        if (b_length == 0 || strncmp(b_str + b_length, ", ", 2) != 0)
+        {
+            fmpz_mat_clear(a);
+            return error("expected (B, U)", line_number);
+        }
+        b_str[b_length] = '\0';
+        u_str = b_str + b_length + 2;
+    }
+    fmpz_mat_t b;
+    if (!fmpz_mat_init_set_str_malachite(b, b_str))
+    {
+        fmpz_mat_clear(a);
+        return error("unreadable result", line_number);
+    }
+    if (current_kind == KIND_ORIGINAL)
+    {
+        fmpq_t q_delta, q_eta;
+        fmpq_init(q_delta);
+        fmpq_init(q_eta);
+        fmpq_set_d_exact(q_delta, delta);
+        fmpq_set_d_exact(q_eta, eta);
+        fmpz_mat_t c;
+        fmpz_mat_init_set(c, a);
+        fmpz_mat_lll_original(c, q_delta, q_eta);
+        if (fmpz_mat_nrows(b) != fmpz_mat_nrows(c) || fmpz_mat_ncols(b) != fmpz_mat_ncols(c)
+            || !fmpz_mat_equal(b, c))
+        {
+            result = error("the reduced matrices differ", line_number);
+        }
+        fmpz_mat_clear(c);
+        fmpq_clear(q_delta);
+        fmpq_clear(q_eta);
+    }
+    else
+    {
+        result = check_reduction(a, b, delta, eta, line_number);
+        if (result == 0 && u_str != NULL)
+        {
+            fmpz_mat_t u;
+            if (!fmpz_mat_init_set_str_malachite(u, u_str))
+            {
+                result = error("unreadable transform", line_number);
+            }
+            else
+            {
+                result = check_transform(a, b, u, line_number);
+                fmpz_mat_clear(u);
+            }
+        }
+    }
+    fmpz_mat_clear(b);
+    fmpz_mat_clear(a);
+    return result;
+}
+
+static int
+run(const char * arg, const char * name, int kind)
+{
+    checked = 0;
+    current_name = name;
+    current_kind = kind;
+    int result = for_each_line(arg, check_line);
+    return result != 0 ? result : require_some_lines(name, checked);
+}
+
+int
+run_fmpz_mat_lll_original(const char * arg)
+{
+    return run(arg, "fmpz_mat_lll_original", KIND_ORIGINAL);
+}
+
+int
+run_fmpz_lll(const char * arg)
+{
+    return run(arg, "fmpz_lll", KIND_REDUCE);
+}
+
+int
+run_fmpz_lll_transform(const char * arg)
+{
+    return run(arg, "fmpz_lll_transform", KIND_TRANSFORM);
+}
+
+int
+run_fmpz_lll_is_reduced(const char * arg)
+{
+    return run(arg, "fmpz_lll_is_reduced", KIND_IS_REDUCED);
+}

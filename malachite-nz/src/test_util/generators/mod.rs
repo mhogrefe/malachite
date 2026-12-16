@@ -4607,6 +4607,16 @@ pub fn integer_matrix_gen_var_3() -> Generator<IntegerMatrix> {
     )
 }
 
+// All `IntegerMatrix`s with full row rank: at most as many rows as columns, and rank equal to the
+// height.
+pub fn integer_matrix_gen_var_6() -> Generator<IntegerMatrix> {
+    Generator::new(
+        &exhaustive_integer_matrix_gen_var_6,
+        &random_integer_matrix_gen_var_6,
+        &special_random_integer_matrix_gen_var_6,
+    )
+}
+
 pub fn integer_matrix_pair_gen() -> Generator<(IntegerMatrix, IntegerMatrix)> {
     Generator::new(
         &exhaustive_integer_matrix_pair_gen,

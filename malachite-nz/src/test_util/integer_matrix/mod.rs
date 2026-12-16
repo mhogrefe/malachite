@@ -10,6 +10,7 @@ pub mod arithmetic;
 pub mod comparison;
 pub mod determinant;
 pub mod linear_algebra;
+pub mod lll;
 pub mod modular;
 pub mod pseudorandom;
 pub mod rank;

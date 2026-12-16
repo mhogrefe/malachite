@@ -509,6 +509,9 @@ pub mod num {
         pub mod iterator_to_bit_chunks;
         pub mod ruler_sequence;
     }
+    pub mod linear_algebra {
+        pub mod lll_params;
+    }
     pub mod logic {
         pub mod bit_access {
             pub mod assign_bit;

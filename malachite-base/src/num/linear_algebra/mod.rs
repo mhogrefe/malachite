@@ -6,6 +6,8 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// The parameters of LLL reduction.
+pub mod lll;
 /// Various traits for linear algebra: determinants, ranks, nullspaces, solving, decompositions, and
 /// normal forms.
 pub mod traits;

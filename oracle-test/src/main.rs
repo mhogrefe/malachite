@@ -20928,6 +20928,52 @@ fn test_against_flint(build: bool) {
             "integer_matrix_checked_column_partition",
             "fmpz_mat_col_partition_checked",
         ),
+        ("../malachite-nz", "integer_matrix_lll_reduce", "fmpz_lll"),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_val",
+            "fmpz_lll",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_assign",
+            "fmpz_lll",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_low_rank",
+            "fmpz_lll",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_and_transform",
+            "fmpz_lll_transform",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_and_transform_val",
+            "fmpz_lll_transform",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_and_transform_low_rank",
+            "fmpz_lll_transform",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_original_assign",
+            "fmpz_mat_lll_original",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_is_lll_reduced",
+            "fmpz_lll_is_reduced",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_is_lll_reduced_of_reduced",
+            "fmpz_lll_is_reduced",
+        ),
         ("../malachite-nz", "integer_matrix_gram", "fmpz_mat_gram"),
         (
             "../malachite-nz",

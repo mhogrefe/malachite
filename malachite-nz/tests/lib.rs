@@ -446,6 +446,10 @@ pub mod integer_matrix {
         pub mod is_in_hermite_normal_form;
         pub mod is_in_reduced_row_echelon_form_with_rank;
         pub mod is_in_smith_normal_form;
+        pub mod is_lll_reduced;
+        pub mod lll_reduce;
+        pub mod lll_reduce_and_transform;
+        pub mod lll_reduce_original;
         pub mod minimal_polynomial;
         pub mod minor;
         pub mod permanent;

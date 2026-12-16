@@ -227,6 +227,8 @@ documented by git history.
 - New `Gram` and `ModGram` traits: the Gram matrix $AA^T$ of the rows of a matrix, for
   `IntegerMatrix` and `NaturalMatrix` (malachite-nz) and `RationalMatrix` (malachite-q), like
   FLINT's `fmpz_mat_gram`, and modulo $m$ for `UnsignedMatrix`.
+- New `LllParams`, the parameters of LLL reduction, and the traits `LllReduce`,
+  `LllReduceAssign`, `LllReduceAndTransform`, and `IsLllReduced`.
 
 ### malachite-nz
 
@@ -343,6 +345,11 @@ documented by git history.
   the given number of bits.
 - `random_integer_matrices_with_determinant` now accepts any determinant; it was limited to
   determinants whose absolute value fits in a `u64`.
+- LLL reduction of the rows of an `IntegerMatrix`: `LllReduce`, `LllReduceAssign`, and
+  `LllReduceAndTransform`, like FLINT's `fmpz_lll`, with linearly dependent rows giving zero rows
+  first; `IsLllReduced`, like `fmpz_lll_is_reduced`; and
+  `IntegerMatrix::lll_reduce_original_assign`, which gives the same basis as FLINT's
+  `fmpz_mat_lll_original`. The reduction is exact for now.
 
 ### malachite-float
 

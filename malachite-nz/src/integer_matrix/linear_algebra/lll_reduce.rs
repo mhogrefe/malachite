@@ -1,0 +1,513 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// Uses code adopted from the FLINT Library.
+//
+//      Copyright © 2009, 2010 William Hart
+//
+//      Copyright © 2014 Abhinav Baid
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use crate::integer::Integer;
+use crate::integer_matrix::IntegerMatrix;
+use crate::natural::Natural;
+use alloc::vec;
+use alloc::vec::Vec;
+use core::cmp::Ordering::*;
+use malachite_base::matrix::Matrix;
+use malachite_base::num::arithmetic::traits::{
+    AddMulAssign, DivExact, DivRound, MulAddMul, MulSubMul, Square, SubMulAssign,
+};
+use malachite_base::num::basic::traits::{One, Zero};
+use malachite_base::num::comparison::traits::OrdProduct;
+use malachite_base::num::conversion::traits::{ExactFrom, IntegerMantissaAndExponent};
+use malachite_base::num::linear_algebra::lll::LllParams;
+use malachite_base::num::linear_algebra::traits::{
+    HermiteNormalForm, HermiteNormalFormAndTransform, LllReduce, LllReduceAssign,
+};
+use malachite_base::rounding_modes::RoundingMode::*;
+
+// The parameters as exact fractions with power-of-2 denominators: delta = delta_m / 2^delta_k and
+// eta = eta_m / 2^eta_k. Both parameters are less than 1, so their exponents are negative.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct ExactLllParams {
+    delta_m: u64,
+    delta_k: u64,
+    eta_m: u64,
+    eta_k: u64,
+}
+
+impl ExactLllParams {
+    pub(crate) fn new(params: LllParams) -> Self {
+        let (delta_m, delta_e) = params.delta().integer_mantissa_and_exponent();
+        let (eta_m, eta_e) = params.eta().integer_mantissa_and_exponent();
+        Self {
+            delta_m,
+            delta_k: u64::exact_from(-delta_e),
+            eta_m,
+            eta_k: u64::exact_from(-eta_e),
+        }
+    }
+
+    // Whether |lambda / d| > eta, for d > 0.
+    pub(crate) fn exceeds_eta(&self, lambda: &Integer, d: &Integer) -> bool {
+        Natural::cmp_product(
+            d.unsigned_abs_ref(),
+            &Natural::from(self.eta_m),
+            &(lambda.unsigned_abs_ref() << self.eta_k),
+        ) == Less
+    }
+
+    // Lovász's condition for row k, in terms of the Gram determinants d_{k-1}, d_k, and d_{k+1}
+    // and lambda = lambda_{k,k-1}: B_k >= (delta - mu^2) B_{k-1} is d_{k+1} d_{k-1} + lambda^2 >=
+    // delta d_k^2, after multiplying by d_k d_{k-1} > 0.
+    pub(crate) fn satisfies_lovasz(
+        &self,
+        d_previous: &Integer,
+        d: &Integer,
+        d_next: &Integer,
+        lambda: &Integer,
+    ) -> bool {
+        Integer::cmp_product(
+            &d.square(),
+            &Integer::from(self.delta_m),
+            &(d_next.mul_add_mul(d_previous, lambda, lambda) << self.delta_k),
+        ) != Greater
+    }
+}
+
+// Integral Gram–Schmidt data for the first rows of a matrix with `m` rows: `d[i]` is the Gram
+// determinant of the first `i` rows, with `d[0] = 1`, and `lambda[i * m + j] = d[j + 1] mu_{ij}`
+// for `j < i`, an integer.
+pub(crate) struct IntegralGramSchmidt {
+    pub(crate) d: Vec<Integer>,
+    pub(crate) lambda: Vec<Integer>,
+}
+
+impl IntegralGramSchmidt {
+    pub(crate) fn new(m: usize) -> Self {
+        let mut d = vec![Integer::ZERO; m + 1];
+        d[0] = Integer::ONE;
+        Self {
+            d,
+            lambda: vec![Integer::ZERO; m * m],
+        }
+    }
+
+    // Computes the data for row `i` of `rows`, a matrix of width `n` with `m` rows, given the data
+    // for the earlier rows, all of which must have nonzero Gram determinants. Returns whether `d[i
+    // + 1]` is nonzero, that is, whether row `i` is independent of the earlier rows.
+    //
+    // This is step 2 of Algorithm 2.6.7 of Cohen, A Course in Computational Algebraic Number
+    // Theory.
+    pub(crate) fn add_row(&mut self, rows: &[Integer], n: usize, m: usize, i: usize) -> bool {
+        let row_i = &rows[i * n..(i + 1) * n];
+        for j in 0..=i {
+            let row_j = &rows[j * n..(j + 1) * n];
+            let mut u = Integer::ZERO;
+            for (x, y) in row_i.iter().zip(row_j) {
+                u.add_mul_assign(x, y);
+            }
+            for l in 0..j {
+                u = (&self.d[l + 1])
+                    .mul_sub_mul(&u, &self.lambda[i * m + l], &self.lambda[j * m + l])
+                    .div_exact(&self.d[l]);
+            }
+            if j < i {
+                self.lambda[i * m + j] = u;
+            } else {
+                self.d[i + 1] = u;
+            }
+        }
+        self.d[i + 1] != 0u32
+    }
+}
+
+// Subtracts `r` times the first `len` elements of row `l` of `xs`, a matrix of width `width`, from
+// those of row `k`, where `l < k`.
+fn sub_mul_row(xs: &mut [Integer], width: usize, k: usize, l: usize, r: &Integer, len: usize) {
+    let (lo, hi) = xs.split_at_mut(k * width);
+    for (x, y) in hi[..len].iter_mut().zip(&lo[l * width..l * width + len]) {
+        x.sub_mul_assign(r, y);
+    }
+}
+
+// Swaps rows `k - 1` and `k` of `xs`, a matrix of width `width`.
+fn swap_adjacent_rows(xs: &mut [Integer], width: usize, k: usize) {
+    let (lo, hi) = xs.split_at_mut(k * width);
+    lo[(k - 1) * width..].swap_with_slice(&mut hi[..width]);
+}
+
+struct OriginalLll<'a> {
+    a: &'a mut IntegerMatrix,
+    u: Option<&'a mut IntegerMatrix>,
+    gs: IntegralGramSchmidt,
+    params: ExactLllParams,
+    m: usize,
+}
+
+impl OriginalLll<'_> {
+    // Size-reduces row `k` against row `l`, for `l < k`, if |mu_{kl}| > eta.
+    fn size_reduce(&mut self, k: usize, l: usize) {
+        let m = self.m;
+        let d = &self.gs.d[l + 1];
+        let lambda = &self.gs.lambda[k * m + l];
+        if !self.params.exceeds_eta(lambda, d) {
+            return;
+        }
+        // r = ceil(mu - 1/2) = ceil((2 lambda - d) / (2 d))
+        let r = ((lambda << 1u32) - d).div_round(d << 1u32, Ceiling).0;
+        let n = self.a.width;
+        sub_mul_row(&mut self.a.elements, n, k, l, &r, n);
+        if let Some(u) = self.u.as_mut() {
+            let w = u.width;
+            sub_mul_row(&mut u.elements, w, k, l, &r, w);
+        }
+        sub_mul_row(&mut self.gs.lambda, m, k, l, &r, l);
+        let d = self.gs.d[l + 1].clone();
+        self.gs.lambda[k * m + l].sub_mul_assign(&r, &d);
+    }
+
+    // Swaps rows `k - 1` and `k` and updates the Gram–Schmidt data, as in the procedure SWAPI of
+    // Algorithm 2.6.7 of Cohen, A Course in Computational Algebraic Number Theory.
+    fn swap(&mut self, k: usize) {
+        let m = self.m;
+        let n = self.a.width;
+        swap_adjacent_rows(&mut self.a.elements, n, k);
+        if let Some(u) = self.u.as_mut() {
+            let w = u.width;
+            swap_adjacent_rows(&mut u.elements, w, k);
+        }
+        {
+            let (lo, hi) = self.gs.lambda.split_at_mut(k * m);
+            lo[(k - 1) * m..(k - 1) * m + k - 1].swap_with_slice(&mut hi[..k - 1]);
+        }
+        let lambda = self.gs.lambda[k * m + k - 1].clone();
+        let b = (&self.gs.d[k - 1])
+            .mul_add_mul(&self.gs.d[k + 1], &lambda, &lambda)
+            .div_exact(&self.gs.d[k]);
+        for i in k + 1..m {
+            let t = self.gs.lambda[i * m + k].clone();
+            let new_k = (&self.gs.d[k + 1])
+                .mul_sub_mul(&self.gs.lambda[i * m + k - 1], &lambda, &t)
+                .div_exact(&self.gs.d[k]);
+            let new_k_minus_1 = (&b)
+                .mul_add_mul(&t, &lambda, &new_k)
+                .div_exact(&self.gs.d[k + 1]);
+            self.gs.lambda[i * m + k] = new_k;
+            self.gs.lambda[i * m + k - 1] = new_k_minus_1;
+        }
+        self.gs.d[k] = b;
+    }
+
+    fn lovasz(&self, k: usize) -> bool {
+        self.params.satisfies_lovasz(
+            &self.gs.d[k - 1],
+            &self.gs.d[k],
+            &self.gs.d[k + 1],
+            &self.gs.lambda[k * self.m + k - 1],
+        )
+    }
+
+    fn run(&mut self) {
+        let mut k = 1;
+        while k < self.m {
+            self.size_reduce(k, k - 1);
+            if self.lovasz(k) {
+                for l in (0..k - 1).rev() {
+                    self.size_reduce(k, l);
+                }
+                k += 1;
+            } else {
+                self.swap(k);
+                if k > 1 {
+                    k -= 1;
+                }
+            }
+        }
+    }
+}
+
+// LLL-reduces the rows of `a`, applying every row operation to `u` too, by the algorithm of FLINT's
+// `fmpz_mat_lll_original`, with the Gram–Schmidt data kept as integers. Every comparison is
+// equivalent to FLINT's comparison of rationals, so the result is the same. Returns `false`,
+// leaving `a` and `u` unchanged, if the rows of `a` are linearly dependent.
+//
+// This is equivalent to `fmpz_mat_lll_original` from `fmpz_mat/lll_original.c`, FLINT 3.7.0-dev,
+// with the integral Gram–Schmidt data of Algorithm 2.6.7 of Cohen, A Course in Computational
+// Algebraic Number Theory.
+pub(crate) fn lll_original(
+    a: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+) -> bool {
+    let m = a.height;
+    if m == 0 {
+        return true;
+    }
+    let mut gs = IntegralGramSchmidt::new(m);
+    for i in 0..m {
+        if !gs.add_row(&a.elements, a.width, m, i) {
+            return false;
+        }
+    }
+    OriginalLll {
+        a,
+        u,
+        gs,
+        params: ExactLllParams::new(params),
+        m,
+    }
+    .run();
+    true
+}
+
+// The number of leading zero rows of a matrix with width `n`.
+pub(crate) fn leading_zero_rows(elements: &[Integer], height: usize, n: usize) -> usize {
+    if n == 0 {
+        height
+    } else {
+        elements
+            .chunks_exact(n)
+            .take_while(|row| row.iter().all(|x| *x == 0u32))
+            .count()
+    }
+}
+
+// Reduces the rows of `a` after its `z` leading zero rows by `lll_original`, if they are linearly
+// independent, returning whether they are, and, if `transform` is true, the transformation matrix.
+fn lll_original_after_zero_rows(
+    a: &mut IntegerMatrix,
+    z: usize,
+    transform: bool,
+    params: LllParams,
+) -> (bool, Option<IntegerMatrix>) {
+    let m = a.height;
+    let n = a.width;
+    if z == 0 {
+        let mut u = transform.then(|| IntegerMatrix::identity(u64::exact_from(m)));
+        let independent = lll_original(a, u.as_mut(), params);
+        return (independent, u);
+    }
+    if z == m {
+        // Every row is zero, so the matrix is already reduced.
+        return (
+            true,
+            transform.then(|| IntegerMatrix::identity(u64::exact_from(m))),
+        );
+    }
+    let mut rest = IntegerMatrix {
+        elements: a.elements[z * n..].to_vec(),
+        height: m - z,
+        width: n,
+    };
+    let mut v = transform.then(|| IntegerMatrix::identity(u64::exact_from(m - z)));
+    if !lll_original(&mut rest, v.as_mut(), params) {
+        return (false, None);
+    }
+    a.elements.truncate(z * n);
+    a.elements.append(&mut rest.elements);
+    let u = v.map(|v| {
+        // The identity on the zero rows, and v on the others.
+        let mut u = IntegerMatrix::identity(u64::exact_from(m));
+        for (i, row) in v.elements.chunks_exact(m - z).enumerate() {
+            u.elements[(z + i) * m + z..(z + i + 1) * m].clone_from_slice(row);
+        }
+        u
+    });
+    (true, u)
+}
+
+// LLL-reduces the rows of `a` in place, returning the transformation matrix if `transform` is true.
+// If the rows after the leading zero rows are linearly independent, they are reduced by
+// `lll_original`. Otherwise, the rows are first replaced by the nonzero rows of their Hermite
+// normal form, a basis of the same lattice, preceded by zero rows.
+pub(crate) fn lll_reduce_helper(
+    a: &mut IntegerMatrix,
+    transform: bool,
+    params: LllParams,
+) -> Option<IntegerMatrix> {
+    let m = a.height;
+    let n = a.width;
+    let z = leading_zero_rows(&a.elements, m, n);
+    let (independent, u) = lll_original_after_zero_rows(a, z, transform, params);
+    if independent {
+        return u;
+    }
+    let (h, t) = if transform {
+        let (h, t) = (&*a).hermite_normal_form_and_transform();
+        (h, Some(t))
+    } else {
+        ((&*a).hermite_normal_form(), None)
+    };
+    // The nonzero rows of a Hermite normal form come first.
+    let rank = if n == 0 {
+        0
+    } else {
+        h.elements
+            .chunks_exact(n)
+            .take_while(|row| row.iter().any(|x| *x != 0u32))
+            .count()
+    };
+    let mut basis = IntegerMatrix {
+        elements: h.elements[..rank * n].to_vec(),
+        height: rank,
+        width: n,
+    };
+    let mut v = transform.then(|| IntegerMatrix::identity(u64::exact_from(rank)));
+    assert!(lll_original(&mut basis, v.as_mut(), params));
+    let mut elements = vec![Integer::ZERO; (m - rank) * n];
+    elements.append(&mut basis.elements);
+    a.elements = elements;
+    let (t, v) = (t?, v?);
+    // The rows of t below the rank give the zero rows; v times the rows above give the basis.
+    let top = IntegerMatrix {
+        elements: t.elements[..rank * m].to_vec(),
+        height: rank,
+        width: m,
+    };
+    let mut elements = t.elements[rank * m..].to_vec();
+    elements.extend((v * top).elements);
+    Some(IntegerMatrix {
+        elements,
+        height: m,
+        width: m,
+    })
+}
+
+impl LllReduce for IntegerMatrix {
+    type Output = Self;
+
+    /// LLL-reduces the rows of an [`IntegerMatrix`], taking it by value.
+    ///
+    /// The rows of the result are a $(\delta, \eta)$-LLL-reduced basis of the lattice that the rows
+    /// of the input generate, in the sense of [`LllParams`]: they are size-reduced, $|\mu_{ij}|
+    /// \leq \eta$, and satisfy Lovász's condition. If the rows are linearly dependent, the result
+    /// begins with as many zero rows as the input has rows beyond its rank, followed by such a
+    /// basis. The result has the same shape as the input. Its first nonzero row $b$ satisfies
+    /// $\lVert b \rVert \leq (\delta - \eta^2)^{-(r - 1)/2} \lambda_1$, where $r$ is the rank and
+    /// $\lambda_1$ is the length of a shortest nonzero vector of the lattice.
+    ///
+    /// A reduced basis is not unique, and only the properties above are promised: the basis
+    /// returned for a given input may change in future versions.
+    ///
+    /// # Worst-case complexity
+    /// $T(d, n, b) = O(d^4 n b^2 \log (db) \log\log (db))$
+    ///
+    /// $M(d, n, b) = O(d^2 (d + n) b)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
+    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
+    /// linearly independent. Otherwise, the Hermite normal form is computed first.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::num::linear_algebra::lll::LllParams;
+    /// use malachite_base::num::linear_algebra::traits::LllReduce;
+    /// use malachite_nz::integer_matrix::IntegerMatrix;
+    ///
+    /// let a = IntegerMatrix::from_str("[1, 1, 1; -1, 0, 2; 3, 5, 6]").unwrap();
+    /// assert_eq!(
+    ///     a.lll_reduce(LllParams::default()).to_string(),
+    ///     "[0, 1, 0; 1, 0, 1; -1, 0, 2]"
+    /// );
+    ///
+    /// // Dependent rows give zero rows first.
+    /// let a = IntegerMatrix::from_str("[2, 4; 3, 6; 1, 1]").unwrap();
+    /// assert_eq!(
+    ///     a.lll_reduce(LllParams::default()).to_string(),
+    ///     "[0, 0; 1, 0; 0, 1]"
+    /// );
+    /// ```
+    fn lll_reduce(mut self, params: LllParams) -> Self {
+        lll_reduce_helper(&mut self, false, params);
+        self
+    }
+}
+
+impl LllReduce for &IntegerMatrix {
+    type Output = IntegerMatrix;
+
+    /// LLL-reduces the rows of an [`IntegerMatrix`], taking it by reference.
+    ///
+    /// The rows of the result are a $(\delta, \eta)$-LLL-reduced basis of the lattice that the rows
+    /// of the input generate, in the sense of [`LllParams`]: they are size-reduced, $|\mu_{ij}|
+    /// \leq \eta$, and satisfy Lovász's condition. If the rows are linearly dependent, the result
+    /// begins with as many zero rows as the input has rows beyond its rank, followed by such a
+    /// basis. The result has the same shape as the input. Its first nonzero row $b$ satisfies
+    /// $\lVert b \rVert \leq (\delta - \eta^2)^{-(r - 1)/2} \lambda_1$, where $r$ is the rank and
+    /// $\lambda_1$ is the length of a shortest nonzero vector of the lattice.
+    ///
+    /// A reduced basis is not unique, and only the properties above are promised: the basis
+    /// returned for a given input may change in future versions.
+    ///
+    /// # Worst-case complexity
+    /// $T(d, n, b) = O(d^4 n b^2 \log (db) \log\log (db))$
+    ///
+    /// $M(d, n, b) = O(d^2 (d + n) b)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
+    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
+    /// linearly independent. Otherwise, the Hermite normal form is computed first.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::num::linear_algebra::lll::LllParams;
+    /// use malachite_base::num::linear_algebra::traits::LllReduce;
+    /// use malachite_nz::integer_matrix::IntegerMatrix;
+    ///
+    /// let a = IntegerMatrix::from_str("[1, 1, 1; -1, 0, 2; 3, 5, 6]").unwrap();
+    /// assert_eq!(
+    ///     (&a).lll_reduce(LllParams::default()).to_string(),
+    ///     "[0, 1, 0; 1, 0, 1; -1, 0, 2]"
+    /// );
+    ///
+    /// // Dependent rows give zero rows first.
+    /// let a = IntegerMatrix::from_str("[2, 4; 3, 6; 1, 1]").unwrap();
+    /// assert_eq!(
+    ///     (&a).lll_reduce(LllParams::default()).to_string(),
+    ///     "[0, 0; 1, 0; 0, 1]"
+    /// );
+    /// ```
+    #[inline]
+    fn lll_reduce(self, params: LllParams) -> IntegerMatrix {
+        self.clone().lll_reduce(params)
+    }
+}
+
+impl LllReduceAssign for IntegerMatrix {
+    /// LLL-reduces the rows of an [`IntegerMatrix`] in place.
+    ///
+    /// See [`lll_reduce`](LllReduce::lll_reduce) for what the result is.
+    ///
+    /// # Worst-case complexity
+    /// $T(d, n, b) = O(d^4 n b^2 \log (db) \log\log (db))$
+    ///
+    /// $M(d, n, b) = O(d^2 (d + n) b)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
+    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
+    /// linearly independent. Otherwise, the Hermite normal form is computed first.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::num::linear_algebra::lll::LllParams;
+    /// use malachite_base::num::linear_algebra::traits::LllReduceAssign;
+    /// use malachite_nz::integer_matrix::IntegerMatrix;
+    ///
+    /// let mut a = IntegerMatrix::from_str("[1, 1, 1; -1, 0, 2; 3, 5, 6]").unwrap();
+    /// a.lll_reduce_assign(LllParams::default());
+    /// assert_eq!(a.to_string(), "[0, 1, 0; 1, 0, 1; -1, 0, 2]");
+    /// ```
+    #[inline]
+    fn lll_reduce_assign(&mut self, params: LllParams) {
+        lll_reduce_helper(self, false, params);
+    }
+}

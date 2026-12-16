@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::num::linear_algebra::lll::LllParams;
 use core::cmp::Ordering;
 
 /// Calculates the trace of a square matrix: the sum of its diagonal elements.
@@ -320,6 +321,35 @@ pub trait HermiteNormalFormAndTransform {
     type Output;
 
     fn hermite_normal_form_and_transform(self) -> Self::Output;
+}
+
+/// LLL-reduces the rows of a matrix: replaces them by a $(\delta, \eta)$-LLL-reduced basis of the
+/// lattice that they generate, preceded by zero rows if they are linearly dependent. See
+/// [`LllParams`].
+pub trait LllReduce {
+    type Output;
+
+    fn lll_reduce(self, params: LllParams) -> Self::Output;
+}
+
+/// Replaces the rows of a matrix by a $(\delta, \eta)$-LLL-reduced basis of the lattice that they
+/// generate, preceded by zero rows if they are linearly dependent. See [`LllParams`].
+pub trait LllReduceAssign {
+    fn lll_reduce_assign(&mut self, params: LllParams);
+}
+
+/// LLL-reduces the rows of a matrix $A$, as [`LllReduce`] does, giving the result $B$ together with
+/// a unimodular matrix $U$ such that $UA = B$.
+pub trait LllReduceAndTransform {
+    type Output;
+
+    fn lll_reduce_and_transform(self, params: LllParams) -> Self::Output;
+}
+
+/// Determines whether the rows of a matrix, after any leading zero rows, form a $(\delta,
+/// \eta)$-LLL-reduced basis. See [`LllParams`].
+pub trait IsLllReduced {
+    fn is_lll_reduced(&self, params: LllParams) -> bool;
 }
 
 /// Computes the Smith normal form of a matrix: the unique diagonal matrix $S = UAV$, for unimodular

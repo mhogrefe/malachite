@@ -1781,3 +1781,7 @@ pub(crate) fn random_adjust_limbs(config: &GenConfig) -> It<usize> {
 pub fn has_full_column_rank(a: &IntegerMatrix) -> bool {
     a.height() >= a.width() && a.rank() == a.width()
 }
+
+pub fn has_full_row_rank(a: &IntegerMatrix) -> bool {
+    a.height() <= a.width() && a.rank() == a.height()
+}

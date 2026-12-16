@@ -87,6 +87,11 @@ pub mod inverse;
 /// The method [`is_in_hermite_normal_form`](super::IntegerMatrix::is_in_hermite_normal_form), which
 /// checks whether a matrix is in Hermite normal form.
 pub mod is_in_hermite_normal_form;
+/// An implementation of [`IsLllReduced`][ilr], for determining whether the rows of an integer
+/// matrix are LLL-reduced.
+///
+/// [ilr]: malachite_base::num::linear_algebra::traits::IsLllReduced
+pub mod is_lll_reduced;
 crate_test_mod! {
     /// A check of whether a matrix is in fraction-free reduced row echelon form with a given
     /// denominator and rank. Internal machinery for the rank certificates of [`Solve`] and a future
@@ -97,7 +102,19 @@ crate_test_mod! {
 /// checks whether a matrix is in Smith normal form.
 pub mod is_in_smith_normal_form;
 /// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
-/// matrix.
+/// matrix. Implementations of [`LllReduce`][lr] and [`LllReduceAssign`][lra], for LLL-reducing the
+/// rows of integer matrices.
+///
+/// [lr]: malachite_base::num::linear_algebra::traits::LllReduce [lra]:
+/// malachite_base::num::linear_algebra::traits::LllReduceAssign
+pub mod lll_reduce;
+/// Implementations of [`LllReduceAndTransform`][lrt], for LLL-reducing the rows of integer matrices
+/// together with transformation matrices.
+///
+/// [lrt]: malachite_base::num::linear_algebra::traits::LllReduceAndTransform
+pub mod lll_reduce_and_transform;
+/// The original LLL algorithm, for LLL-reducing linearly independent rows of integer matrices.
+pub mod lll_reduce_original;
 pub mod minimal_polynomial;
 /// Implementations of [`Minor`], for computing the minors of square matrices.
 pub mod minor;
