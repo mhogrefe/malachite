@@ -31,9 +31,11 @@ impl LllReduceAndTransform for IntegerMatrix {
     /// $M(d, n, b) = O(d^2 (d + n) b)$
     ///
     /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
-    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
-    /// linearly independent. Otherwise, the Hermite normal form and its transformation are computed
-    /// first.
+    /// width, and $b$ is the maximum number of significant bits of its elements. The reduction is
+    /// usually much faster: it is first attempted with floating-point Gram–Schmidt data, and the
+    /// bound is that of the exact algorithm that finishes it when that fails. If the rows are
+    /// linearly dependent and the floating-point attempts fail, the Hermite normal form and its
+    /// transformation are computed first.
     ///
     /// # Examples
     /// ```
@@ -73,9 +75,11 @@ impl LllReduceAndTransform for &IntegerMatrix {
     /// $M(d, n, b) = O(d^2 (d + n) b)$
     ///
     /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
-    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
-    /// linearly independent. Otherwise, the Hermite normal form and its transformation are computed
-    /// first.
+    /// width, and $b$ is the maximum number of significant bits of its elements. The reduction is
+    /// usually much faster: it is first attempted with floating-point Gram–Schmidt data, and the
+    /// bound is that of the exact algorithm that finishes it when that fails. If the rows are
+    /// linearly dependent and the floating-point attempts fail, the Hermite normal form and its
+    /// transformation are computed first.
     ///
     /// # Examples
     /// ```

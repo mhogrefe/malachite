@@ -113,6 +113,13 @@ pub mod lll_reduce;
 ///
 /// [lrt]: malachite_base::num::linear_algebra::traits::LllReduceAndTransform
 pub mod lll_reduce_and_transform;
+crate_test_mod! {
+    /// The $L^2$ algorithm of Nguyen and Stehlé with double-precision Gram–Schmidt data.
+    /// Internal machinery for [`LllReduce`][lr], public only under `test_build`.
+    ///
+    /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
+    lll_reduce_l2
+}
 /// The original LLL algorithm, for LLL-reducing linearly independent rows of integer matrices.
 pub mod lll_reduce_original;
 /// Storjohann's modified LLL algorithm, for LLL-reducing linearly independent rows of integer

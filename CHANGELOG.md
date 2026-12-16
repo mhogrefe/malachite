@@ -351,8 +351,9 @@ documented by git history.
   `IntegerMatrix::lll_reduce_original_assign`, which gives the same basis as FLINT's
   `fmpz_mat_lll_original`; and `IntegerMatrix::lll_reduce_storjohann_assign`, which gives the
   same basis as FLINT's `fmpz_mat_lll_storjohann` but computes Storjohann's modulus exactly, so it
-  also works when the Gram determinants are too large for a double, where FLINT's fails. The
-  reduction is exact for now.
+  also works when the Gram determinants are too large for a double, where FLINT's fails.
+  `LllReduce` tries FLINT's double-precision L² strategy first, as `fmpz_lll` does, accepts its
+  result only if an exact test confirms it, and otherwise finishes the reduction exactly.
 
 ### malachite-float
 

@@ -14,6 +14,7 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::linear_algebra::lll_reduce_l2::lll_l2_d;
 use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -27,7 +28,7 @@ use malachite_base::num::comparison::traits::OrdProduct;
 use malachite_base::num::conversion::traits::{ExactFrom, IntegerMantissaAndExponent};
 use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::linear_algebra::traits::{
-    HermiteNormalForm, HermiteNormalFormAndTransform, LllReduce, LllReduceAssign,
+    HermiteNormalForm, HermiteNormalFormAndTransform, IsLllReduced, LllReduce, LllReduceAssign,
 };
 use malachite_base::rounding_modes::RoundingMode::*;
 
@@ -323,10 +324,38 @@ fn lll_original_after_zero_rows(
 }
 
 // LLL-reduces the rows of `a` in place, returning the transformation matrix if `transform` is true.
+//
+// A matrix that is already reduced is left unchanged. Otherwise, as in FLINT's `fmpz_lll_wrapper`,
+// the L^2 algorithm with double-precision Gram–Schmidt data is tried first, then the same with
+// scalar products recomputed exactly where they cancel, and each result is accepted only if it
+// passes the exact test `is_lll_reduced`. If both fail, the reduction is finished exactly, from the
+// partly reduced matrix, by `lll_reduce_exact`.
+pub(crate) fn lll_reduce_helper(
+    a: &mut IntegerMatrix,
+    transform: bool,
+    params: LllParams,
+) -> Option<IntegerMatrix> {
+    let mut u = transform.then(|| IntegerMatrix::identity(u64::exact_from(a.height)));
+    // A reduced matrix is left unchanged. The test usually fails within the first few rows of a
+    // matrix that is not reduced.
+    if a.is_lll_reduced(params) {
+        return u;
+    }
+    for heuristic in [false, true] {
+        if lll_l2_d(a, u.as_mut(), params, heuristic) && a.is_lll_reduced(params) {
+            return u;
+        }
+    }
+    let v = lll_reduce_exact(a, transform, params);
+    // v transforms the partly reduced matrix, which u gave.
+    u.zip(v).map(|(u, v)| v * u)
+}
+
+// LLL-reduces the rows of `a` exactly, returning the transformation matrix if `transform` is true.
 // If the rows after the leading zero rows are linearly independent, they are reduced by
 // `lll_original`. Otherwise, the rows are first replaced by the nonzero rows of their Hermite
 // normal form, a basis of the same lattice, preceded by zero rows.
-pub(crate) fn lll_reduce_helper(
+pub(crate) fn lll_reduce_exact(
     a: &mut IntegerMatrix,
     transform: bool,
     params: LllParams,
@@ -392,8 +421,9 @@ impl LllReduce for IntegerMatrix {
     /// $\lVert b \rVert \leq (\delta - \eta^2)^{-(r - 1)/2} \lambda_1$, where $r$ is the rank and
     /// $\lambda_1$ is the length of a shortest nonzero vector of the lattice.
     ///
-    /// A reduced basis is not unique, and only the properties above are promised: the basis
-    /// returned for a given input may change in future versions.
+    /// A matrix that is already reduced in this sense is returned unchanged. Otherwise, a reduced
+    /// basis is not unique, and only the properties above are promised: the basis returned for a
+    /// given input may change in future versions.
     ///
     /// # Worst-case complexity
     /// $T(d, n, b) = O(d^4 n b^2 \log (db) \log\log (db))$
@@ -401,8 +431,11 @@ impl LllReduce for IntegerMatrix {
     /// $M(d, n, b) = O(d^2 (d + n) b)$
     ///
     /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
-    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
-    /// linearly independent. Otherwise, the Hermite normal form is computed first.
+    /// width, and $b$ is the maximum number of significant bits of its elements. The reduction is
+    /// usually much faster: it is first attempted with floating-point Gram–Schmidt data, and the
+    /// bound is that of the exact algorithm that finishes it when that fails. If the rows are
+    /// linearly dependent and the floating-point attempts fail, the Hermite normal form is computed
+    /// first.
     ///
     /// # Examples
     /// ```
@@ -421,7 +454,7 @@ impl LllReduce for IntegerMatrix {
     /// let a = IntegerMatrix::from_str("[2, 4; 3, 6; 1, 1]").unwrap();
     /// assert_eq!(
     ///     a.lll_reduce(LllParams::default()).to_string(),
-    ///     "[0, 0; 1, 0; 0, 1]"
+    ///     "[0, 0; 0, -1; 1, 0]"
     /// );
     /// ```
     fn lll_reduce(mut self, params: LllParams) -> Self {
@@ -443,8 +476,9 @@ impl LllReduce for &IntegerMatrix {
     /// $\lVert b \rVert \leq (\delta - \eta^2)^{-(r - 1)/2} \lambda_1$, where $r$ is the rank and
     /// $\lambda_1$ is the length of a shortest nonzero vector of the lattice.
     ///
-    /// A reduced basis is not unique, and only the properties above are promised: the basis
-    /// returned for a given input may change in future versions.
+    /// A matrix that is already reduced in this sense is returned unchanged. Otherwise, a reduced
+    /// basis is not unique, and only the properties above are promised: the basis returned for a
+    /// given input may change in future versions.
     ///
     /// # Worst-case complexity
     /// $T(d, n, b) = O(d^4 n b^2 \log (db) \log\log (db))$
@@ -452,8 +486,11 @@ impl LllReduce for &IntegerMatrix {
     /// $M(d, n, b) = O(d^2 (d + n) b)$
     ///
     /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
-    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
-    /// linearly independent. Otherwise, the Hermite normal form is computed first.
+    /// width, and $b$ is the maximum number of significant bits of its elements. The reduction is
+    /// usually much faster: it is first attempted with floating-point Gram–Schmidt data, and the
+    /// bound is that of the exact algorithm that finishes it when that fails. If the rows are
+    /// linearly dependent and the floating-point attempts fail, the Hermite normal form is computed
+    /// first.
     ///
     /// # Examples
     /// ```
@@ -472,7 +509,7 @@ impl LllReduce for &IntegerMatrix {
     /// let a = IntegerMatrix::from_str("[2, 4; 3, 6; 1, 1]").unwrap();
     /// assert_eq!(
     ///     (&a).lll_reduce(LllParams::default()).to_string(),
-    ///     "[0, 0; 1, 0; 0, 1]"
+    ///     "[0, 0; 0, -1; 1, 0]"
     /// );
     /// ```
     #[inline]
@@ -492,8 +529,11 @@ impl LllReduceAssign for IntegerMatrix {
     /// $M(d, n, b) = O(d^2 (d + n) b)$
     ///
     /// where $T$ is time, $M$ is additional memory, $d$ is the height of the matrix, $n$ is its
-    /// width, and $b$ is the maximum number of significant bits of its elements, when its rows are
-    /// linearly independent. Otherwise, the Hermite normal form is computed first.
+    /// width, and $b$ is the maximum number of significant bits of its elements. The reduction is
+    /// usually much faster: it is first attempted with floating-point Gram–Schmidt data, and the
+    /// bound is that of the exact algorithm that finishes it when that fails. If the rows are
+    /// linearly dependent and the floating-point attempts fail, the Hermite normal form is computed
+    /// first.
     ///
     /// # Examples
     /// ```

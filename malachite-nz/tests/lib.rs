@@ -449,6 +449,7 @@ pub mod integer_matrix {
         pub mod is_lll_reduced;
         pub mod lll_reduce;
         pub mod lll_reduce_and_transform;
+        pub mod lll_reduce_l2;
         pub mod lll_reduce_original;
         pub mod lll_reduce_storjohann;
         pub mod minimal_polynomial;

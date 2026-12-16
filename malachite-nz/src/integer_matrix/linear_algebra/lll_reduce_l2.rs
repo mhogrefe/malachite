@@ -1,0 +1,558 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// Uses code adopted from the FLINT Library.
+//
+//      Copyright © 2009, 2010 William Hart
+//
+//      Copyright © 2009, 2010 Andy Novocin
+//
+//      Copyright © 2014 Abhinav Baid
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+//! The $L^2$ algorithm of Nguyen and Stehlé, with Gram–Schmidt data in double precision, ported
+//! from FLINT's `fmpz_lll_d` and `fmpz_lll_d_heuristic` for a basis given by its rows, with the
+//! Gram matrix approximated in floating point. The result may fail to be reduced; callers check it.
+
+use crate::integer::Integer;
+use crate::integer_matrix::IntegerMatrix;
+use alloc::vec;
+use core::cmp::Ordering::*;
+use alloc::vec::Vec;
+use malachite_base::num::arithmetic::traits::{AddMulAssign, SubMulAssign};
+use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
+use malachite_base::num::conversion::traits::ExactFrom;
+use malachite_base::num::linear_algebra::lll::LllParams;
+use malachite_base::num::logic::traits::SignificantBits;
+
+// The number of mantissa bits of an f64 that the reduction relies on, FLINT's `CPU_SIZE_1`.
+const CPU_SIZE_1: i64 = 53;
+// 2^53 - 1, the largest integer handled as an exact f64, FLINT's `FMPZ_LLL_MAX_LONG`.
+const MAX_LONG: f64 = 9007199254740991.0;
+// FLINT's `SIZE_RED_FAILURE_THRESH`.
+const SIZE_RED_FAILURE_THRESH: i64 = 5;
+
+#[inline]
+fn mul_2exp(x: f64, e: i64) -> f64 {
+    libm::scalbn(x, i32::exact_from(e.clamp(-4000, 4000)))
+}
+
+fn dot(xs: &[f64], ys: &[f64]) -> f64 {
+    let mut sum = 0.0;
+    for (x, y) in xs.iter().zip(ys) {
+        sum += x * y;
+    }
+    sum
+}
+
+fn norm(xs: &[f64]) -> f64 {
+    let mut sum = 0.0;
+    for x in xs {
+        sum += x * x;
+    }
+    sum
+}
+
+// Returns (m, e) with |m| in [1/2, 1) and x = m 2^e, m truncated to 53 bits, or (0, 0) for zero.
+// This is FLINT's `fmpz_get_d_2exp`.
+fn get_d_2exp(x: &Integer) -> (f64, i64) {
+    let bits = x.significant_bits();
+    if bits == 0 {
+        return (0.0, 0);
+    }
+    let abs = x.unsigned_abs_ref();
+    let top = if bits <= 53 {
+        u64::exact_from(abs)
+    } else {
+        u64::exact_from(&(abs >> (bits - 53)))
+    };
+    #[allow(clippy::cast_precision_loss)]
+    let m = mul_2exp(top as f64, -i64::exact_from(bits.min(53)));
+    (if *x < 0u32 { -m } else { m }, i64::exact_from(bits))
+}
+
+// Sets `out` to approximations of `xs` scaled by 2^-e, where e is the largest exponent of the
+// elements, and returns e. This is FLINT's `_fmpz_vec_get_d_vec_2exp`.
+fn get_d_vec_2exp(out: &mut [f64], xs: &[Integer]) -> i64 {
+    let mut max_exp = 0;
+    let mut exps = Vec::with_capacity(xs.len());
+    for (o, x) in out.iter_mut().zip(xs) {
+        let (m, e) = get_d_2exp(x);
+        *o = m;
+        exps.push(e);
+        max_exp = max_exp.max(e);
+    }
+    for (o, e) in out.iter_mut().zip(exps) {
+        *o = mul_2exp(*o, e - max_exp);
+    }
+    max_exp
+}
+
+// The largest distance, over the rows i, between column i and the last nonzero element of row i.
+// This is FLINT's `fmpz_lll_shift`.
+fn shift(b: &IntegerMatrix) -> usize {
+    let n = b.width;
+    let mut shift = 0;
+    for i in 0..b.height {
+        let row = &b.elements[i * n..(i + 1) * n];
+        let mut j = n;
+        while j > i + shift + 1 && row[j - 1] == 0u32 {
+            j -= 1;
+        }
+        // The last nonzero column considered is j - 1.
+        if j > 0 && j - 1 > i && shift < j - 1 - i {
+            shift = j - 1 - i;
+        }
+    }
+    shift
+}
+
+// Row operations on a matrix of width `width` stored row-major: row k -= x * 2^e * row j, for the
+// first `len` columns.
+fn row_sub_mul_2exp(xs: &mut [Integer], width: usize, k: usize, j: usize, x: &Integer, len: usize) {
+    if k > j {
+        let (lo, hi) = xs.split_at_mut(k * width);
+        for (a, b) in hi[..len].iter_mut().zip(&lo[j * width..j * width + len]) {
+            a.sub_mul_assign(x, b);
+        }
+    } else {
+        let (lo, hi) = xs.split_at_mut(j * width);
+        for (a, b) in lo[k * width..k * width + len].iter_mut().zip(&hi[..len]) {
+            a.sub_mul_assign(x, b);
+        }
+    }
+}
+
+// Moves row `i` of a row-major matrix of width `width` to position `j`, shifting the rows in
+// between.
+fn move_row<T>(xs: &mut [T], width: usize, i: usize, j: usize) {
+    if i > j {
+        xs[j * width..(i + 1) * width].rotate_right(width);
+    } else if i < j {
+        xs[i * width..(j + 1) * width].rotate_left(width);
+    }
+}
+
+struct L2<'a> {
+    b: &'a mut IntegerMatrix,
+    u: Option<&'a mut IntegerMatrix>,
+    d: usize,
+    // Approximations of the rows, scaled by 2^-expo[i].
+    app_b: Vec<Vec<f64>>,
+    expo: Vec<i64>,
+    mu: Vec<Vec<f64>>,
+    r: Vec<Vec<f64>>,
+    // Approximations of the scalar products of the rows, NaN when not yet computed.
+    app_sp: Vec<f64>,
+    s: Vec<f64>,
+    eta: f64,
+    heuristic: bool,
+}
+
+impl L2<'_> {
+    #[inline]
+    fn sp(&self, i: usize, j: usize) -> f64 {
+        self.app_sp[i * self.d + j]
+    }
+
+    #[inline]
+    fn set_sp(&mut self, i: usize, j: usize, x: f64) {
+        self.app_sp[i * self.d + j] = x;
+    }
+
+    // FLINT's `fmpz_lll_heuristic_dot`: the scalar product of rows k and j from their
+    // approximations, recomputed exactly when it is small enough to indicate cancellation.
+    fn heuristic_dot(&self, k: usize, j: usize, len: usize) -> f64 {
+        let (v1, v2) = (&self.app_b[k][..len], &self.app_b[j][..len]);
+        let mut sum = dot(v1, v2);
+        let tmp = norm(v1) * norm(v2) * mul_2exp(1.0, -70);
+        if sum * sum <= tmp {
+            let n = self.b.width;
+            let mut sp = Integer::ZERO;
+            for (x, y) in self.b.elements[k * n..k * n + len]
+                .iter()
+                .zip(&self.b.elements[j * n..j * n + len])
+            {
+                sp.add_mul_assign(x, y);
+            }
+            let (m, e) = get_d_2exp(&sp);
+            sum = mul_2exp(m, e - self.expo[k] - self.expo[j]);
+        }
+        sum
+    }
+
+    fn compute(&mut self, i: usize, j: usize, len: usize) {
+        let x = if self.heuristic {
+            self.heuristic_dot(i, j, len)
+        } else if i != j {
+            dot(&self.app_b[i][..len], &self.app_b[j][..len])
+        } else {
+            norm(&self.app_b[i][..len])
+        };
+        self.set_sp(i, j, x);
+    }
+
+    // Subtracts x 2^e times row j from row `kappa`, in B (first `len` columns) and in U.
+    fn sub_rows(&mut self, kappa: usize, j: usize, x: &Integer, len: usize) {
+        let n = self.b.width;
+        row_sub_mul_2exp(&mut self.b.elements, n, kappa, j, x, len);
+        if let Some(u) = self.u.as_mut() {
+            let w = u.width;
+            row_sub_mul_2exp(&mut u.elements, w, kappa, j, x, w);
+        }
+    }
+
+    // FLINT's `fmpz_lll_check_babai` (or `fmpz_lll_check_babai_heuristic_d`): size-reduces row
+    // `kappa` and computes its Gram–Schmidt data. Returns false if the size reduction does not
+    // converge.
+    #[allow(clippy::too_many_lines)]
+    fn check_babai(
+        &mut self,
+        kappa: usize,
+        a: usize,
+        zeros: isize,
+        kappamax: usize,
+        n: usize,
+    ) -> bool {
+        let z1 = usize::exact_from(zeros + 1);
+        let mut aa = a.max(z1);
+        let halfplus = (self.eta + 0.5) / 2.0;
+        let onedothalfplus = 1.0 + halfplus;
+        let mut loops = 0u64;
+        let mut max_expo = i64::MAX;
+        loop {
+            let mut test = false;
+            for j in aa..kappa {
+                if self.sp(kappa, j).is_nan() {
+                    self.compute(kappa, j, n);
+                }
+                self.r[kappa][j] = match j.cmp(&(z1 + 1)) {
+                    Greater => {
+                        let mut tmp = self.mu[j][z1] * self.r[kappa][z1];
+                        let mut rtmp = self.sp(kappa, j) - tmp;
+                        for k in z1 + 1..j - 1 {
+                            tmp = self.mu[j][k] * self.r[kappa][k];
+                            rtmp -= tmp;
+                        }
+                        tmp = self.mu[j][j - 1] * self.r[kappa][j - 1];
+                        rtmp - tmp
+                    }
+                    Equal => {
+                        let tmp = self.mu[j][z1] * self.r[kappa][z1];
+                        self.sp(kappa, j) - tmp
+                    }
+                    Less => self.sp(kappa, j),
+                };
+                self.mu[kappa][j] = self.r[kappa][j] / self.r[j][j];
+            }
+            if loops >= 20 {
+                let mut new_max_expo = i64::MIN;
+                for j in 0..kappa {
+                    let e = i64::from(libm::frexp(self.mu[kappa][j]).1);
+                    new_max_expo = new_max_expo.max(self.expo[kappa] - self.expo[j] + e);
+                }
+                if new_max_expo > max_expo.saturating_sub(SIZE_RED_FAILURE_THRESH) {
+                    return false;
+                }
+                max_expo = new_max_expo;
+            }
+            for j in (z1..kappa).rev() {
+                // The relaxed size-reduction condition.
+                let tmp = mul_2exp(libm::fabs(self.mu[kappa][j]), self.expo[kappa] - self.expo[j]);
+                if tmp <= halfplus {
+                    continue;
+                }
+                test = true;
+                let exponent = self.expo[j] - self.expo[kappa];
+                if tmp <= onedothalfplus {
+                    // X = 1 or -1
+                    let x = if self.mu[kappa][j] >= 0.0 {
+                        for k in z1..j {
+                            let t = mul_2exp(self.mu[j][k], exponent);
+                            self.mu[kappa][k] -= t;
+                        }
+                        Integer::ONE
+                    } else {
+                        for k in z1..j {
+                            let t = mul_2exp(self.mu[j][k], exponent);
+                            self.mu[kappa][k] += t;
+                        }
+                        Integer::NEGATIVE_ONE
+                    };
+                    self.sub_rows(kappa, j, &x, n);
+                } else {
+                    let mut tmp = mul_2exp(self.mu[kappa][j], -exponent);
+                    if libm::fabs(tmp) < MAX_LONG {
+                        tmp = if tmp < 0.0 {
+                            libm::ceil(tmp - 0.5)
+                        } else {
+                            libm::floor(tmp + 0.5)
+                        };
+                        for k in z1..j {
+                            let mut rtmp = tmp * self.mu[j][k];
+                            rtmp = mul_2exp(rtmp, exponent);
+                            self.mu[kappa][k] -= rtmp;
+                        }
+                        #[allow(clippy::cast_possible_truncation)]
+                        let xx = tmp as i64;
+                        self.sub_rows(kappa, j, &Integer::from(xx), n);
+                    } else {
+                        let (m, e) = libm::frexp(self.mu[kappa][j]);
+                        #[allow(clippy::cast_possible_truncation)]
+                        let xx = (m * MAX_LONG) as i64;
+                        let mut exponent =
+                            i64::from(e) + self.expo[kappa] - self.expo[j] - CPU_SIZE_1;
+                        #[allow(clippy::cast_precision_loss)]
+                        let mut xf = xx as f64;
+                        let x = if exponent <= 0 {
+                            // FLINT shifts the multiplier itself in this case, which is extremely
+                            // rare.
+                            xf = mul_2exp(xf, -exponent);
+                            let x = Integer::from(xx) << u64::exact_from(-exponent);
+                            exponent = 0;
+                            x
+                        } else {
+                            Integer::from(xx) << u64::exact_from(exponent)
+                        };
+                        self.sub_rows(kappa, j, &x, n);
+                        for k in z1..j {
+                            let mut rtmp = xf * self.mu[j][k];
+                            rtmp = mul_2exp(rtmp, exponent + self.expo[j] - self.expo[kappa]);
+                            self.mu[kappa][k] -= rtmp;
+                        }
+                    }
+                }
+            }
+            if test {
+                let w = self.b.width;
+                self.expo[kappa] = get_d_vec_2exp(
+                    &mut self.app_b[kappa][..n],
+                    &self.b.elements[kappa * w..kappa * w + n],
+                );
+                aa = z1;
+                for i in z1..=kappa {
+                    self.set_sp(kappa, i, f64::NAN);
+                }
+                for i in kappa + 1..=kappamax {
+                    self.set_sp(i, kappa, f64::NAN);
+                }
+            }
+            loops += 1;
+            if !test {
+                break;
+            }
+        }
+        if self.sp(kappa, kappa).is_nan() {
+            self.compute(kappa, kappa, n);
+        }
+        self.s[z1] = self.sp(kappa, kappa);
+        for k in z1..kappa.saturating_sub(1) {
+            let tmp = self.mu[kappa][k] * self.r[kappa][k];
+            self.s[k + 1] = self.s[k] - tmp;
+        }
+        true
+    }
+}
+
+// Runs the L^2 algorithm with double-precision Gram–Schmidt data on the rows of `b`, applying the
+// same row operations to `u`. Returns false if it fails for lack of precision or runs out of
+// iterations; either way, `b` (and `u`) have been changed by unimodular row operations only. With
+// `heuristic`, scalar products are recomputed exactly when cancellation is detected.
+//
+// This is equivalent to `_fmpz_lll_d` from `fmpz_lll/lll_d.c`, FLINT 3.7.0-dev, for a basis with an
+// approximate Gram matrix, no removals, and no packed representation, as called by `fmpz_lll_d` and
+// `fmpz_lll_d_heuristic`.
+crate_test_fn! {
+#[allow(clippy::too_many_lines)]
+lll_l2_d(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    heuristic: bool,
+) -> bool {
+    let d = b.height;
+    let n = b.width;
+    if d == 0 {
+        return true;
+    }
+    let delta = params.delta();
+    let ctt = (delta + 1.0) / 2.0;
+    let shift = shift(b);
+    let nff_cutoff = 50;
+    let mut l2 = L2 {
+        app_b: vec![vec![0.0; n]; d],
+        expo: vec![0; d],
+        mu: vec![vec![0.0; d]; d],
+        r: vec![vec![0.0; d]; d],
+        app_sp: vec![f64::NAN; d * d],
+        s: vec![0.0; d],
+        eta: params.eta(),
+        heuristic,
+        b,
+        u,
+        d,
+    };
+    let mut max_exp = 0i64;
+    for i in 0..d {
+        l2.expo[i] = get_d_vec_2exp(&mut l2.app_b[i], &l2.b.elements[i * n..(i + 1) * n]);
+        max_exp = max_exp.max(l2.expo[i]);
+    }
+    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let max_iter = {
+        let df = d as f64;
+        ((df - 1.0)
+            + (df - 1.0) * df * (2.0 * max_exp as f64 + libm::log2(df))
+                / libm::log2(8.0 / (delta + 7.0))) as u64
+    };
+    let mut alpha = vec![0usize; d];
+    let mut app_sp_tmp = vec![0.0; d];
+    let mut i = 0;
+    loop {
+        let x = norm(&l2.app_b[i]);
+        l2.set_sp(i, i, x);
+        if x > 0.0 {
+            break;
+        }
+        i += 1;
+        if i >= d {
+            break;
+        }
+    }
+    // All rows with index at most `zeros` are zero.
+    let mut zeros = isize::exact_from(i) - 1;
+    let mut kappa = i + 1;
+    let mut kappamax = kappa;
+    if zeros < isize::exact_from(d) - 1 {
+        l2.r[i][i] = l2.sp(i, i);
+    }
+    let mut num_failed_fast = 0;
+    let mut iter = 0u64;
+    while kappa < d {
+        if iter >= max_iter {
+            break;
+        }
+        iter += 1;
+        kappamax = kappamax.max(kappa);
+        let len = (kappamax + 1 + shift).min(n);
+        let mut babai_ok = false;
+        if num_failed_fast < nff_cutoff {
+            babai_ok = l2.check_babai(kappa, alpha[kappa], zeros, kappamax, len);
+        }
+        if !babai_ok {
+            num_failed_fast += 1;
+            let heuristic = l2.heuristic;
+            l2.heuristic = true;
+            let ok = l2.check_babai(kappa, alpha[kappa], zeros, kappamax, len);
+            l2.heuristic = heuristic;
+            if !ok {
+                return false;
+            }
+        }
+        // Lovász's condition, relaxed to (delta + 1) / 2.
+        let tmp = mul_2exp(
+            l2.r[kappa - 1][kappa - 1] * ctt,
+            (l2.expo[kappa - 1] - l2.expo[kappa]) << 1,
+        );
+        if tmp <= l2.s[kappa - 1] {
+            alpha[kappa] = kappa;
+            let tmp = l2.mu[kappa][kappa - 1] * l2.r[kappa][kappa - 1];
+            l2.r[kappa][kappa] = l2.s[kappa - 1] - tmp;
+            kappa += 1;
+            continue;
+        }
+        // Find the insertion index.
+        let kappa2 = kappa;
+        let mut tmp = tmp;
+        let z2 = zeros + 2;
+        loop {
+            kappa -= 1;
+            if isize::exact_from(kappa) > zeros + 1 {
+                tmp = mul_2exp(
+                    l2.r[kappa - 1][kappa - 1] * ctt,
+                    (l2.expo[kappa - 1] - l2.expo[kappa2]) << 1,
+                );
+            }
+            if !(isize::exact_from(kappa) >= z2 && l2.s[kappa - 1] <= tmp) {
+                break;
+            }
+        }
+        for a in &mut alpha[kappa..kappa2] {
+            if kappa <= *a {
+                *a = kappa;
+            }
+        }
+        for i in (kappa + 1..=kappa2).rev() {
+            alpha[i] = alpha[i - 1];
+        }
+        for a in &mut alpha[kappa2 + 1..=kappamax.min(d - 1)] {
+            if kappa < *a {
+                *a = kappa;
+            }
+        }
+        alpha[kappa] = kappa;
+        // Update mu and r.
+        l2.mu[kappa..=kappa2].rotate_right(1);
+        l2.r[kappa..=kappa2].rotate_right(1);
+        l2.r[kappa][kappa] = l2.s[kappa];
+        // Update B, U, appB, and expo.
+        move_row(&mut l2.b.elements, n, kappa2, kappa);
+        if let Some(u) = l2.u.as_mut() {
+            let w = u.width;
+            move_row(&mut u.elements, w, kappa2, kappa);
+        }
+        l2.app_b[kappa..=kappa2].rotate_right(1);
+        l2.expo[kappa..=kappa2].rotate_right(1);
+        // Update appSP.
+        for (i, t) in app_sp_tmp.iter_mut().enumerate().take(kappa2 + 1) {
+            *t = l2.sp(kappa2, i);
+        }
+        for (i, t) in app_sp_tmp
+            .iter_mut()
+            .enumerate()
+            .take(kappamax + 1)
+            .skip(kappa2 + 1)
+        {
+            *t = l2.sp(i, kappa2);
+        }
+        for i in (kappa + 1..=kappa2).rev() {
+            for j in 0..kappa {
+                let x = l2.sp(i - 1, j);
+                l2.set_sp(i, j, x);
+            }
+            l2.set_sp(i, kappa, app_sp_tmp[i - 1]);
+            for j in kappa + 1..=i {
+                let x = l2.sp(i - 1, j - 1);
+                l2.set_sp(i, j, x);
+            }
+            for j in kappa2 + 1..=kappamax.min(d - 1) {
+                let x = l2.sp(j, i - 1);
+                l2.set_sp(j, i, x);
+            }
+        }
+        for (i, &t) in app_sp_tmp.iter().enumerate().take(kappa) {
+            l2.set_sp(kappa, i, t);
+        }
+        l2.set_sp(kappa, kappa, app_sp_tmp[kappa2]);
+        for (i, &t) in app_sp_tmp
+            .iter()
+            .enumerate()
+            .take(kappamax + 1)
+            .skip(kappa2 + 1)
+        {
+            l2.set_sp(i, kappa, t);
+        }
+        if l2.r[kappa][kappa] <= 0.0 {
+            zeros += 1;
+            kappa += 1;
+            let x = norm(&l2.app_b[kappa]);
+            l2.set_sp(kappa, kappa, x);
+            l2.r[kappa][kappa] = x;
+        }
+        kappa += 1;
+    }
+    kappa >= d
+}}
