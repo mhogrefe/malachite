@@ -333,6 +333,16 @@ documented by git history.
   not reach that order, and a test of whether a matrix is a Hadamard matrix. Like FLINT's
   `fmpz_mat_hadamard` and `fmpz_mat_is_hadamard`, with the same matrices: the fields of prime-power
   order are defined by the same Conway polynomials, from a copy of FLINT's table.
+- New random generators of the structured `IntegerMatrix`es used to test lattice reduction, like
+  FLINT's `fmpz_mat_randintrel`, `fmpz_mat_randsimdioph`, `fmpz_mat_randntrulike`,
+  `fmpz_mat_randntrulike2`, and `fmpz_mat_randajtai`: `random_integer_relation_matrices`,
+  `random_simultaneous_diophantine_matrices`, `random_ntru_like_matrices`,
+  `random_lower_ntru_like_matrices`, and `random_ajtai_matrices`.
+- New `random_integer_matrices_with_rank_and_up_to_bits`, like
+  `random_integer_matrices_with_rank` but with nonzero elements of at most, rather than exactly,
+  the given number of bits.
+- `random_integer_matrices_with_determinant` now accepts any determinant; it was limited to
+  determinants whose absolute value fits in a `u64`.
 
 ### malachite-float
 

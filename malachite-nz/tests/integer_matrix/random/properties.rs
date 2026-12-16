@@ -10,18 +10,17 @@
 // their outputs; these check what each one promises, such as the rank or the determinant of every
 // output, which a list of values does not show.
 
+use core::cmp::Ordering;
 use core::str::FromStr;
 use malachite_base::matrix::Matrix;
+use malachite_base::num::arithmetic::traits::{PowerOf2, UnsignedAbs};
 use malachite_base::num::basic::traits::One;
-use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::num::logic::traits::{LowMask, SignificantBits};
 use malachite_base::random::EXAMPLE_SEED;
 use malachite_nz::integer::Integer;
 use malachite_nz::integer_matrix::IntegerMatrix;
-use malachite_nz::integer_matrix::random::{
-    random_integer_matrices_from_elementary_operations, random_integer_matrices_with_determinant,
-    random_integer_matrices_with_dimensions, random_integer_matrices_with_permuted_diagonal,
-    random_integer_matrices_with_rank,
-};
+use malachite_nz::integer_matrix::random::*;
+use malachite_nz::natural::Natural;
 use malachite_nz::test_util::integer_matrix::determinant::naive_determinant;
 use malachite_nz::test_util::integer_matrix::rank::naive_rank;
 
@@ -115,6 +114,9 @@ fn random_integer_matrices_with_determinant_properties() {
         (4, "-1024"),
         (3, "18446744073709551615"),
         (5, "-30030"),
+        (3, "-36893488147419103234"),
+        (2, "340282366920938463463374607431768211456"),
+        (4, "-1208925819614629174706189"),
     ] {
         let determinant = Integer::from_str(determinant).unwrap();
         for m in
@@ -180,5 +182,177 @@ fn random_integer_matrices_from_elementary_operations_properties() {
     .take(100)
     {
         assert_eq!(naive_determinant(&m), Integer::ONE);
+    }
+}
+
+#[test]
+fn random_integer_matrices_with_rank_and_up_to_bits_properties() {
+    for (height, width, rank, bits) in [(3, 4, 2, 3), (2, 2, 2, 1), (4, 4, 0, 5), (5, 3, 3, 70)] {
+        for m in random_integer_matrices_with_rank_and_up_to_bits(
+            EXAMPLE_SEED,
+            height,
+            width,
+            rank,
+            bits,
+        )
+        .take(100)
+        {
+            assert!(m.is_valid());
+            assert_eq!((m.height(), m.width()), (height, width));
+            assert!(is_permuted_diagonal(&m));
+            let nonzero = nonzero_elements(&m);
+            assert_eq!(u64::try_from(nonzero.len()).unwrap(), rank);
+            assert!(nonzero.iter().all(|t| t.2.significant_bits() <= bits));
+            assert_eq!(naive_rank(&m), rank);
+        }
+    }
+}
+
+#[test]
+fn random_integer_relation_matrices_properties() {
+    for (height, bits) in [(3, 10), (0, 5), (2, 0), (1, 70), (6, 1)] {
+        for m in random_integer_relation_matrices(EXAMPLE_SEED, height, bits).take(100) {
+            assert!(m.is_valid());
+            assert_eq!((m.height(), m.width()), (height, height + 1));
+            for i in 0..height {
+                for (j, x) in m.row_iter(i).enumerate() {
+                    let j = u64::try_from(j).unwrap();
+                    if j == 0 {
+                        assert_eq!(x.significant_bits(), bits);
+                    } else if j == i + 1 {
+                        assert_eq!(*x, 1u32);
+                    } else {
+                        assert_eq!(*x, 0u32);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn random_simultaneous_diophantine_matrices_properties() {
+    for (size, bits, bits_2) in [(3, 5, 8), (0, 3, 3), (1, 4, 100), (4, 0, 0), (5, 70, 2)] {
+        let first = Integer::power_of_2(bits_2);
+        let diagonal = Integer::power_of_2(bits);
+        for m in
+            random_simultaneous_diophantine_matrices(EXAMPLE_SEED, size, bits, bits_2).take(100)
+        {
+            assert!(m.is_valid());
+            assert_eq!((m.height(), m.width()), (size, size));
+            for i in 0..size {
+                for (j, x) in m.row_iter(i).enumerate() {
+                    let j = u64::try_from(j).unwrap();
+                    if i == 0 && j == 0 {
+                        assert_eq!(*x, first);
+                    } else if i == 0 {
+                        assert_eq!(x.significant_bits(), bits);
+                    } else if i == j {
+                        assert_eq!(*x, diagonal);
+                    } else {
+                        assert_eq!(*x, 0u32);
+                    }
+                }
+            }
+            if size <= 4 {
+                let mut determinant = first.clone();
+                for _ in 1..size {
+                    determinant *= &diagonal;
+                }
+                assert_eq!(
+                    naive_determinant(&m),
+                    if size == 0 { Integer::ONE } else { determinant }
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn random_ntru_like_matrices_properties() {
+    for (half_size, bits, q) in
+        [(2, 4, "97"), (0, 3, "5"), (3, 1, "1"), (1, 70, "18446744073709551629")]
+    {
+        let q = Natural::from_str(q).unwrap();
+        let q_integer = Integer::from(&q);
+        for (lower, m) in random_ntru_like_matrices(EXAMPLE_SEED, half_size, bits, &q)
+            .map(|m| (false, m))
+            .take(100)
+            .chain(
+                random_lower_ntru_like_matrices(EXAMPLE_SEED, half_size, bits, &q)
+                    .map(|m| (true, m))
+                    .take(100),
+            )
+        {
+            assert!(m.is_valid());
+            let d = half_size;
+            assert_eq!((m.height(), m.width()), (d << 1, d << 1));
+            // The circulant block H, with H[i][j] = h[(i + j) mod d].
+            let (h_row, h_column) = if lower { (d, 0) } else { (0, d) };
+            let h: Vec<Integer> = (0..d)
+                .map(|k| m.get(h_row, h_column + k).unwrap().clone())
+                .collect();
+            for x in &h {
+                assert_eq!(x.significant_bits(), bits);
+            }
+            for i in 0..d << 1 {
+                for (j, x) in m.row_iter(i).enumerate() {
+                    let j = u64::try_from(j).unwrap();
+                    let in_h = i >= h_row && i < h_row + d && j >= h_column && j < h_column + d;
+                    if in_h {
+                        let k = usize::try_from((i - h_row + j - h_column) % d).unwrap();
+                        assert_eq!(*x, h[k]);
+                    } else if i == j {
+                        let top = i < d;
+                        assert_eq!(
+                            *x,
+                            if top == lower {
+                                q_integer.clone()
+                            } else {
+                                Integer::ONE
+                            }
+                        );
+                    } else {
+                        assert_eq!(*x, 0u32);
+                    }
+                }
+            }
+            if d <= 2 {
+                let mut determinant = Integer::ONE;
+                for _ in 0..d {
+                    determinant *= &q_integer;
+                }
+                assert_eq!(naive_determinant(&m), determinant);
+            }
+        }
+    }
+}
+
+#[test]
+fn random_ajtai_matrices_properties() {
+    for (size, alpha) in [(3, 1.5), (0, 1.0), (1, 0.0), (4, 1.0), (2, 0.5), (6, 1.2)] {
+        let column_bits: Vec<u64> = (0..size)
+            .map(|i| ((((size << 1) - i) as f64).powf(alpha)) as u64)
+            .collect();
+        for m in random_ajtai_matrices(EXAMPLE_SEED, size, alpha).take(100) {
+            assert!(m.is_valid());
+            assert_eq!((m.height(), m.width()), (size, size));
+            for i in 0..size {
+                for (j, x) in m.row_iter(i).enumerate() {
+                    let j = u64::try_from(j).unwrap();
+                    let b = column_bits[usize::try_from(j).unwrap()];
+                    match j.cmp(&i) {
+                        Ordering::Greater => assert_eq!(*x, 0u32),
+                        Ordering::Equal => {
+                            assert!(*x > 0u32);
+                            assert!(*x <= Integer::power_of_2(b - 1));
+                        }
+                        Ordering::Less => {
+                            assert!(x.unsigned_abs() < Natural::low_mask(b));
+                        }
+                    }
+                }
+            }
+        }
     }
 }

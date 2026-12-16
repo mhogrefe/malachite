@@ -485,6 +485,7 @@ pub mod integer_matrix {
     pub mod is_zero_row;
     pub mod random {
         pub mod properties;
+        pub mod random_ajtai_matrices;
         pub mod random_integer_matrices;
         pub mod random_integer_matrices_from_elementary_operations;
         pub mod random_integer_matrices_from_iterator;
@@ -493,8 +494,13 @@ pub mod integer_matrix {
         pub mod random_integer_matrices_with_dimensions_from_iterator;
         pub mod random_integer_matrices_with_permuted_diagonal;
         pub mod random_integer_matrices_with_rank;
+        pub mod random_integer_matrices_with_rank_and_up_to_bits;
+        pub mod random_integer_relation_matrices;
         pub mod random_integer_square_matrices;
         pub mod random_integer_square_matrices_from_iterator;
+        pub mod random_lower_ntru_like_matrices;
+        pub mod random_ntru_like_matrices;
+        pub mod random_simultaneous_diophantine_matrices;
         pub mod striped_random_integer_matrices;
         pub mod striped_random_integer_matrices_with_dimensions;
         pub mod striped_random_integer_square_matrices;
