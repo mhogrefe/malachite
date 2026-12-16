@@ -13,6 +13,7 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_characteristic_polynomial::register(runner);
     mod_cofactor::register(runner);
     mod_determinant::register(runner);
+    mod_gram::register(runner);
     mod_gram_schmidt::register(runner);
     mod_howell_form::register(runner);
     mod_inverse::register(runner);
@@ -51,6 +52,7 @@ mod mod_adjugate;
 mod mod_characteristic_polynomial;
 mod mod_cofactor;
 mod mod_determinant;
+mod mod_gram;
 mod mod_gram_schmidt;
 mod mod_howell_form;
 mod mod_inverse;

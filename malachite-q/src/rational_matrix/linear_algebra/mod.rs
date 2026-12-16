@@ -8,7 +8,7 @@
 
 #[cfg(doc)]
 use malachite_base::num::linear_algebra::traits::{
-    Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, GramSchmidt,
+    Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, Gram, GramSchmidt,
     GramSchmidtAssign, MinimalPolynomial, Minor, Nullspace, Permanent, Rank, ReducedRowEchelonForm,
     ReducedRowEchelonFormAssign, SimilarityTransform, SimilarityTransformAssign, Solve, Trace,
 };
@@ -25,6 +25,8 @@ pub mod determinant;
 /// Implementations of [`DeterminantSign`], for determining the signs of the determinants of square
 /// rational matrices.
 pub mod determinant_sign;
+/// Implementations of [`Gram`], for computing the Gram matrices of the rows of matrices.
+pub mod gram;
 /// Implementations of [`GramSchmidt`] and [`GramSchmidtAssign`], for applying the Gram-Schmidt
 /// process to the columns of a rational matrix.
 pub mod gram_schmidt;

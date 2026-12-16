@@ -249,6 +249,7 @@ pub mod rational_matrix {
         pub mod cofactor;
         pub mod determinant;
         pub mod determinant_sign;
+        pub mod gram;
         pub mod gram_schmidt;
         pub mod inverse;
         pub mod minimal_polynomial;

@@ -8,7 +8,7 @@
 
 #[cfg(doc)]
 use crate::num::linear_algebra::traits::{
-    ModAdjugate, ModCharacteristicPolynomial, ModCofactor, ModDeterminant, ModGramSchmidt,
+    ModAdjugate, ModCharacteristicPolynomial, ModCofactor, ModDeterminant, ModGram, ModGramSchmidt,
     ModHowellForm, ModHowellFormAssign, ModLeftNullspace, ModLuDecomposition, ModMinimalPolynomial,
     ModMinor, ModNullspace, ModPermanent, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
     ModPowerOf2Cofactor, ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
@@ -48,6 +48,9 @@ pub mod mod_cofactor;
 /// Implementations of [`ModDeterminant`], for computing the determinant of a square matrix modulo a
 /// number.
 pub mod mod_determinant;
+/// Implementations of [`ModGram`], for computing the Gram matrices of the rows of matrices modulo a
+/// number.
+pub mod mod_gram;
 /// Implementations of [`ModGramSchmidt`], for applying the Gram-Schmidt process to the columns of a
 /// matrix modulo a number.
 pub mod mod_gram_schmidt;

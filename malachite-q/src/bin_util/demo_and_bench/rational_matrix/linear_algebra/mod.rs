@@ -14,6 +14,7 @@ pub(crate) fn register(runner: &mut Runner) {
     cofactor::register(runner);
     determinant::register(runner);
     determinant_sign::register(runner);
+    gram::register(runner);
     gram_schmidt::register(runner);
     inverse::register(runner);
     minimal_polynomial::register(runner);
@@ -30,6 +31,7 @@ mod characteristic_polynomial;
 mod cofactor;
 mod determinant;
 mod determinant_sign;
+mod gram;
 mod gram_schmidt;
 mod inverse;
 mod minimal_polynomial;

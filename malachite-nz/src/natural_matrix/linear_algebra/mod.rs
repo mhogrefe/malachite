@@ -9,7 +9,7 @@
 #[cfg(doc)]
 use malachite_base::num::linear_algebra::traits::{
     Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, ElementaryDivisors,
-    MinimalPolynomial, Minor, ModAdjugate, ModCharacteristicPolynomial, ModCofactor,
+    Gram, MinimalPolynomial, Minor, ModAdjugate, ModCharacteristicPolynomial, ModCofactor,
     ModDeterminant, ModGramSchmidt, ModLeftNullspace, ModLuDecomposition, ModMinimalPolynomial,
     ModMinor, ModNullspace, ModPermanent, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
     ModPowerOf2Cofactor, ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
@@ -38,6 +38,8 @@ pub mod determinant_sign;
 /// Implementations of [`ElementaryDivisors`], for computing the elementary divisors of matrices of
 /// naturals.
 pub mod elementary_divisors;
+/// Implementations of [`Gram`], for computing the Gram matrices of the rows of matrices.
+pub mod gram;
 /// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
 /// matrix of naturals.
 pub mod minimal_polynomial;

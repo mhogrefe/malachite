@@ -9,7 +9,9 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    hadamard::register(runner);
     stirling_matrix::register(runner);
 }
 
+mod hadamard;
 mod stirling_matrix;

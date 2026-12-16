@@ -533,6 +533,22 @@ pub trait ModSolveUpperTriangular<RHS = Self, M = Self> {
     fn mod_solve_upper_triangular(self, b: RHS, m: M, unit_diagonal: bool) -> Self::Output;
 }
 
+/// Computes the Gram matrix of the rows of a matrix: $AA^T$, whose element in row $i$ and column
+/// $j$ is the dot product of rows $i$ and $j$ of $A$.
+pub trait Gram {
+    type Output;
+
+    fn gram(self) -> Self::Output;
+}
+
+/// Computes the Gram matrix of the rows of a matrix modulo $m$: $AA^T \bmod m$. The elements of the
+/// matrix must already be reduced modulo $m$.
+pub trait ModGram<M = Self> {
+    type Output;
+
+    fn mod_gram(self, m: M) -> Self::Output;
+}
+
 /// Applies the Gram-Schmidt process to the columns of a matrix, without normalizing them.
 pub trait GramSchmidt {
     type Output;

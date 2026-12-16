@@ -27,6 +27,9 @@ pub mod calculus;
 pub mod comparison;
 /// Functions for converting an [`UnsignedPolynomial`] to and from other types.
 pub mod conversion;
+/// FLINT's table of Conway polynomials, used by malachite-nz's Hadamard matrices.
+#[doc(hidden)]
+pub mod conway;
 /// Iterators that generate [`UnsignedPolynomial`]s without repetition.
 pub mod exhaustive;
 /// Traits for logic and bit manipulation on [`UnsignedPolynomial`]s.

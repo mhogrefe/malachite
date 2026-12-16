@@ -9,8 +9,8 @@
 #[cfg(doc)]
 use malachite_base::num::linear_algebra::traits::{
     Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, ElementaryDivisors,
-    HermiteNormalForm, HermiteNormalFormAssign, MinimalPolynomial, Minor, Nullspace, Permanent,
-    Rank, ReducedRowEchelonForm, ReducedRowEchelonFormAssign, SimilarityTransform,
+    Gram, HermiteNormalForm, HermiteNormalFormAssign, MinimalPolynomial, Minor, Nullspace,
+    Permanent, Rank, ReducedRowEchelonForm, ReducedRowEchelonFormAssign, SimilarityTransform,
     SimilarityTransformAssign, SmithNormalForm, SmithNormalFormAndTransforms,
     SmithNormalFormAssign, Solve, Trace,
 };
@@ -66,6 +66,8 @@ pub mod elementary_divisors;
 ///
 /// [fflu]: malachite_base::num::linear_algebra::traits::FractionFreeLuDecomposition
 pub mod fraction_free_lu_decomposition;
+/// Implementations of [`Gram`], for computing the Gram matrices of the rows of matrices.
+pub mod gram;
 /// Implementations of [`HermiteNormalForm`] and [`HermiteNormalFormAssign`], for computing the
 /// Hermite normal forms of integer matrices.
 pub mod hermite_normal_form;

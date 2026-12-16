@@ -20928,6 +20928,23 @@ fn test_against_flint(build: bool) {
             "integer_matrix_checked_column_partition",
             "fmpz_mat_col_partition_checked",
         ),
+        ("../malachite-nz", "integer_matrix_gram", "fmpz_mat_gram"),
+        (
+            "../malachite-nz",
+            "integer_matrix_gram_ref",
+            "fmpz_mat_gram",
+        ),
+        ("../malachite-nz", "natural_matrix_gram", "fmpz_mat_gram"),
+        (
+            "../malachite-nz",
+            "natural_matrix_gram_ref",
+            "fmpz_mat_gram",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_is_hadamard",
+            "fmpz_mat_is_hadamard",
+        ),
         (
             "../malachite-nz",
             "integer_matrix_solve_p_adic",
@@ -21065,6 +21082,16 @@ fn test_against_flint(build: bool) {
         ),
     ] {
         check_demo_against_flint(&oracle, crate_dir, &format!("demo_{demo}"), flint_mode);
+    }
+    // Hadamard matrices: the demos take orders from a generator with no special_random mode.
+    for (demo_name, flint_mode) in [
+        ("demo_integer_matrix_hadamard", "fmpz_mat_hadamard"),
+        (
+            "demo_integer_matrix_is_hadamard_of_hadamard",
+            "fmpz_mat_is_hadamard",
+        ),
+    ] {
+        check_demo_against_flint_no_special(&oracle, "../malachite-nz", demo_name, flint_mode);
     }
     // Minimal polynomials of RationalMatrixes: the oracle checks each line by clearing the
     // denominators, factoring the scaled polynomial, and evaluating its factors at a matrix with

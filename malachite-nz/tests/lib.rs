@@ -439,6 +439,7 @@ pub mod integer_matrix {
         pub mod determinant_sign;
         pub mod elementary_divisors;
         pub mod fraction_free_lu_decomposition;
+        pub mod gram;
         pub mod hermite_normal_form;
         pub mod hermite_normal_form_and_transform;
         pub mod inverse;
@@ -509,6 +510,7 @@ pub mod integer_matrix {
     pub mod set_window;
     pub mod set_zero;
     pub mod special {
+        pub mod hadamard;
         pub mod stirling_matrix;
     }
     pub mod standard_basis_index;
@@ -1433,6 +1435,7 @@ pub mod natural_matrix {
         pub mod determinant;
         pub mod determinant_sign;
         pub mod elementary_divisors;
+        pub mod gram;
         pub mod minimal_polynomial;
         pub mod minor;
         pub mod mod_adjugate;

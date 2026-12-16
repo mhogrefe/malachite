@@ -20,6 +20,7 @@ pub(crate) fn register(runner: &mut Runner) {
     determinant_sign::register(runner);
     elementary_divisors::register(runner);
     fraction_free_lu_decomposition::register(runner);
+    gram::register(runner);
     hermite_normal_form::register(runner);
     hermite_normal_form_and_transform::register(runner);
     inverse::register(runner);
@@ -55,6 +56,7 @@ mod determinant_divisor;
 mod determinant_sign;
 mod elementary_divisors;
 mod fraction_free_lu_decomposition;
+mod gram;
 mod hermite_normal_form;
 mod hermite_normal_form_and_transform;
 mod inverse;

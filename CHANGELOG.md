@@ -224,6 +224,9 @@ documented by git history.
   Like FLINT's `fmpz_mat_col_partition`, whose `short_circuit` option corresponds to a maximum
   equal to the height, but with predictable labels: FLINT numbers the classes from 1 in an order
   that depends on a hash of the columns.
+- New `Gram` and `ModGram` traits: the Gram matrix $AA^T$ of the rows of a matrix, for
+  `IntegerMatrix` and `NaturalMatrix` (malachite-nz) and `RationalMatrix` (malachite-q), like
+  FLINT's `fmpz_mat_gram`, and modulo $m$ for `UnsignedMatrix`.
 
 ### malachite-nz
 
@@ -325,6 +328,11 @@ documented by git history.
   $[0, M)$ and $M$ as a `Natural`, with $M$ large enough for `RationalMatrix::reconstruct` to
   recover the rational solution, or `None` if $A$ is singular. Like FLINT's `fmpz_mat_solve_dixon`,
   with the same prime and modulus.
+- New `IntegerMatrix::hadamard` and `IntegerMatrix::is_hadamard`: a Hadamard matrix of a given
+  order, from Paley's constructions and Sylvester's doubling, or `None` if the construction does
+  not reach that order, and a test of whether a matrix is a Hadamard matrix. Like FLINT's
+  `fmpz_mat_hadamard` and `fmpz_mat_is_hadamard`, with the same matrices: the fields of prime-power
+  order are defined by the same Conway polynomials, from a copy of FLINT's table.
 
 ### malachite-float
 

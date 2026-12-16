@@ -15,6 +15,7 @@ pub(crate) fn register(runner: &mut Runner) {
     determinant::register(runner);
     determinant_sign::register(runner);
     elementary_divisors::register(runner);
+    gram::register(runner);
     minimal_polynomial::register(runner);
     minor::register(runner);
     mod_adjugate::register(runner);
@@ -65,6 +66,7 @@ mod cofactor;
 mod determinant;
 mod determinant_sign;
 mod elementary_divisors;
+mod gram;
 mod minimal_polynomial;
 mod minor;
 mod mod_adjugate;

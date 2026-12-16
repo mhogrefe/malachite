@@ -978,6 +978,7 @@ pub mod unsigned_matrix {
         pub mod mod_characteristic_polynomial;
         pub mod mod_cofactor;
         pub mod mod_determinant;
+        pub mod mod_gram;
         pub mod mod_gram_schmidt;
         pub mod mod_howell_form;
         pub mod mod_inverse;
@@ -1124,6 +1125,7 @@ pub mod unsigned_polynomial {
         pub mod eq_truncated;
         pub mod partial_eq_unsigned;
     }
+    pub mod conway;
     pub mod conversion {
         pub mod from_coefficients_asc;
         pub mod from_unsigned;
