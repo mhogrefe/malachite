@@ -450,6 +450,7 @@ pub mod integer_matrix {
         pub mod lll_reduce;
         pub mod lll_reduce_and_transform;
         pub mod lll_reduce_original;
+        pub mod lll_reduce_storjohann;
         pub mod minimal_polynomial;
         pub mod minor;
         pub mod permanent;

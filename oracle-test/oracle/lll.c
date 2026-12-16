@@ -18,6 +18,12 @@
     requires B to equal the result of `fmpz_mat_lll_original` with delta and eta converted exactly
     to rationals.
 
+    The `fmpz_mat_lll_storjohann` mode reads
+    `a := A; a.lll_reduce_storjohann_assign(...); a = B` and compares B with the result of
+    `fmpz_mat_lll_storjohann` in the same way. FLINT computes Storjohann's modulus in double
+    precision and fails when the Gram determinants do not fit in a double, so such lines are
+    skipped, and counted.
+
     The `fmpz_lll` mode reads lines ending in `= B`, and the `fmpz_lll_transform` mode lines ending
     in `= (B, U)`. A reduced basis is not unique, so B is checked rather than compared: it must have
     the shape of A, begin with as many zero rows as A has rows beyond its rank, have the Hermite
@@ -47,12 +53,14 @@
 enum
 {
     KIND_ORIGINAL,
+    KIND_STORJOHANN,
     KIND_REDUCE,
     KIND_TRANSFORM,
     KIND_IS_REDUCED
 };
 
 static long checked;
+static long skipped;
 static const char * current_name;
 static int current_kind;
 
@@ -95,6 +103,60 @@ fmpq_set_d_exact(fmpq_t q, double x)
     fmpq_set_fmpz_frac(q, num, den);
     fmpz_clear(num);
     fmpz_clear(den);
+}
+
+/*
+    Whether FLINT's fmpz_mat_lll_storjohann can handle `a`: it computes its modulus from the Gram
+    determinants in double precision, and fails if they do not fit in a double. This repeats its
+    computation of the fraction-free Gram matrix and of the double-precision modulus.
+*/
+static int
+storjohann_is_feasible(const fmpz_mat_t a)
+{
+    slong n = fmpz_mat_nrows(a), i, j, k;
+    if (n == 0)
+    {
+        return 1;
+    }
+    fmpz_mat_t t;
+    fmpz_mat_init(t, n, n);
+    fmpz_mat_gram(t, a);
+    for (i = 0; i < n - 1; i++)
+    {
+        for (j = i + 1; j < n; j++)
+        {
+            for (k = i + 1; k < n; k++)
+            {
+                fmpz_mul(fmpz_mat_entry(t, j, k), fmpz_mat_entry(t, j, k), fmpz_mat_entry(t, i, i));
+                fmpz_submul(fmpz_mat_entry(t, j, k), fmpz_mat_entry(t, j, i), fmpz_mat_entry(t, i, k));
+                if (i > 0)
+                {
+                    fmpz_divexact(fmpz_mat_entry(t, j, k), fmpz_mat_entry(t, j, k),
+                                  fmpz_mat_entry(t, i - 1, i - 1));
+                }
+            }
+            fmpz_zero(fmpz_mat_entry(t, j, i));
+        }
+    }
+    fmpq_t max, gsn;
+    fmpq_init(max);
+    fmpq_init(gsn);
+    fmpz_set(fmpq_numref(max), fmpz_mat_entry(t, 0, 0));
+    fmpz_one(fmpq_denref(max));
+    for (i = 1; i < n; i++)
+    {
+        fmpq_set_fmpz_frac(gsn, fmpz_mat_entry(t, i, i), fmpz_mat_entry(t, i - 1, i - 1));
+        if (fmpq_cmp(gsn, max) > 0)
+        {
+            fmpq_set(max, gsn);
+        }
+    }
+    fmpq_mul_si(max, max, n);
+    double e = 2 * ceil(sqrt(n * fmpz_get_d(fmpq_numref(max)) / fmpz_get_d(fmpq_denref(max)))) + 1;
+    fmpq_clear(max);
+    fmpq_clear(gsn);
+    fmpz_mat_clear(t);
+    return isfinite(e);
 }
 
 /* The number of leading zero rows of `a`. */
@@ -286,7 +348,11 @@ check_line(char * line, int line_number)
         fmpz_mat_clear(a);
         return error("unreadable result", line_number);
     }
-    if (current_kind == KIND_ORIGINAL)
+    if (current_kind == KIND_STORJOHANN && !storjohann_is_feasible(a))
+    {
+        skipped++;
+    }
+    else if (current_kind == KIND_ORIGINAL || current_kind == KIND_STORJOHANN)
     {
         fmpq_t q_delta, q_eta;
         fmpq_init(q_delta);
@@ -295,7 +361,14 @@ check_line(char * line, int line_number)
         fmpq_set_d_exact(q_eta, eta);
         fmpz_mat_t c;
         fmpz_mat_init_set(c, a);
-        fmpz_mat_lll_original(c, q_delta, q_eta);
+        if (current_kind == KIND_ORIGINAL)
+        {
+            fmpz_mat_lll_original(c, q_delta, q_eta);
+        }
+        else
+        {
+            fmpz_mat_lll_storjohann(c, q_delta, q_eta);
+        }
         if (fmpz_mat_nrows(b) != fmpz_mat_nrows(c) || fmpz_mat_ncols(b) != fmpz_mat_ncols(c)
             || !fmpz_mat_equal(b, c))
         {
@@ -331,16 +404,28 @@ static int
 run(const char * arg, const char * name, int kind)
 {
     checked = 0;
+    skipped = 0;
     current_name = name;
     current_kind = kind;
     int result = for_each_line(arg, check_line);
-    return result != 0 ? result : require_some_lines(name, checked);
+    if (skipped != 0)
+    {
+        flint_printf("%s: skipped %ld of %ld lines whose Gram determinants are too large for "
+                     "fmpz_mat_lll_storjohann\n", name, skipped, checked);
+    }
+    return result != 0 ? result : require_some_lines(name, checked - skipped);
 }
 
 int
 run_fmpz_mat_lll_original(const char * arg)
 {
     return run(arg, "fmpz_mat_lll_original", KIND_ORIGINAL);
+}
+
+int
+run_fmpz_mat_lll_storjohann(const char * arg)
+{
+    return run(arg, "fmpz_mat_lll_storjohann", KIND_STORJOHANN);
 }
 
 int

@@ -349,7 +349,10 @@ documented by git history.
   `LllReduceAndTransform`, like FLINT's `fmpz_lll`, with linearly dependent rows giving zero rows
   first; `IsLllReduced`, like `fmpz_lll_is_reduced`; and
   `IntegerMatrix::lll_reduce_original_assign`, which gives the same basis as FLINT's
-  `fmpz_mat_lll_original`. The reduction is exact for now.
+  `fmpz_mat_lll_original`; and `IntegerMatrix::lll_reduce_storjohann_assign`, which gives the
+  same basis as FLINT's `fmpz_mat_lll_storjohann` but computes Storjohann's modulus exactly, so it
+  also works when the Gram determinants are too large for a double, where FLINT's fails. The
+  reduction is exact for now.
 
 ### malachite-float
 

@@ -115,6 +115,9 @@ pub mod lll_reduce;
 pub mod lll_reduce_and_transform;
 /// The original LLL algorithm, for LLL-reducing linearly independent rows of integer matrices.
 pub mod lll_reduce_original;
+/// Storjohann's modified LLL algorithm, for LLL-reducing linearly independent rows of integer
+/// matrices.
+pub mod lll_reduce_storjohann;
 pub mod minimal_polynomial;
 /// Implementations of [`Minor`], for computing the minors of square matrices.
 pub mod minor;

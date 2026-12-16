@@ -439,6 +439,7 @@ static const oracle_mode modes[] = {
     {"fmpz_mat_solve_dixon", run_fmpz_mat_solve_dixon},
     {"fmpz_mat_gram", run_fmpz_mat_gram},
     {"fmpz_mat_lll_original", run_fmpz_mat_lll_original},
+    {"fmpz_mat_lll_storjohann", run_fmpz_mat_lll_storjohann},
     {"fmpz_lll", run_fmpz_lll},
     {"fmpz_lll_transform", run_fmpz_lll_transform},
     {"fmpz_lll_is_reduced", run_fmpz_lll_is_reduced},

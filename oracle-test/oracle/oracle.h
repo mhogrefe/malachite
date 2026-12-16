@@ -650,6 +650,7 @@ int run_fmpz_mat_col_partition(const char * arg);
 int run_fmpz_mat_solve_dixon(const char * arg);
 int run_fmpz_mat_gram(const char * arg);
 int run_fmpz_mat_lll_original(const char * arg);
+int run_fmpz_mat_lll_storjohann(const char * arg);
 int run_fmpz_lll(const char * arg);
 int run_fmpz_lll_transform(const char * arg);
 int run_fmpz_lll_is_reduced(const char * arg);

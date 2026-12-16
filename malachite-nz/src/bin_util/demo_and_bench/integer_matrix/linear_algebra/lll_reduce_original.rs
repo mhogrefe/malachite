@@ -57,6 +57,9 @@ fn benchmark_integer_matrix_lll_reduce_algorithms(
             ("original", &mut |mut a| {
                 a.lll_reduce_original_assign(lll_params_for_index(0));
             }),
+            ("Storjohann", &mut |mut a| {
+                a.lll_reduce_storjohann_assign(lll_params_for_index(0));
+            }),
         ],
     );
 }
