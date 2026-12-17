@@ -1,0 +1,383 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// Uses code adopted from the FLINT Library.
+//
+//      Copyright © 2009, 2010 William Hart
+//
+//      Copyright © 2009, 2010 Andy Novocin
+//
+//      Copyright © 2014 Abhinav Baid
+//
+//      Copyright © 2025 Fredrik Johansson
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+//! The $L^2$ algorithm of Nguyen and Stehlé with multiprecision Gram–Schmidt data, ported from
+//! FLINT's `fmpz_lll_mpf2` and `fmpz_lll_mpf` for a basis given by its rows, with the Gram matrix
+//! approximated in floating point. The result may fail to be reduced; callers check it.
+
+use crate::integer::Integer;
+use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
+use crate::integer_matrix::linear_algebra::lll_reduce::leading_zero_rows;
+use crate::integer_matrix::linear_algebra::lll_reduce_l2::{
+    move_row, row_sub_mul, update_after_insertion,
+};
+use alloc::vec;
+use alloc::vec::Vec;
+use core::cmp::Ordering::*;
+use malachite_base::fail_on_untested_path;
+use malachite_base::num::basic::traits::{NegativeOne, One};
+use malachite_base::num::conversion::traits::ExactFrom;
+use malachite_base::num::linear_algebra::lll::LllParams;
+use malachite_base::num::linear_algebra::traits::{IsLllReduced, Rank};
+use malachite_base::num::logic::traits::SignificantBits;
+
+// FLINT's `SIZE_RED_FAILURE_THRESH`.
+const SIZE_RED_FAILURE_THRESH: i64 = 5;
+
+// initial - sum(x_i * y_i), with each term subtracted with a single rounding. This is `_gr_vec_dot`
+// with `subtract` set.
+fn dot_sub(initial: &LllFloat, xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> LllFloat {
+    let mut sum = initial.clone();
+    for (x, y) in xs.iter().zip(ys) {
+        sum = sum.sub_mul(x, y, prec);
+    }
+    sum
+}
+
+// sum(x_i * y_i), with each term added with a single rounding. This is `_gr_vec_dot` without an
+// initial value.
+fn dot(xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> LllFloat {
+    let mut sum = LllFloat::ZERO;
+    for (x, y) in xs.iter().zip(ys) {
+        sum = sum.add_mul(x, y, prec);
+    }
+    sum
+}
+
+struct L2Mpf<'a> {
+    b: &'a mut IntegerMatrix,
+    u: Option<&'a mut IntegerMatrix>,
+    d: usize,
+    prec: u64,
+    // Approximations of the rows.
+    app_b: Vec<Vec<LllFloat>>,
+    mu: Vec<Vec<LllFloat>>,
+    r: Vec<Vec<LllFloat>>,
+    // Approximations of the scalar products of the rows, None when not yet computed.
+    app_sp: Vec<Option<LllFloat>>,
+    s: Vec<LllFloat>,
+    eta: f64,
+}
+
+impl L2Mpf<'_> {
+    // Sets app_b[i] to the approximation of row i of B.
+    fn set_app_row(&mut self, i: usize) {
+        let n = self.b.width;
+        let prec = self.prec;
+        for (x, y) in self.app_b[i]
+            .iter_mut()
+            .zip(&self.b.elements[i * n..(i + 1) * n])
+        {
+            *x = LllFloat::from_integer(y, prec);
+        }
+    }
+
+    // Computes the approximate scalar product of rows i and j, if it is not known, and returns its
+    // index in `app_sp`.
+    fn compute_sp(&mut self, i: usize, j: usize) -> usize {
+        let k = i * self.d + j;
+        if self.app_sp[k].is_none() {
+            // A row's norm uses the same dot product as other scalar products.
+            let x = dot(&self.app_b[i], &self.app_b[j], self.prec);
+            self.app_sp[k] = Some(x);
+        }
+        k
+    }
+
+    // The approximate scalar product of rows i and j, computing it if necessary.
+    fn sp(&mut self, i: usize, j: usize) -> &LllFloat {
+        let k = self.compute_sp(i, j);
+        self.app_sp[k].as_ref().unwrap()
+    }
+
+    // Subtracts x times row j from row `kappa`, in B and in U.
+    fn sub_rows(&mut self, kappa: usize, j: usize, x: &Integer) {
+        let n = self.b.width;
+        row_sub_mul(&mut self.b.elements, n, kappa, j, x, n);
+        if let Some(u) = self.u.as_mut() {
+            let w = u.width;
+            row_sub_mul(&mut u.elements, w, kappa, j, x, w);
+        }
+    }
+
+    // FLINT's `fmpz_lll_check_babai_heuristic`, for a basis: size-reduces row `kappa` and computes
+    // its Gram–Schmidt data. Returns false if the size reduction does not converge.
+    fn check_babai(&mut self, kappa: usize, a: usize, zeros: isize, kappamax: usize) -> bool {
+        let prec = self.prec;
+        let z1 = usize::exact_from(zeros + 1);
+        let mut aa = a.max(z1);
+        let halfplus = LllFloat::from_f64((self.eta + 0.5) / 2.0);
+        let onedothalfplus = LllFloat::from_f64(1.0 + (self.eta + 0.5) / 2.0);
+        let mut loops = 0u64;
+        let mut max_expo = i64::MAX;
+        loop {
+            let mut test = false;
+            for j in aa..kappa {
+                let k = self.compute_sp(kappa, j);
+                let rtmp = dot_sub(
+                    self.app_sp[k].as_ref().unwrap(),
+                    &self.mu[j][z1..j],
+                    &self.r[kappa][z1..j],
+                    prec,
+                );
+                self.mu[kappa][j] = rtmp.div(&self.r[j][j], prec);
+                self.r[kappa][j] = rtmp;
+            }
+            if loops >= 20 {
+                let new_max_expo = self.mu[kappa][..kappa]
+                    .iter()
+                    .map(LllFloat::top)
+                    .max()
+                    .unwrap_or(i64::MIN);
+                if new_max_expo > max_expo.saturating_sub(SIZE_RED_FAILURE_THRESH) {
+                    return false;
+                }
+                max_expo = new_max_expo;
+            }
+            for j in (z1..kappa).rev() {
+                // The relaxed size-reduction condition.
+                if self.mu[kappa][j].cmp_abs(&halfplus) != Greater {
+                    continue;
+                }
+                test = true;
+                let (lo, hi) = self.mu.split_at_mut(kappa);
+                let mu_j = &lo[j][z1..j];
+                let mu_kappa = &mut hi[0];
+                if mu_kappa[j].cmp_abs(&onedothalfplus) == Greater {
+                    // FLINT rounds mu to the nearest integer in floating point, so the multiplier
+                    // is the integer rounded to the working precision.
+                    let xf = LllFloat::from_integer(&mu_kappa[j].round_to_integer(), prec);
+                    let x = xf.to_integer();
+                    for (m, n) in mu_kappa[z1..j].iter_mut().zip(mu_j) {
+                        *m = m.sub_mul(&xf, n, prec);
+                    }
+                    self.sub_rows(kappa, j, &x);
+                } else {
+                    // X = 1 or -1
+                    let x = if mu_kappa[j].sign() == Less {
+                        for (m, n) in mu_kappa[z1..j].iter_mut().zip(mu_j) {
+                            *m = m.add(n, prec);
+                        }
+                        Integer::NEGATIVE_ONE
+                    } else {
+                        for (m, n) in mu_kappa[z1..j].iter_mut().zip(mu_j) {
+                            *m = m.sub(n, prec);
+                        }
+                        Integer::ONE
+                    };
+                    self.sub_rows(kappa, j, &x);
+                }
+            }
+            if test {
+                self.set_app_row(kappa);
+                aa = z1;
+                let d = self.d;
+                for i in z1..=kappa {
+                    self.app_sp[kappa * d + i] = None;
+                }
+                for i in kappa + 1..=kappamax.min(d - 1) {
+                    self.app_sp[i * d + kappa] = None;
+                }
+            }
+            loops += 1;
+            if !test {
+                break;
+            }
+        }
+        self.s[z1] = self.sp(kappa, kappa).clone();
+        for k in z1..kappa.saturating_sub(1) {
+            self.s[k + 1] = self.s[k].sub_mul(&self.mu[kappa][k], &self.r[kappa][k], prec);
+        }
+        true
+    }
+}
+
+// Runs the L^2 algorithm with Gram–Schmidt data of precision `prec` on the rows of `b`, applying
+// the same row operations to `u`. Returns false if it fails for lack of precision; either way, `b`
+// (and `u`) have been changed by unimodular row operations only.
+//
+// This is equivalent to `fmpz_lll_mpf2` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev, for a basis
+// with an approximate Gram matrix, no removals, and no packed representation, except that the
+// floating-point numbers are rounded to nearest, ties to even, rather than as FLINT's `nfloat`
+// rounds them.
+crate_test_fn! {
+#[allow(clippy::too_many_lines)]
+lll_l2_mpf(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    prec: u64,
+) -> bool {
+    let d = b.height;
+    let n = b.width;
+    if d == 0 {
+        return true;
+    }
+    let ctt = LllFloat::from_f64((params.delta() + 1.0) / 2.0);
+    let mut l2 = L2Mpf {
+        app_b: vec![vec![LllFloat::ZERO; n]; d],
+        mu: vec![vec![LllFloat::ZERO; d]; d],
+        r: vec![vec![LllFloat::ZERO; d]; d],
+        app_sp: vec![None; d * d],
+        s: vec![LllFloat::ZERO; d],
+        eta: params.eta(),
+        prec,
+        b,
+        u,
+        d,
+    };
+    for i in 0..d {
+        l2.set_app_row(i);
+    }
+    let mut alpha = vec![0usize; d];
+    let mut app_sp_tmp: Vec<Option<LllFloat>> = vec![None; d];
+    let mut i = 0;
+    loop {
+        if l2.sp(i, i).sign() != Equal {
+            break;
+        }
+        i += 1;
+        if i >= d {
+            break;
+        }
+    }
+    // All rows with index at most `zeros` are zero.
+    let mut zeros = isize::exact_from(i) - 1;
+    let mut kappa = i + 1;
+    let mut kappamax = kappa;
+    if zeros < isize::exact_from(d) - 1 {
+        l2.r[i][i] = l2.sp(i, i).clone();
+    }
+    while kappa < d {
+        kappamax = kappamax.max(kappa);
+        if !l2.check_babai(kappa, alpha[kappa], zeros, kappamax) {
+            return false;
+        }
+        // Lovász's condition, relaxed to (delta + 1) / 2.
+        let tmp = l2.r[kappa - 1][kappa - 1].mul(&ctt, prec);
+        if tmp.cmp_value(&l2.s[kappa - 1]) != Greater {
+            alpha[kappa] = kappa;
+            l2.r[kappa][kappa] =
+                l2.s[kappa - 1].sub_mul(&l2.mu[kappa][kappa - 1], &l2.r[kappa][kappa - 1], prec);
+            kappa += 1;
+            continue;
+        }
+        // Find the insertion index.
+        let kappa2 = kappa;
+        let mut tmp = tmp;
+        let z2 = zeros + 2;
+        loop {
+            kappa -= 1;
+            if isize::exact_from(kappa) > zeros + 1 {
+                tmp = l2.r[kappa - 1][kappa - 1].mul(&ctt, prec);
+            }
+            if !(isize::exact_from(kappa) >= z2 && l2.s[kappa - 1].cmp_value(&tmp) != Greater) {
+                break;
+            }
+        }
+        // Update mu and r.
+        l2.mu[kappa..=kappa2].rotate_right(1);
+        l2.r[kappa..=kappa2].rotate_right(1);
+        l2.r[kappa][kappa] = l2.s[kappa].clone();
+        // Update B, U, and appB.
+        move_row(&mut l2.b.elements, n, kappa2, kappa);
+        if let Some(u) = l2.u.as_mut() {
+            let w = u.width;
+            move_row(&mut u.elements, w, kappa2, kappa);
+        }
+        l2.app_b[kappa..=kappa2].rotate_right(1);
+        update_after_insertion(
+            &mut alpha,
+            &mut l2.app_sp,
+            &mut app_sp_tmp,
+            kappa,
+            kappa2,
+            kappamax,
+        );
+        if l2.r[kappa][kappa].sign() != Greater {
+            zeros += 1;
+            kappa += 1;
+            l2.app_sp[kappa * d + kappa] = None;
+            l2.r[kappa][kappa] = l2.sp(kappa, kappa).clone();
+        }
+        kappa += 1;
+    }
+    true
+}}
+
+// Reduces the rows of `b` by the multiprecision L^2 algorithm with increasing precision, applying
+// the same row operations to `u`, until the result is reduced. Returns false, leaving `b` and `u`
+// changed by unimodular row operations only, so that the caller can finish the reduction exactly,
+// in two cases where FLINT would keep increasing the precision indefinitely: if the rows after the
+// leading zero rows are linearly dependent, since a dependent row's Gram–Schmidt length is
+// rounded to a tiny positive number rather than to zero, so that the size reduction of the rows
+// after it never converges; and if the precision exceeds the size of the integers that the exact
+// algorithm would use.
+//
+// This is equivalent to `fmpz_lll_mpf` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev, for a basis with
+// an approximate Gram matrix.
+crate_test_fn! {
+lll_mpf(
+    b: &mut IntegerMatrix,
+    mut u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+) -> bool {
+    let n = b.width;
+    let zeros = leading_zero_rows(&b.elements, b.height, n);
+    let m = b.height - zeros;
+    if usize::exact_from(
+        IntegerMatrix {
+            elements: b.elements[zeros * n..].to_vec(),
+            height: m,
+            width: n,
+        }
+        .rank(),
+    ) < m
+    {
+        return false;
+    }
+    // The Gram determinants of the rows have at most 2 d (bits + log_2 n) bits.
+    let max_bits = b
+        .elements
+        .iter()
+        .map(SignificantBits::significant_bits)
+        .max()
+        .unwrap_or(0);
+    let bits_per_row = max_bits + u64::exact_from(b.width).significant_bits();
+    let max_prec = ((u64::exact_from(b.height) * bits_per_row) << 1) + 64;
+    let mut prec = 0;
+    let mut loops = 0;
+    loop {
+        if loops < 20 {
+            prec += 64;
+        } else {
+            fail_on_untested_path("lll_mpf, more than 20 precision increases");
+            prec <<= 1;
+        }
+        let ok = lll_l2_mpf(b, u.as_deref_mut(), params, prec);
+        loops += 1;
+        if ok && b.is_lll_reduced(params) {
+            return true;
+        }
+        if prec > max_prec {
+            fail_on_untested_path("lll_mpf, precision above the exact algorithm's");
+            return false;
+        }
+    }
+}}

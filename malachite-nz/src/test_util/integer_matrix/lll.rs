@@ -28,6 +28,17 @@ pub fn lll_params_for_index(i: usize) -> LllParams {
     }
 }
 
+// A precision for the multiprecision L^2 algorithm, chosen by index independently of
+// `lll_params_for_index`: low precisions, which often fail, as well as FLINT's first ones.
+pub const fn lll_prec_for_index(i: usize) -> u64 {
+    match (i >> 2) % 4 {
+        0 => 16,
+        1 => 32,
+        2 => 64,
+        _ => 128,
+    }
+}
+
 // A rational number num / den, with den > 0 and the fraction in lowest terms.
 #[derive(Clone)]
 struct Fraction {

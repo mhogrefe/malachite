@@ -16,6 +16,7 @@ use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::is_lll_reduced::is_lll_reduced_exact;
 use crate::integer_matrix::linear_algebra::lll_reduce_l2::lll_l2_d;
+use crate::integer_matrix::linear_algebra::lll_reduce_l2_mpf::lll_mpf;
 use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -328,8 +329,9 @@ fn lll_original_after_zero_rows(
 //
 // A matrix that is already reduced is left unchanged. Otherwise, as in FLINT's `fmpz_lll_wrapper`,
 // the L^2 algorithm with double-precision Gram–Schmidt data is tried first, then the same with
-// scalar products recomputed exactly where they cancel, and each result is accepted only if
-// `is_lll_reduced` confirms it. If both fail, the reduction is finished exactly, from the partly
+// scalar products recomputed exactly where they cancel, and then, as in `fmpz_lll_mpf`, with
+// multiprecision Gram–Schmidt data of increasing precision; each result is accepted only if
+// `is_lll_reduced` confirms it. If all fail, the reduction is finished exactly, from the partly
 // reduced matrix, by `lll_reduce_exact`.
 pub(crate) fn lll_reduce_helper(
     a: &mut IntegerMatrix,
@@ -348,6 +350,9 @@ pub(crate) fn lll_reduce_helper(
         if lll_l2_d(a, u.as_mut(), params, heuristic) && a.is_lll_reduced(params) {
             return u;
         }
+    }
+    if lll_mpf(a, u.as_mut(), params) {
+        return u;
     }
     let v = lll_reduce_exact(a, transform, params);
     // v transforms the partly reduced matrix, which u gave.

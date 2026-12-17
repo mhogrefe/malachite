@@ -31,6 +31,7 @@ pub(crate) fn register(runner: &mut Runner) {
     is_lll_reduced_d::register(runner);
     lll_reduce::register(runner);
     lll_reduce_and_transform::register(runner);
+    lll_reduce_l2_mpf::register(runner);
     lll_reduce_original::register(runner);
     lll_reduce_storjohann::register(runner);
     minimal_polynomial::register(runner);
@@ -73,6 +74,7 @@ mod is_lll_reduced;
 mod is_lll_reduced_d;
 mod lll_reduce;
 mod lll_reduce_and_transform;
+mod lll_reduce_l2_mpf;
 mod lll_reduce_original;
 mod lll_reduce_storjohann;
 mod minimal_polynomial;

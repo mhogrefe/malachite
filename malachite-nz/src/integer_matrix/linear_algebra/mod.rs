@@ -109,9 +109,16 @@ crate_test_mod! {
 /// The method [`is_in_smith_normal_form`](super::IntegerMatrix::is_in_smith_normal_form), which
 /// checks whether a matrix is in Smith normal form.
 pub mod is_in_smith_normal_form;
-/// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
-/// matrix. Implementations of [`LllReduce`][lr] and [`LllReduceAssign`][lra], for LLL-reducing the
-/// rows of integer matrices.
+crate_test_mod! {
+    /// A binary floating-point type with a chosen precision, for the Gram–Schmidt data of the
+    /// multiprecision $L^2$ algorithm. Internal machinery for [`LllReduce`][lr], public only under
+    /// `test_build`.
+    ///
+    /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
+    lll_float
+}
+/// Implementations of [`LllReduce`][lr] and [`LllReduceAssign`][lra], for LLL-reducing the rows of
+/// integer matrices.
 ///
 /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce [lra]:
 /// malachite_base::num::linear_algebra::traits::LllReduceAssign
@@ -128,11 +135,20 @@ crate_test_mod! {
     /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
     lll_reduce_l2
 }
+crate_test_mod! {
+    /// The $L^2$ algorithm of Nguyen and Stehlé with multiprecision Gram–Schmidt data. Internal
+    /// machinery for [`LllReduce`][lr], public only under `test_build`.
+    ///
+    /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
+    lll_reduce_l2_mpf
+}
 /// The original LLL algorithm, for LLL-reducing linearly independent rows of integer matrices.
 pub mod lll_reduce_original;
 /// Storjohann's modified LLL algorithm, for LLL-reducing linearly independent rows of integer
 /// matrices.
 pub mod lll_reduce_storjohann;
+/// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
+/// matrix.
 pub mod minimal_polynomial;
 /// Implementations of [`Minor`], for computing the minors of square matrices.
 pub mod minor;

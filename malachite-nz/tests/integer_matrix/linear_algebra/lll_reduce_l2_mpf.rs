@@ -1,0 +1,184 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use core::str::FromStr;
+use malachite_base::matrix::Matrix;
+use malachite_base::num::linear_algebra::lll::LllParams;
+use malachite_base::num::linear_algebra::traits::{Determinant, HermiteNormalForm, IsLllReduced};
+use malachite_nz::integer_matrix::IntegerMatrix;
+use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2_mpf::{lll_l2_mpf, lll_mpf};
+use malachite_nz::test_util::generators::{integer_matrix_gen, integer_matrix_pair_gen_var_4};
+use malachite_nz::test_util::integer_matrix::lll::{lll_params_for_index, lll_prec_for_index};
+
+#[test]
+fn test_lll_l2_mpf() {
+    let test = |s, delta, eta, prec, out_ok, out| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let mut b = a.clone();
+        let ok = lll_l2_mpf(&mut b, None, p, prec);
+        assert!(b.is_valid());
+        assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+        assert_eq!(ok, out_ok);
+        assert_eq!(b.to_string(), out);
+    };
+    // - d == 0
+    test("[]_{0,3}", 0.99, 0.51, 64, true, "[]_{0,3}");
+    // - all rows zero
+    test("[0, 0; 0, 0]", 0.99, 0.51, 64, true, "[0, 0; 0, 0]");
+    test("[5, 3]", 0.99, 0.51, 64, true, "[5, 3]");
+    // - |X| >= 2
+    test("[1, 0; 5, 1]", 0.99, 0.51, 64, true, "[1, 0; 0, 1]");
+    // - a dependent row is reduced to zero and moved to the front
+    test(
+        "[0, 0; 1, 2; 2, 4]",
+        0.99,
+        0.51,
+        64,
+        true,
+        "[0, 0; 0, 0; 1, 2]",
+    );
+    test(
+        "[1, 2, 3; 4, 5, 6; 7, 8, 10]",
+        0.99,
+        0.51,
+        16,
+        true,
+        "[0, 0, 1; -1, 1, 0; 2, 1, 0]",
+    );
+    test(
+        "[1, 2, 3; 4, 5, 6; 7, 8, 10]",
+        0.75,
+        0.5,
+        64,
+        true,
+        "[0, 0, 1; -1, 1, 0; 2, 1, 0]",
+    );
+    // - size reduction stops converging after 20 rounds, and the run fails
+    test(
+        "[-3943464373349, -4481619, 334081; -5, 14510339800810304938, 6710483632310888354; \
+        -2885187166767238374112764939953379626048274668833811, 38023159173122215362375001, \
+        16186691611141801011640937752672088162]",
+        0.99,
+        0.51,
+        64,
+        false,
+        "[-3943464373349, -4481619, 334081; -15773857493401, 14510339800792378462, 6710483632312224\
+        678; -885268722927337451918432995166478800667, 67083308562389714242906728832374959928957585\
+        3, -1450568476936545346775878808448767576750310330]",
+    );
+    test(
+        "[-3943464373349, -4481619, 334081; -5, 14510339800810304938, 6710483632310888354; \
+        -2885187166767238374112764939953379626048274668833811, 38023159173122215362375001, \
+        16186691611141801011640937752672088162]",
+        0.99,
+        0.51,
+        128,
+        true,
+        "[-3943464373349, -4481619, 334081; -15773857493401, 14510339800792378462, 6710483632312224\
+        678; -885268722927337451856813694607511600064, 67083308562389714240492692934876475084552420\
+        8, -1450568476936545346787042811911404923376453931]",
+    );
+    test(
+        "[1, 0, 0, 0, 0, 0, 1234567890123456789012345678901234567890; \
+        0, 1, 0, 0, 0, 0, 9876543210987654321098765432109876543210; \
+        0, 0, 1, 0, 0, 0, 1357913579135791357913579135791357913579; \
+        0, 0, 0, 1, 0, 0, 2468024680246802468024680246802468024680; \
+        0, 0, 0, 0, 1, 0, 1122334455667788990011223344556677889900; \
+        0, 0, 0, 0, 0, 1, 9988776655443322110099887766554433221100]",
+        0.99,
+        0.51,
+        64,
+        true,
+        "[1, 10, -90, 9, 0, 0, 0; 10, 100, 0, 0, -1, -100, 0; 9878, -1221, 110, 1100, -3, -300, 0; \
+        -145, -1450, 970, 11014, -14, -1400, 0; 609553, 4877335, 671160, 1224183, -99940623, 593770\
+        1, 0; -57881, -488809, -66619, -116559, 9994054, -594601, -100000000000000000001]",
+    );
+}
+
+#[test]
+fn test_lll_mpf() {
+    let test = |s, delta, eta, out_ok, out| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let mut b = a.clone();
+        let mut u = IntegerMatrix::identity(a.height());
+        let ok = lll_mpf(&mut b, Some(&mut u), p);
+        assert_eq!(ok, out_ok);
+        if ok {
+            assert!(b.is_lll_reduced(p));
+        }
+        assert_eq!(&u * &a, b);
+        assert_eq!(b.to_string(), out);
+    };
+    test("[1, 0; 5, 1]", 0.99, 0.51, true, "[1, 0; 0, 1]");
+    // - leading zero rows, then independent rows
+    test("[0, 0; 1, 0; 5, 1]", 0.99, 0.51, true, "[0, 0; 1, 0; 0, 1]");
+    // - linearly dependent rows: no attempt is made
+    test("[1, 2; 2, 4]", 0.99, 0.51, false, "[1, 2; 2, 4]");
+    test(
+        "[1, 0; 0, 1; 1, 1]",
+        0.99,
+        0.51,
+        false,
+        "[1, 0; 0, 1; 1, 1]",
+    );
+    // - the first attempt fails and a higher precision succeeds
+    test(
+        "[-3943464373349, -4481619, 334081; -5, 14510339800810304938, 6710483632310888354; \
+        -2885187166767238374112764939953379626048274668833811, 38023159173122215362375001, \
+        16186691611141801011640937752672088162]",
+        0.99,
+        0.51,
+        true,
+        "[-3943464373349, -4481619, 334081; -15773857493401, 14510339800792378462, 6710483632312224\
+        678; -885268722927337451856813694607511600064, 67083308562389714240492692934876475084552420\
+        8, -1450568476936545346787042811911404923376453931]",
+    );
+}
+
+// Whether or not it succeeds, the L^2 algorithm only applies unimodular row operations, so the
+// lattice is unchanged and U A = B. Success does not guarantee that the result is reduced, which is
+// why lll_mpf checks it.
+fn verify_lll_l2_mpf(a: &IntegerMatrix, i: usize) {
+    let p = lll_params_for_index(i);
+    let prec = lll_prec_for_index(i);
+    let mut b = a.clone();
+    let mut u = IntegerMatrix::identity(a.height());
+    let ok = lll_l2_mpf(&mut b, Some(&mut u), p, prec);
+    assert!(b.is_valid());
+    assert!(u.is_valid());
+    assert_eq!(&u * a, b);
+    assert_eq!((&u).determinant().unsigned_abs_ref(), &1u32);
+    assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+    let mut c = a.clone();
+    assert_eq!(lll_l2_mpf(&mut c, None, p, prec), ok);
+    assert_eq!(c, b);
+
+    let mut b = a.clone();
+    let mut u = IntegerMatrix::identity(a.height());
+    if lll_mpf(&mut b, Some(&mut u), p) {
+        assert!(b.is_lll_reduced(p));
+    }
+    assert_eq!(&u * a, b);
+    assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+}
+
+#[test]
+fn lll_l2_mpf_properties() {
+    let mut i = 0;
+    integer_matrix_gen().test_properties(|a| {
+        verify_lll_l2_mpf(&a, i);
+        i += 1;
+    });
+
+    integer_matrix_pair_gen_var_4().test_properties(|(a, b)| {
+        verify_lll_l2_mpf(&(a * b), i);
+        i += 1;
+    });
+}

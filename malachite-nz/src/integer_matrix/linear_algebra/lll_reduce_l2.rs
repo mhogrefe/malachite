@@ -21,8 +21,8 @@
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use alloc::vec;
-use core::cmp::Ordering::*;
 use alloc::vec::Vec;
+use core::cmp::Ordering::*;
 use malachite_base::num::arithmetic::traits::{AddMulAssign, SubMulAssign};
 use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
 use malachite_base::num::conversion::traits::ExactFrom;
@@ -111,9 +111,16 @@ fn shift(b: &IntegerMatrix) -> usize {
     shift
 }
 
-// Row operations on a matrix of width `width` stored row-major: row k -= x * 2^e * row j, for the
-// first `len` columns.
-fn row_sub_mul_2exp(xs: &mut [Integer], width: usize, k: usize, j: usize, x: &Integer, len: usize) {
+// Row operations on a matrix of width `width` stored row-major: row k -= x * row j, for the first
+// `len` columns.
+pub(crate) fn row_sub_mul(
+    xs: &mut [Integer],
+    width: usize,
+    k: usize,
+    j: usize,
+    x: &Integer,
+    len: usize,
+) {
     if k > j {
         let (lo, hi) = xs.split_at_mut(k * width);
         for (a, b) in hi[..len].iter_mut().zip(&lo[j * width..j * width + len]) {
@@ -129,11 +136,62 @@ fn row_sub_mul_2exp(xs: &mut [Integer], width: usize, k: usize, j: usize, x: &In
 
 // Moves row `i` of a row-major matrix of width `width` to position `j`, shifting the rows in
 // between.
-fn move_row<T>(xs: &mut [T], width: usize, i: usize, j: usize) {
+pub(crate) fn move_row<T>(xs: &mut [T], width: usize, i: usize, j: usize) {
     if i > j {
         xs[j * width..(i + 1) * width].rotate_right(width);
     } else if i < j {
         xs[i * width..(j + 1) * width].rotate_left(width);
+    }
+}
+
+// After row `kappa2` of the L^2 algorithm has been moved to position `kappa < kappa2`, updates
+// `alpha`, which records for each row the lowest index whose Gram–Schmidt data may have changed,
+// and `app_sp`, the d x d row-major matrix of approximate scalar products of the rows, of which the
+// lower triangle up to row `kappamax` is used. `tmp` is scratch space of length d.
+pub(crate) fn update_after_insertion<T: Clone>(
+    alpha: &mut [usize],
+    app_sp: &mut [T],
+    tmp: &mut [T],
+    kappa: usize,
+    kappa2: usize,
+    kappamax: usize,
+) {
+    let d = alpha.len();
+    let kappamax = kappamax.min(d - 1);
+    for a in &mut alpha[kappa..kappa2] {
+        if kappa <= *a {
+            *a = kappa;
+        }
+    }
+    for i in (kappa + 1..=kappa2).rev() {
+        alpha[i] = alpha[i - 1];
+    }
+    for a in &mut alpha[kappa2 + 1..=kappamax] {
+        if kappa < *a {
+            *a = kappa;
+        }
+    }
+    alpha[kappa] = kappa;
+    tmp[..=kappa2].clone_from_slice(&app_sp[kappa2 * d..=kappa2 * d + kappa2]);
+    for i in kappa2 + 1..=kappamax {
+        tmp[i] = app_sp[i * d + kappa2].clone();
+    }
+    for i in (kappa + 1..=kappa2).rev() {
+        for j in 0..kappa {
+            app_sp[i * d + j] = app_sp[(i - 1) * d + j].clone();
+        }
+        app_sp[i * d + kappa] = tmp[i - 1].clone();
+        for j in kappa + 1..=i {
+            app_sp[i * d + j] = app_sp[(i - 1) * d + j - 1].clone();
+        }
+        for j in kappa2 + 1..=kappamax {
+            app_sp[j * d + i] = app_sp[j * d + i - 1].clone();
+        }
+    }
+    app_sp[kappa * d..kappa * d + kappa].clone_from_slice(&tmp[..kappa]);
+    app_sp[kappa * d + kappa] = tmp[kappa2].clone();
+    for i in kappa2 + 1..=kappamax {
+        app_sp[i * d + kappa] = tmp[i].clone();
     }
 }
 
@@ -199,10 +257,10 @@ impl L2<'_> {
     // Subtracts x 2^e times row j from row `kappa`, in B (first `len` columns) and in U.
     fn sub_rows(&mut self, kappa: usize, j: usize, x: &Integer, len: usize) {
         let n = self.b.width;
-        row_sub_mul_2exp(&mut self.b.elements, n, kappa, j, x, len);
+        row_sub_mul(&mut self.b.elements, n, kappa, j, x, len);
         if let Some(u) = self.u.as_mut() {
             let w = u.width;
-            row_sub_mul_2exp(&mut u.elements, w, kappa, j, x, w);
+            row_sub_mul(&mut u.elements, w, kappa, j, x, w);
         }
     }
 
@@ -262,7 +320,10 @@ impl L2<'_> {
             }
             for j in (z1..kappa).rev() {
                 // The relaxed size-reduction condition.
-                let tmp = mul_2exp(libm::fabs(self.mu[kappa][j]), self.expo[kappa] - self.expo[j]);
+                let tmp = mul_2exp(
+                    libm::fabs(self.mu[kappa][j]),
+                    self.expo[kappa] - self.expo[j],
+                );
                 if tmp <= halfplus {
                     continue;
                 }
@@ -480,20 +541,6 @@ lll_l2_d(
                 break;
             }
         }
-        for a in &mut alpha[kappa..kappa2] {
-            if kappa <= *a {
-                *a = kappa;
-            }
-        }
-        for i in (kappa + 1..=kappa2).rev() {
-            alpha[i] = alpha[i - 1];
-        }
-        for a in &mut alpha[kappa2 + 1..=kappamax.min(d - 1)] {
-            if kappa < *a {
-                *a = kappa;
-            }
-        }
-        alpha[kappa] = kappa;
         // Update mu and r.
         l2.mu[kappa..=kappa2].rotate_right(1);
         l2.r[kappa..=kappa2].rotate_right(1);
@@ -506,45 +553,14 @@ lll_l2_d(
         }
         l2.app_b[kappa..=kappa2].rotate_right(1);
         l2.expo[kappa..=kappa2].rotate_right(1);
-        // Update appSP.
-        for (i, t) in app_sp_tmp.iter_mut().enumerate().take(kappa2 + 1) {
-            *t = l2.sp(kappa2, i);
-        }
-        for (i, t) in app_sp_tmp
-            .iter_mut()
-            .enumerate()
-            .take(kappamax + 1)
-            .skip(kappa2 + 1)
-        {
-            *t = l2.sp(i, kappa2);
-        }
-        for i in (kappa + 1..=kappa2).rev() {
-            for j in 0..kappa {
-                let x = l2.sp(i - 1, j);
-                l2.set_sp(i, j, x);
-            }
-            l2.set_sp(i, kappa, app_sp_tmp[i - 1]);
-            for j in kappa + 1..=i {
-                let x = l2.sp(i - 1, j - 1);
-                l2.set_sp(i, j, x);
-            }
-            for j in kappa2 + 1..=kappamax.min(d - 1) {
-                let x = l2.sp(j, i - 1);
-                l2.set_sp(j, i, x);
-            }
-        }
-        for (i, &t) in app_sp_tmp.iter().enumerate().take(kappa) {
-            l2.set_sp(kappa, i, t);
-        }
-        l2.set_sp(kappa, kappa, app_sp_tmp[kappa2]);
-        for (i, &t) in app_sp_tmp
-            .iter()
-            .enumerate()
-            .take(kappamax + 1)
-            .skip(kappa2 + 1)
-        {
-            l2.set_sp(i, kappa, t);
-        }
+        update_after_insertion(
+            &mut alpha,
+            &mut l2.app_sp,
+            &mut app_sp_tmp,
+            kappa,
+            kappa2,
+            kappamax,
+        );
         if l2.r[kappa][kappa] <= 0.0 {
             zeros += 1;
             kappa += 1;
