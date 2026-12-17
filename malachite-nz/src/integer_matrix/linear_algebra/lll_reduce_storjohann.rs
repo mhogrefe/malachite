@@ -14,6 +14,7 @@ use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::lll_reduce::ExactLllParams;
 use crate::natural::Natural;
+use alloc::vec::Vec;
 use core::cmp::Ordering::*;
 use malachite_base::num::arithmetic::traits::{
     AddMulAssign, CeilingSqrt, DivExact, DivExactAssign, DivRound, MulSubMul, Square, SubMulAssign,

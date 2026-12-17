@@ -654,6 +654,7 @@ int run_fmpz_mat_lll_storjohann(const char * arg);
 int run_fmpz_lll(const char * arg);
 int run_fmpz_lll_transform(const char * arg);
 int run_fmpz_lll_is_reduced(const char * arg);
+int run_fmpz_lll_is_reduced_d(const char * arg);
 int run_fmpz_mat_hadamard(const char * arg);
 int run_fmpz_mat_is_hadamard(const char * arg);
 int run_fmpz_mat_col_partition_checked(const char * arg);

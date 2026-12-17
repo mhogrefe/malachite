@@ -93,6 +93,14 @@ pub mod is_in_hermite_normal_form;
 /// [ilr]: malachite_base::num::linear_algebra::traits::IsLllReduced
 pub mod is_lll_reduced;
 crate_test_mod! {
+    /// A floating-point test, with rigorous error bounds, of whether the rows of an integer matrix
+    /// form an LLL-reduced basis. Internal machinery for [`IsLllReduced`][ilr], public only under
+    /// `test_build`.
+    ///
+    /// [ilr]: malachite_base::num::linear_algebra::traits::IsLllReduced
+    is_lll_reduced_d
+}
+crate_test_mod! {
     /// A check of whether a matrix is in fraction-free reduced row echelon form with a given
     /// denominator and rank. Internal machinery for the rank certificates of [`Solve`] and a future
     /// reduced row echelon form, public only under `test_build`.

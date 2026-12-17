@@ -34,6 +34,13 @@
     The `fmpz_lll_is_reduced` mode reads `A.is_lll_reduced(...) = b` and recomputes b with
     `fmpz_lll_is_reduced`, for a basis, which ignores leading zero rows.
 
+    The `fmpz_lll_is_reduced_d` mode reads `A.is_lll_reduced_d(...) = b`, the answer of Malachite's
+    floating-point certificate, which may be false for a reduced basis but must never be true for
+    one that is not. After stripping leading zero rows, b = true is checked against the exact
+    `fmpz_mat_is_reduced`, and b is compared with FLINT's certificate `fmpz_lll_is_reduced_d`. The
+    two certificates round differently, so they are not required to agree; the counts of agreement
+    and disagreement are printed.
+
     Matrices are read by fmpz_mat_init_set_str_malachite in util.c. Any other nonempty line is an
     error, and so is an input with no lines at all.
 */
@@ -56,11 +63,16 @@ enum
     KIND_STORJOHANN,
     KIND_REDUCE,
     KIND_TRANSFORM,
-    KIND_IS_REDUCED
+    KIND_IS_REDUCED,
+    KIND_IS_REDUCED_D
 };
 
 static long checked;
 static long skipped;
+static long certified_by_both;
+static long certified_by_malachite_only;
+static long certified_by_flint_only;
+static long certified_by_neither;
 static const char * current_name;
 static int current_kind;
 
@@ -296,7 +308,7 @@ check_line(char * line, int line_number)
         return error("unreadable input", line_number);
     }
     int result = 0;
-    if (current_kind == KIND_IS_REDUCED)
+    if (current_kind == KIND_IS_REDUCED || current_kind == KIND_IS_REDUCED_D)
     {
         int expected;
         if (strcmp(rest, "true") == 0)
@@ -314,9 +326,39 @@ check_line(char * line, int line_number)
         }
         fmpz_lll_t fl;
         fmpz_lll_context_init(fl, delta, eta, Z_BASIS, APPROX);
-        if (fmpz_lll_is_reduced(a, fl, 128) != expected)
+        if (current_kind == KIND_IS_REDUCED)
         {
-            result = error("the answers differ", line_number);
+            if (fmpz_lll_is_reduced(a, fl, 128) != expected)
+            {
+                result = error("the answers differ", line_number);
+            }
+        }
+        else
+        {
+            fmpz_mat_t stripped;
+            _fmpz_mat_window_readonly_init_strip_initial_zero_rows(stripped, a);
+            if (expected && !fmpz_mat_is_reduced(stripped, delta, eta))
+            {
+                result = error("a basis that is not reduced was certified", line_number);
+            }
+            int flint = fmpz_lll_is_reduced_d(stripped, fl);
+            if (expected && flint)
+            {
+                certified_by_both++;
+            }
+            else if (expected)
+            {
+                certified_by_malachite_only++;
+            }
+            else if (flint)
+            {
+                certified_by_flint_only++;
+            }
+            else
+            {
+                certified_by_neither++;
+            }
+            _fmpz_mat_window_readonly_clear(stripped);
         }
         fmpz_mat_clear(a);
         return result;
@@ -405,6 +447,10 @@ run(const char * arg, const char * name, int kind)
 {
     checked = 0;
     skipped = 0;
+    certified_by_both = 0;
+    certified_by_malachite_only = 0;
+    certified_by_flint_only = 0;
+    certified_by_neither = 0;
     current_name = name;
     current_kind = kind;
     int result = for_each_line(arg, check_line);
@@ -412,6 +458,12 @@ run(const char * arg, const char * name, int kind)
     {
         flint_printf("%s: skipped %ld of %ld lines whose Gram determinants are too large for "
                      "fmpz_mat_lll_storjohann\n", name, skipped, checked);
+    }
+    if (kind == KIND_IS_REDUCED_D)
+    {
+        flint_printf("%s: certified by both %ld, Malachite only %ld, FLINT only %ld, neither %ld\n",
+                     name, certified_by_both, certified_by_malachite_only, certified_by_flint_only,
+                     certified_by_neither);
     }
     return result != 0 ? result : require_some_lines(name, checked - skipped);
 }
@@ -444,4 +496,10 @@ int
 run_fmpz_lll_is_reduced(const char * arg)
 {
     return run(arg, "fmpz_lll_is_reduced", KIND_IS_REDUCED);
+}
+
+int
+run_fmpz_lll_is_reduced_d(const char * arg)
+{
+    return run(arg, "fmpz_lll_is_reduced_d", KIND_IS_REDUCED_D);
 }

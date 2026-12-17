@@ -14,6 +14,7 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::linear_algebra::is_lll_reduced::is_lll_reduced_exact;
 use crate::integer_matrix::linear_algebra::lll_reduce_l2::lll_l2_d;
 use crate::natural::Natural;
 use alloc::vec;
@@ -327,18 +328,20 @@ fn lll_original_after_zero_rows(
 //
 // A matrix that is already reduced is left unchanged. Otherwise, as in FLINT's `fmpz_lll_wrapper`,
 // the L^2 algorithm with double-precision Gram–Schmidt data is tried first, then the same with
-// scalar products recomputed exactly where they cancel, and each result is accepted only if it
-// passes the exact test `is_lll_reduced`. If both fail, the reduction is finished exactly, from the
-// partly reduced matrix, by `lll_reduce_exact`.
+// scalar products recomputed exactly where they cancel, and each result is accepted only if
+// `is_lll_reduced` confirms it. If both fail, the reduction is finished exactly, from the partly
+// reduced matrix, by `lll_reduce_exact`.
 pub(crate) fn lll_reduce_helper(
     a: &mut IntegerMatrix,
     transform: bool,
     params: LllParams,
 ) -> Option<IntegerMatrix> {
     let mut u = transform.then(|| IntegerMatrix::identity(u64::exact_from(a.height)));
-    // A reduced matrix is left unchanged. The test usually fails within the first few rows of a
-    // matrix that is not reduced.
-    if a.is_lll_reduced(params) {
+    // A reduced matrix is left unchanged. The exact test usually fails within the first few rows of
+    // a matrix that is not reduced, so the certificate, which does all its work first, is skipped.
+    let n = a.width;
+    let zeros = leading_zero_rows(&a.elements, a.height, n);
+    if is_lll_reduced_exact(&a.elements[zeros * n..], a.height - zeros, n, params) {
         return u;
     }
     for heuristic in [false, true] {

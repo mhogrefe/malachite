@@ -59,7 +59,7 @@ fn norm(xs: &[f64]) -> f64 {
 
 // Returns (m, e) with |m| in [1/2, 1) and x = m 2^e, m truncated to 53 bits, or (0, 0) for zero.
 // This is FLINT's `fmpz_get_d_2exp`.
-fn get_d_2exp(x: &Integer) -> (f64, i64) {
+pub(crate) fn get_d_2exp(x: &Integer) -> (f64, i64) {
     let bits = x.significant_bits();
     if bits == 0 {
         return (0.0, 0);

@@ -20979,6 +20979,16 @@ fn test_against_flint(build: bool) {
             "integer_matrix_is_lll_reduced_of_reduced",
             "fmpz_lll_is_reduced",
         ),
+        (
+            "../malachite-nz",
+            "integer_matrix_is_lll_reduced_d",
+            "fmpz_lll_is_reduced_d",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_is_lll_reduced_d_of_reduced",
+            "fmpz_lll_is_reduced_d",
+        ),
         ("../malachite-nz", "integer_matrix_gram", "fmpz_mat_gram"),
         (
             "../malachite-nz",

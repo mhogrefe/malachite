@@ -353,7 +353,10 @@ documented by git history.
   same basis as FLINT's `fmpz_mat_lll_storjohann` but computes Storjohann's modulus exactly, so it
   also works when the Gram determinants are too large for a double, where FLINT's fails.
   `LllReduce` tries FLINT's double-precision L² strategy first, as `fmpz_lll` does, accepts its
-  result only if an exact test confirms it, and otherwise finishes the reduction exactly.
+  result only if `IsLllReduced` confirms it, and otherwise finishes the reduction exactly.
+  When the elements are large enough for it to pay off, `IsLllReduced` first tries FLINT's
+  double-precision certificate `fmpz_lll_is_reduced_d`, with directed rounding emulated exactly and
+  the conversion of wide elements accounted for, and decides exactly only when it is inconclusive.
 
 ### malachite-float
 
