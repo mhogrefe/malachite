@@ -147,6 +147,13 @@ pub mod lll_reduce_original;
 /// Storjohann's modified LLL algorithm, for LLL-reducing linearly independent rows of integer
 /// matrices.
 pub mod lll_reduce_storjohann;
+crate_test_mod! {
+    /// ULLL, which LLL-reduces a matrix with large elements by repeatedly reducing a truncated copy
+    /// of it. Internal machinery for [`LllReduce`][lr], public only under `test_build`.
+    ///
+    /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
+    lll_reduce_ulll
+}
 /// Implementations of [`MinimalPolynomial`], for computing the minimal polynomial of a square
 /// matrix.
 pub mod minimal_polynomial;

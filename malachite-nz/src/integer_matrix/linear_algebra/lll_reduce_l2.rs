@@ -267,15 +267,23 @@ impl L2<'_> {
     // FLINT's `fmpz_lll_check_babai` (or `fmpz_lll_check_babai_heuristic_d`): size-reduces row
     // `kappa` and computes its Gram–Schmidt data. Returns false if the size reduction does not
     // converge.
+    //
+    // With `cur_kappa`, this is FLINT's `fmpz_lll_advance_check_babai` (or
+    // `fmpz_lll_advance_check_babai_heuristic_d`): row `kappa`, which lies beyond `cur_kappa`, is
+    // size-reduced against the rows before `cur_kappa` only, and its squared Gram–Schmidt length
+    // is not computed.
     #[allow(clippy::too_many_lines)]
     fn check_babai(
         &mut self,
+        cur_kappa: Option<usize>,
         kappa: usize,
         a: usize,
         zeros: isize,
         kappamax: usize,
         n: usize,
     ) -> bool {
+        let advance = cur_kappa.is_some();
+        let limit = cur_kappa.unwrap_or(kappa);
         let z1 = usize::exact_from(zeros + 1);
         let mut aa = a.max(z1);
         let halfplus = (self.eta + 0.5) / 2.0;
@@ -284,7 +292,7 @@ impl L2<'_> {
         let mut max_expo = i64::MAX;
         loop {
             let mut test = false;
-            for j in aa..kappa {
+            for j in aa..limit {
                 if self.sp(kappa, j).is_nan() {
                     self.compute(kappa, j, n);
                 }
@@ -318,7 +326,7 @@ impl L2<'_> {
                 }
                 max_expo = new_max_expo;
             }
-            for j in (z1..kappa).rev() {
+            for j in (z1..limit).rev() {
                 // The relaxed size-reduction condition.
                 let tmp = mul_2exp(
                     libm::fabs(self.mu[kappa][j]),
@@ -395,11 +403,15 @@ impl L2<'_> {
                     &self.b.elements[kappa * w..kappa * w + n],
                 );
                 aa = z1;
-                for i in z1..=kappa {
+                for i in z1..=limit {
                     self.set_sp(kappa, i, f64::NAN);
                 }
-                for i in kappa + 1..=kappamax {
+                for i in limit + 1..=kappamax {
                     self.set_sp(i, kappa, f64::NAN);
+                }
+            } else if advance {
+                for i in z1..=limit {
+                    self.set_sp(kappa, i, f64::NAN);
                 }
             }
             loops += 1;
@@ -407,34 +419,68 @@ impl L2<'_> {
                 break;
             }
         }
-        if self.sp(kappa, kappa).is_nan() {
-            self.compute(kappa, kappa, n);
-        }
-        self.s[z1] = self.sp(kappa, kappa);
-        for k in z1..kappa.saturating_sub(1) {
-            let tmp = self.mu[kappa][k] * self.r[kappa][k];
-            self.s[k + 1] = self.s[k] - tmp;
+        if !advance {
+            if self.sp(kappa, kappa).is_nan() {
+                self.compute(kappa, kappa, n);
+            }
+            self.s[z1] = self.sp(kappa, kappa);
+            for k in z1..kappa.saturating_sub(1) {
+                let tmp = self.mu[kappa][k] * self.r[kappa][k];
+                self.s[k + 1] = self.s[k] - tmp;
+            }
         }
         true
     }
+
+    // `check_babai` with heuristic scalar products, whatever `self.heuristic` is.
+    fn check_babai_heuristic(
+        &mut self,
+        cur_kappa: Option<usize>,
+        kappa: usize,
+        a: usize,
+        zeros: isize,
+        kappamax: usize,
+        n: usize,
+    ) -> bool {
+        let heuristic = self.heuristic;
+        self.heuristic = true;
+        let ok = self.check_babai(cur_kappa, kappa, a, zeros, kappamax, n);
+        self.heuristic = heuristic;
+        ok
+    }
 }
+
+crate_test_enum! {
+// The variants of the double-precision L^2 algorithm that FLINT uses.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+L2Strategy {
+    // FLINT's `fmpz_lll_d`.
+    Plain,
+    // FLINT's `fmpz_lll_d_heuristic`: scalar products are recomputed exactly when cancellation is
+    // detected.
+    Heuristic,
+    // FLINT's `fmpz_lll_d_with_removal_knapsack` with a null `gs_B`: the rows beyond the current
+    // one are occasionally size-reduced in advance, which speeds up the reduction of knapsack-type
+    // lattices.
+    Knapsack,
+}}
 
 // Runs the L^2 algorithm with double-precision Gram–Schmidt data on the rows of `b`, applying the
 // same row operations to `u`. Returns false if it fails for lack of precision or runs out of
-// iterations; either way, `b` (and `u`) have been changed by unimodular row operations only. With
-// `heuristic`, scalar products are recomputed exactly when cancellation is detected.
+// iterations; either way, `b` (and `u`) have been changed by unimodular row operations only.
 //
 // This is equivalent to `_fmpz_lll_d` from `fmpz_lll/lll_d.c`, FLINT 3.7.0-dev, for a basis with an
-// approximate Gram matrix, no removals, and no packed representation, as called by `fmpz_lll_d` and
-// `fmpz_lll_d_heuristic`.
+// approximate Gram matrix, no removals, and no packed representation, as called by the functions
+// named in `L2Strategy`.
 crate_test_fn! {
 #[allow(clippy::too_many_lines)]
 lll_l2_d(
     b: &mut IntegerMatrix,
     u: Option<&mut IntegerMatrix>,
     params: LllParams,
-    heuristic: bool,
+    strategy: L2Strategy,
 ) -> bool {
+    let knapsack = strategy == L2Strategy::Knapsack;
     let d = b.height;
     let n = b.width;
     if d == 0 {
@@ -443,7 +489,7 @@ lll_l2_d(
     let delta = params.delta();
     let ctt = (delta + 1.0) / 2.0;
     let shift = shift(b);
-    let nff_cutoff = 50;
+    let nff_cutoff = if knapsack { 150 } else { 50 };
     let mut l2 = L2 {
         app_b: vec![vec![0.0; n]; d],
         expo: vec![0; d],
@@ -452,7 +498,7 @@ lll_l2_d(
         app_sp: vec![f64::NAN; d * d],
         s: vec![0.0; d],
         eta: params.eta(),
-        heuristic,
+        heuristic: strategy == L2Strategy::Heuristic,
         b,
         u,
         d,
@@ -491,26 +537,52 @@ lll_l2_d(
         l2.r[i][i] = l2.sp(i, i);
     }
     let mut num_failed_fast = 0;
+    let mut heuristic_fail = false;
+    let mut newvec = 0u64;
+    let mut newvec_max = 1u64;
     let mut iter = 0u64;
     while kappa < d {
         if iter >= max_iter {
             break;
         }
         iter += 1;
-        kappamax = kappamax.max(kappa);
-        let len = (kappamax + 1 + shift).min(n);
-        let mut babai_ok = false;
-        if num_failed_fast < nff_cutoff {
-            babai_ok = l2.check_babai(kappa, alpha[kappa], zeros, kappamax, len);
+        let mut new_kappa = false;
+        if kappa > kappamax {
+            // The first time a new kappa is reached; the knapsack strategy size-reduces in advance
+            // at exponentially growing intervals.
+            kappamax = kappa;
+            newvec += 1;
+            if newvec > newvec_max {
+                newvec_max <<= 1;
+                newvec = 0;
+                new_kappa = true;
+            }
         }
+        let len = (kappamax + 1 + shift).min(n);
+        let babai_ok = num_failed_fast < nff_cutoff
+            && l2.check_babai(None, kappa, alpha[kappa], zeros, kappamax, len);
         if !babai_ok {
             num_failed_fast += 1;
-            let heuristic = l2.heuristic;
-            l2.heuristic = true;
-            let ok = l2.check_babai(kappa, alpha[kappa], zeros, kappamax, len);
-            l2.heuristic = heuristic;
-            if !ok {
-                return false;
+            heuristic_fail =
+                !l2.check_babai_heuristic(None, kappa, alpha[kappa], zeros, kappamax, len);
+        }
+        // As in FLINT, a failure of the advance size reduction below is only noticed here, in the
+        // next iteration, unless another failure of the size reduction of kappa overwrites it.
+        if heuristic_fail {
+            return false;
+        }
+        if new_kappa && knapsack {
+            for kappa2 in (kappa + 1..d).rev() {
+                if !l2.check_babai(Some(kappa), kappa2, alpha[kappa2], zeros, kappa + 1, n) {
+                    heuristic_fail = !l2.check_babai_heuristic(
+                        Some(kappa),
+                        kappa2,
+                        alpha[kappa2],
+                        zeros,
+                        kappa + 1,
+                        n,
+                    );
+                }
             }
         }
         // Lovász's condition, relaxed to (delta + 1) / 2.

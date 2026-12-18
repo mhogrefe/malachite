@@ -455,6 +455,7 @@ pub mod integer_matrix {
         pub mod lll_reduce_l2_mpf;
         pub mod lll_reduce_original;
         pub mod lll_reduce_storjohann;
+        pub mod lll_reduce_ulll;
         pub mod minimal_polynomial;
         pub mod minor;
         pub mod permanent;

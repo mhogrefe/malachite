@@ -1785,3 +1785,16 @@ pub fn has_full_column_rank(a: &IntegerMatrix) -> bool {
 pub fn has_full_row_rank(a: &IntegerMatrix) -> bool {
     a.height() <= a.width() && a.rank() == a.height()
 }
+
+// The integer-relation (knapsack) matrix with first column `xs` followed by an identity block: row
+// i is (xs[i], e_i).
+pub fn integer_relation_matrix(xs: Vec<Integer>) -> IntegerMatrix {
+    let h = xs.len();
+    let w = h + 1;
+    let mut elements = Vec::with_capacity(h * w);
+    for (i, x) in xs.into_iter().enumerate() {
+        elements.push(x);
+        elements.extend((0..h).map(|j| Integer::from(u32::from(i == j))));
+    }
+    IntegerMatrix::from_owned_elements(u64::exact_from(h), u64::exact_from(w), elements)
+}

@@ -114,11 +114,11 @@ use crate::test_util::extra_variadic::{
 use crate::test_util::generators::common::{
     GMP_FORMAT_COMBO_COUNT, exhaustive_ss, exhaustive_ss_var_48, exhaustive_ss_var_57,
     exhaustive_ss_var_59, gmp_format_string_from_parts, has_full_column_rank, has_full_row_rank,
-    ss_spec_var_29, ss_spec_var_30, ss_spec_var_31, ss_spec_var_32, ss_spec_var_33, ss_spec_var_34,
-    ss_spec_var_35, ss_spec_var_36, ss_spec_var_37, ss_spec_var_38, ss_spec_var_39, ss_spec_var_40,
-    ss_spec_var_41, ss_spec_var_42, ss_spec_var_43, ss_spec_var_44, ss_spec_var_45, ss_spec_var_46,
-    ss_spec_var_47, ss_spec_var_49, ss_spec_var_50, ss_spec_var_51, ss_spec_var_52, ss_spec_var_53,
-    ss_spec_var_54, ss_spec_var_55, ss_spec_var_56, ss_spec_var_58,
+    integer_relation_matrix, ss_spec_var_29, ss_spec_var_30, ss_spec_var_31, ss_spec_var_32,
+    ss_spec_var_33, ss_spec_var_34, ss_spec_var_35, ss_spec_var_36, ss_spec_var_37, ss_spec_var_38,
+    ss_spec_var_39, ss_spec_var_40, ss_spec_var_41, ss_spec_var_42, ss_spec_var_43, ss_spec_var_44,
+    ss_spec_var_45, ss_spec_var_46, ss_spec_var_47, ss_spec_var_49, ss_spec_var_50, ss_spec_var_51,
+    ss_spec_var_52, ss_spec_var_53, ss_spec_var_54, ss_spec_var_55, ss_spec_var_56, ss_spec_var_58,
 };
 use crate::test_util::generators::{
     LARGE_PRIMES, factors_of_limb_max, integer_vecs_mul_is_tiny_1, integer_vecs_mul_is_tiny_2,
@@ -4189,6 +4189,10 @@ pub fn exhaustive_integer_matrix_gen_var_3() -> It<IntegerMatrix> {
 
 pub fn exhaustive_integer_matrix_gen_var_6() -> It<IntegerMatrix> {
     Box::new(exhaustive_integer_matrices().filter(has_full_row_rank))
+}
+
+pub fn exhaustive_integer_matrix_gen_var_7() -> It<IntegerMatrix> {
+    Box::new(exhaustive_vecs_min_length(1, exhaustive_integers()).map(integer_relation_matrix))
 }
 
 pub fn exhaustive_integer_matrix_pair_gen() -> It<(IntegerMatrix, IntegerMatrix)> {

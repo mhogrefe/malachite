@@ -6,29 +6,97 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use core::str::FromStr;
 use malachite_base::matrix::Matrix;
+use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::linear_algebra::traits::{Determinant, HermiteNormalForm};
 use malachite_nz::integer_matrix::IntegerMatrix;
-use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2::lll_l2_d;
-use malachite_nz::test_util::generators::{integer_matrix_gen, integer_matrix_pair_gen_var_4};
+use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2::{L2Strategy, lll_l2_d};
+use malachite_nz::test_util::generators::{
+    integer_matrix_gen, integer_matrix_gen_var_7, integer_matrix_pair_gen_var_4,
+};
 use malachite_nz::test_util::integer_matrix::lll::lll_params_for_index;
+
+#[test]
+fn test_lll_l2_d_knapsack() {
+    let test = |s, delta, eta, out_ok, out| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let mut b = a.clone();
+        let ok = lll_l2_d(&mut b, None, p, L2Strategy::Knapsack);
+        assert!(b.is_valid());
+        assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+        assert_eq!(ok, out_ok);
+        assert_eq!(b.to_string(), out);
+    };
+    // - no advance size reduction: too few rows
+    test("[0, 1, 0; 0, 0, 1]", 0.75, 0.5, true, "[0, 1, 0; 0, 0, 1]");
+    // - advance size reduction, which changes nothing
+    test(
+        "[0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1]",
+        0.999,
+        0.999,
+        true,
+        "[0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 0; 0, 0, 0, 0, 1]",
+    );
+    // - advance size reduction, which changes a later row
+    test(
+        "[0, 1, 0, 0, 0, 0; 0, 0, 1, 0, 0, 0; 1, 0, 0, 1, 0, 0; 0, 0, 0, 0, 1, 0; 2, 0, 0, 0, 0, 1\
+        ]",
+        0.999,
+        0.999,
+        true,
+        "[0, 1, 0, 0, 0, 0; 0, 0, 1, 0, 0, 0; 0, 0, 0, 0, 1, 0; 1, 0, 0, 1, 0, 0; 1, 0, 0, -1, 0, 1\
+        ]",
+    );
+    // - fast size reduction fails and the heuristic one succeeds
+    test(
+        "[72057594037927967, 1, 0; 1, 0, 1]",
+        0.99,
+        0.51,
+        true,
+        "[1, 0, 1; 36028797018963983, 1, -36028797018963984]",
+    );
+    // - fast advance size reduction fails and the heuristic one succeeds
+    test(
+        "[-25, 1, 0, 0, 0, 0; 107, 0, 1, 0, 0, 0; 0, 0, 0, 1, 0, 0; -89498, 0, 0, 0, 1, 0; 47345602\
+        544805450464719234, 0, 0, 0, 0, 1]",
+        0.999,
+        0.999,
+        true,
+        "[0, 0, 0, 1, 0, 0; 7, 4, 1, 0, 0, 0; -4, 13, 3, 0, 0, 0; -4, -190, 792, 0, 1, 0; 591088258\
+        7087898, 147772064677197466, -632464436818405058, 0, 529012169779192958260, 1]",
+    );
+    // - heuristic size reduction fails
+    test(
+        "[-144115188075859967, 1, 0, 0, 0; -356811944444135367522025002364483755174789120, 0, 1, 0\
+        , 0; -11694822992542238204145312162232617850797213876231, 0, 0, 1, 0; -4398046642160, 0, 0\
+        , 0, 1]",
+        0.3,
+        0.5,
+        false,
+        "[-4398046642160, 0, 0, 0, 1; 1623337669941, -7775746231631651, 7599820663422534, -23187240\
+        9704, -1768; 1651780578308, -8197958696697623, -12859891907559890, 392358485443, -1865; -81\
+        3816054427, 3887873115815825, -3799910331711267, 115936204852, 17268]",
+    );
+}
 
 // Whether or not it succeeds, the L^2 algorithm only applies unimodular row operations, so the
 // lattice is unchanged and U A = B. Success does not guarantee that the result is reduced, which is
 // why lll_reduce checks it.
 fn verify_lll_l2_d(a: &IntegerMatrix, i: usize) {
     let p = lll_params_for_index(i);
-    for heuristic in [false, true] {
+    for strategy in [L2Strategy::Plain, L2Strategy::Heuristic, L2Strategy::Knapsack] {
         let mut b = a.clone();
         let mut u = IntegerMatrix::identity(a.height());
-        let ok = lll_l2_d(&mut b, Some(&mut u), p, heuristic);
+        let ok = lll_l2_d(&mut b, Some(&mut u), p, strategy);
         assert!(b.is_valid());
         assert!(u.is_valid());
         assert_eq!(&u * a, b);
         assert_eq!((&u).determinant().unsigned_abs_ref(), &1u32);
         assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
         let mut c = a.clone();
-        assert_eq!(lll_l2_d(&mut c, None, p, heuristic), ok);
+        assert_eq!(lll_l2_d(&mut c, None, p, strategy), ok);
         assert_eq!(c, b);
     }
 }
@@ -43,6 +111,11 @@ fn lll_l2_d_properties() {
 
     integer_matrix_pair_gen_var_4().test_properties(|(a, b)| {
         verify_lll_l2_d(&(a * b), i);
+        i += 1;
+    });
+
+    integer_matrix_gen_var_7().test_properties(|a| {
+        verify_lll_l2_d(&a, i);
         i += 1;
     });
 }

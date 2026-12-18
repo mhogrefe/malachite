@@ -30,7 +30,6 @@ use crate::integer_matrix::linear_algebra::lll_reduce_l2::{
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::*;
-use malachite_base::fail_on_untested_path;
 use malachite_base::num::basic::traits::{NegativeOne, One};
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
@@ -367,7 +366,6 @@ lll_mpf(
         if loops < 20 {
             prec += 64;
         } else {
-            fail_on_untested_path("lll_mpf, more than 20 precision increases");
             prec <<= 1;
         }
         let ok = lll_l2_mpf(b, u.as_deref_mut(), params, prec);
@@ -376,7 +374,6 @@ lll_mpf(
             return true;
         }
         if prec > max_prec {
-            fail_on_untested_path("lll_mpf, precision above the exact algorithm's");
             return false;
         }
     }

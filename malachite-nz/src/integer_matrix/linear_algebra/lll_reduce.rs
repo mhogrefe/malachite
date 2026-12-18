@@ -15,7 +15,7 @@
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::is_lll_reduced::is_lll_reduced_exact;
-use crate::integer_matrix::linear_algebra::lll_reduce_l2::lll_l2_d;
+use crate::integer_matrix::linear_algebra::lll_reduce_l2::{L2Strategy, lll_l2_d};
 use crate::integer_matrix::linear_algebra::lll_reduce_l2_mpf::lll_mpf;
 use crate::natural::Natural;
 use alloc::vec;
@@ -145,6 +145,60 @@ fn swap_adjacent_rows(xs: &mut [Integer], width: usize, k: usize) {
     lo[(k - 1) * width..].swap_with_slice(&mut hi[..width]);
 }
 
+// Size-reduces row `offset + k` of `a` against row `offset + l`, for `l < k`, if |mu_{kl}| > eta,
+// applying the same operation to `u` and updating `gs`, the integral Gram–Schmidt data of the `m`
+// rows of `a` that start at row `offset`.
+//
+// This is the procedure REDI of Algorithm 2.6.7 of Cohen, A Course in Computational Algebraic
+// Number Theory.
+fn size_reduce_row(
+    a: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    gs: &mut IntegralGramSchmidt,
+    params: &ExactLllParams,
+    m: usize,
+    offset: usize,
+    k: usize,
+    l: usize,
+) {
+    let d = &gs.d[l + 1];
+    let lambda = &gs.lambda[k * m + l];
+    if !params.exceeds_eta(lambda, d) {
+        return;
+    }
+    // r = ceil(mu - 1/2) = ceil((2 lambda - d) / (2 d))
+    let r = ((lambda << 1u32) - d).div_round(d << 1u32, Ceiling).0;
+    let n = a.width;
+    sub_mul_row(&mut a.elements, n, offset + k, offset + l, &r, n);
+    if let Some(u) = u {
+        let w = u.width;
+        sub_mul_row(&mut u.elements, w, offset + k, offset + l, &r, w);
+    }
+    sub_mul_row(&mut gs.lambda, m, k, l, &r, l);
+    let d = gs.d[l + 1].clone();
+    gs.lambda[k * m + l].sub_mul_assign(&r, &d);
+}
+
+// Size-reduces the rows of `a` after its leading zero rows exactly, so that |mu_{kl}| <= eta,
+// applying the same operations to `u`. Those rows must be linearly independent. Size reduction
+// leaves the Gram–Schmidt vectors unchanged and only decreases |mu_{k,k-1}|, so a matrix that
+// satisfies Lovász's condition still does afterwards.
+fn size_reduce_exact(a: &mut IntegerMatrix, mut u: Option<&mut IntegerMatrix>, params: LllParams) {
+    let n = a.width;
+    let z = leading_zero_rows(&a.elements, a.height, n);
+    let m = a.height - z;
+    let mut gs = IntegralGramSchmidt::new(m);
+    for i in 0..m {
+        assert!(gs.add_row(&a.elements[z * n..], n, m, i));
+    }
+    let params = ExactLllParams::new(params);
+    for k in 1..m {
+        for l in (0..k).rev() {
+            size_reduce_row(a, u.as_deref_mut(), &mut gs, &params, m, z, k, l);
+        }
+    }
+}
+
 struct OriginalLll<'a> {
     a: &'a mut IntegerMatrix,
     u: Option<&'a mut IntegerMatrix>,
@@ -156,23 +210,16 @@ struct OriginalLll<'a> {
 impl OriginalLll<'_> {
     // Size-reduces row `k` against row `l`, for `l < k`, if |mu_{kl}| > eta.
     fn size_reduce(&mut self, k: usize, l: usize) {
-        let m = self.m;
-        let d = &self.gs.d[l + 1];
-        let lambda = &self.gs.lambda[k * m + l];
-        if !self.params.exceeds_eta(lambda, d) {
-            return;
-        }
-        // r = ceil(mu - 1/2) = ceil((2 lambda - d) / (2 d))
-        let r = ((lambda << 1u32) - d).div_round(d << 1u32, Ceiling).0;
-        let n = self.a.width;
-        sub_mul_row(&mut self.a.elements, n, k, l, &r, n);
-        if let Some(u) = self.u.as_mut() {
-            let w = u.width;
-            sub_mul_row(&mut u.elements, w, k, l, &r, w);
-        }
-        sub_mul_row(&mut self.gs.lambda, m, k, l, &r, l);
-        let d = self.gs.d[l + 1].clone();
-        self.gs.lambda[k * m + l].sub_mul_assign(&r, &d);
+        size_reduce_row(
+            self.a,
+            self.u.as_deref_mut(),
+            &mut self.gs,
+            &self.params,
+            self.m,
+            0,
+            k,
+            l,
+        );
     }
 
     // Swaps rows `k - 1` and `k` and updates the Gram–Schmidt data, as in the procedure SWAPI of
@@ -325,6 +372,35 @@ fn lll_original_after_zero_rows(
     (true, u)
 }
 
+// The parameters for the floating-point reduction: `params`, unless eta is 1/2, in which case eta
+// is replaced by 0.51, or, if that is not less than sqrt(delta), by a value closer to 1/2.
+fn float_lll_params(params: LllParams) -> LllParams {
+    let delta = params.delta();
+    if params.eta() != 0.5 {
+        return params;
+    }
+    let mut e = 0.01;
+    while e >= 1.0e-9 {
+        let eta = 0.5 + e;
+        // eta^2 is computed with an error below 2^-54, so this ensures that eta < sqrt(delta).
+        if eta * eta + 1.0e-15 < delta {
+            return LllParams::new(delta, eta);
+        }
+        e /= 2.0;
+    }
+    params
+}
+
+// The floating-point strategies of `fmpz_lll_wrapper`, each result accepted only if it is reduced.
+fn lll_float(a: &mut IntegerMatrix, mut u: Option<&mut IntegerMatrix>, params: LllParams) -> bool {
+    for strategy in [L2Strategy::Plain, L2Strategy::Heuristic] {
+        if lll_l2_d(a, u.as_deref_mut(), params, strategy) && a.is_lll_reduced(params) {
+            return true;
+        }
+    }
+    lll_mpf(a, u, params)
+}
+
 // LLL-reduces the rows of `a` in place, returning the transformation matrix if `transform` is true.
 //
 // A matrix that is already reduced is left unchanged. Otherwise, as in FLINT's `fmpz_lll_wrapper`,
@@ -333,6 +409,10 @@ fn lll_original_after_zero_rows(
 // multiprecision Gram–Schmidt data of increasing precision; each result is accepted only if
 // `is_lll_reduced` confirms it. If all fail, the reduction is finished exactly, from the partly
 // reduced matrix, by `lll_reduce_exact`.
+//
+// FLINT's `fmpz_lll` reduces truncated copies of matrices with large elements first, by ULLL
+// (`lll_ulll`). Without FLINT's packed representation of rows with small elements, which makes the
+// reductions of the truncated copies cheap, ULLL is slower here, so it is not used.
 pub(crate) fn lll_reduce_helper(
     a: &mut IntegerMatrix,
     transform: bool,
@@ -346,12 +426,16 @@ pub(crate) fn lll_reduce_helper(
     if is_lll_reduced_exact(&a.elements[zeros * n..], a.height - zeros, n, params) {
         return u;
     }
-    for heuristic in [false, true] {
-        if lll_l2_d(a, u.as_mut(), params, heuristic) && a.is_lll_reduced(params) {
-            return u;
+    // With eta = 1/2, the size-reduction condition of the L^2 algorithm leaves no room for rounding
+    // errors: a mu of exactly +-1/2 can be computed as slightly larger in absolute value, reduced
+    // to slightly more than 1/2 with the opposite sign, and so on, until the size reduction is
+    // deemed not to converge, at every precision. The floating-point reduction therefore uses a
+    // slightly larger eta, and its result is then size-reduced exactly.
+    let float_params = float_lll_params(params);
+    if lll_float(a, u.as_mut(), float_params) {
+        if float_params.eta() != params.eta() {
+            size_reduce_exact(a, u.as_mut(), params);
         }
-    }
-    if lll_mpf(a, u.as_mut(), params) {
         return u;
     }
     let v = lll_reduce_exact(a, transform, params);

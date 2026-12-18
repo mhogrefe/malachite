@@ -162,3 +162,15 @@ pub fn is_lll_reduced_naive(a: &IntegerMatrix, params: LllParams) -> bool {
     }
     true
 }
+
+// A truncation size for ULLL, chosen by index independently of `lll_params_for_index` and
+// `lll_prec_for_index`: sizes small enough that ordinary test matrices are truncated, as well as
+// FLINT's 250.
+pub const fn lll_ulll_new_size_for_index(i: usize) -> u64 {
+    match (i >> 4) % 4 {
+        0 => 8,
+        1 => 16,
+        2 => 64,
+        _ => 250,
+    }
+}

@@ -9,7 +9,7 @@
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
 use malachite_base::test_util::runner::Runner;
-use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2::lll_l2_d;
+use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2::{L2Strategy, lll_l2_d};
 use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2_mpf::lll_l2_mpf;
 use malachite_nz::test_util::bench::bucketers::integer_matrix_bit_bucketer;
 use malachite_nz::test_util::generators::integer_matrix_gen_var_6;
@@ -55,7 +55,12 @@ fn benchmark_integer_matrix_lll_l2_mpf_algorithms(
         &integer_matrix_bit_bucketer("a"),
         &mut [
             ("double precision", &mut |mut a| {
-                no_out!(lll_l2_d(&mut a, None, lll_params_for_index(0), false));
+                no_out!(lll_l2_d(
+                    &mut a,
+                    None,
+                    lll_params_for_index(0),
+                    L2Strategy::Plain
+                ));
             }),
             ("precision 64", &mut |mut a| {
                 no_out!(lll_l2_mpf(&mut a, None, lll_params_for_index(0), 64));

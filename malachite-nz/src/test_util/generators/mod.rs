@@ -4617,6 +4617,15 @@ pub fn integer_matrix_gen_var_6() -> Generator<IntegerMatrix> {
     )
 }
 
+// Integer-relation (knapsack) matrices: a nonempty first column followed by an identity block.
+pub fn integer_matrix_gen_var_7() -> Generator<IntegerMatrix> {
+    Generator::new(
+        &exhaustive_integer_matrix_gen_var_7,
+        &random_integer_matrix_gen_var_7,
+        &special_random_integer_matrix_gen_var_7,
+    )
+}
+
 pub fn integer_matrix_pair_gen() -> Generator<(IntegerMatrix, IntegerMatrix)> {
     Generator::new(
         &exhaustive_integer_matrix_pair_gen,
