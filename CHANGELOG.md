@@ -354,7 +354,9 @@ documented by git history.
   also works when the Gram determinants are too large for a double, where FLINT's fails.
   `LllReduce` tries FLINT's double-precision L² strategies first, as `fmpz_lll` does, then its
   multiprecision L² strategy `fmpz_lll_mpf`, accepting a result only if `IsLllReduced` confirms
-  it, and in the rare cases where all of these fail finishes the reduction exactly.
+  it, and in the rare cases where all of these fail finishes the reduction exactly. Like FLINT, it
+  works on a packed copy of rows with small elements, and reduces a matrix whose elements have more
+  than 250 bits by ULLL, reducing copies truncated to 250 bits first.
   When the elements are large enough for it to pay off, `IsLllReduced` first tries FLINT's
   double-precision certificate `fmpz_lll_is_reduced_d`, with directed rounding emulated exactly and
   the conversion of wide elements accounted for, and decides exactly only when it is inconclusive.

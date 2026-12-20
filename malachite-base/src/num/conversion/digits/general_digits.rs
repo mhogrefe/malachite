@@ -37,9 +37,12 @@ fn to_digits_asc<
     x: &T,
     base: &U,
 ) -> Vec<U> {
-    assert!(T::convertible_from(*base));
+    assert!(*base > U::ONE);
     if *x == T::ZERO {
         Vec::new()
+    } else if !T::convertible_from(*base) {
+        // The base is greater than `T::MAX`, so `x` is a single digit.
+        vec![U::wrapping_from(*x)]
     } else if let Some(log_base) = base.checked_log_base_2() {
         x.to_power_of_2_digits_asc(log_base)
     } else {
@@ -54,9 +57,12 @@ fn to_digits_desc<
     x: &T,
     base: &U,
 ) -> Vec<U> {
-    assert!(T::convertible_from(*base));
+    assert!(*base > U::ONE);
     if *x == T::ZERO {
         Vec::new()
+    } else if !T::convertible_from(*base) {
+        // The base is greater than `T::MAX`, so `x` is a single digit.
+        vec![U::wrapping_from(*x)]
     } else if let Some(log_base) = base.checked_log_base_2() {
         x.to_power_of_2_digits_desc(log_base)
     } else {
@@ -95,7 +101,18 @@ fn from_digits_desc<
     if let Some(log_base) = base.checked_log_base_2() {
         T::from_power_of_2_digits_desc(log_base, digits)
     } else {
-        let base = T::try_from(*base).ok()?;
+        let Ok(base) = T::try_from(*base) else {
+            // The base is greater than `T::MAX`, so only the last digit can be nonzero: an earlier
+            // nonzero digit is multiplied by at least the base.
+            let mut x = T::ZERO;
+            for digit in digits {
+                if digit >= *base || x != T::ZERO {
+                    return None;
+                }
+                x = T::try_from(digit).ok()?;
+            }
+            return Some(x);
+        };
         let mut x = T::ZERO;
         for digit in digits {
             let digit = T::try_from(digit).ok()?;
@@ -116,8 +133,9 @@ macro_rules! impl_digits {
                     /// Returns a [`Vec`] containing the digits of a number in ascending order
                     /// (least- to most-significant).
                     ///
-                    /// The base must be convertible to `Self`. If `self` is 0, the [`Vec`] is
-                    /// empty; otherwise, it ends with a nonzero digit.
+                    /// If `self` is 0, the [`Vec`] is empty; otherwise, it ends with a nonzero
+                    /// digit. If the base is greater than `Self::MAX`, a nonzero `self` has a
+                    /// single digit, itself.
                     ///
                     /// $f(x, b) = (d_i)_ {i=0}^{k-1}$, where $0 \leq d_i < b$ for all $i$, $k=0$ or
                     /// $d_{k-1} \neq 0$, and
@@ -135,7 +153,7 @@ macro_rules! impl_digits {
                     /// `self.significant_bits()`.
                     ///
                     /// # Panics
-                    /// Panics if `base` is less than 2 or greater than `Self::MAX`.
+                    /// Panics if `base` is less than 2.
                     ///
                     /// # Examples
                     /// See [here](super::general_digits#to_digits_asc).
@@ -147,8 +165,9 @@ macro_rules! impl_digits {
                     /// Returns a [`Vec`] containing the digits of a number in descending order
                     /// (most- to least-significant).
                     ///
-                    /// The base must be convertible to `Self`. If `self` is 0, the [`Vec`] is
-                    /// empty; otherwise, it begins with a nonzero digit.
+                    /// If `self` is 0, the [`Vec`] is empty; otherwise, it begins with a nonzero
+                    /// digit. If the base is greater than `Self::MAX`, a nonzero `self` has a
+                    /// single digit, itself.
                     ///
                     /// $f(x, b) = (d_i)_ {i=0}^{k-1}$, where $0 \leq d_i < b$ for all $i$, $k=0$ or
                     /// $d_{k-1} \neq 0$, and
@@ -166,7 +185,7 @@ macro_rules! impl_digits {
                     /// `self.significant_bits()`.
                     ///
                     /// # Panics
-                    /// Panics if `base` is less than 2 or greater than `$t::MAX`.
+                    /// Panics if `base` is less than 2.
                     ///
                     /// # Examples
                     /// See [here](super::general_digits#to_digits_desc).
@@ -178,10 +197,8 @@ macro_rules! impl_digits {
                     /// Converts an iterator of digits into a value.
                     ///
                     /// The input digits are in ascending order (least- to most-significant). The
-                    /// base must be no larger than `Self::MAX`. The function returns `None` if the
-                    /// input represents a number that can't fit in `Self`, if `base` is greater
-                    /// than `Self::MAX`, or if any of the digits are greater than or equal to the
-                    /// base.
+                    /// function returns `None` if the input represents a number that can't fit in
+                    /// `Self`, or if any of the digits are greater than or equal to the base.
                     ///
                     /// $$
                     /// f((d_i)_ {i=0}^{k-1}, b) = \sum_{i=0}^{k-1}b^id_i.
@@ -207,10 +224,8 @@ macro_rules! impl_digits {
                     /// Converts an iterator of digits into a value.
                     ///
                     /// The input digits are in descending order (most- to least-significant). The
-                    /// base must be no larger than `Self::MAX`. The function returns `None` if the
-                    /// input represents a number that can't fit in `Self`, if `base` is greater
-                    /// than `Self::MAX`, or if any of the digits are greater than or equal to the
-                    /// base.
+                    /// function returns `None` if the input represents a number that can't fit in
+                    /// `Self`, or if any of the digits are greater than or equal to the base.
                     ///
                     /// $$
                     /// f((d_i)_ {i=0}^{k-1}, b) = \sum_{i=0}^{k-1}b^{k-i-1}d_i.

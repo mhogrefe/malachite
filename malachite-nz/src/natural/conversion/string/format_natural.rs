@@ -16,9 +16,7 @@ use alloc::vec::Vec;
 use core::cmp::max;
 use malachite_base::fail_on_untested_path;
 use malachite_base::num::conversion::traits::ToStringBase;
-use malachite_base::strings::gmp_format::{
-    GmpConversionSpec, GmpFormatArg, parse_gmp_conversion_spec,
-};
+use malachite_base::strings::gmp_format::{GmpConversionSpec, GmpFormatArg};
 
 // Appends the formatted value, the sign of which is `neg` and the absolute value of which is `num`,
 // or `num / den` when `den` is present, to `out` according to `spec`. Returns `None` when the total
@@ -147,6 +145,7 @@ fn append_integer(
 //
 // This is `__gmp_doprnt_integer` from `printf/doprnti.c`, GMP 6.3.0, together with the
 // `mpz_get_str` and `mpq_get_str` calls from the `Z` and `Q` argument cases of `__gmp_doprnt`.
+#[doc(hidden)]
 pub fn format_gmp_integer_spec(
     neg: bool,
     num: &Natural,
@@ -159,57 +158,45 @@ pub fn format_gmp_integer_spec(
     String::from_utf8(out).ok()
 }
 
-// Formats a value with the sign `neg` and absolute value `num`, or `num / den` when `den` is
-// present, according to a GMP-style format string containing a single `%Z` (or `%Q`, per
-// `type_chr`) conversion; the engine behind [`format_natural_str`], `format_integer_str`, and
-// malachite-q's `format_rational_str`. This function is public so that other Malachite crates can
-// call it; it is not part of the public API.
-//
-// This is `__gmp_doprnt` from `printf/doprnt.c`, GMP 6.3.0, restricted to a format string whose
-// only conversion is a `%Z` or `%Q` integer conversion.
-pub fn format_gmp_str(
-    neg: bool,
-    num: &Natural,
-    den: Option<&Natural>,
-    type_chr: u8,
-    fmt: &str,
-) -> Option<String> {
-    let bytes = fmt.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    let mut converted = false;
-    while i < bytes.len() {
-        if bytes[i] == b'%' {
-            if bytes.get(i + 1) == Some(&b'%') {
-                out.push(b'%');
-                i += 2;
-                continue;
-            }
-            // this single-value entry point has no argument list for a `*` to draw from
-            let (spec, rest) = parse_gmp_conversion_spec(&bytes[i + 1..], &mut || None)?;
-            if converted || spec.type_chr != type_chr {
-                return None;
-            }
-            converted = true;
-            append_integer(&mut out, neg, num, den, &spec)?;
-            i = bytes.len() - rest.len();
-        } else {
-            out.push(bytes[i]);
-            i += 1;
-        }
-    }
-    if !converted {
-        return None;
-    }
-    // Literal text is copied byte-for-byte from the input `&str` and everything else appended is
-    // ASCII, so the output is valid UTF-8.
-    String::from_utf8(out).ok()
-}
-
 impl GmpFormatArg for Natural {
     /// Formats a [`Natural`] according to a single parsed conversion specification, which must be a
-    /// `%Z` integer conversion; see [`gmp_format`](malachite_base::strings::gmp_format::gmp_format)
-    /// and [`format_natural_str`].
+    /// `%Z` conversion, for strict compatibility with GMP's `gmp_printf` family. This is what
+    /// [`gmp_format_str`](GmpFormatArg::gmp_format_str) and
+    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) call for each conversion
+    /// that a [`Natural`] fills.
+    ///
+    /// A conversion of a [`Natural`] is written `%[flags][width][.precision]Z[conv]`. The pieces
+    /// are:
+    /// - **flags**: any of `-` (left-justify within the field), `+` (always show a sign), space
+    ///   (show a space before the value), `#` (alternate form: prefix hexadecimal output with `0x`
+    ///   or `0X` and octal output with `0`, unless the digits already begin with a zero), and `0`
+    ///   (pad the field with leading zeros). The `'` flag is accepted but, as in GMP, has no effect
+    ///   on GMP types.
+    /// - **width**: the minimum field width, as a decimal integer.
+    /// - **precision**: following a `.`, the minimum number of digits, the value being padded with
+    ///   leading zeros to reach it; a zero value formatted with a precision of 0 produces no digits
+    ///   at all. By default all necessary digits are printed.
+    /// - **`Z`**: marks the argument as a multiple-precision integer (GMP's type character).
+    /// - **conv**: the conversion — `d`, `i`, or `u` (decimal; for a [`Natural`] all three are
+    ///   the same), `o` (octal), or `x`/`X` (lowercase/uppercase hexadecimal).
+    ///
+    /// The rules are GMP's, which differ from C's `printf` in several corners:
+    /// - Flags may repeat, and may also follow the width: `%5+Zd` gives ` +255`.
+    /// - Of `+` and space, the one written last applies: `%+ Zd` gives ` 255`, and `% +Zd` gives
+    ///   `+255`.
+    /// - `+` and space apply to every conversion, `o`, `x`, and `X` included: `%+Zx` gives `+ff`.
+    /// - `-` does not cancel `0`, so a left-justified field is filled with zeros on the right:
+    ///   `%-08Zd` gives `25500000`.
+    /// - A precision does not cancel `0` either: `%08.3Zd` gives `00000255`.
+    /// - A `.` with no number is the default precision, all the digits: `%.Zd` of 0 gives `0`.
+    /// - `#` adds its prefix unless the digits, before any zeros added for the precision, begin
+    ///   with `0`. So `%#Zx` of 0 gives `0`, but `%#.0Zx` of 0, whose digits are empty, gives `0x`;
+    ///   and `%#.3Zo` of 8 gives `0010`, the prefix `0` followed by `10` padded to three digits.
+    ///
+    /// (The examples above format 255 unless stated otherwise.)
+    ///
+    /// Returns [`None`] when the specification is not a `%Z` conversion. For the format strings
+    /// that [`gmp_format_str`](GmpFormatArg::gmp_format_str) accepts, see its documentation.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n (\log n)^2 \log\log n)$
@@ -221,114 +208,49 @@ impl GmpFormatArg for Natural {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::gmp_format;
+    /// use malachite_base::strings::gmp_format::GmpFormatArg;
     /// use malachite_nz::natural::Natural;
     ///
+    /// let x = Natural::from(255u32);
+    /// assert_eq!(x.gmp_format_str("%Zd"), Some("255".to_string()));
+    /// assert_eq!(x.gmp_format_str("%#Zx"), Some("0xff".to_string()));
+    /// assert_eq!(x.gmp_format_str("%#ZX"), Some("0XFF".to_string()));
+    /// assert_eq!(x.gmp_format_str("%#Zo"), Some("0377".to_string()));
+    /// assert_eq!(x.gmp_format_str("%8Zd"), Some("     255".to_string()));
+    /// assert_eq!(x.gmp_format_str("%-8Zd|"), Some("255     |".to_string()));
+    /// assert_eq!(x.gmp_format_str("%08Zd"), Some("00000255".to_string()));
+    /// assert_eq!(x.gmp_format_str("%.6Zd"), Some("000255".to_string()));
+    /// assert_eq!(x.gmp_format_str("%+Zd"), Some("+255".to_string()));
+    /// assert_eq!(x.gmp_format_str("x = %Zd!"), Some("x = 255!".to_string()));
     /// assert_eq!(
-    ///     gmp_format!("%Zd pieces", Natural::from(255u32)),
+    ///     x.gmp_format_str("100%% of %Zd"),
+    ///     Some("100% of 255".to_string())
+    /// );
+    ///
+    /// // a zero value with an explicit precision of 0 produces no digits
+    /// assert_eq!(
+    ///     Natural::from(0u32).gmp_format_str("%.0Zd"),
+    ///     Some("".to_string())
+    /// );
+    ///
+    /// // invalid or unsupported format strings
+    /// assert_eq!(x.gmp_format_str("%d"), None);
+    /// assert_eq!(x.gmp_format_str("%*Zd"), None);
+    /// assert_eq!(x.gmp_format_str("%Zd %Zd"), None);
+    ///
+    /// // as one of several values
+    /// assert_eq!(
+    ///     malachite_base::gmp_format!("%Zd pieces", Natural::from(255u32)),
     ///     Some("255 pieces".to_string())
     /// );
     /// ```
+    ///
+    /// This is `__gmp_doprnt_integer` from `printf/doprnti.c`, GMP 6.3.0, together with the
+    /// `mpz_get_str` call from the `Z` argument case of `__gmp_doprnt`.
     fn gmp_format(&self, spec: &GmpConversionSpec) -> Option<String> {
         if spec.type_chr != b'Z' {
             return None;
         }
         format_gmp_integer_spec(false, self, None, spec)
     }
-}
-
-/// Formats a [`Natural`] according to a GMP-style `printf` format string, for strict compatibility
-/// with GMP's `gmp_printf` family.
-///
-/// The format string should contain a single conversion consuming the [`Natural`], written
-/// `%[flags][width][.precision]Z[conv]`, with any surrounding literal text (a literal `%` is
-/// written `%%`). The pieces are:
-/// - **flags**: any of `-` (left-justify within the field), `+` (always show a sign), space (show a
-///   space before the value), `#` (alternate form: prefix hexadecimal output with `0x` or `0X` and
-///   octal output with `0`, unless the digits already begin with a zero), and `0` (pad the field
-///   with leading zeros). The `'` flag is accepted but, as in GMP, has no effect on GMP types.
-/// - **width**: the minimum field width, as a decimal integer.
-/// - **precision**: following a `.`, the minimum number of digits, the value being padded with
-///   leading zeros to reach it; a zero value formatted with a precision of 0 produces no digits at
-///   all. By default all necessary digits are printed.
-/// - **`Z`**: marks the argument as a multiple-precision integer (GMP's type character).
-/// - **conv**: the conversion — `d`, `i`, or `u` (decimal; for a [`Natural`] all three are the
-///   same), `o` (octal), or `x`/`X` (lowercase/uppercase hexadecimal).
-///
-/// The rules are GMP's, which differ from C's `printf` in several corners:
-/// - Flags may repeat, and may also follow the width: `%5+Zd` gives ` +255`.
-/// - Of `+` and space, the one written last applies: `%+ Zd` gives ` 255`, and `% +Zd` gives
-///   `+255`.
-/// - `+` and space apply to every conversion, `o`, `x`, and `X` included: `%+Zx` gives `+ff`.
-/// - `-` does not cancel `0`, so a left-justified field is filled with zeros on the right: `%-08Zd`
-///   gives `25500000`.
-/// - A precision does not cancel `0` either: `%08.3Zd` gives `00000255`.
-/// - A `.` with no number is the default precision, all the digits: `%.Zd` of 0 gives `0`.
-/// - `#` adds its prefix unless the digits, before any zeros added for the precision, begin with
-///   `0`. So `%#Zx` of 0 gives `0`, but `%#.0Zx` of 0, whose digits are empty, gives `0x`; and
-///   `%#.3Zo` of 8 gives `0010`, the prefix `0` followed by `10` padded to three digits.
-///
-/// (The examples above format 255 unless stated otherwise.)
-///
-/// Returns [`None`] when the format string is not a single well-formed `%Z` integer conversion: for
-/// instance if it uses `*` for the width or precision (which would need an integer argument that
-/// this single-value entry point does not supply), contains no `%Z` conversion or more than one,
-/// contains a conversion of any other type, or requests a width or precision beyond `i32::MAX` (the
-/// range of the C `int` GMP itself stores them in).
-///
-/// # Worst-case complexity
-/// $T(n) = O(n (\log n)^2 \log\log n)$
-///
-/// $M(n) = O(n \log n)$
-///
-/// where $T$ is time, $M$ is additional memory, and $n$ is `max(x.significant_bits(), p, w)`, with
-/// `p` and `w` the precision and field width requested by the format string.
-///
-/// # Examples
-/// ```
-/// use malachite_nz::natural::Natural;
-/// use malachite_nz::natural::conversion::string::format_natural::format_natural_str;
-///
-/// let x = Natural::from(255u32);
-/// assert_eq!(format_natural_str(&x, "%Zd"), Some("255".to_string()));
-/// assert_eq!(format_natural_str(&x, "%#Zx"), Some("0xff".to_string()));
-/// assert_eq!(format_natural_str(&x, "%#ZX"), Some("0XFF".to_string()));
-/// assert_eq!(format_natural_str(&x, "%#Zo"), Some("0377".to_string()));
-/// assert_eq!(format_natural_str(&x, "%8Zd"), Some("     255".to_string()));
-/// assert_eq!(
-///     format_natural_str(&x, "%-8Zd|"),
-///     Some("255     |".to_string())
-/// );
-/// assert_eq!(
-///     format_natural_str(&x, "%08Zd"),
-///     Some("00000255".to_string())
-/// );
-/// assert_eq!(format_natural_str(&x, "%.6Zd"), Some("000255".to_string()));
-/// assert_eq!(format_natural_str(&x, "%+Zd"), Some("+255".to_string()));
-/// assert_eq!(
-///     format_natural_str(&x, "x = %Zd!"),
-///     Some("x = 255!".to_string())
-/// );
-/// assert_eq!(
-///     format_natural_str(&x, "100%% of %Zd"),
-///     Some("100% of 255".to_string())
-/// );
-///
-/// // a zero value with an explicit precision of 0 produces no digits
-/// assert_eq!(
-///     format_natural_str(&Natural::from(0u32), "%.0Zd"),
-///     Some("".to_string())
-/// );
-///
-/// // invalid or unsupported format strings
-/// assert_eq!(format_natural_str(&x, "%d"), None);
-/// assert_eq!(format_natural_str(&x, "%*Zd"), None);
-/// assert_eq!(format_natural_str(&x, "%Zd %Zd"), None);
-/// ```
-///
-/// This is `gmp_snprintf` from `printf/snprintf.c`, GMP 6.3.0, where the format string contains a
-/// single `%Z` integer conversion and the buffer is always large enough.
-#[inline]
-pub fn format_natural_str(x: &Natural, fmt: &str) -> Option<String> {
-    format_gmp_str(false, x, None, b'Z', fmt)
 }

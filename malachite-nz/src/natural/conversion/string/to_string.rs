@@ -31,6 +31,7 @@ use malachite_base::num::conversion::string::to_string::{
 #[cfg(feature = "test_build")]
 use malachite_base::num::conversion::traits::PowerOf2DigitIterable;
 use malachite_base::num::conversion::traits::{Digits, ExactFrom, ToStringBase, WrappingFrom};
+use malachite_base::num::logic::traits::BitAccess;
 #[cfg(feature = "test_build")]
 use malachite_base::num::logic::traits::{BitIterable, SignificantBits};
 use malachite_base::num::modular::traits::ModPowerOf2;
@@ -328,7 +329,10 @@ impl Display for Natural {
 impl Debug for Natural {
     /// Converts a [`Natural`] to a [`String`].
     ///
-    /// This is the same as the [`Display::fmt`] implementation.
+    /// This is the same as the [`Display::fmt`] implementation, except that, as with Rust's
+    /// primitive integers, the `x?` and `X?` formats (as in `{:x?}`) write the [`Natural`] in
+    /// lowercase or uppercase hexadecimal, using the [`LowerHex::fmt`] or [`UpperHex::fmt`]
+    /// implementation.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n (\log n)^2 \log\log n)$
@@ -353,10 +357,26 @@ impl Debug for Natural {
     ///     "1000000000000"
     /// );
     /// assert_eq!(format!("{:05?}", Natural::from(123u32)), "00123");
+    ///
+    /// assert_eq!(format!("{:x?}", Natural::from(255u32)), "ff");
+    /// assert_eq!(format!("{:#X?}", Natural::from(255u32)), "0xFF");
+    /// assert_eq!(
+    ///     format!("{:x?}", [Natural::from(255u32), Natural::from(16u32)]),
+    ///     "[ff, 10]"
+    /// );
     /// ```
-    #[inline]
     fn fmt(&self, f: &mut Formatter) -> Result {
-        Display::fmt(self, f)
+        // `Formatter`'s methods for reading the `x?` and `X?` flags are unstable, so the flags are
+        // read from the deprecated but stable `Formatter::flags`, in which they are bits 4 and 5
+        #[allow(deprecated)]
+        let flags = f.flags();
+        if flags.get_bit(4) {
+            LowerHex::fmt(self, f)
+        } else if flags.get_bit(5) {
+            UpperHex::fmt(self, f)
+        } else {
+            Display::fmt(self, f)
+        }
     }
 }
 

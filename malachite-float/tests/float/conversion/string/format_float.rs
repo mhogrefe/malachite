@@ -11,10 +11,11 @@ use malachite_base::num::arithmetic::traits::{Abs, Pow, PowerOf2};
 use malachite_base::num::basic::traits::{One, Two, Zero};
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_base::strings::gmp_format::GmpFormatArg;
 use malachite_float::Float;
 use malachite_float::float::conversion::string::format_float::PrintfArg::{Float as F, Int, Str};
 use malachite_float::float::conversion::string::format_float::{
-    PrintfArg, float_conversion_spec, format_float_str, format_mpfr_float, format_mpfr_str,
+    PrintfArg, float_conversion_spec, format_mpfr_float, format_mpfr_str,
 };
 use malachite_float::test_util::common::parse_hex_string;
 use malachite_float::test_util::generators::{
@@ -211,11 +212,11 @@ fn precision_is_zero(fmt: &str) -> bool {
     })
 }
 
-// Validates `format_float_str(x, fmt)` (equivalently `format_float` with the parsed spec), where
-// `fmt` is a single-conversion `%R` format string. The output must match MPFR's `mpfr_snprintf`
-// exactly, and for a regular value it must additionally denote the correctly-rounded value.
+// Validates `x.gmp_format_str(fmt)` (equivalently `format_float` with the parsed spec), where `fmt`
+// is a single-conversion `%R` format string. The output must match MPFR's `mpfr_snprintf` exactly,
+// and for a regular value it must additionally denote the correctly-rounded value.
 fn verify_format(x: &Float, fmt: &str) {
-    let out = format_float_str(x, fmt).unwrap();
+    let out = x.gmp_format_str(fmt).unwrap();
     assert!(out.is_ascii());
     let bytes = fmt.as_bytes();
     let conv = *bytes.last().unwrap();
@@ -422,7 +423,7 @@ fn test_format_float_coverage() {
         let x = parse_hex_string(s_hex);
         assert_eq!(x.to_string(), s);
         assert_eq!(
-            format_float_str(&x, fmt).as_deref(),
+            x.gmp_format_str(fmt).as_deref(),
             Some(expected),
             "{s_hex} {fmt}"
         );
@@ -650,9 +651,9 @@ fn test_format_float_coverage() {
 }
 
 #[test]
-fn test_format_float_str() {
+fn test_float_gmp_format_str() {
     let x = Float::from(1.5);
-    let s = |fmt: &str| format_float_str(&x, fmt).unwrap();
+    let s = |fmt: &str| x.gmp_format_str(fmt).unwrap();
     // a bare spec, a spec with surrounding literal text, flags/width/precision, a rounding char
     assert_eq!(s("%.3Rf"), "1.500");
     assert_eq!(s("x = %Rg!"), "x = 1.5!");
@@ -660,7 +661,7 @@ fn test_format_float_str() {
     assert_eq!(s("%.0RUf"), "2"); // round up
     assert_eq!(s("%Ra"), "0x1.8p+0");
     // `*` width has no integer argument in the single-value form, so it fails
-    assert!(format_float_str(&x, "%*Rf").is_none());
+    assert!(x.gmp_format_str("%*Rf").is_none());
 }
 
 #[test]
@@ -791,11 +792,11 @@ fn test_format_none() {
 
 #[test]
 fn format_float_properties() {
-    // format_float_str(x, fmt) is format_float applied to the spec parsed from fmt, so this
-    // property exercises the same partition_number / sprnt_fp core as format_mpfr_float itself,
-    // over the full space of conversions, flags, widths, precisions, and rounding characters.
+    // x.gmp_format_str(fmt) is format_float applied to the spec parsed from fmt, so this property
+    // exercises the same partition_number / sprnt_fp core as format_mpfr_float itself, over the
+    // full space of conversions, flags, widths, precisions, and rounding characters.
     fn check(x: &Float, fmt: &str) {
-        let out = format_float_str(x, fmt).unwrap();
+        let out = x.gmp_format_str(fmt).unwrap();
         // valid format strings with bounded width/precision always succeed and produce ASCII
         assert!(out.is_ascii());
         // every non-NaN negative value (including negative zero and negative infinity) is signed
@@ -869,7 +870,7 @@ fn test_gmp_format_multi() {
 fn gmp_format_multi_properties() {
     float_string_pair_gen_var_1().test_properties(|(x, fmt)| {
         // The single-value entry and the multi-argument walker agree on %R templates.
-        let s = format_float_str(&x, &fmt).unwrap();
+        let s = x.gmp_format_str(&fmt).unwrap();
         assert_eq!(gmp_format!(&*fmt, x.clone()).unwrap(), s);
         // Appending a %Z conversion consumes a second argument, matching mpfr_snprintf. The `'`
         // flag is excluded from the comparison for the same reason as in `verify_format_float`:

@@ -11,7 +11,9 @@ use malachite_base::matrix::Matrix;
 use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::linear_algebra::traits::{Determinant, HermiteNormalForm};
 use malachite_nz::integer_matrix::IntegerMatrix;
-use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2::{L2Strategy, lll_l2_d};
+use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2::{
+    L2Strategy, lll_l2_d, lll_l2_d_with_packing,
+};
 use malachite_nz::test_util::generators::{
     integer_matrix_gen, integer_matrix_gen_var_7, integer_matrix_pair_gen_var_4,
 };
@@ -98,6 +100,15 @@ fn verify_lll_l2_d(a: &IntegerMatrix, i: usize) {
         let mut c = a.clone();
         assert_eq!(lll_l2_d(&mut c, None, p, strategy), ok);
         assert_eq!(c, b);
+        // Packing the rows does not change the result.
+        let mut c = a.clone();
+        let mut v = IntegerMatrix::identity(a.height());
+        assert_eq!(
+            lll_l2_d_with_packing(&mut c, Some(&mut v), p, strategy, false),
+            ok
+        );
+        assert_eq!(c, b);
+        assert_eq!(v, u);
     }
 }
 

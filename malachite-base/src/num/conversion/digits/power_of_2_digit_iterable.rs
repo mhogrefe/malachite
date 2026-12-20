@@ -108,8 +108,12 @@ impl<T: PrimitiveUnsigned, U: PrimitiveUnsigned + WrappingFrom<<T as BitBlockAcc
     /// assert_eq!(digits.get_digit(100), 0);
     /// ```
     fn get_digit(&self, index: u64) -> U {
-        let i = index * self.log_base;
-        U::wrapping_from(self.value.get_bits(i, i + self.log_base))
+        // A digit that starts at or beyond the width of `T`, including one whose start does not fit
+        // in a `u64`, is zero.
+        match index.checked_mul(self.log_base) {
+            Some(i) if i < T::WIDTH => U::wrapping_from(self.value.get_bits(i, i + self.log_base)),
+            _ => U::ZERO,
+        }
     }
 }
 

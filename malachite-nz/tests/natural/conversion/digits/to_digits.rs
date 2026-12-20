@@ -1116,6 +1116,8 @@ where
 {
     assert_panic!(Natural::from(10u32).to_digits_asc(&T::ZERO));
     assert_panic!(Natural::from(10u32).to_digits_asc(&T::ONE));
+    assert_panic!(Natural::ZERO.to_digits_asc(&T::ZERO));
+    assert_panic!(Natural::ZERO.to_digits_asc(&T::ONE));
 }
 
 #[test]
@@ -1240,6 +1242,8 @@ where
 {
     assert_panic!(Natural::from(10u32).to_digits_desc(&T::ZERO));
     assert_panic!(Natural::from(10u32).to_digits_desc(&T::ONE));
+    assert_panic!(Natural::ZERO.to_digits_desc(&T::ZERO));
+    assert_panic!(Natural::ZERO.to_digits_desc(&T::ONE));
 }
 
 #[test]
@@ -1456,6 +1460,8 @@ fn test_to_digits_asc_natural() {
 fn to_digits_asc_natural_fail() {
     assert_panic!(Natural::from(10u32).to_digits_asc(&Natural::ZERO));
     assert_panic!(Natural::from(10u32).to_digits_asc(&Natural::ONE));
+    assert_panic!(Natural::ZERO.to_digits_asc(&Natural::ZERO));
+    assert_panic!(Natural::ZERO.to_digits_asc(&Natural::ONE));
 }
 
 #[test]
@@ -1636,6 +1642,8 @@ fn test_to_digits_desc_natural() {
 fn to_digits_desc_natural_fail() {
     assert_panic!(Natural::from(10u32).to_digits_desc(&Natural::ZERO));
     assert_panic!(Natural::from(10u32).to_digits_desc(&Natural::ONE));
+    assert_panic!(Natural::ZERO.to_digits_desc(&Natural::ZERO));
+    assert_panic!(Natural::ZERO.to_digits_desc(&Natural::ONE));
 }
 
 #[test]

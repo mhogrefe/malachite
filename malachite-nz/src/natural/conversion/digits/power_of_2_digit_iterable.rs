@@ -29,6 +29,23 @@ use malachite_base::num::logic::traits::LowMask;
 use malachite_base::num::modular::traits::ModPowerOf2;
 use malachite_base::rounding_modes::RoundingMode::*;
 
+// The index of the first limb of digit `index`, where each digit consists of 2^`log_ratio` limbs,
+// if that limb is among the first `len` limbs; digits beyond them are zero.
+fn limb_start_index(index: u64, log_ratio: u64, len: usize) -> Option<usize> {
+    index
+        .checked_mul(u64::power_of_2(log_ratio))
+        .and_then(|i| usize::try_from(i).ok())
+        .filter(|&i| i < len)
+}
+
+// The index of the first bit of digit `index`, where each digit consists of `log_base` bits, if
+// that bit is among the bits of the first `len` limbs; digits beyond them are zero.
+fn bit_start_index(index: u64, log_base: u64, len: usize) -> Option<u64> {
+    index
+        .checked_mul(log_base)
+        .filter(|&i| i >> Limb::LOG_WIDTH < u64::exact_from(len))
+}
+
 #[doc(hidden)]
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub struct FitsInLimbIterator<'a, T>(FILIterator<'a, T>);
@@ -97,12 +114,12 @@ impl<T: PrimitiveUnsigned> PowerOf2DigitIterator<T> for FILIterator<'_, T> {
     fn get_digit(&self, index: u64) -> T {
         let log_log_base = self.log_base.floor_log_base_2();
         let log_ratio = Limb::LOG_WIDTH - log_log_base;
-        let limb_index = usize::exact_from(index >> log_ratio);
         let digit_index = index.mod_power_of_2(log_ratio);
-        if limb_index < self.limbs.len() {
-            T::wrapping_from((self.limbs[limb_index] >> (digit_index << log_log_base)) & self.mask)
-        } else {
-            T::ZERO
+        match usize::try_from(index >> log_ratio) {
+            Ok(limb_index) if limb_index < self.limbs.len() => T::wrapping_from(
+                (self.limbs[limb_index] >> (digit_index << log_log_base)) & self.mask,
+            ),
+            _ => T::ZERO,
         }
     }
 }
@@ -160,11 +177,9 @@ impl<T: PrimitiveUnsigned> ExactSizeIterator for SOLIterator<'_, T> {}
 
 impl<T: PrimitiveUnsigned> SOLIterator<'_, T> {
     fn get_digit(&self, index: u64) -> T {
-        let index = usize::exact_from(index);
-        if index < self.limbs.len() {
-            T::wrapping_from(self.limbs[index])
-        } else {
-            T::ZERO
+        match usize::try_from(index) {
+            Ok(index) if index < self.limbs.len() => T::wrapping_from(self.limbs[index]),
+            _ => T::ZERO,
         }
     }
 }
@@ -206,15 +221,15 @@ impl<T: PrimitiveUnsigned> ExactSizeIterator for MOLIterator<'_, T> {}
 
 impl<T: PrimitiveUnsigned> PowerOf2DigitIterator<T> for MOLIterator<'_, T> {
     fn get_digit(&self, index: u64) -> T {
-        let start_index = usize::exact_from(index << self.log_ratio);
-        if start_index >= self.limbs.len() {
-            T::ZERO
-        } else {
-            let end_index = min(
-                self.limbs.len(),
-                start_index + usize::power_of_2(self.log_ratio),
-            );
-            T::from_other_type_slice(&self.limbs[start_index..end_index])
+        match limb_start_index(index, self.log_ratio, self.limbs.len()) {
+            None => T::ZERO,
+            Some(start_index) => {
+                let end_index = min(
+                    self.limbs.len(),
+                    start_index + usize::power_of_2(self.log_ratio),
+                );
+                T::from_other_type_slice(&self.limbs[start_index..end_index])
+            }
         }
     }
 }
@@ -273,13 +288,12 @@ impl<T: PrimitiveUnsigned> ExactSizeIterator for IIterator<'_, T> {}
 
 impl<T: PrimitiveUnsigned> IIterator<'_, T> {
     fn get_digit(&self, index: u64) -> T {
-        let start = index * self.log_base;
-        let limb_start = bit_to_limb_count_floor(start);
         let len = self.limbs.len();
         let mut result = T::ZERO;
-        if limb_start >= len {
+        let Some(start) = bit_start_index(index, self.log_base, len) else {
             return result;
-        }
+        };
+        let limb_start = bit_to_limb_count_floor(start);
         let mut result_index = 0;
         let mut limb_index = start & Limb::WIDTH_MASK;
         for &limb in &self.limbs[limb_start..] {
@@ -583,15 +597,15 @@ impl ExactSizeIterator for NMOLIterator<'_> {}
 
 impl PowerOf2DigitIterator<Natural> for NMOLIterator<'_> {
     fn get_digit(&self, index: u64) -> Natural {
-        let start_index = usize::exact_from(index << self.log_ratio);
-        if start_index >= self.limbs.len() {
-            Natural::ZERO
-        } else {
-            let end_index = min(
-                self.limbs.len(),
-                start_index + usize::power_of_2(self.log_ratio),
-            );
-            Natural::from_limbs_asc(&self.limbs[start_index..end_index])
+        match limb_start_index(index, self.log_ratio, self.limbs.len()) {
+            None => Natural::ZERO,
+            Some(start_index) => {
+                let end_index = min(
+                    self.limbs.len(),
+                    start_index + usize::power_of_2(self.log_ratio),
+                );
+                Natural::from_limbs_asc(&self.limbs[start_index..end_index])
+            }
         }
     }
 }
@@ -649,7 +663,9 @@ impl ExactSizeIterator for NIIterator<'_> {}
 
 impl NIIterator<'_> {
     fn get_digit(&self, index: u64) -> Natural {
-        let start_index = index.checked_mul(self.log_base).unwrap();
+        let Some(start_index) = bit_start_index(index, self.log_base, self.limbs.len()) else {
+            return Natural::ZERO;
+        };
         Natural::from_owned_limbs_asc(limbs_slice_get_bits(
             self.limbs,
             start_index,

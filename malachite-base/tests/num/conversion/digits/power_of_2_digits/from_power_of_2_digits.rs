@@ -34,6 +34,8 @@ pub fn test_from_power_of_2_digits_asc() {
     test_ok::<u32, u8>(8, &[64, 66, 15], 1000000);
     test_ok::<u32, u64>(8, &[64, 66, 15], 1000000);
     test_ok::<u64, u32>(1, &[0, 0, 0, 1, 0, 1, 1, 1, 1, 1], 1000);
+    // - a base greater than the output type's maximum
+    test_ok::<u8, u16>(9, &[200, 0], 200);
 
     fn test_err<T: PowerOf2Digits<U> + PrimitiveUnsigned, U: PrimitiveUnsigned>(
         log_base: u64,
@@ -46,6 +48,9 @@ pub fn test_from_power_of_2_digits_asc() {
     }
     test_err::<u8, u64>(4, &[1; 100]);
     test_err::<u8, u64>(1, &[2]);
+    // - a digit or value that does not fit in the output type
+    test_err::<u8, u16>(9, &[256]);
+    test_err::<u8, u16>(9, &[0, 1]);
 }
 
 fn from_power_of_2_digits_asc_fail_helper<
@@ -85,6 +90,8 @@ pub fn test_from_power_of_2_digits_desc() {
     test_ok::<u32, u8>(8, &[15, 66, 64], 1000000);
     test_ok::<u32, u64>(8, &[15, 66, 64], 1000000);
     test_ok::<u64, u32>(1, &[1, 1, 1, 1, 1, 0, 1, 0, 0, 0], 1000);
+    // - a base greater than the output type's maximum
+    test_ok::<u8, u16>(9, &[0, 200], 200);
 
     fn test_err<T: PowerOf2Digits<U> + PrimitiveUnsigned, U: PrimitiveUnsigned>(
         log_base: u64,
@@ -97,6 +104,9 @@ pub fn test_from_power_of_2_digits_desc() {
     }
     test_err::<u8, u64>(4, &[1; 100]);
     test_err::<u8, u64>(1, &[2]);
+    // - a digit or value that does not fit in the output type
+    test_err::<u8, u16>(9, &[256]);
+    test_err::<u8, u16>(9, &[1, 0]);
 }
 
 fn from_power_of_2_digits_desc_fail_helper<

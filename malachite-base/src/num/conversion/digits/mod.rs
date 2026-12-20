@@ -78,6 +78,8 @@ pub mod factoradic_digits;
 ///     123456u32.to_digits_asc(&3u16),
 ///     &[0, 1, 1, 0, 0, 1, 1, 2, 0, 0, 2]
 /// );
+/// // A base greater than the value's type's maximum gives a single digit.
+/// assert_eq!(100u8.to_digits_asc(&1000u16), &[100]);
 /// ```
 ///
 /// # to_digits_desc
@@ -90,6 +92,8 @@ pub mod factoradic_digits;
 ///     123456u32.to_digits_desc(&3u16),
 ///     &[2, 0, 0, 2, 1, 1, 0, 0, 1, 1, 0]
 /// );
+/// // A base greater than the value's type's maximum gives a single digit.
+/// assert_eq!(100u8.to_digits_desc(&1000u16), &[100]);
 /// ```
 ///
 /// # from_digits_asc

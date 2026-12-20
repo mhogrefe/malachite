@@ -9,7 +9,7 @@
 use crate::named::Named;
 use alloc::string::String;
 use alloc::vec::Vec;
-use core::fmt::{Binary, Debug, LowerHex, Octal, UpperHex};
+use core::fmt::{Binary, Debug, LowerExp, LowerHex, Octal, UpperExp, UpperHex};
 use hashbrown::HashSet;
 use itertools::Itertools;
 
@@ -205,6 +205,52 @@ impl<T: UpperHex> ToUpperHexString for T {
     #[inline]
     fn to_upper_hex_string(&self) -> String {
         ::alloc::format!("{self:X}")
+    }
+}
+
+/// A trait that provides an ergonomic way to create the string specified by a [`LowerExp`]
+/// implementation.
+pub trait ToLowerExpString: LowerExp {
+    fn to_lower_exp_string(&self) -> String;
+}
+
+impl<T: LowerExp> ToLowerExpString for T {
+    /// Returns the [`String`] produced by `T`s [`LowerExp`] implementation.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::strings::ToLowerExpString;
+    ///
+    /// assert_eq!(1234u32.to_lower_exp_string(), "1.234e3");
+    /// assert_eq!((-1200i16).to_lower_exp_string(), "-1.2e3");
+    /// assert_eq!(0.015f64.to_lower_exp_string(), "1.5e-2");
+    /// ```
+    #[inline]
+    fn to_lower_exp_string(&self) -> String {
+        ::alloc::format!("{self:e}")
+    }
+}
+
+/// A trait that provides an ergonomic way to create the string specified by an [`UpperExp`]
+/// implementation.
+pub trait ToUpperExpString: UpperExp {
+    fn to_upper_exp_string(&self) -> String;
+}
+
+impl<T: UpperExp> ToUpperExpString for T {
+    /// Returns the [`String`] produced by `T`s [`UpperExp`] implementation.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::strings::ToUpperExpString;
+    ///
+    /// assert_eq!(1234u32.to_upper_exp_string(), "1.234E3");
+    /// assert_eq!((-1200i16).to_upper_exp_string(), "-1.2E3");
+    /// assert_eq!(0.015f64.to_upper_exp_string(), "1.5E-2");
+    /// ```
+    #[inline]
+    fn to_upper_exp_string(&self) -> String {
+        ::alloc::format!("{self:E}")
     }
 }
 

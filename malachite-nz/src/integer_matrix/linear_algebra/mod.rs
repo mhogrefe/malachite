@@ -110,6 +110,14 @@ crate_test_mod! {
 /// checks whether a matrix is in Smith normal form.
 pub mod is_in_smith_normal_form;
 crate_test_mod! {
+    /// A packed representation of the rows of a basis, with each element in a fixed number of
+    /// limbs, for the floating-point LLL algorithms. Internal machinery for [`LllReduce`][lr],
+    /// public only under `test_build`.
+    ///
+    /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
+    lll_packed
+}
+crate_test_mod! {
     /// A binary floating-point type with a chosen precision, for the Gram–Schmidt data of the
     /// multiprecision $L^2$ algorithm. Internal machinery for [`LllReduce`][lr], public only under
     /// `test_build`.

@@ -871,8 +871,10 @@ pub mod strings {
     pub mod strings_from_char_vecs;
     pub mod to_binary_string;
     pub mod to_debug_string;
+    pub mod to_lower_exp_string;
     pub mod to_lower_hex_string;
     pub mod to_octal_string;
+    pub mod to_upper_exp_string;
     pub mod to_upper_hex_string;
     pub mod typst;
 }

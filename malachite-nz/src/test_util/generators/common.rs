@@ -345,12 +345,12 @@ pub const GMP_FORMAT_CONV_CHARS: [u8; 6] = *b"diuoxX";
 // flag subsets times conversion characters
 pub const GMP_FORMAT_COMBO_COUNT: u16 = 64 * 6;
 
-// Assembles a GMP-style `%Z` format string from its parts (see `format_natural_str`), so that
+// Assembles a GMP-style `%Z` format string from its parts (see `Natural::gmp_format_str`), so that
 // generators can build valid format strings by construction rather than by filtering. `combo`
 // (which should be less than `GMP_FORMAT_COMBO_COUNT`) selects, via its low six bits, a subset of
 // the flag characters, and via the rest a conversion character; `width` and `prec` are the optional
 // field width and precision. Every output parses as a valid `%Z` integer conversion, so none of the
-// `format_natural_str` failure paths can be reached.
+// `Natural::gmp_format_str` failure paths can be reached.
 pub fn gmp_format_string_from_parts(combo: u16, width: Option<u64>, prec: Option<u64>) -> String {
     let flags = combo.mod_power_of_2(6);
     let conv = usize::from(combo >> 6); // in 0..6

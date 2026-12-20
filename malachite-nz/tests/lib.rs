@@ -449,6 +449,7 @@ pub mod integer_matrix {
         pub mod is_lll_reduced;
         pub mod is_lll_reduced_d;
         pub mod lll_float;
+        pub mod lll_packed;
         pub mod lll_reduce;
         pub mod lll_reduce_and_transform;
         pub mod lll_reduce_l2;
@@ -816,6 +817,7 @@ pub mod natural {
         #[cfg(feature = "serde")]
         pub mod serde;
         pub mod string {
+            pub mod fmt_exp;
             pub mod format_natural;
             pub mod from_sci_string;
             pub mod from_string;

@@ -89,6 +89,33 @@ pub fn test_power_of_2_digits() {
     assert_eq!(digits.next_back(), None);
 }
 
+fn huge_index_helper<
+    T: Copy + PowerOf2DigitIterable<u8, PowerOf2DigitIterator: PowerOf2DigitIterator<u8>>,
+>(
+    x: T,
+) {
+    for log_base in 1..=8 {
+        let digits = PowerOf2DigitIterable::<u8>::power_of_2_digits(x, log_base);
+        for index in [1 << 62, u64::MAX / log_base, u64::MAX] {
+            assert_eq!(digits.get_digit(index), 0);
+        }
+    }
+}
+
+// Indices whose digits start beyond the last bit, including those whose starting bit does not fit
+// in a u64, give zero.
+#[test]
+fn test_power_of_2_digits_huge_index() {
+    huge_index_helper(1000001u64);
+    huge_index_helper(u64::MAX);
+    huge_index_helper(u128::MAX);
+    huge_index_helper(0u32);
+    let digits = PowerOf2DigitIterable::<u8>::power_of_2_digits(1000001u64, 4);
+    assert_eq!(digits.get_digit(0), 1);
+    assert_eq!(digits.get_digit(1 << 62), 0);
+    assert_eq!(digits.get_digit(u64::MAX), 0);
+}
+
 fn power_of_2_digits_fail_helper<
     T: PowerOf2DigitIterable<U> + PrimitiveUnsigned,
     U: PrimitiveUnsigned,

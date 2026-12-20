@@ -7,9 +7,9 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::gmp_format;
+use malachite_base::strings::gmp_format::GmpFormatArg;
 use malachite_nz::natural::Natural;
 use malachite_q::Rational;
-use malachite_q::rational::conversion::string::format_rational::format_rational_str;
 use malachite_q::test_util::generators::rational_string_pair_gen_var_1;
 use std::str::FromStr;
 
@@ -47,10 +47,10 @@ fn gmp_format(x: &rug::Rational, fmt: &str) -> Option<String> {
 }
 
 #[test]
-fn test_format_rational_str() {
+fn test_rational_gmp_format_str() {
     fn test(s: &str, fmt: &str, out: Option<&str>) {
         let x = Rational::from_str(s).unwrap();
-        assert_eq!(format_rational_str(&x, fmt).as_deref(), out, "{s} {fmt}");
+        assert_eq!(x.gmp_format_str(fmt).as_deref(), out, "{s} {fmt}");
         if out.is_some() {
             // every valid case must agree with GMP itself
             assert_eq!(gmp_format(&rug::Rational::from(&x), fmt).as_deref(), out);
@@ -109,16 +109,16 @@ fn test_format_rational_str() {
 }
 
 #[test]
-fn format_rational_str_properties() {
+fn rational_gmp_format_str_properties() {
     rational_string_pair_gen_var_1().test_properties(|(x, fmt)| {
         let rx = rug::Rational::from(&x);
-        let s = format_rational_str(&x, &fmt).unwrap();
+        let s = x.gmp_format_str(&fmt).unwrap();
         // The primary oracle: we must produce exactly what GMP's own `gmp_snprintf` produces.
         assert_eq!(gmp_format(&rx, &fmt).unwrap(), s, "{x} {fmt}");
         assert!(s.is_ascii());
         // Surrounding literal text and `%%` escapes pass through unchanged.
         let wrapped = format!("a %% {fmt} b");
-        let sw = format_rational_str(&x, &wrapped).unwrap();
+        let sw = x.gmp_format_str(&wrapped).unwrap();
         assert_eq!(gmp_format(&rx, &wrapped).unwrap(), sw);
         assert_eq!(sw, format!("a % {s} b"));
     });
@@ -175,7 +175,7 @@ fn gmp_format_multi_properties() {
     rational_string_pair_gen_var_1().test_properties(|(x, fmt)| {
         let rx = rug::Rational::from(&x);
         // The single-value entry and the multi-argument walker agree on %Q templates.
-        let s = format_rational_str(&x, &fmt).unwrap();
+        let s = x.gmp_format_str(&fmt).unwrap();
         assert_eq!(gmp_format!(&*fmt, x).unwrap(), s);
         // Appending a C conversion consumes a second argument, matching gmp_snprintf.
         let fmt2 = format!("{fmt} %-4x");

@@ -33,14 +33,19 @@ pub fn test_to_digits_asc() {
     test::<u64, u32>(123456, 10, &[6, 5, 4, 3, 2, 1]);
     test::<u64, u32>(123456, 100, &[56, 34, 12]);
     test::<u64, u32>(123456, 123, &[87, 19, 8]);
+
+    // - base greater than Self::MAX
+    test::<u8, u16>(100, 1000, &[100]);
+    test::<u8, u16>(0, 1000, &[]);
+    test::<u8, u16>(255, 256, &[255]);
+    test::<u32, u64>(4294967295, 18446744073709551615, &[4294967295]);
 }
 
 fn to_digits_asc_fail_helper<T: Digits<U> + PrimitiveUnsigned, U: PrimitiveUnsigned>() {
     assert_panic!(T::exact_from(100).to_digits_asc(&U::ZERO));
     assert_panic!(T::exact_from(100).to_digits_asc(&U::ONE));
-    if T::WIDTH < U::WIDTH {
-        assert_panic!(T::exact_from(100).to_digits_asc(&U::power_of_2(T::WIDTH)));
-    }
+    assert_panic!(T::ZERO.to_digits_asc(&U::ZERO));
+    assert_panic!(T::ZERO.to_digits_asc(&U::ONE));
 }
 
 #[test]
@@ -66,14 +71,19 @@ pub fn test_to_digits_desc() {
     test::<u64, u32>(123456, 10, &[1, 2, 3, 4, 5, 6]);
     test::<u64, u32>(123456, 100, &[12, 34, 56]);
     test::<u64, u32>(123456, 123, &[8, 19, 87]);
+
+    // - base greater than Self::MAX
+    test::<u8, u16>(100, 1000, &[100]);
+    test::<u8, u16>(0, 1000, &[]);
+    test::<u8, u16>(255, 256, &[255]);
+    test::<u32, u64>(4294967295, 18446744073709551615, &[4294967295]);
 }
 
 fn to_digits_desc_fail_helper<T: Digits<U> + PrimitiveUnsigned, U: PrimitiveUnsigned>() {
     assert_panic!(T::exact_from(100).to_digits_desc(&U::ZERO));
     assert_panic!(T::exact_from(100).to_digits_desc(&U::ONE));
-    if T::WIDTH < U::WIDTH {
-        assert_panic!(T::exact_from(100).to_digits_desc(&U::power_of_2(T::WIDTH)));
-    }
+    assert_panic!(T::ZERO.to_digits_desc(&U::ZERO));
+    assert_panic!(T::ZERO.to_digits_desc(&U::ONE));
 }
 
 #[test]
@@ -121,6 +131,21 @@ fn to_digits_asc_helper<
     unsigned_gen_var_4::<T, U>().test_properties(|base| {
         assert!(T::ZERO.to_digits_asc(&base).is_empty());
     });
+
+    // A base greater than T::MAX makes a nonzero value a single digit.
+    if T::WIDTH < U::WIDTH {
+        unsigned_gen::<T>().test_properties(|u| {
+            for base in [U::power_of_2(T::WIDTH), U::MAX] {
+                let digits = u.to_digits_asc(&base);
+                if u == T::ZERO {
+                    assert!(digits.is_empty());
+                } else {
+                    assert_eq!(digits, [U::wrapping_from(u)]);
+                }
+                assert_eq!(u.to_digits_desc(&base), digits);
+            }
+        });
+    }
 }
 
 #[test]

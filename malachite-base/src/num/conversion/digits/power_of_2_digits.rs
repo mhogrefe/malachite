@@ -75,7 +75,7 @@ fn from_power_of_2_digits_asc<
 }
 
 fn from_power_of_2_digits_desc<
-    T: PrimitiveUnsigned + WrappingFrom<U>,
+    T: TryFrom<U> + PrimitiveUnsigned,
     U: PrimitiveUnsigned,
     I: Iterator<Item = U>,
 >(
@@ -95,7 +95,8 @@ fn from_power_of_2_digits_desc<
             return None;
         }
         let shifted = n.arithmetic_checked_shl(log_base)?;
-        n = shifted | T::wrapping_from(digit);
+        // A digit that does not fit in `T` makes the value too large for `T`.
+        n = shifted | T::try_from(digit).ok()?;
     }
     Some(n)
 }

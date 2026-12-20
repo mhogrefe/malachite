@@ -7,9 +7,9 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::gmp_format;
+use malachite_base::strings::gmp_format::GmpFormatArg;
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
-use malachite_nz::natural::conversion::string::format_natural::format_natural_str;
 use malachite_nz::test_util::generators::natural_string_pair_gen_var_1;
 use std::str::FromStr;
 
@@ -47,10 +47,10 @@ pub fn gmp_format(x: &rug::Integer, fmt: &str) -> Option<String> {
 }
 
 #[test]
-fn test_format_natural_str() {
+fn test_natural_gmp_format_str() {
     fn test(s: &str, fmt: &str, out: Option<&str>) {
         let x = Natural::from_str(s).unwrap();
-        assert_eq!(format_natural_str(&x, fmt).as_deref(), out, "{s} {fmt}");
+        assert_eq!(x.gmp_format_str(fmt).as_deref(), out, "{s} {fmt}");
         if out.is_some() {
             // every valid case must agree with GMP itself
             assert_eq!(gmp_format(&rug::Integer::from(&x), fmt).as_deref(), out);
@@ -167,16 +167,16 @@ fn test_format_natural_str() {
 }
 
 #[test]
-fn format_natural_str_properties() {
+fn natural_gmp_format_str_properties() {
     natural_string_pair_gen_var_1().test_properties(|(x, fmt)| {
         let rx = rug::Integer::from(&x);
-        let s = format_natural_str(&x, &fmt).unwrap();
+        let s = x.gmp_format_str(&fmt).unwrap();
         // The primary oracle: we must produce exactly what GMP's own `gmp_snprintf` produces.
         assert_eq!(gmp_format(&rx, &fmt).unwrap(), s, "{x} {fmt}");
         assert!(s.is_ascii());
         // Surrounding literal text and `%%` escapes pass through unchanged.
         let wrapped = format!("a %% {fmt} b");
-        let sw = format_natural_str(&x, &wrapped).unwrap();
+        let sw = x.gmp_format_str(&wrapped).unwrap();
         assert_eq!(gmp_format(&rx, &wrapped).unwrap(), sw);
         assert_eq!(sw, format!("a % {s} b"));
     });
@@ -298,7 +298,7 @@ fn gmp_format_multi_properties() {
     natural_string_pair_gen_var_1().test_properties(|(x, fmt)| {
         let rx = rug::Integer::from(&x);
         // The single-value entry and the multi-argument walker agree on %Z templates.
-        let s = format_natural_str(&x, &fmt).unwrap();
+        let s = x.gmp_format_str(&fmt).unwrap();
         assert_eq!(gmp_format(&rx, &fmt).unwrap(), s, "{x} {fmt}");
         assert_eq!(gmp_format!(&*fmt, x).unwrap(), s);
         // Appending a C conversion consumes a second argument, matching gmp_snprintf.

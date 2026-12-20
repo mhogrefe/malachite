@@ -17,22 +17,23 @@
 // `partition_number` machinery, built on top of `Float::get_str`. The C `char *format` cursor is
 // rendered as a `&[u8]` slice that the parser functions advance by returning the unconsumed tail.
 //
-// `format_float_str` (below) is the public MPFR-compatible entry point, for callers who want strict
-// `mpfr_printf`-style formatting of a single `Float`. Everything else is internal: `format` /
-// `PrintfArg` are the multi-conversion engine it delegates to, and `format_mpfr_float` /
-// `float_conversion_spec` / `PrintfSpec` are the spec-based core; all are exposed only under
-// `test_build`, for tests/conversion/string/format_float.rs.
+// The public MPFR-compatible entry point is `Float`'s `GmpFormatArg` implementation (below), which
+// malachite-base's `gmp_format_str` and `gmp_format` call for each `%R` conversion. Everything else
+// is internal: `format_mpfr_str` / `PrintfArg` are a multi-conversion engine kept for the tests,
+// and `format_mpfr_float` / `float_conversion_spec` / `PrintfSpec` are the spec-based core; all are
+// exposed only under `test_build`, for tests/conversion/string/format_float.rs.
 //
 // Porting status (2026-07-17):
-// - DONE — the ENTIRE `%R` float path works, and `format_float_str` is public. It is validated
-//   against MPFR (via rug's `get_str` oracle) in tests/conversion/string/format_float.rs, for all
-//   of 'e'/'f'/'g' [base 10] and 'a'/'A'/'b' [bases 16/2]; printf has no other float bases. Chain:
-//   spec/flag/arg-type parsing, buffer ops (on a plain `Vec<u8>`), `NumberParts`/`DecimalInfo`,
-//   `mpfr_get_str_wrapper`, `floor_log10` (on `Float::unsigned_pow`), `number_parts_init`,
-//   `regular_eg` (scientific), `regular_fg` (fixed), `next_base_power_p` + `regular_ab`
-//   (hex/binary), `partition_number` (dispatcher), `sprnt_fp` (emitter), `format_mpfr_float` (a
-//   per-conversion entry point), `format` (a format-string frontend over a `&[PrintfArg]` slice),
-//   and `format_float_str` (the public single-value entry point).
+// - DONE — the ENTIRE `%R` float path works, and is public through `GmpFormatArg`. It is
+//   validated against MPFR (via rug's `get_str` oracle) in tests/conversion/string/format_float.rs,
+//   for all of 'e'/'f'/'g' [base 10] and 'a'/'A'/'b' [bases 16/2]; printf has no other float bases.
+//   Chain: spec/flag/arg-type parsing, buffer ops (on a plain `Vec<u8>`),
+//   `NumberParts`/`DecimalInfo`, `mpfr_get_str_wrapper`, `floor_log10` (on `Float::unsigned_pow`),
+//   `number_parts_init`, `regular_eg` (scientific), `regular_fg` (fixed), `next_base_power_p` +
+//   `regular_ab` (hex/binary), `partition_number` (dispatcher), `sprnt_fp` (emitter),
+//   `format_mpfr_float` (a per-conversion entry point), `format` (a format-string frontend over a
+//   `&[PrintfArg]` slice), and the `GmpFormatArg` implementation (the public entry point, through
+//   `gmp_format_str` and `gmp_format`).
 // - REMAINING: the multi-argument `format` frontend is not yet public (its `PrintfArg` model would
 //   need finalizing); `Display` is a separate `get_str`-based implementation (to_sci.rs), not built
 //   on this. Note the `'` flag divergence below for any future full-string FFI oracle.
@@ -1106,8 +1107,8 @@ crate_test_enum! {
 PrintfArg<'a> {
     Float(&'a Float),
     // `format` consumes `Int` and `Str` arguments, but until the multi-conversion frontend becomes
-    // public, only the tests construct them (`format_float_str` supplies a single `Float`), so in a
-    // normal build they are never-constructed variants.
+    // public, only the tests construct `PrintfArg`s, so in a normal build these are
+    // never-constructed variants.
     #[allow(dead_code)]
     Int(i64),
     #[allow(dead_code)]
@@ -1382,87 +1383,33 @@ crate_test_fn! {format_mpfr_str(fmt: &[u8], args: &[PrintfArg]) -> Option<Vec<u8
     Some(out)
 }}
 
-/// Formats a [`Float`] according to an MPFR-style `printf` format string, for strict compatibility
-/// with MPFR's `mpfr_printf` family.
-///
-/// The format string should contain a single conversion consuming the [`Float`], written
-/// `%[flags][width][.precision]R[rounding]conv`, with any surrounding literal text (a literal `%`
-/// is written `%%`). The pieces are:
-/// - **flags**: any of `-` (left-justify within the field), `+` (always show a sign), space (show a
-///   space before a nonnegative value), `#` (alternate form: always print a radix point, and keep
-///   trailing zeros for `g`/`G`), `0` (pad the field with leading zeros), and `'` (group the
-///   integer part into thousands separated by `,`).
-/// - **width**: the minimum field width, as a decimal integer.
-/// - **precision**: following a `.`, the number of digits after the radix point (for `e`/`f` and
-///   their hexadecimal/binary analogues) or the number of significant digits (for `g`); it defaults
-///   to 6.
-/// - **`R`**: marks the argument as a [`Float`] (MPFR's length modifier).
-/// - **rounding**: an optional MPFR rounding character — `N` (to nearest, the default), `D`
-///   (toward $-\infty$), `U` (toward $+\infty$), `Y` (away from zero), or `Z` (toward zero).
-/// - **conv**: the conversion — `e`/`E` (scientific), `f`/`F` (fixed-point), `g`/`G` (general),
-///   `a`/`A` (hexadecimal significand with a binary exponent), or `b` (binary significand with a
-///   binary exponent).
-///
-/// Returns `None` when the format string is not a single well-formed [`Float`] conversion: for
-/// instance if it uses `*` for the width or precision (which would need an integer argument that
-/// this single-value entry point does not supply), contains no `%R` conversion or more than one,
-/// requests a width or precision that overflows, or would produce an over-long result.
-///
-/// # Worst-case complexity
-/// $T(n) = O(n (\log n)^2 \log\log n)$
-///
-/// $M(n) = O(n \log n)$
-///
-/// where $T$ is time, $M$ is additional memory, and $n$ is `max(x.complexity(), p, w)`, with `p`
-/// and `w` the precision and field width requested by the format string.
-///
-/// # Examples
-/// ```
-/// use malachite_float::Float;
-/// use malachite_float::float::conversion::string::format_float::format_float_str;
-///
-/// // fixed-point, scientific, and hexadecimal conversions
-/// assert_eq!(
-///     format_float_str(&Float::from(1.5), "%.3Rf"),
-///     Some("1.500".to_string())
-/// );
-/// assert_eq!(
-///     format_float_str(&Float::from(1.5), "%.5Re"),
-///     Some("1.50000e+00".to_string())
-/// );
-/// assert_eq!(
-///     format_float_str(&Float::from(255.0), "%Ra"),
-///     Some("0xf.fp+4".to_string())
-/// );
-///
-/// // surrounding literal text is copied; a rounding character overrides the default of nearest
-/// assert_eq!(
-///     format_float_str(&Float::from(1.5), "x = %Rg!"),
-///     Some("x = 1.5!".to_string())
-/// );
-/// assert_eq!(
-///     format_float_str(&Float::from(1.5), "%.0RUf"),
-///     Some("2".to_string())
-/// );
-///
-/// // `*` needs an integer argument that this single-value entry point does not provide
-/// assert_eq!(format_float_str(&Float::from(1.5), "%*Rf"), None);
-/// ```
-///
-/// A single-value entry point over the port of the `%R` path of `mpfr_vasnprintf_aux` (vasprintf.c,
-/// MPFR 4.2.2): `format_float_str(x, fmt)` is `format_mpfr_str(fmt, &[PrintfArg::Float(x)])`. The
-/// output is valid UTF-8 because every literal run of `fmt` (`%` is ASCII, so it never splits a
-/// multi-byte character) and every conversion's output is.
-#[inline]
-pub fn format_float_str(x: &Float, fmt: &str) -> Option<String> {
-    format_mpfr_str(fmt.as_bytes(), &[PrintfArg::Float(x)]).map(|v| String::from_utf8(v).unwrap())
-}
-
 impl GmpFormatArg for Float {
-    /// Formats a [`Float`] according to a single parsed conversion specification, which must be an
-    /// MPFR-style `%R` conversion (`a`, `A`, `b`, `e`, `E`, `f`, `F`, `g`, or `G`, optionally
-    /// preceded by a rounding character); see
-    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) and [`format_float_str`].
+    /// Formats a [`Float`] according to a single parsed conversion specification, which must be a
+    /// `%R` conversion, for strict compatibility with MPFR's `mpfr_printf` family. This is what
+    /// [`gmp_format_str`](GmpFormatArg::gmp_format_str) and
+    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) call for each conversion
+    /// that a [`Float`] fills.
+    ///
+    /// A conversion of a [`Float`] is written `%[flags][width][.precision]R[rounding]conv`. The
+    /// pieces are:
+    /// - **flags**: any of `-` (left-justify within the field), `+` (always show a sign), space
+    ///   (show a space before a nonnegative value), `#` (alternate form: always print a radix
+    ///   point, and keep trailing zeros for `g`/`G`), `0` (pad the field with leading zeros), and
+    ///   `'` (group the integer part into thousands separated by `,`).
+    /// - **width**: the minimum field width, as a decimal integer.
+    /// - **precision**: following a `.`, the number of digits after the radix point (for `e`/`f`
+    ///   and their hexadecimal/binary analogues) or the number of significant digits (for `g`); it
+    ///   defaults to 6.
+    /// - **`R`**: marks the argument as a [`Float`] (MPFR's length modifier).
+    /// - **rounding**: an optional MPFR rounding character — `N` (to nearest, the default), `D`
+    ///   (toward $-\infty$), `U` (toward $+\infty$), `Y` (away from zero), or `Z` (toward zero).
+    /// - **conv**: the conversion — `e`/`E` (scientific), `f`/`F` (fixed-point), `g`/`G`
+    ///   (general), `a`/`A` (hexadecimal significand with a binary exponent), or `b` (binary
+    ///   significand with a binary exponent).
+    ///
+    /// Returns [`None`] when the specification is not a `%R` conversion, or when the result would
+    /// be over-long. For the format strings that [`gmp_format_str`](GmpFormatArg::gmp_format_str)
+    /// accepts, see its documentation.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n (\log n)^2 \log\log n)$
@@ -1474,14 +1421,44 @@ impl GmpFormatArg for Float {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::gmp_format;
+    /// use malachite_base::strings::gmp_format::GmpFormatArg;
     /// use malachite_float::Float;
     ///
+    /// // fixed-point, scientific, and hexadecimal conversions
     /// assert_eq!(
-    ///     gmp_format!("%.3Rf and %.2RUe", Float::from(1.5), Float::from(1.5)),
+    ///     Float::from(1.5).gmp_format_str("%.3Rf"),
+    ///     Some("1.500".to_string())
+    /// );
+    /// assert_eq!(
+    ///     Float::from(1.5).gmp_format_str("%.5Re"),
+    ///     Some("1.50000e+00".to_string())
+    /// );
+    /// assert_eq!(
+    ///     Float::from(255.0).gmp_format_str("%Ra"),
+    ///     Some("0xf.fp+4".to_string())
+    /// );
+    ///
+    /// // surrounding literal text is copied; a rounding character overrides the default of nearest
+    /// assert_eq!(
+    ///     Float::from(1.5).gmp_format_str("x = %Rg!"),
+    ///     Some("x = 1.5!".to_string())
+    /// );
+    /// assert_eq!(
+    ///     Float::from(1.5).gmp_format_str("%.0RUf"),
+    ///     Some("2".to_string())
+    /// );
+    ///
+    /// // `*` needs an integer argument that this single-value entry point does not provide
+    /// assert_eq!(Float::from(1.5).gmp_format_str("%*Rf"), None);
+    ///
+    /// // as one of several values
+    /// assert_eq!(
+    ///     malachite_base::gmp_format!("%.3Rf and %.2RUe", Float::from(1.5), Float::from(1.5)),
     ///     Some("1.500 and 1.50e+00".to_string())
     /// );
     /// ```
+    ///
+    /// This is the `%R` path of `mpfr_vasnprintf_aux` from `vasprintf.c`, MPFR 4.2.2.
     fn gmp_format(&self, spec: &GmpConversionSpec) -> Option<String> {
         if spec.type_chr != b'R'
             || !matches!(

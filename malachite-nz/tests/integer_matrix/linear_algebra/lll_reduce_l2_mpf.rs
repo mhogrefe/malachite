@@ -11,17 +11,20 @@ use malachite_base::matrix::Matrix;
 use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::linear_algebra::traits::{Determinant, HermiteNormalForm, IsLllReduced};
 use malachite_nz::integer_matrix::IntegerMatrix;
-use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2_mpf::{lll_l2_mpf, lll_mpf};
+use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2_mpf::{
+    lll_l2_mpf, lll_l2_mpf_with_packing, lll_mpf,
+};
 use malachite_nz::test_util::generators::{integer_matrix_gen, integer_matrix_pair_gen_var_4};
 use malachite_nz::test_util::integer_matrix::lll::{lll_params_for_index, lll_prec_for_index};
 
+// The rows are not packed here; see `test_lll_l2_mpf_packed`.
 #[test]
 fn test_lll_l2_mpf() {
     let test = |s, delta, eta, prec, out_ok, out| {
         let a = IntegerMatrix::from_str(s).unwrap();
         let p = LllParams::new(delta, eta);
         let mut b = a.clone();
-        let ok = lll_l2_mpf(&mut b, None, p, prec);
+        let ok = lll_l2_mpf_with_packing(&mut b, None, p, prec, false);
         assert!(b.is_valid());
         assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
         assert_eq!(ok, out_ok);
@@ -91,6 +94,87 @@ fn test_lll_l2_mpf() {
         0, 0, 0, 1, 0, 0, 2468024680246802468024680246802468024680; \
         0, 0, 0, 0, 1, 0, 1122334455667788990011223344556677889900; \
         0, 0, 0, 0, 0, 1, 9988776655443322110099887766554433221100]",
+        0.99,
+        0.51,
+        64,
+        true,
+        "[1, 10, -90, 9, 0, 0, 0; 10, 100, 0, 0, -1, -100, 0; 9878, -1221, 110, 1100, -3, -300, 0; \
+        -145, -1450, 970, 11014, -14, -1400, 0; 609553, 4877335, 671160, 1224183, -99940623, 593770\
+        1, 0; -57881, -488809, -66619, -116559, 9994054, -594601, -100000000000000000001]",
+    );
+}
+
+// The same inputs as `test_lll_l2_mpf`, with the rows packed: the scalar products are computed
+// exactly, which avoids the failures of the approximate ones.
+#[test]
+fn test_lll_l2_mpf_packed() {
+    let test = |s, delta, eta, prec, out_ok, out| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let mut b = a.clone();
+        let ok = lll_l2_mpf(&mut b, None, p, prec);
+        assert!(b.is_valid());
+        assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+        assert_eq!(ok, out_ok);
+        assert_eq!(b.to_string(), out);
+    };
+    test("[]_{0,3}", 0.99, 0.51, 64, true, "[]_{0,3}");
+    test("[0, 0; 0, 0]", 0.99, 0.51, 64, true, "[0, 0; 0, 0]");
+    test("[5, 3]", 0.99, 0.51, 64, true, "[5, 3]");
+    test("[1, 0; 5, 1]", 0.99, 0.51, 64, true, "[1, 0; 0, 1]");
+    test(
+        "[0, 0; 1, 2; 2, 4]",
+        0.99,
+        0.51,
+        64,
+        true,
+        "[0, 0; 0, 0; 1, 2]",
+    );
+    test(
+        "[1, 2, 3; 4, 5, 6; 7, 8, 10]",
+        0.99,
+        0.51,
+        16,
+        true,
+        "[0, 0, 1; -1, 1, 0; 2, 1, 0]",
+    );
+    test(
+        "[1, 2, 3; 4, 5, 6; 7, 8, 10]",
+        0.75,
+        0.5,
+        64,
+        true,
+        "[0, 0, 1; -1, 1, 0; 2, 1, 0]",
+    );
+    test(
+        "[-3943464373349, -4481619, 334081; -5, 14510339800810304938, 6710483632310888354; -2885187\
+        166767238374112764939953379626048274668833811, 38023159173122215362375001, 1618669161114180\
+        1011640937752672088162]",
+        0.99,
+        0.51,
+        64,
+        true,
+        "[-3943464373349, -4481619, 334081; -15773857493401, 14510339800792378462, 6710483632312224\
+        678; -885268722927337451856813694607511600064, 67083308562389714240492692934876475084552420\
+        8, -1450568476936545346787042811911404923376453931]",
+    );
+    test(
+        "[-3943464373349, -4481619, 334081; -5, 14510339800810304938, 6710483632310888354; -2885187\
+        166767238374112764939953379626048274668833811, 38023159173122215362375001, 1618669161114180\
+        1011640937752672088162]",
+        0.99,
+        0.51,
+        128,
+        true,
+        "[-3943464373349, -4481619, 334081; -15773857493401, 14510339800792378462, 6710483632312224\
+        678; -885268722927337451856813694607511600064, 67083308562389714240492692934876475084552420\
+        8, -1450568476936545346787042811911404923376453931]",
+    );
+    test(
+        "[1, 0, 0, 0, 0, 0, 1234567890123456789012345678901234567890; 0, 1, 0, 0, 0, 0, 98765432109\
+        87654321098765432109876543210; 0, 0, 1, 0, 0, 0, 1357913579135791357913579135791357913579; \
+        0, 0, 0, 1, 0, 0, 2468024680246802468024680246802468024680; 0, 0, 0, 0, 1, 0, 1122334455667\
+        788990011223344556677889900; 0, 0, 0, 0, 0, 1, 9988776655443322110099887766554433221100]",
         0.99,
         0.51,
         64,
@@ -188,6 +272,14 @@ fn verify_lll_l2_mpf(a: &IntegerMatrix, i: usize) {
     let mut c = a.clone();
     assert_eq!(lll_l2_mpf(&mut c, None, p, prec), ok);
     assert_eq!(c, b);
+
+    // Without packing, the result may differ, but the operations are still unimodular.
+    let mut b = a.clone();
+    let mut u = IntegerMatrix::identity(a.height());
+    lll_l2_mpf_with_packing(&mut b, Some(&mut u), p, prec, false);
+    assert!(b.is_valid());
+    assert_eq!(&u * a, b);
+    assert_eq!((&u).determinant().unsigned_abs_ref(), &1u32);
 
     let mut b = a.clone();
     let mut u = IntegerMatrix::identity(a.height());

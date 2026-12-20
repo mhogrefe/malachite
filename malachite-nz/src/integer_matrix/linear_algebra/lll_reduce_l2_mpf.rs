@@ -23,6 +23,9 @@
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
+use crate::integer_matrix::linear_algebra::lll_packed::{
+    PACKED_MAX_LIMBS_MPF, PACKED_MAX_SIZE, PackedRows, packed_limbs,
+};
 use crate::integer_matrix::linear_algebra::lll_reduce::leading_zero_rows;
 use crate::integer_matrix::linear_algebra::lll_reduce_l2::{
     move_row, row_sub_mul, update_after_insertion,
@@ -30,10 +33,13 @@ use crate::integer_matrix::linear_algebra::lll_reduce_l2::{
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::*;
-use malachite_base::num::basic::traits::{NegativeOne, One};
+use malachite_base::num::arithmetic::traits::AddMulAssign;
+use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
-use malachite_base::num::linear_algebra::traits::{IsLllReduced, Rank};
+use malachite_base::num::factorization::checked_next_prime::U64_MAX_PRIME;
+use malachite_base::num::linear_algebra::traits::{IsLllReduced, ModRank, Rank};
+use malachite_base::num::modular::traits::Mod;
 use malachite_base::num::logic::traits::SignificantBits;
 
 // FLINT's `SIZE_RED_FAILURE_THRESH`.
@@ -52,6 +58,26 @@ fn dot_sub(initial: &LllFloat, xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> L
 // sum(x_i * y_i), with each term added with a single rounding. This is `_gr_vec_dot` without an
 // initial value.
 fn dot(xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> LllFloat {
+    // If the elements are integers with at most bx and by bits, every partial sum has at most bx +
+    // by + bits(n) bits; if that is at most `prec`, no addition rounds, and the sum may be
+    // accumulated exactly, with the same result.
+    let int_bits = |zs: &[LllFloat]| {
+        zs.iter().try_fold(0, |acc, z| {
+            (z.exponent == 0).then(|| acc.max(z.mantissa.significant_bits()))
+        })
+    };
+    if let (Some(bx), Some(by)) = (int_bits(xs), int_bits(ys))
+        && bx + by + u64::exact_from(xs.len()).significant_bits() <= prec
+    {
+        let mut sum = Integer::ZERO;
+        for (x, y) in xs.iter().zip(ys) {
+            sum.add_mul_assign(&x.mantissa, &y.mantissa);
+        }
+        return LllFloat {
+            mantissa: sum,
+            exponent: 0,
+        };
+    }
     let mut sum = LllFloat::ZERO;
     for (x, y) in xs.iter().zip(ys) {
         sum = sum.add_mul(x, y, prec);
@@ -61,6 +87,9 @@ fn dot(xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> LllFloat {
 
 struct L2Mpf<'a> {
     b: &'a mut IntegerMatrix,
+    // The rows of `b` in packed form, if they are small enough; `b` is then only updated at the
+    // end, and the scalar products are computed exactly from the packed rows.
+    packed: Option<PackedRows>,
     u: Option<&'a mut IntegerMatrix>,
     d: usize,
     prec: u64,
@@ -75,8 +104,13 @@ struct L2Mpf<'a> {
 }
 
 impl L2Mpf<'_> {
-    // Sets app_b[i] to the approximation of row i of B.
+    // Sets app_b[i] to the approximation of row i of B or, with packed rows, recomputes the bit
+    // bound of row i.
     fn set_app_row(&mut self, i: usize) {
+        if let Some(p) = self.packed.as_mut() {
+            p.tighten(i);
+            return;
+        }
         let n = self.b.width;
         let prec = self.prec;
         for (x, y) in self.app_b[i]
@@ -92,8 +126,12 @@ impl L2Mpf<'_> {
     fn compute_sp(&mut self, i: usize, j: usize) -> usize {
         let k = i * self.d + j;
         if self.app_sp[k].is_none() {
-            // A row's norm uses the same dot product as other scalar products.
-            let x = dot(&self.app_b[i], &self.app_b[j], self.prec);
+            let x = if let Some(p) = self.packed.as_ref() {
+                LllFloat::from_integer(&p.dot(i, j, self.b.width), self.prec)
+            } else {
+                // A row's norm uses the same dot product as other scalar products.
+                dot(&self.app_b[i], &self.app_b[j], self.prec)
+            };
             self.app_sp[k] = Some(x);
         }
         k
@@ -107,8 +145,18 @@ impl L2Mpf<'_> {
 
     // Subtracts x times row j from row `kappa`, in B and in U.
     fn sub_rows(&mut self, kappa: usize, j: usize, x: &Integer) {
-        let n = self.b.width;
-        row_sub_mul(&mut self.b.elements, n, kappa, j, x, n);
+        if let Some(p) = self.packed.as_mut() {
+            if *x == 1u32 {
+                p.row_sub(kappa, j);
+            } else if *x == -1i32 {
+                p.row_add(kappa, j);
+            } else {
+                p.row_sub_mul(kappa, j, x);
+            }
+        } else {
+            let n = self.b.width;
+            row_sub_mul(&mut self.b.elements, n, kappa, j, x, n);
+        }
         if let Some(u) = self.u.as_mut() {
             let w = u.width;
             row_sub_mul(&mut u.elements, w, kappa, j, x, w);
@@ -212,16 +260,29 @@ impl L2Mpf<'_> {
 // (and `u`) have been changed by unimodular row operations only.
 //
 // This is equivalent to `fmpz_lll_mpf2` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev, for a basis
-// with an approximate Gram matrix, no removals, and no packed representation, except that the
-// floating-point numbers are rounded to nearest, ties to even, rather than as FLINT's `nfloat`
-// rounds them.
+// with an approximate Gram matrix and no removals, except that the floating-point numbers are
+// rounded to nearest, ties to even, rather than as FLINT's `nfloat` rounds them.
 crate_test_fn! {
-#[allow(clippy::too_many_lines)]
+#[inline]
 lll_l2_mpf(
     b: &mut IntegerMatrix,
     u: Option<&mut IntegerMatrix>,
     params: LllParams,
     prec: u64,
+) -> bool {
+    lll_l2_mpf_with_packing(b, u, params, prec, true)
+}}
+
+crate_test_fn! {
+// `lll_l2_mpf`, with the rows packed, as in FLINT, if `allow_packing` is true and the elements are
+// small enough; the scalar products are then computed exactly, so the result may differ.
+#[allow(clippy::too_many_lines)]
+lll_l2_mpf_with_packing(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    prec: u64,
+    allow_packing: bool,
 ) -> bool {
     let d = b.height;
     let n = b.width;
@@ -229,7 +290,16 @@ lll_l2_mpf(
         return true;
     }
     let ctt = LllFloat::from_f64((params.delta() + 1.0) / 2.0);
+    // Pack the rows if their elements are small; the scalar products are then computed exactly.
+    let packed = if allow_packing {
+        let m = packed_limbs(b);
+        (m <= PACKED_MAX_LIMBS_MPF && d * n * m <= PACKED_MAX_SIZE)
+            .then(|| PackedRows::from_matrix(b, m))
+    } else {
+        None
+    };
     let mut l2 = L2Mpf {
+        packed,
         app_b: vec![vec![LllFloat::ZERO; n]; d],
         mu: vec![vec![LllFloat::ZERO; d]; d],
         r: vec![vec![LllFloat::ZERO; d]; d],
@@ -241,8 +311,10 @@ lll_l2_mpf(
         u,
         d,
     };
-    for i in 0..d {
-        l2.set_app_row(i);
+    if l2.packed.is_none() {
+        for i in 0..d {
+            l2.set_app_row(i);
+        }
     }
     let mut alpha = vec![0usize; d];
     let mut app_sp_tmp: Vec<Option<LllFloat>> = vec![None; d];
@@ -265,7 +337,13 @@ lll_l2_mpf(
     }
     while kappa < d {
         kappamax = kappamax.max(kappa);
+        if let Some(p) = l2.packed.as_mut() {
+            p.maybe_shrink();
+        }
         if !l2.check_babai(kappa, alpha[kappa], zeros, kappamax) {
+            if let Some(p) = l2.packed.as_ref() {
+                p.to_matrix(l2.b);
+            }
             return false;
         }
         // Lovász's condition, relaxed to (delta + 1) / 2.
@@ -295,7 +373,11 @@ lll_l2_mpf(
         l2.r[kappa..=kappa2].rotate_right(1);
         l2.r[kappa][kappa] = l2.s[kappa].clone();
         // Update B, U, and appB.
-        move_row(&mut l2.b.elements, n, kappa2, kappa);
+        if let Some(p) = l2.packed.as_mut() {
+            p.move_row(kappa2, kappa);
+        } else {
+            move_row(&mut l2.b.elements, n, kappa2, kappa);
+        }
         if let Some(u) = l2.u.as_mut() {
             let w = u.width;
             move_row(&mut u.elements, w, kappa2, kappa);
@@ -316,6 +398,9 @@ lll_l2_mpf(
             l2.r[kappa][kappa] = l2.sp(kappa, kappa).clone();
         }
         kappa += 1;
+    }
+    if let Some(p) = l2.packed.as_ref() {
+        p.to_matrix(l2.b);
     }
     true
 }}
@@ -340,15 +425,15 @@ lll_mpf(
     let n = b.width;
     let zeros = leading_zero_rows(&b.elements, b.height, n);
     let m = b.height - zeros;
-    if usize::exact_from(
-        IntegerMatrix {
-            elements: b.elements[zeros * n..].to_vec(),
-            height: m,
-            width: n,
-        }
-        .rank(),
-    ) < m
-    {
+    let rows = IntegerMatrix {
+        elements: b.elements[zeros * n..].to_vec(),
+        height: m,
+        width: n,
+    };
+    // The rank modulo a prime is at most the rank, so the exact rank is only needed when the rank
+    // modulo the prime is deficient.
+    let full = u64::exact_from(m);
+    if (&rows).mod_op(U64_MAX_PRIME).mod_rank(U64_MAX_PRIME) < full && rows.rank() < full {
         return false;
     }
     // The Gram determinants of the rows have at most 2 d (bits + log_2 n) bits.

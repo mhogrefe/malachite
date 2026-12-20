@@ -20,6 +20,9 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::linear_algebra::lll_packed::{
+    PACKED_MAX_LIMBS, PACKED_MAX_SIZE, PackedRows, packed_limbs,
+};
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::*;
@@ -75,9 +78,10 @@ pub(crate) fn get_d_2exp(x: &Integer) -> (f64, i64) {
     (if *x < 0u32 { -m } else { m }, i64::exact_from(bits))
 }
 
+crate_test_fn! {
 // Sets `out` to approximations of `xs` scaled by 2^-e, where e is the largest exponent of the
 // elements, and returns e. This is FLINT's `_fmpz_vec_get_d_vec_2exp`.
-fn get_d_vec_2exp(out: &mut [f64], xs: &[Integer]) -> i64 {
+get_d_vec_2exp(out: &mut [f64], xs: &[Integer]) -> i64 {
     let mut max_exp = 0;
     let mut exps = Vec::with_capacity(xs.len());
     for (o, x) in out.iter_mut().zip(xs) {
@@ -90,7 +94,7 @@ fn get_d_vec_2exp(out: &mut [f64], xs: &[Integer]) -> i64 {
         *o = mul_2exp(*o, e - max_exp);
     }
     max_exp
-}
+}}
 
 // The largest distance, over the rows i, between column i and the last nonzero element of row i.
 // This is FLINT's `fmpz_lll_shift`.
@@ -197,6 +201,9 @@ pub(crate) fn update_after_insertion<T: Clone>(
 
 struct L2<'a> {
     b: &'a mut IntegerMatrix,
+    // The rows of `b` in packed form, if they are small enough; `b` is then only updated at the
+    // end.
+    packed: Option<PackedRows>,
     u: Option<&'a mut IntegerMatrix>,
     d: usize,
     // Approximations of the rows, scaled by 2^-expo[i].
@@ -229,14 +236,20 @@ impl L2<'_> {
         let mut sum = dot(v1, v2);
         let tmp = norm(v1) * norm(v2) * mul_2exp(1.0, -70);
         if sum * sum <= tmp {
-            let n = self.b.width;
-            let mut sp = Integer::ZERO;
-            for (x, y) in self.b.elements[k * n..k * n + len]
-                .iter()
-                .zip(&self.b.elements[j * n..j * n + len])
-            {
-                sp.add_mul_assign(x, y);
-            }
+            // With packed rows, this is FLINT's `fmpz_lll_packed_heuristic_dot`.
+            let sp = if let Some(p) = self.packed.as_ref() {
+                p.dot(k, j, len)
+            } else {
+                let n = self.b.width;
+                let mut sp = Integer::ZERO;
+                for (x, y) in self.b.elements[k * n..k * n + len]
+                    .iter()
+                    .zip(&self.b.elements[j * n..j * n + len])
+                {
+                    sp.add_mul_assign(x, y);
+                }
+                sp
+            };
             let (m, e) = get_d_2exp(&sp);
             sum = mul_2exp(m, e - self.expo[k] - self.expo[j]);
         }
@@ -254,14 +267,51 @@ impl L2<'_> {
         self.set_sp(i, j, x);
     }
 
-    // Subtracts x 2^e times row j from row `kappa`, in B (first `len` columns) and in U.
+    // Subtracts x times row j from row `kappa`, in B (first `len` columns) and in U.
     fn sub_rows(&mut self, kappa: usize, j: usize, x: &Integer, len: usize) {
-        let n = self.b.width;
-        row_sub_mul(&mut self.b.elements, n, kappa, j, x, len);
+        if let Some(p) = self.packed.as_mut() {
+            if *x == 1u32 {
+                p.row_sub(kappa, j);
+            } else if *x == -1i32 {
+                p.row_add(kappa, j);
+            } else {
+                p.row_sub_mul(kappa, j, x);
+            }
+        } else {
+            let n = self.b.width;
+            row_sub_mul(&mut self.b.elements, n, kappa, j, x, len);
+        }
         if let Some(u) = self.u.as_mut() {
             let w = u.width;
             row_sub_mul(&mut u.elements, w, kappa, j, x, w);
         }
+    }
+
+    // Subtracts xx 2^e times row j from row `kappa`, in B (first `len` columns) and in U.
+    fn sub_rows_shl(&mut self, kappa: usize, j: usize, xx: i64, e: u64, len: usize) {
+        if let Some(p) = self.packed.as_mut() {
+            p.row_sub_mul_i64_shl(kappa, j, xx, e);
+            if let Some(u) = self.u.as_mut() {
+                let w = u.width;
+                row_sub_mul(&mut u.elements, w, kappa, j, &(Integer::from(xx) << e), w);
+            }
+        } else {
+            self.sub_rows(kappa, j, &(Integer::from(xx) << e), len);
+        }
+    }
+
+    // Recomputes the approximation of row `i`, whose first `len` elements may be nonzero, and its
+    // exponent.
+    fn set_app_row(&mut self, i: usize, len: usize) {
+        self.expo[i] = if let Some(p) = self.packed.as_mut() {
+            p.get_d_vec_2exp(&mut self.app_b[i], i)
+        } else {
+            let w = self.b.width;
+            get_d_vec_2exp(
+                &mut self.app_b[i][..len],
+                &self.b.elements[i * w..i * w + len],
+            )
+        };
     }
 
     // FLINT's `fmpz_lll_check_babai` (or `fmpz_lll_check_babai_heuristic_d`): size-reduces row
@@ -377,17 +427,16 @@ impl L2<'_> {
                             i64::from(e) + self.expo[kappa] - self.expo[j] - CPU_SIZE_1;
                         #[allow(clippy::cast_precision_loss)]
                         let mut xf = xx as f64;
-                        let x = if exponent <= 0 {
+                        if exponent <= 0 {
                             // FLINT shifts the multiplier itself in this case, which is extremely
                             // rare.
                             xf = mul_2exp(xf, -exponent);
                             let x = Integer::from(xx) << u64::exact_from(-exponent);
                             exponent = 0;
-                            x
+                            self.sub_rows(kappa, j, &x, n);
                         } else {
-                            Integer::from(xx) << u64::exact_from(exponent)
-                        };
-                        self.sub_rows(kappa, j, &x, n);
+                            self.sub_rows_shl(kappa, j, xx, u64::exact_from(exponent), n);
+                        }
                         for k in z1..j {
                             let mut rtmp = xf * self.mu[j][k];
                             rtmp = mul_2exp(rtmp, exponent + self.expo[j] - self.expo[kappa]);
@@ -397,11 +446,7 @@ impl L2<'_> {
                 }
             }
             if test {
-                let w = self.b.width;
-                self.expo[kappa] = get_d_vec_2exp(
-                    &mut self.app_b[kappa][..n],
-                    &self.b.elements[kappa * w..kappa * w + n],
-                );
+                self.set_app_row(kappa, n);
                 aa = z1;
                 for i in z1..=limit {
                     self.set_sp(kappa, i, f64::NAN);
@@ -470,15 +515,28 @@ L2Strategy {
 // iterations; either way, `b` (and `u`) have been changed by unimodular row operations only.
 //
 // This is equivalent to `_fmpz_lll_d` from `fmpz_lll/lll_d.c`, FLINT 3.7.0-dev, for a basis with an
-// approximate Gram matrix, no removals, and no packed representation, as called by the functions
-// named in `L2Strategy`.
+// approximate Gram matrix and no removals, as called by the functions named in `L2Strategy`.
 crate_test_fn! {
-#[allow(clippy::too_many_lines)]
+#[inline]
 lll_l2_d(
     b: &mut IntegerMatrix,
     u: Option<&mut IntegerMatrix>,
     params: LllParams,
     strategy: L2Strategy,
+) -> bool {
+    lll_l2_d_with_packing(b, u, params, strategy, true)
+}}
+
+crate_test_fn! {
+// `lll_l2_d`, with the rows packed, as in FLINT, if `allow_packing` is true and the elements are
+// small enough. The result does not depend on whether the rows are packed.
+#[allow(clippy::too_many_lines)]
+lll_l2_d_with_packing(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    strategy: L2Strategy,
+    allow_packing: bool,
 ) -> bool {
     let knapsack = strategy == L2Strategy::Knapsack;
     let d = b.height;
@@ -490,7 +548,16 @@ lll_l2_d(
     let ctt = (delta + 1.0) / 2.0;
     let shift = shift(b);
     let nff_cutoff = if knapsack { 150 } else { 50 };
+    // Pack the rows if their elements are small.
+    let packed = if allow_packing {
+        let m = packed_limbs(b);
+        (m <= PACKED_MAX_LIMBS && d * n * m <= PACKED_MAX_SIZE)
+            .then(|| PackedRows::from_matrix(b, m))
+    } else {
+        None
+    };
     let mut l2 = L2 {
+        packed,
         app_b: vec![vec![0.0; n]; d],
         expo: vec![0; d],
         mu: vec![vec![0.0; d]; d],
@@ -505,7 +572,7 @@ lll_l2_d(
     };
     let mut max_exp = 0i64;
     for i in 0..d {
-        l2.expo[i] = get_d_vec_2exp(&mut l2.app_b[i], &l2.b.elements[i * n..(i + 1) * n]);
+        l2.set_app_row(i, n);
         max_exp = max_exp.max(l2.expo[i]);
     }
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
@@ -538,6 +605,9 @@ lll_l2_d(
     }
     let mut num_failed_fast = 0;
     let mut heuristic_fail = false;
+    // Whether the loop stopped because of a failure noticed at the start of an iteration; as in
+    // FLINT, a failure of the last advance size reduction is not noticed.
+    let mut failed = false;
     let mut newvec = 0u64;
     let mut newvec_max = 1u64;
     let mut iter = 0u64;
@@ -559,8 +629,12 @@ lll_l2_d(
             }
         }
         let len = (kappamax + 1 + shift).min(n);
-        let babai_ok = num_failed_fast < nff_cutoff
-            && l2.check_babai(None, kappa, alpha[kappa], zeros, kappamax, len);
+        let babai_ok = num_failed_fast < nff_cutoff && {
+            if let Some(p) = l2.packed.as_mut() {
+                p.maybe_shrink();
+            }
+            l2.check_babai(None, kappa, alpha[kappa], zeros, kappamax, len)
+        };
         if !babai_ok {
             num_failed_fast += 1;
             heuristic_fail =
@@ -569,7 +643,8 @@ lll_l2_d(
         // As in FLINT, a failure of the advance size reduction below is only noticed here, in the
         // next iteration, unless another failure of the size reduction of kappa overwrites it.
         if heuristic_fail {
-            return false;
+            failed = true;
+            break;
         }
         if new_kappa && knapsack {
             for kappa2 in (kappa + 1..d).rev() {
@@ -618,7 +693,11 @@ lll_l2_d(
         l2.r[kappa..=kappa2].rotate_right(1);
         l2.r[kappa][kappa] = l2.s[kappa];
         // Update B, U, appB, and expo.
-        move_row(&mut l2.b.elements, n, kappa2, kappa);
+        if let Some(p) = l2.packed.as_mut() {
+            p.move_row(kappa2, kappa);
+        } else {
+            move_row(&mut l2.b.elements, n, kappa2, kappa);
+        }
         if let Some(u) = l2.u.as_mut() {
             let w = u.width;
             move_row(&mut u.elements, w, kappa2, kappa);
@@ -642,5 +721,8 @@ lll_l2_d(
         }
         kappa += 1;
     }
-    kappa >= d
+    if let Some(p) = l2.packed.as_ref() {
+        p.to_matrix(l2.b);
+    }
+    !failed && kappa >= d
 }}

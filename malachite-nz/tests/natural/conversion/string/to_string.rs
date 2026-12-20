@@ -1093,3 +1093,52 @@ fn to_string_base_large_properties() {
         }
     });
 }
+
+#[test]
+fn test_debug_hex() {
+    fn test(x: &str, lower: &str, upper: &str) {
+        let x = Natural::from_str(x).unwrap();
+        assert_eq!(format!("{x:x?}"), lower);
+        assert_eq!(format!("{x:X?}"), upper);
+        assert_eq!(format!("{x:#x?}"), format!("0x{lower}"));
+        assert_eq!(format!("{x:#X?}"), format!("0x{upper}"));
+        assert_eq!(format!("{x:?}"), x.to_string());
+    }
+    test("0", "0", "0");
+    test("255", "ff", "FF");
+    test("1000000000000", "e8d4a51000", "E8D4A51000");
+    test(
+        "1267650600228229401496703205376",
+        "10000000000000000000000000",
+        "10000000000000000000000000",
+    );
+    test(
+        "340282366920938463463374607431768211455",
+        "ffffffffffffffffffffffffffffffff",
+        "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF",
+    );
+    let xs = [Natural::from(255u32), Natural::from(16u32)];
+    assert_eq!(format!("{xs:x?}"), "[ff, 10]");
+    assert_eq!(format!("{xs:#X?}"), "[\n    0xFF,\n    0x10,\n]");
+    assert_eq!(format!("{:010x?}", Natural::from(255u32)), "00000000ff");
+}
+
+#[test]
+fn debug_hex_properties() {
+    natural_gen().test_properties(|x| {
+        assert_eq!(format!("{x:x?}"), format!("{x:x}"));
+        assert_eq!(format!("{x:X?}"), format!("{x:X}"));
+        assert_eq!(format!("{x:#x?}"), format!("{x:#x}"));
+        assert_eq!(format!("{x:#030X?}"), format!("{x:#030X}"));
+        assert_eq!(format!("{x:?}"), format!("{x}"));
+    });
+
+    unsigned_gen::<u128>().test_properties(|u| {
+        let x = Natural::from(u);
+        assert_eq!(format!("{x:x?}"), format!("{u:x?}"));
+        assert_eq!(format!("{x:X?}"), format!("{u:X?}"));
+        assert_eq!(format!("{x:#x?}"), format!("{u:#x?}"));
+        assert_eq!(format!("{x:+#012X?}"), format!("{u:+#012X?}"));
+        assert_eq!(format!("{x:?}"), format!("{u:?}"));
+    });
+}

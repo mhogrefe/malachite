@@ -10,7 +10,10 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::num::basic::integers::PrimitiveInt;
 use crate::num::conversion::traits::{ToStringBase, WrappingFrom};
+use crate::num::logic::traits::BitAccess;
+use crate::num::modular::traits::{ModPowerOf2, ModPowerOf2Assign};
 use alloc::string::String;
 use alloc::vec::Vec;
 use core::cmp::max;
@@ -239,6 +242,81 @@ pub trait GmpFormatArg {
     fn printf_int(&self) -> Option<i64> {
         None
     }
+
+    /// Formats this value according to a GMP-style `printf` format string containing exactly one
+    /// conversion specification, which this value fills.
+    ///
+    /// Literal text around the conversion is copied, and `%%` is a literal `%`. The conversions
+    /// this value accepts depend on its type, as for [`gmp_format`]: `%Z` integer conversions for
+    /// `Natural` and `Integer`, `%Q` for `Rational`, `%R` float conversions for `Float`, the plain
+    /// C integer conversions (and `%c`) for primitive integers, `%c` for [`char`], and `%s` for
+    /// strings. Each type's [`gmp_format`](GmpFormatArg::gmp_format) documents its conversions.
+    ///
+    /// Returns [`None`] if the format string contains no conversion or more than one, if the
+    /// conversion does not apply to this value's type, if it uses `*` for the field width or
+    /// precision (which would need a second value), or if it requests a width or precision beyond
+    /// `i32::MAX` (the range of the C `int` GMP itself stores them in).
+    ///
+    /// # Worst-case complexity
+    /// Same as the time and additional memory complexity of this type's
+    /// [`gmp_format`](GmpFormatArg::gmp_format) for the conversion, plus time and additional memory
+    /// linear in `fmt.len()`.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::strings::gmp_format::GmpFormatArg;
+    ///
+    /// assert_eq!(255u32.gmp_format_str("%#x"), Some("0xff".to_string()));
+    /// assert_eq!(
+    ///     255u32.gmp_format_str("[%8d]"),
+    ///     Some("[     255]".to_string())
+    /// );
+    /// assert_eq!(300u32.gmp_format_str("%hhd"), Some("44".to_string()));
+    /// assert_eq!('x'.gmp_format_str("100%% %c"), Some("100% x".to_string()));
+    /// assert_eq!("hi".gmp_format_str("%-4s|"), Some("hi  |".to_string()));
+    ///
+    /// // no conversion, two conversions, a conversion of another type, and a `*` width
+    /// assert_eq!(255u32.gmp_format_str("255"), None);
+    /// assert_eq!(255u32.gmp_format_str("%d %d"), None);
+    /// assert_eq!(255u32.gmp_format_str("%s"), None);
+    /// assert_eq!(255u32.gmp_format_str("%*d"), None);
+    /// ```
+    ///
+    /// This is `gmp_snprintf` from `printf/snprintf.c`, GMP 6.3.0, or `mpfr_snprintf` from
+    /// `vasprintf.c`, MPFR 4.2.2, where the format string contains a single conversion and the
+    /// buffer is always large enough.
+    fn gmp_format_str(&self, fmt: &str) -> Option<String> {
+        let bytes = fmt.as_bytes();
+        let mut out = Vec::new();
+        let mut i = 0;
+        let mut converted = false;
+        while i < bytes.len() {
+            if bytes[i] == b'%' {
+                if bytes.get(i + 1) == Some(&b'%') {
+                    out.push(b'%');
+                    i += 2;
+                    continue;
+                }
+                // with a single value there is nothing for a `*` to draw from
+                let (spec, rest) = parse_gmp_conversion_spec(&bytes[i + 1..], &mut || None)?;
+                if converted {
+                    return None;
+                }
+                converted = true;
+                out.extend_from_slice(self.gmp_format(&spec)?.as_bytes());
+                i = bytes.len() - rest.len();
+            } else {
+                out.push(bytes[i]);
+                i += 1;
+            }
+        }
+        if !converted {
+            return None;
+        }
+        // Literal text is copied byte-for-byte from the input `&str` and the conversion's output is
+        // a `String`, so the output is valid UTF-8.
+        String::from_utf8(out).ok()
+    }
 }
 
 // Appends `n` copies of `fill` to `out`.
@@ -264,9 +342,7 @@ fn justify(body: &[u8], spec: &GmpConversionSpec) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
-// Whether `spec` is an integer conversion with no type character or with a C length modifier, which
-// is accepted but has no effect: the value is formatted as passed, and is never truncated the way
-// C's `%hd` would truncate an `int` argument.
+// Whether `spec` is an integer conversion with no type character or with a C length modifier.
 const fn is_c_integer_spec(spec: &GmpConversionSpec) -> bool {
     matches!(spec.conv, b'd' | b'i' | b'u' | b'o' | b'x' | b'X')
         && matches!(
@@ -276,10 +352,11 @@ const fn is_c_integer_spec(spec: &GmpConversionSpec) -> bool {
 }
 
 // Formats a primitive integer with sign `neg` and absolute-value digits produced by `to_base`,
-// following the C `printf` rules: `+` overrides the space flag, the `0` flag is ignored with left
-// justification or an explicit precision, a `#` prefix is applied only when the digits do not
-// already begin with a zero, and a zero value with a precision of 0 produces no digits. In the C
-// locale the `'` flag groups nothing, so it is accepted and ignored.
+// following the C `printf` rules: the `+` and space flags apply only to the signed conversions, `d`
+// and `i`, and `+` overrides the space flag; the `0` flag is ignored with left justification or an
+// explicit precision; the `#` flag's `0x` prefix is applied only to a nonzero value, and its octal
+// `0` only when the digits do not already begin with a zero; and a zero value with a precision of 0
+// produces no digits. In the C locale the `'` flag groups nothing, so it is accepted and ignored.
 //
 // This is the behavior `gmp_printf` gets by handing the standard conversions to the C library.
 fn format_c_integer(
@@ -297,11 +374,12 @@ fn format_c_integer(
         _ => to_base(10, false),
     };
     let mut s = digits.as_bytes();
+    let signed = matches!(spec.conv, b'd' | b'i');
     let sign = if neg {
         b'-'
-    } else if spec.plus {
+    } else if signed && spec.plus {
         b'+'
-    } else if spec.space {
+    } else if signed && spec.space {
         b' '
     } else {
         0
@@ -309,23 +387,21 @@ fn format_c_integer(
     let sign_len = usize::from(sign != 0);
     // C reads a `.` with no digits (`Some(-1)`) as a precision of 0
     let prec = spec.prec.map_or(-1, |p| max(0, p));
-    if prec == 0 && s == b"0" {
+    let zero = s == b"0";
+    if prec == 0 && zero {
         s = b"";
     }
-    let mut showbase: &[u8] = if spec.alt {
-        match spec.conv {
-            b'x' => b"0x",
-            b'X' => b"0X",
-            b'o' => b"0",
-            _ => b"",
-        }
-    } else {
-        b""
-    };
-    if s.first() == Some(&b'0') {
-        showbase = b"";
-    }
     let zeros = usize::try_from(max(0, prec - i64::try_from(s.len()).ok()?)).ok()?;
+    // The # flag gives a nonzero hexadecimal value a 0x or 0X prefix, and makes an octal value's
+    // first digit 0, adding one only if the digits, after the precision's zeros, don't already
+    // begin with one
+    let showbase: &[u8] = match spec.conv {
+        _ if !spec.alt => b"",
+        b'x' if !zero => b"0x",
+        b'X' if !zero => b"0X",
+        b'o' if zeros == 0 && s.first() != Some(&b'0') => b"0",
+        _ => b"",
+    };
     let core = sign_len + showbase.len() + zeros + s.len();
     let width = usize::try_from(spec.width).unwrap_or(0);
     let padding = width.saturating_sub(core);
@@ -352,21 +428,91 @@ fn format_c_integer(
 }
 
 // Formats a primitive integer for a `%c` conversion, as C does: the value is converted to an
-// `unsigned char`, keeping its lowest byte.
-fn format_c_char_of_int(value: u64, spec: &GmpConversionSpec) -> Option<String> {
+// `unsigned char`, keeping the lowest byte of its two's-complement representation. A byte of 128 or
+// more is not valid UTF-8 on its own, so it gives `None`.
+fn format_c_char_of_int(byte: u8, spec: &GmpConversionSpec) -> Option<String> {
     if spec.conv != b'c' || !matches!(spec.type_chr, 0 | b'h' | b'l') {
         return None;
     }
-    justify(&[u8::wrapping_from(value)], spec)
+    justify(&[byte], spec)
+}
+
+// The width, in bits, of the integer that a C conversion with `spec`'s length modifier reads: 8 for
+// `hh`, 16 for `h`, and 64 for `l`, `ll`, `q`, `j`, `z`, `t`, and `L`, as on 64-bit Linux and
+// macOS, whatever the platform. With no length modifier, C reads an `int`, to which narrower
+// arguments are promoted; here a wider argument keeps its own width rather than being truncated.
+const fn c_integer_width(spec: &GmpConversionSpec, type_width: u64) -> u64 {
+    match spec.type_chr {
+        0 => {
+            if type_width > 32 {
+                type_width
+            } else {
+                32
+            }
+        }
+        b'h' => {
+            if spec.type_doubled {
+                8
+            } else {
+                16
+            }
+        }
+        _ => 64,
+    }
+}
+
+// Formats a primitive integer, given by its two's-complement bits sign-extended to 128 bits and by
+// its type's width, as C's `printf` does: the bits are truncated or extended to the width that the
+// length modifier specifies (see `c_integer_width`) and read as signed for `d` and `i` and as
+// unsigned for `u`, `o`, `x`, and `X`.
+fn format_c_primitive_int(
+    mut bits: u128,
+    type_width: u64,
+    spec: &GmpConversionSpec,
+) -> Option<String> {
+    if spec.conv == b'c' {
+        return format_c_char_of_int(u8::wrapping_from(bits), spec);
+    }
+    if !is_c_integer_spec(spec) {
+        return None;
+    }
+    let width = c_integer_width(spec, type_width);
+    bits.mod_power_of_2_assign(width);
+    // Read as signed, bits with the top bit set are the negative value bits - 2^width, whose
+    // absolute value is (2^128 - bits) mod 2^width
+    let neg = matches!(spec.conv, b'd' | b'i') && bits.get_bit(width - 1);
+    let abs = if neg {
+        bits.wrapping_neg().mod_power_of_2(width)
+    } else {
+        bits
+    };
+    format_c_integer(
+        neg,
+        &|base, upper| {
+            if upper {
+                abs.to_string_base_upper(base)
+            } else {
+                abs.to_string_base(base)
+            }
+        },
+        spec,
+    )
 }
 
 macro_rules! impl_gmp_format_arg_unsigned {
     ($t:ident) => {
         impl GmpFormatArg for $t {
             /// Formats an unsigned primitive integer according to a single parsed conversion
-            /// specification: a plain C integer conversion (`d`, `i`, `u`, `o`, `x`, or `X`, with
-            /// any C length modifier accepted but not truncating the value), or `c` (keeping the
-            /// value's lowest byte, as C does).
+            /// specification: a plain C integer conversion (`d`, `i`, `u`, `o`, `x`, or `X`), or
+            /// `c`.
+            ///
+            /// As C's `printf` does, the conversion reinterprets the value's bits: they are
+            /// truncated or extended to the width of the length modifier (8 bits for `hh`, 16 for
+            /// `h`, and 64 for `l`, `ll`, `q`, `j`, `z`, `t`, and `L`), and read as signed for `d`
+            /// and `i`, so `%hhd` formats 300 as 44 and `%d` formats `u32::MAX` as $-1$. With no
+            /// length modifier the width is 32 bits, C's `int`, or the type's width if that's
+            /// larger. `c` keeps the value's lowest byte, and returns [`None`] if that byte is 128
+            /// or more, since a lone such byte is not valid UTF-8.
             ///
             /// # Worst-case complexity
             /// $T(n, w, p) = O(n + w + p)$
@@ -381,20 +527,7 @@ macro_rules! impl_gmp_format_arg_unsigned {
             /// # Examples
             /// See [here](super::gmp_format#gmp_format).
             fn gmp_format(&self, spec: &GmpConversionSpec) -> Option<String> {
-                if spec.conv == b'c' {
-                    return format_c_char_of_int(u64::wrapping_from(*self), spec);
-                }
-                format_c_integer(
-                    false,
-                    &|base, upper| {
-                        if upper {
-                            self.to_string_base_upper(base)
-                        } else {
-                            self.to_string_base(base)
-                        }
-                    },
-                    spec,
-                )
+                format_c_primitive_int(u128::wrapping_from(*self), $t::WIDTH, spec)
             }
 
             fn printf_int(&self) -> Option<i64> {
@@ -409,10 +542,16 @@ macro_rules! impl_gmp_format_arg_signed {
     ($t:ident) => {
         impl GmpFormatArg for $t {
             /// Formats a signed primitive integer according to a single parsed conversion
-            /// specification: a plain C integer conversion (`d`, `i`, `u`, `o`, `x`, or `X`, with
-            /// any C length modifier accepted but not truncating the value, and a negative value
-            /// keeping its sign under every conversion), or `c` (keeping the value's lowest byte,
-            /// as C does).
+            /// specification: a plain C integer conversion (`d`, `i`, `u`, `o`, `x`, or `X`), or
+            /// `c`.
+            ///
+            /// As C's `printf` does, the conversion reinterprets the value's two's-complement bits:
+            /// they are truncated or extended to the width of the length modifier (8 bits for `hh`,
+            /// 16 for `h`, and 64 for `l`, `ll`, `q`, `j`, `z`, `t`, and `L`), and read as unsigned
+            /// for `u`, `o`, `x`, and `X`, so `%x` formats $-1$ as `ffffffff`. With no length
+            /// modifier the width is 32 bits, C's `int`, or the type's width if that's larger. `c`
+            /// keeps the lowest byte of the value's two's-complement representation, and returns
+            /// [`None`] if that byte is 128 or more, since a lone such byte is not valid UTF-8.
             ///
             /// # Worst-case complexity
             /// $T(n, w, p) = O(n + w + p)$
@@ -427,19 +566,9 @@ macro_rules! impl_gmp_format_arg_signed {
             /// # Examples
             /// See [here](super::gmp_format#gmp_format).
             fn gmp_format(&self, spec: &GmpConversionSpec) -> Option<String> {
-                if spec.conv == b'c' {
-                    return format_c_char_of_int(u64::wrapping_from(self.unsigned_abs()), spec);
-                }
-                let abs = self.unsigned_abs();
-                format_c_integer(
-                    *self < 0,
-                    &|base, upper| {
-                        if upper {
-                            abs.to_string_base_upper(base)
-                        } else {
-                            abs.to_string_base(base)
-                        }
-                    },
+                format_c_primitive_int(
+                    u128::wrapping_from(i128::wrapping_from(*self)),
+                    $t::WIDTH,
                     spec,
                 )
             }

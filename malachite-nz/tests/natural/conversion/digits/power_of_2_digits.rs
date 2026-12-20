@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{DivRound, Pow, Square};
 use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
@@ -24,6 +25,29 @@ use malachite_nz::test_util::generators::{
     natural_unsigned_unsigned_triple_gen_var_2, natural_unsigned_unsigned_triple_gen_var_3,
 };
 use std::panic::catch_unwind;
+
+// Indices whose digits start beyond the last bit, including those whose starting bit does not fit
+// in a u64, give zero, for every kind of digit iterator.
+#[test]
+fn test_power_of_2_digits_huge_index() {
+    for s in
+        ["0", "1000001", "1000000000000000000000000", "340282366920938463463374607431768211455"]
+    {
+        let x = Natural::from_str(s).unwrap();
+        for log_base in [1, 2, 3, 4, 8, 16, 31, 32, 33, 63, 64] {
+            let digits = PowerOf2DigitIterable::<u64>::power_of_2_digits(&x, log_base);
+            for index in [1 << 62, u64::MAX / log_base, u64::MAX] {
+                assert_eq!(digits.get_digit(index), 0);
+            }
+        }
+        for log_base in [1, 3, 32, 64, 65, 96, 128, 200, 256] {
+            let digits = PowerOf2DigitIterable::<Natural>::power_of_2_digits(&x, log_base);
+            for index in [1 << 62, u64::MAX / log_base, u64::MAX] {
+                assert_eq!(digits.get_digit(index), 0u32);
+            }
+        }
+    }
+}
 
 #[test]
 pub fn test_power_of_2_digits_primitive() {

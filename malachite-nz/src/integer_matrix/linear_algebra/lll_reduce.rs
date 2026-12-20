@@ -17,6 +17,7 @@ use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::is_lll_reduced::is_lll_reduced_exact;
 use crate::integer_matrix::linear_algebra::lll_reduce_l2::{L2Strategy, lll_l2_d};
 use crate::integer_matrix::linear_algebra::lll_reduce_l2_mpf::lll_mpf;
+use crate::integer_matrix::linear_algebra::lll_reduce_ulll::lll_ulll;
 use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -32,6 +33,7 @@ use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::linear_algebra::traits::{
     HermiteNormalForm, HermiteNormalFormAndTransform, IsLllReduced, LllReduce, LllReduceAssign,
 };
+use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::*;
 
 // The parameters as exact fractions with power-of-2 denominators: delta = delta_m / 2^delta_k and
@@ -372,6 +374,9 @@ fn lll_original_after_zero_rows(
     (true, u)
 }
 
+// The number of bits to which `fmpz_lll` truncates the elements in ULLL.
+const ULLL_NEW_SIZE: u64 = 250;
+
 // The parameters for the floating-point reduction: `params`, unless eta is 1/2, in which case eta
 // is replaced by 0.51, or, if that is not less than sqrt(delta), by a value closer to 1/2.
 fn float_lll_params(params: LllParams) -> LllParams {
@@ -403,16 +408,16 @@ fn lll_float(a: &mut IntegerMatrix, mut u: Option<&mut IntegerMatrix>, params: L
 
 // LLL-reduces the rows of `a` in place, returning the transformation matrix if `transform` is true.
 //
-// A matrix that is already reduced is left unchanged. Otherwise, as in FLINT's `fmpz_lll_wrapper`,
-// the L^2 algorithm with double-precision Gram–Schmidt data is tried first, then the same with
-// scalar products recomputed exactly where they cancel, and then, as in `fmpz_lll_mpf`, with
-// multiprecision Gram–Schmidt data of increasing precision; each result is accepted only if
-// `is_lll_reduced` confirms it. If all fail, the reduction is finished exactly, from the partly
-// reduced matrix, by `lll_reduce_exact`.
-//
-// FLINT's `fmpz_lll` reduces truncated copies of matrices with large elements first, by ULLL
-// (`lll_ulll`). Without FLINT's packed representation of rows with small elements, which makes the
-// reductions of the truncated copies cheap, ULLL is slower here, so it is not used.
+// A matrix that is already reduced is left unchanged. If its elements have more than
+// `ULLL_NEW_SIZE` bits, it is reduced, as in FLINT's `fmpz_lll`, by ULLL (`lll_ulll`), which
+// reduces copies of it truncated to `ULLL_NEW_SIZE` bits and finishes with the L^2 algorithm.
+// Otherwise, as in FLINT's `fmpz_lll_wrapper`, the L^2 algorithm with double-precision Gram–Schmidt
+// data is tried first, then the same with scalar products recomputed exactly where they cancel, and
+// then, as in `fmpz_lll_mpf`, with multiprecision Gram–Schmidt data of increasing precision; each
+// result is accepted only if `is_lll_reduced` confirms it. FLINT uses ULLL for every matrix, but
+// without truncation, ULLL starts with the knapsack strategy, which is slower than the plain one on
+// matrices that are not knapsack-like. If all fail, the reduction is finished exactly, from the
+// partly reduced matrix, by `lll_reduce_exact`.
 pub(crate) fn lll_reduce_helper(
     a: &mut IntegerMatrix,
     transform: bool,
@@ -432,7 +437,18 @@ pub(crate) fn lll_reduce_helper(
     // deemed not to converge, at every precision. The floating-point reduction therefore uses a
     // slightly larger eta, and its result is then size-reduced exactly.
     let float_params = float_lll_params(params);
-    if lll_float(a, u.as_mut(), float_params) {
+    let max_bits = a
+        .elements
+        .iter()
+        .map(SignificantBits::significant_bits)
+        .max()
+        .unwrap_or(0);
+    let reduced = if max_bits > ULLL_NEW_SIZE {
+        lll_ulll(a, u.as_mut(), ULLL_NEW_SIZE, float_params)
+    } else {
+        lll_float(a, u.as_mut(), float_params)
+    };
+    if reduced {
         if float_params.eta() != params.eta() {
             size_reduce_exact(a, u.as_mut(), params);
         }

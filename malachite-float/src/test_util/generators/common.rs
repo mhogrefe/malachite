@@ -273,12 +273,13 @@ pub fn format_string_output_is_bounded(fmt: &str) -> bool {
 }
 
 // Assembles a valid single-conversion `%R` printf format string from its parts (see
-// `format_float_str`), so that generators can build valid format strings by construction rather
-// than by filtering. `combo` (which should be less than `FLOAT_FORMAT_COMBO_COUNT`) selects, via
-// its low six bits, a subset of the flag characters, and via the rest a conversion character and an
-// optional rounding character; `width` and `prec` are the optional field width and precision. Every
-// output parses as a valid Float conversion, so no rounding mode is `Exact` (there is no format
-// character for it) and none of the `format_float_str` failure paths can be reached.
+// `Float::gmp_format_str`), so that generators can build valid format strings by construction
+// rather than by filtering. `combo` (which should be less than `FLOAT_FORMAT_COMBO_COUNT`) selects,
+// via its low six bits, a subset of the flag characters, and via the rest a conversion character
+// and an optional rounding character; `width` and `prec` are the optional field width and
+// precision. Every output parses as a valid Float conversion, so no rounding mode is `Exact` (there
+// is no format character for it) and none of the `Float::gmp_format_str` failure paths can be
+// reached.
 pub fn format_string_from_parts(combo: u16, width: Option<u64>, prec: Option<u64>) -> String {
     let flags = combo.mod_power_of_2(6);
     let selector = combo >> 6; // in 0..54

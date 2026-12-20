@@ -8,6 +8,9 @@
 
 use malachite_base::gmp_format;
 use malachite_base::strings::gmp_format::{GmpFormatArg, gmp_format, parse_gmp_conversion_spec};
+use malachite_base::test_util::generators::{
+    signed_string_pair_gen_var_1, unsigned_string_pair_gen_var_4,
+};
 
 #[test]
 fn test_parse_gmp_conversion_spec() {
@@ -86,7 +89,7 @@ fn test_gmp_format_primitive_ints() {
     fn test(fmt: &str, arg: &dyn GmpFormatArg, out: Option<&str>) {
         assert_eq!(gmp_format(fmt, &[arg]).as_deref(), out, "{fmt}");
     }
-    // the conversion characters; d, i, and u format the value as passed
+    // the conversion characters
     test("%d", &255u32, Some("255"));
     test("%i", &255u32, Some("255"));
     test("%u", &255u32, Some("255"));
@@ -94,23 +97,45 @@ fn test_gmp_format_primitive_ints() {
     test("%x", &255u32, Some("ff"));
     test("%X", &255u32, Some("FF"));
     test("%d", &-255i32, Some("-255"));
-    test("%x", &-255i32, Some("-ff"));
     test("%d", &0u8, Some("0"));
+
+    // as in C, d and i read the value's bits as signed, and u, o, x, and X as unsigned
+    test("%x", &-255i32, Some("ffffff01"));
+    test("%u", &-1i32, Some("4294967295"));
+    test("%o", &-8i32, Some("37777777770"));
+    test("%d", &u32::MAX, Some("-1"));
+    test("%i", &0x8000_0000u32, Some("-2147483648"));
+    test("%d", &u128::MAX, Some("-1"));
     test(
-        "%d",
+        "%u",
         &u128::MAX,
         Some("340282366920938463463374607431768211455"),
     );
 
-    // C length modifiers are accepted but do not truncate the value
-    test("%hd", &255u32, Some("255"));
-    test("%hhd", &255u32, Some("255"));
+    // with no length modifier, a value narrower than C's int is promoted to an int, and a wider one
+    // keeps its own width
+    test("%u", &-1i8, Some("4294967295"));
+    test("%d", &255u8, Some("255"));
+    test("%d", &5000000000u64, Some("5000000000"));
+    test("%x", &-1i64, Some("ffffffffffffffff"));
+    test("%d", &u64::MAX, Some("-1"));
+
+    // a C length modifier truncates or extends the value to its width: 8 bits for hh, 16 for h, and
+    // 64 for the others, whatever the platform
+    test("%hhd", &300u32, Some("44"));
+    test("%hhd", &255u32, Some("-1"));
+    test("%hhu", &300u32, Some("44"));
+    test("%hd", &70000i32, Some("4464"));
+    test("%hx", &-1i32, Some("ffff"));
     test("%ld", &255u64, Some("255"));
-    test("%lld", &255u64, Some("255"));
+    test("%lx", &-1i32, Some("ffffffffffffffff"));
+    test("%lld", &u64::MAX, Some("-1"));
     test("%jd", &255u64, Some("255"));
     test("%zd", &255u64, Some("255"));
     test("%td", &255u64, Some("255"));
     test("%qd", &255u64, Some("255"));
+    test("%Ld", &255u64, Some("255"));
+    test("%llu", &u128::MAX, Some("18446744073709551615"));
 
     // the # flag, only when the digits do not already begin with a zero
     test("%#x", &255u32, Some("0xff"));
@@ -118,6 +143,13 @@ fn test_gmp_format_primitive_ints() {
     test("%#o", &255u32, Some("0377"));
     test("%#x", &0u32, Some("0"));
     test("%#o", &0u32, Some("0"));
+    // a zero value gets no 0x, even when a precision of 0 leaves it with no digits
+    test("%#.0x", &0u32, Some(""));
+    test("%#8.0x", &0u32, Some("        "));
+    // for o, # only makes the first digit 0, which the precision's zeros may already do
+    test("%#.3o", &1u32, Some("001"));
+    test("%#.3o", &64u32, Some("0100"));
+    test("%#.0o", &0u32, Some("0"));
 
     // C sign-flag precedence: + overrides space, in either order
     test("%+d", &255u32, Some("+255"));
@@ -125,6 +157,12 @@ fn test_gmp_format_primitive_ints() {
     test("%+ d", &255u32, Some("+255"));
     test("% +d", &255u32, Some("+255"));
     test("%+d", &-255i32, Some("-255"));
+    // the + and space flags apply only to the signed conversions
+    test("%+x", &255u32, Some("ff"));
+    test("%+u", &255u32, Some("255"));
+    test("% u", &255u32, Some("255"));
+    test("%+o", &8u32, Some("10"));
+    test("%+i", &255u32, Some("+255"));
 
     // width and justification
     test("%8d", &255u32, Some("     255"));
@@ -147,10 +185,14 @@ fn test_gmp_format_primitive_ints() {
     // the ' flag groups nothing in the C locale
     test("%'d", &1000000u32, Some("1000000"));
 
-    // %c keeps the value's lowest byte, as C does
+    // %c keeps the lowest byte of the value's two's-complement representation, as C does; a byte of
+    // 128 or more isn't valid UTF-8 on its own, so it gives None
     test("%c", &65u32, Some("A"));
     test("%c", &321u32, Some("A"));
+    test("%c", &-191i32, Some("A"));
     test("%3c", &65u32, Some("  A"));
+    test("%c", &255u32, None);
+    test("%c", &-1i32, None);
 
     // conversions that do not apply
     test("%s", &255u32, None);
@@ -227,4 +269,68 @@ fn test_gmp_format_multiple() {
         Some("x is 5")
     );
     assert_eq!(gmp_format!("no args").as_deref(), Some("no args"));
+}
+
+#[test]
+fn test_gmp_format_str() {
+    fn test(x: &dyn GmpFormatArg, fmt: &str, out: Option<&str>) {
+        assert_eq!(x.gmp_format_str(fmt).as_deref(), out, "{fmt}");
+    }
+    test(&255u32, "%d", Some("255"));
+    test(&255u32, "%#x", Some("0xff"));
+    test(&-1i32, "%x", Some("ffffffff"));
+    test(&300u32, "%hhd", Some("44"));
+    test(&'x', "%c", Some("x"));
+    test(&"hello", "%-8s|", Some("hello   |"));
+    test(&String::from("hi"), "%.1s", Some("h"));
+
+    // literal text around the conversion, and %%
+    test(&255u32, "x = %d!", Some("x = 255!"));
+    test(&255u32, "100%% of %d", Some("100% of 255"));
+    test(&255u32, "%d%%", Some("255%"));
+    test(&'é', "«%c»", Some("«é»"));
+
+    // exactly one conversion is required
+    test(&255u32, "", None);
+    test(&255u32, "255", None);
+    test(&255u32, "100%%", None);
+    test(&255u32, "%d %d", None);
+    // the conversion must apply to the value's type
+    test(&255u32, "%s", None);
+    test(&255u32, "%Zd", None);
+    test(&'x', "%d", None);
+    // there is no second value for a `*` to draw from
+    test(&255u32, "%*d", None);
+    test(&255u32, "%.*d", None);
+    // malformed specifications
+    test(&255u32, "%", None);
+    test(&255u32, "%5", None);
+}
+
+fn gmp_format_str_matches_gmp_format(x: &dyn GmpFormatArg, fmt: &str) {
+    let out = x.gmp_format_str(fmt);
+    assert_eq!(out, gmp_format(fmt, &[x]), "{fmt}");
+    // surrounding literal text is copied, and makes no other difference
+    assert_eq!(
+        x.gmp_format_str(&format!("<{fmt}>")),
+        out.map(|s| format!("<{s}>"))
+    );
+    // a second conversion is never accepted
+    assert_eq!(x.gmp_format_str(&format!("{fmt}{fmt}")), None);
+}
+
+#[test]
+fn gmp_format_str_properties() {
+    unsigned_string_pair_gen_var_4::<u64>().test_properties(|(x, fmt)| {
+        gmp_format_str_matches_gmp_format(&x, &fmt);
+    });
+    unsigned_string_pair_gen_var_4::<u8>().test_properties(|(x, fmt)| {
+        gmp_format_str_matches_gmp_format(&x, &fmt);
+    });
+    signed_string_pair_gen_var_1::<i64>().test_properties(|(x, fmt)| {
+        gmp_format_str_matches_gmp_format(&x, &fmt);
+    });
+    signed_string_pair_gen_var_1::<i8>().test_properties(|(x, fmt)| {
+        gmp_format_str_matches_gmp_format(&x, &fmt);
+    });
 }
