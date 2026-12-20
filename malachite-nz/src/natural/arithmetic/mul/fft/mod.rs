@@ -212,7 +212,7 @@ static VEC_TWO_POW_TAB: [f64x4; 768] = {
     let mut tab = [f64x4::ZERO; 768];
     let mut i = 0;
     while i < 768 {
-        tab[i] = f64x4::new(f64s_from_bits(bits[i]));
+        tab[i] = f64x4::from_array(f64s_from_bits(bits[i]));
         i += 1;
     }
     tab
@@ -608,8 +608,8 @@ macro_rules! mpn_to_ffts_hard {
         let mut pinvs = [f64x4::default(); $nvs];
         // Only the first `nvs` chunks; see the identical loop in apply_mpn_to_fft_func.
         for (i, r) in $rffts.chunks(4).take($nvs).enumerate() {
-            ps[i] = f64x4::new([r[0].p, r[1].p, r[2].p, r[3].p]);
-            pinvs[i] = f64x4::new([r[0].pinv, r[1].pinv, r[2].pinv, r[3].pinv]);
+            ps[i] = f64x4::from([r[0].p, r[1].p, r[2].p, r[3].p]);
+            pinvs[i] = f64x4::from([r[0].pinv, r[1].pinv, r[2].pinv, r[3].pinv]);
         }
         for i in $start_hard..$stop_hard {
             let ib = i * $bits;

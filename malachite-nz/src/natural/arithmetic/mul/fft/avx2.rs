@@ -252,7 +252,7 @@ impl f64x8 {
     #[target_feature(enable = "avx2,fma")]
     pub(super) fn from(xs: [f64; 8]) -> Self {
         let [lo, hi]: [[f64; 4]; 2] = bytemuck::cast(xs);
-        Self(f64x4::new(lo), f64x4::new(hi))
+        Self(f64x4::from(lo), f64x4::from(hi))
     }
 
     // Reads a vector from 8 elements of a slice.

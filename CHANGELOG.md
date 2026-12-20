@@ -394,6 +394,8 @@ documented by git history.
   `indoc` feature is gone with it.
 - malachite-base no longer depends on `time`, which nothing used (the benchmark code times with
   `std::time`); the optional dependency's implicit `time` feature is gone with it.
+- malachite-nz now requires `wide` 1.8.0 or later, which renamed the SIMD constructor `new` to
+  `from_array`. `wide` 1.8.0 no longer depends on `safe_arch`, so that crate leaves the build.
 - The `arithmetic` modules are being split up, since they had become catch-alls. The traits of
   `malachite_base::num::arithmetic::traits` now live in six modules: `num::arithmetic::traits` keeps
   the ring operations, rounding, shifts, roots, powers, and the `checked_`/`wrapping_`/

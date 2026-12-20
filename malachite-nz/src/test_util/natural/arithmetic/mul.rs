@@ -266,8 +266,8 @@ fn fill_vec_two_pow_tab(xs: &mut [f64x4], rffts: &mut [FFTContext], len: usize, 
     for l in 0..nvs {
         let r = &rffts[l << 2..];
         let p = &mut ps[l << 1..];
-        p[0] = f64x4::new([r[0].p, r[1].p, r[2].p, r[3].p]);
-        p[1] = f64x4::new([r[0].pinv, r[1].pinv, r[2].pinv, r[3].pinv]) * f64x4::splat(2.0);
+        p[0] = f64x4::from([r[0].p, r[1].p, r[2].p, r[3].p]);
+        p[1] = f64x4::from([r[0].pinv, r[1].pinv, r[2].pinv, r[3].pinv]) * f64x4::splat(2.0);
     }
     for x in xs.iter_mut().take(nvs) {
         *x = f64x4::ONE;
