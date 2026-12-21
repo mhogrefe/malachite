@@ -444,6 +444,7 @@ static const oracle_mode modes[] = {
     {"fmpz_lll_transform", run_fmpz_lll_transform},
     {"fmpz_lll_is_reduced", run_fmpz_lll_is_reduced},
     {"fmpz_lll_is_reduced_d", run_fmpz_lll_is_reduced_d},
+    {"fmpz_lll_is_reduced_mpfr", run_fmpz_lll_is_reduced_mpfr},
     {"fmpz_mat_hadamard", run_fmpz_mat_hadamard},
     {"fmpz_mat_is_hadamard", run_fmpz_mat_is_hadamard},
     {"fmpz_mat_col_partition_checked", run_fmpz_mat_col_partition_checked},

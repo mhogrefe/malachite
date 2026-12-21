@@ -41,6 +41,11 @@
     two certificates round differently, so they are not required to agree; the counts of agreement
     and disagreement are printed.
 
+    The `fmpz_lll_is_reduced_mpfr` mode reads `A.is_lll_reduced_mpf(LllParams::new(..), prec) = b`,
+    the answer of Malachite's multiprecision certificate with `prec` bits, and checks it in the same
+    way against `fmpz_mat_is_reduced`, comparing it with FLINT's `fmpz_lll_is_reduced_mpfr` at the
+    same precision.
+
     Matrices are read by fmpz_mat_init_set_str_malachite in util.c. Any other nonempty line is an
     error, and so is an input with no lines at all.
 */
@@ -64,7 +69,8 @@ enum
     KIND_REDUCE,
     KIND_TRANSFORM,
     KIND_IS_REDUCED,
-    KIND_IS_REDUCED_D
+    KIND_IS_REDUCED_D,
+    KIND_IS_REDUCED_MPF
 };
 
 static long checked;
@@ -287,6 +293,19 @@ check_line(char * line, int line_number)
     {
         return error("unreadable eta", line_number);
     }
+    long prec = 0;
+    if (current_kind == KIND_IS_REDUCED_MPF)
+    {
+        if (strncmp(end, "), ", 3) != 0)
+        {
+            return error("unreadable precision", line_number);
+        }
+        prec = strtol(end + 3, &end, 10);
+        if (prec <= 0 || *end != ')')
+        {
+            return error("unreadable precision", line_number);
+        }
+    }
     char * input = line;
     if (strncmp(input, "a := ", 5) == 0)
     {
@@ -308,7 +327,8 @@ check_line(char * line, int line_number)
         return error("unreadable input", line_number);
     }
     int result = 0;
-    if (current_kind == KIND_IS_REDUCED || current_kind == KIND_IS_REDUCED_D)
+    if (current_kind == KIND_IS_REDUCED || current_kind == KIND_IS_REDUCED_D
+        || current_kind == KIND_IS_REDUCED_MPF)
     {
         int expected;
         if (strcmp(rest, "true") == 0)
@@ -341,7 +361,9 @@ check_line(char * line, int line_number)
             {
                 result = error("a basis that is not reduced was certified", line_number);
             }
-            int flint = fmpz_lll_is_reduced_d(stripped, fl);
+            int flint = current_kind == KIND_IS_REDUCED_D
+                            ? fmpz_lll_is_reduced_d(stripped, fl)
+                            : fmpz_lll_is_reduced_mpfr(stripped, fl, prec);
             if (expected && flint)
             {
                 certified_by_both++;
@@ -459,7 +481,7 @@ run(const char * arg, const char * name, int kind)
         flint_printf("%s: skipped %ld of %ld lines whose Gram determinants are too large for "
                      "fmpz_mat_lll_storjohann\n", name, skipped, checked);
     }
-    if (kind == KIND_IS_REDUCED_D)
+    if (kind == KIND_IS_REDUCED_D || kind == KIND_IS_REDUCED_MPF)
     {
         flint_printf("%s: certified by both %ld, Malachite only %ld, FLINT only %ld, neither %ld\n",
                      name, certified_by_both, certified_by_malachite_only, certified_by_flint_only,
@@ -502,4 +524,10 @@ int
 run_fmpz_lll_is_reduced_d(const char * arg)
 {
     return run(arg, "fmpz_lll_is_reduced_d", KIND_IS_REDUCED_D);
+}
+
+int
+run_fmpz_lll_is_reduced_mpfr(const char * arg)
+{
+    return run(arg, "fmpz_lll_is_reduced_mpfr", KIND_IS_REDUCED_MPF);
 }

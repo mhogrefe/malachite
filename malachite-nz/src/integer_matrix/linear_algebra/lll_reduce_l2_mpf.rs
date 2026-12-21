@@ -22,6 +22,7 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::linear_algebra::is_lll_reduced::is_lll_reduced_with_prec;
 use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
 use crate::integer_matrix::linear_algebra::lll_packed::{
     PACKED_MAX_LIMBS_MPF, PACKED_MAX_SIZE, PackedRows, packed_limbs,
@@ -36,31 +37,24 @@ use core::cmp::Ordering::*;
 use malachite_base::num::arithmetic::traits::AddMulAssign;
 use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
 use malachite_base::num::conversion::traits::ExactFrom;
-use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::factorization::checked_next_prime::U64_MAX_PRIME;
-use malachite_base::num::linear_algebra::traits::{IsLllReduced, ModRank, Rank};
-use malachite_base::num::modular::traits::Mod;
+use malachite_base::num::linear_algebra::lll::LllParams;
+use malachite_base::num::linear_algebra::traits::{ModRank, Rank};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::num::modular::traits::Mod;
 
 // FLINT's `SIZE_RED_FAILURE_THRESH`.
 const SIZE_RED_FAILURE_THRESH: i64 = 5;
 
-// initial - sum(x_i * y_i), with each term subtracted with a single rounding. This is `_gr_vec_dot`
-// with `subtract` set.
+// initial - sum(x_i * y_i), approximately. This is `_gr_vec_dot` with `subtract` set.
 fn dot_sub(initial: &LllFloat, xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> LllFloat {
-    let mut sum = initial.clone();
-    for (x, y) in xs.iter().zip(ys) {
-        sum = sum.sub_mul(x, y, prec);
-    }
-    sum
+    LllFloat::dot(Some(initial), true, xs, ys, prec)
 }
 
-// sum(x_i * y_i), with each term added with a single rounding. This is `_gr_vec_dot` without an
-// initial value.
+// sum(x_i * y_i), approximately. This is `_gr_vec_dot` without an initial value.
 fn dot(xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> LllFloat {
     // If the elements are integers with at most bx and by bits, every partial sum has at most bx +
-    // by + bits(n) bits; if that is at most `prec`, no addition rounds, and the sum may be
-    // accumulated exactly, with the same result.
+    // by + bits(n) bits; if that is at most `prec`, the sum may be accumulated exactly.
     let int_bits = |zs: &[LllFloat]| {
         zs.iter().try_fold(0, |acc, z| {
             (z.exponent == 0).then(|| acc.max(z.mantissa.significant_bits()))
@@ -78,11 +72,7 @@ fn dot(xs: &[LllFloat], ys: &[LllFloat], prec: u64) -> LllFloat {
             exponent: 0,
         };
     }
-    let mut sum = LllFloat::ZERO;
-    for (x, y) in xs.iter().zip(ys) {
-        sum = sum.add_mul(x, y, prec);
-    }
-    sum
+    LllFloat::dot(None, false, xs, ys, prec)
 }
 
 struct L2Mpf<'a> {
@@ -260,8 +250,10 @@ impl L2Mpf<'_> {
 // (and `u`) have been changed by unimodular row operations only.
 //
 // This is equivalent to `fmpz_lll_mpf2` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev, for a basis
-// with an approximate Gram matrix and no removals, except that the floating-point numbers are
-// rounded to nearest, ties to even, rather than as FLINT's `nfloat` rounds them.
+// with an approximate Gram matrix and no removals, except that the floating-point operations other
+// than dot products are rounded to nearest, ties to even, rather than as FLINT's `nfloat` rounds
+// them, and that the dot products are computed as `nfloat` computes them at every precision, while
+// FLINT uses `arf` above 66 limbs.
 crate_test_fn! {
 #[inline]
 lll_l2_mpf(
@@ -455,7 +447,7 @@ lll_mpf(
         }
         let ok = lll_l2_mpf(b, u.as_deref_mut(), params, prec);
         loops += 1;
-        if ok && b.is_lll_reduced(params) {
+        if ok && is_lll_reduced_with_prec(b, params, prec) {
             return true;
         }
         if prec > max_prec {

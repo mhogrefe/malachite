@@ -448,6 +448,7 @@ pub mod integer_matrix {
         pub mod is_in_smith_normal_form;
         pub mod is_lll_reduced;
         pub mod is_lll_reduced_d;
+        pub mod is_lll_reduced_mpf;
         pub mod lll_float;
         pub mod lll_packed;
         pub mod lll_reduce;

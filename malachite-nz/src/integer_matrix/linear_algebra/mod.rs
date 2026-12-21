@@ -101,6 +101,14 @@ crate_test_mod! {
     is_lll_reduced_d
 }
 crate_test_mod! {
+    /// A multiprecision floating-point test, with rigorous error bounds, of whether the rows of an
+    /// integer matrix form an LLL-reduced basis. Internal machinery for [`LllReduce`][lr], public
+    /// only under `test_build`.
+    ///
+    /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
+    is_lll_reduced_mpf
+}
+crate_test_mod! {
     /// A check of whether a matrix is in fraction-free reduced row echelon form with a given
     /// denominator and rank. Internal machinery for the rank certificates of [`Solve`] and a future
     /// reduced row echelon form, public only under `test_build`.
