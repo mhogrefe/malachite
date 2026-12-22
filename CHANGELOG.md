@@ -242,6 +242,14 @@ documented by git history.
 - `ModSolveLowerTriangularRight` and `ModSolveUpperTriangularRight`, for solving $XL = B$ and
   $XU = B$ modulo $m$, implemented for `UnsignedMatrix`, like FLINT's `nmod_mat_solve_tril_right` and
   `nmod_mat_solve_triu_right`.
+- `ModPleDecomposition`, implemented for `UnsignedMatrix`: a PLE decomposition modulo a prime, which
+  reveals the rank profile matrix, like FLINT's `nmod_mat_ple`, choosing among the classical,
+  delayed-reduction, Crout, and recursive algorithms by measured cutoffs.
+- `ModNullspaceCompact` and `ModLeftNullspaceCompact`, implemented for `UnsignedMatrix`: the bases of
+  the right and left nullspaces without their identity parts, like FLINT's
+  `nmod_mat_ple_nullspace_compact` and `nmod_mat_ple_left_nullspace_compact`.
+- `random_unsigned_matrices_with_rank_profile_mod`, random matrices with a given rank profile
+  matrix, like FLINT's `nmod_mat_randrank_profile`.
 
 ### malachite-nz
 
@@ -387,6 +395,7 @@ documented by git history.
   for `NaturalMatrix` with a matrix as the third argument: $C \pm AB$ modulo $m$ or $2^k$, like
   FLINT's `fmpz_mod_mat_submul`.
 - `ModSolveLowerTriangularRight` and `ModSolveUpperTriangularRight` for `NaturalMatrix`.
+- `ModPleDecomposition`, `ModNullspaceCompact`, and `ModLeftNullspaceCompact` for `NaturalMatrix`.
 
 ### malachite-q
 

@@ -564,6 +564,24 @@ pub trait ModLeftNullspace<M = Self> {
     fn mod_left_nullspace(self, m: M) -> Self::Output;
 }
 
+/// Computes a compact basis of the right nullspace of a matrix modulo a prime $m$: the part of the
+/// basis returned by [`ModNullspace`] that is not an identity matrix, together with the order of
+/// the columns that it refers to. The elements of the matrix must already be reduced modulo $m$.
+pub trait ModNullspaceCompact<M = Self> {
+    type Output;
+
+    fn mod_nullspace_compact(self, m: M) -> Self::Output;
+}
+
+/// Computes a compact basis of the left nullspace of a matrix modulo a prime $m$: the part of the
+/// basis returned by [`ModLeftNullspace`] that is not an identity matrix, together with the order
+/// of the rows that it refers to. The elements of the matrix must already be reduced modulo $m$.
+pub trait ModLeftNullspaceCompact<M = Self> {
+    type Output;
+
+    fn mod_left_nullspace_compact(self, m: M) -> Self::Output;
+}
+
 /// Solves $AX = B$ (or $Ax = b$) for $X$, returning a solution if there is one and `None`
 /// otherwise.
 pub trait Solve<RHS = Self> {

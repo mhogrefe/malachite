@@ -1468,11 +1468,14 @@ pub mod natural_matrix {
         pub mod mod_gram_schmidt;
         pub mod mod_howell_form;
         pub mod mod_inverse;
+        pub mod mod_left_nullspace_compact;
         pub mod mod_lu_decomposition;
         pub mod mod_minimal_polynomial;
         pub mod mod_minor;
         pub mod mod_nullspace;
+        pub mod mod_nullspace_compact;
         pub mod mod_permanent;
+        pub mod mod_ple_decomposition;
         pub mod mod_power_of_2_adjugate;
         pub mod mod_power_of_2_characteristic_polynomial;
         pub mod mod_power_of_2_cofactor;

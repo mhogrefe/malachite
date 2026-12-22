@@ -987,10 +987,12 @@ pub mod unsigned_matrix {
         pub mod mod_gram_schmidt;
         pub mod mod_howell_form;
         pub mod mod_inverse;
+        pub mod mod_left_nullspace_compact;
         pub mod mod_lu_decomposition;
         pub mod mod_minimal_polynomial;
         pub mod mod_minor;
         pub mod mod_nullspace;
+        pub mod mod_nullspace_compact;
         pub mod mod_permanent;
         pub mod mod_ple_decomposition;
         pub mod mod_power_of_2_adjugate;
@@ -1078,6 +1080,7 @@ pub mod unsigned_matrix {
         pub mod random_unsigned_matrices_with_dimensions_from_iterator;
         pub mod random_unsigned_matrices_with_permuted_diagonal;
         pub mod random_unsigned_matrices_with_rank_mod;
+        pub mod random_unsigned_matrices_with_rank_profile_mod;
         pub mod random_unsigned_square_matrices;
         pub mod random_unsigned_square_matrices_from_iterator;
         pub mod random_unsigned_upper_triangular_matrices_mod;

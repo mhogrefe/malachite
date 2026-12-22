@@ -10,8 +10,9 @@
 use malachite_base::num::linear_algebra::traits::{
     Adjugate, CharacteristicPolynomial, Cofactor, Determinant, DeterminantSign, ElementaryDivisors,
     Gram, MinimalPolynomial, Minor, ModAdjugate, ModCharacteristicPolynomial, ModCofactor,
-    ModDeterminant, ModGramSchmidt, ModLeftNullspace, ModLuDecomposition, ModMinimalPolynomial,
-    ModMinor, ModNullspace, ModPermanent, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
+    ModDeterminant, ModGramSchmidt, ModLeftNullspace, ModLeftNullspaceCompact, ModLuDecomposition,
+    ModMinimalPolynomial, ModMinor, ModNullspace, ModNullspaceCompact, ModPermanent,
+    ModPleDecomposition, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
     ModPowerOf2Cofactor, ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
     ModPowerOf2HowellFormAssign, ModPowerOf2Minor, ModPowerOf2Permanent,
     ModPowerOf2SimilarityTransform, ModPowerOf2SimilarityTransformAssign,
@@ -74,6 +75,9 @@ pub mod mod_inverse;
 /// Implementations of [`ModLeftNullspace`], for computing a basis of the left nullspace of a matrix
 /// modulo a prime.
 pub mod mod_left_nullspace;
+/// Implementations of [`ModLeftNullspaceCompact`], for computing compact bases of left nullspaces
+/// modulo a prime.
+pub mod mod_left_nullspace_compact;
 /// Implementations of [`ModLuDecomposition`], for computing an LU decomposition of a matrix modulo
 /// a prime.
 pub mod mod_lu_decomposition;
@@ -85,9 +89,14 @@ pub mod mod_minor;
 /// Implementations of [`ModNullspace`], for computing a basis of the right nullspace of a matrix
 /// modulo a prime.
 pub mod mod_nullspace;
+/// Implementations of [`ModNullspaceCompact`], for computing compact bases of right nullspaces
+/// modulo a prime.
+pub mod mod_nullspace_compact;
 /// Implementations of [`ModPermanent`], for computing the permanents of square matrices of naturals
 /// modulo a number.
 pub mod mod_permanent;
+/// Implementations of [`ModPleDecomposition`], for computing PLE decompositions modulo a prime.
+pub mod mod_ple_decomposition;
 /// Implementations of [`ModPowerOf2Adjugate`], for computing the adjugates of square matrices
 /// modulo powers of 2.
 pub mod mod_power_of_2_adjugate;

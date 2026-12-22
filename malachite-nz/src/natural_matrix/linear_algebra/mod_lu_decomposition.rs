@@ -37,7 +37,7 @@ pub(crate) struct NaturalLuBlock<'a> {
 
 impl NaturalLuBlock<'_> {
     #[inline]
-    const fn get(&self, i: usize, j: usize) -> &Natural {
+    pub(crate) const fn get(&self, i: usize, j: usize) -> &Natural {
         &self.xs[i * self.stride + j]
     }
 
@@ -47,7 +47,7 @@ impl NaturalLuBlock<'_> {
     }
 
     // Rows `i` and `j` of the block, where `i < j`.
-    fn two_rows(&mut self, i: usize, j: usize) -> (&mut [Natural], &mut [Natural]) {
+    pub(crate) fn two_rows(&mut self, i: usize, j: usize) -> (&mut [Natural], &mut [Natural]) {
         let (top, bottom) = self.xs.split_at_mut(j * self.stride);
         (
             &mut top[i * self.stride..i * self.stride + self.width],

@@ -9,11 +9,12 @@
 #[cfg(doc)]
 use crate::num::linear_algebra::traits::{
     ModAdjugate, ModCharacteristicPolynomial, ModCofactor, ModDeterminant, ModGram, ModGramSchmidt,
-    ModHowellForm, ModHowellFormAssign, ModLeftNullspace, ModLuDecomposition, ModMinimalPolynomial,
-    ModMinor, ModNullspace, ModPermanent, ModPleDecomposition, ModPowerOf2Adjugate,
-    ModPowerOf2CharacteristicPolynomial, ModPowerOf2Cofactor, ModPowerOf2Determinant,
-    ModPowerOf2GramSchmidt, ModPowerOf2HowellForm, ModPowerOf2HowellFormAssign, ModPowerOf2Minor,
-    ModPowerOf2Permanent, ModPowerOf2SimilarityTransform, ModPowerOf2SimilarityTransformAssign,
+    ModHowellForm, ModHowellFormAssign, ModLeftNullspace, ModLeftNullspaceCompact,
+    ModLuDecomposition, ModMinimalPolynomial, ModMinor, ModNullspace, ModNullspaceCompact,
+    ModPermanent, ModPleDecomposition, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
+    ModPowerOf2Cofactor, ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
+    ModPowerOf2HowellFormAssign, ModPowerOf2Minor, ModPowerOf2Permanent,
+    ModPowerOf2SimilarityTransform, ModPowerOf2SimilarityTransformAssign,
     ModPowerOf2SmithNormalForm, ModPowerOf2SmithNormalFormAssign, ModPowerOf2Solve,
     ModPowerOf2StrongEchelonForm, ModPowerOf2StrongEchelonFormAssign, ModPowerOf2Trace, ModRank,
     ModSimilarityTransform, ModSimilarityTransformAssign, ModSmithNormalForm,
@@ -100,6 +101,9 @@ pub mod mod_inverse;
 /// Implementations of [`ModLeftNullspace`], for computing a basis of the left nullspace of a matrix
 /// modulo a prime.
 pub mod mod_left_nullspace;
+/// Implementations of [`ModLeftNullspaceCompact`], for computing compact bases of left nullspaces
+/// modulo a prime.
+pub mod mod_left_nullspace_compact;
 /// Implementations of [`ModLuDecomposition`], for computing an LU decomposition of a matrix modulo
 /// a prime.
 pub mod mod_lu_decomposition;
@@ -111,6 +115,9 @@ pub mod mod_minor;
 /// Implementations of [`ModNullspace`], for computing a basis of the right nullspace of a matrix
 /// modulo a prime.
 pub mod mod_nullspace;
+/// Implementations of [`ModNullspaceCompact`], for computing compact bases of right nullspaces
+/// modulo a prime.
+pub mod mod_nullspace_compact;
 /// Implementations of [`ModPermanent`], for computing the permanents of square matrices of unsigned
 /// integers modulo a number.
 pub mod mod_permanent;

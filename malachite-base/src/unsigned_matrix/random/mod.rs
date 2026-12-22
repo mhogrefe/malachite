@@ -9,7 +9,7 @@
 use crate::matrix::Matrix;
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
 use crate::num::conversion::traits::ExactFrom;
-use crate::num::modular::traits::ModIsReduced;
+use crate::num::modular::traits::{ModIsReduced, ModMul};
 use crate::num::random::geometric::{GeometricRandomNaturalValues, geometric_random_unsigneds};
 use crate::num::random::striped::{StripedRandomUnsignedBitChunks, striped_random_unsigneds};
 use crate::num::random::{
@@ -19,8 +19,9 @@ use crate::num::random::{
 use crate::random::Seed;
 use crate::tuples::random::{RandomPairsFromSingle, random_pairs_from_single};
 use crate::unsigned_matrix::{UnsignedMatrix, shape};
+use alloc::vec;
 use alloc::vec::Vec;
-use core::cmp::min;
+use core::cmp::{Ordering, min};
 use core::iter::{Repeat, repeat};
 
 /// Generates random [`UnsignedMatrix`]s from an iterator of dimensions and an iterator of elements.
@@ -754,6 +755,161 @@ pub fn random_unsigned_matrices_with_rank_mod<T: PrimitiveUnsigned>(
         height,
         width,
         rank,
+        m,
+    }
+}
+
+/// Generates random [`UnsignedMatrix`]s with a given rank profile matrix modulo a number.
+///
+/// This `struct` is created by [`random_unsigned_matrices_with_rank_profile_mod`]; see its
+/// documentation for more.
+#[derive(Clone, Debug)]
+pub struct RandomUnsignedMatricesWithRankProfileMod<T: PrimitiveUnsigned> {
+    ranges: VariableRangeGenerator,
+    height: u64,
+    width: u64,
+    rows: Vec<u64>,
+    columns: Vec<u64>,
+    m: T,
+}
+
+impl<T: PrimitiveUnsigned> Iterator for RandomUnsignedMatricesWithRankProfileMod<T> {
+    type Item = UnsignedMatrix<T>;
+
+    fn next(&mut self) -> Option<UnsignedMatrix<T>> {
+        let rank = u64::exact_from(self.rows.len());
+        if rank == 0 {
+            return Some(UnsignedMatrix::zero(self.height, self.width));
+        }
+        // L, `height` by `rank`: column k is zero above row `rows[k]` and 1 there.
+        let mut l = Vec::with_capacity(shape(self.height, rank).2);
+        for i in 0..self.height {
+            for &r in &self.rows {
+                l.push(match i.cmp(&r) {
+                    Ordering::Less => T::ZERO,
+                    Ordering::Equal => T::ONE,
+                    Ordering::Greater => self.ranges.next_less_than(self.m),
+                });
+            }
+        }
+        // U, `rank` by `width`: row k is zero left of column `columns[k]` and nonzero there.
+        let mut u = Vec::with_capacity(shape(rank, self.width).2);
+        for &c in &self.columns {
+            for j in 0..self.width {
+                u.push(match j.cmp(&c) {
+                    Ordering::Less => T::ZERO,
+                    Ordering::Equal => self.ranges.next_in_range(T::ONE, self.m),
+                    Ordering::Greater => self.ranges.next_less_than(self.m),
+                });
+            }
+        }
+        Some(
+            UnsignedMatrix::from_owned_elements(self.height, rank, l).mod_mul(
+                UnsignedMatrix::from_owned_elements(rank, self.width, u),
+                self.m,
+            ),
+        )
+    }
+}
+
+/// Generates random [`UnsignedMatrix`]s of a given shape whose elements are reduced modulo `m`,
+/// with a given rank profile matrix.
+///
+/// The rank profile matrix of a matrix of rank $r$ is the matrix with ones at $r$ positions, no two
+/// in the same row or column, and zeros elsewhere, whose top-left $i \times j$ submatrices have the
+/// same ranks as those of the matrix, for all $i$ and $j$; it is the matrix that
+/// [`mod_ple_decomposition`](crate::num::linear_algebra::traits::ModPleDecomposition) reveals. The
+/// outputs have ones of their rank profile matrices at the positions `(rows[k], columns[k])`, for
+/// `k` less than the number of positions, when $m$ is prime. Each output is a product $LU$, where
+/// column $k$ of the `height` by $r$ matrix $L$ is zero above row `rows[k]` and 1 there, and row
+/// $k$ of the $r$ by `width` matrix $U$ is zero left of column `columns[k]` and nonzero there; the
+/// other elements of $L$ and $U$ are uniformly distributed on $[0, m)$, and the elements of $U$ at
+/// the positions of its pivots on $[1, m)$.
+///
+/// The output length is infinite.
+///
+/// # Worst-case complexity per iteration
+/// $T(h, w, r) = O(hwr)$
+///
+/// $M(h, w, r) = O(hw + hr + wr)$
+///
+/// where $T$ is time, $M$ is additional memory, $h$ is `height`, $w$ is `width`, and $r$ is the
+/// number of positions.
+///
+/// # Panics
+/// Panics if `rows` and `columns` have different lengths, if a row is at least `height` or a column
+/// at least `width`, if two positions share a row or a column, if `m` is zero, if there is a
+/// position and `m` is 1, since then there are no nonzero residues, or if the number of elements
+/// does not fit in a [`usize`].
+///
+/// # Examples
+/// ```
+/// use malachite_base::iterators::prefix_to_string;
+/// use malachite_base::random::EXAMPLE_SEED;
+/// use malachite_base::unsigned_matrix::random::random_unsigned_matrices_with_rank_profile_mod;
+///
+/// // The rank profile matrix has ones at (1, 0) and (0, 2).
+/// assert_eq!(
+///     prefix_to_string(
+///         random_unsigned_matrices_with_rank_profile_mod(
+///             EXAMPLE_SEED,
+///             3,
+///             4,
+///             &[1, 0],
+///             &[0, 2],
+///             7u8
+///         ),
+///         3
+///     ),
+///     "[[0, 0, 6, 1; 4, 1, 1, 5; 3, 6, 0, 1], [0, 0, 1, 2; 5, 6, 2, 2; 2, 1, 5, 5], [0, 0, 5, 2; \
+///     5, 0, 3, 2; 3, 0, 5, 5], ...]"
+/// );
+/// ```
+///
+/// This is equivalent to `nmod_mat_randrank_profile` from `nmod_mat/randomisation.c`, FLINT
+/// 3.7.0-dev, except that the elements of the factors are uniformly distributed rather than drawn
+/// by `nmod_mat_randtest`, and that the modulus 1 is rejected when there is a position rather than
+/// giving the zero matrix.
+pub fn random_unsigned_matrices_with_rank_profile_mod<T: PrimitiveUnsigned>(
+    seed: Seed,
+    height: u64,
+    width: u64,
+    rows: &[u64],
+    columns: &[u64],
+    m: T,
+) -> RandomUnsignedMatricesWithRankProfileMod<T> {
+    assert_eq!(
+        rows.len(),
+        columns.len(),
+        "the rows and the columns of the positions must have the same length"
+    );
+    let mut used = vec![false; usize::exact_from(height) + usize::exact_from(width)];
+    let (used_rows, used_columns) = used.split_at_mut(usize::exact_from(height));
+    for (&r, &c) in rows.iter().zip(columns) {
+        assert!(
+            r < height && c < width,
+            "the position ({r}, {c}) is outside a {height}-by-{width} matrix"
+        );
+        let (r, c) = (usize::exact_from(r), usize::exact_from(c));
+        assert!(
+            !used_rows[r] && !used_columns[c],
+            "two positions share a row or a column"
+        );
+        used_rows[r] = true;
+        used_columns[c] = true;
+    }
+    assert!(!(m == T::ZERO), "the modulus must be positive");
+    assert!(
+        rows.is_empty() || !(m <= T::ONE),
+        "there are no nonzero residues modulo {m}, so there can be no positions"
+    );
+    shape(height, width);
+    RandomUnsignedMatricesWithRankProfileMod {
+        ranges: VariableRangeGenerator::new(seed),
+        height,
+        width,
+        rows: rows.to_vec(),
+        columns: columns.to_vec(),
         m,
     }
 }
