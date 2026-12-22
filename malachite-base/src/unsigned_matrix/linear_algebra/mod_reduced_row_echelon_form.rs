@@ -16,7 +16,7 @@ use crate::num::linear_algebra::traits::{
 };
 use crate::unsigned_matrix::UnsignedMatrix;
 use crate::unsigned_matrix::linear_algebra::mod_lu_decomposition::{
-    LuBlock, assert_reduced, lu, pivot_inverse,
+    MatrixBlock, assert_reduced, lu, pivot_inverse,
 };
 use crate::unsigned_matrix::linear_algebra::mod_solve_upper_triangular::solve_upper;
 use crate::unsigned_matrix::modular::mod_mul_matrix::strassen::BlockRef;
@@ -30,7 +30,7 @@ use alloc::vec::Vec;
 // This is equivalent to `nmod_mat_lu_with_pivots` from `nmod_mat/lu_with_pivots.c`, FLINT 3.6.0.
 pub(crate) fn lu_with_pivots<T: PrimitiveUnsigned>(
     perm: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     m: T,
 ) -> (usize, Vec<usize>) {
     let n = a.width;
@@ -94,7 +94,7 @@ pub(crate) fn rref_in_place<T: PrimitiveUnsigned>(
     let mut perm = vec![0; height];
     let (rank, pivots_nonpivots) = lu_with_pivots(
         &mut perm,
-        &mut LuBlock {
+        &mut MatrixBlock {
             xs: &mut *xs,
             stride: width,
             height,

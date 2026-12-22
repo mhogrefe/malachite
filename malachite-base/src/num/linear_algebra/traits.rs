@@ -112,6 +112,16 @@ pub trait ModLuDecomposition<M = Self> {
     fn mod_lu_decomposition(self, m: M) -> Self::Output;
 }
 
+/// Computes a PLE decomposition of a matrix modulo a prime $m$: a row permutation $P$, a lower
+/// triangular matrix $L$ with ones on its diagonal, and a matrix $E$ in row echelon form, such that
+/// $PA = LE$ and the positions of the pivots of $E$ give the rank profile matrix of $A$. The
+/// elements of the matrix must already be reduced modulo $m$.
+pub trait ModPleDecomposition<M = Self> {
+    type Output;
+
+    fn mod_ple_decomposition(self, m: M) -> Self::Output;
+}
+
 /// Computes a fraction-free LU decomposition of an integer matrix $A$: a permutation $P$, a lower
 /// triangular matrix $L$, an upper triangular matrix $U$ in row echelon form, and a denominator,
 /// such that $PA = LD^{-1}U$, where $D$ is a diagonal matrix formed from the pivots.

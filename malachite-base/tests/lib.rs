@@ -992,6 +992,7 @@ pub mod unsigned_matrix {
         pub mod mod_minor;
         pub mod mod_nullspace;
         pub mod mod_permanent;
+        pub mod mod_ple_decomposition;
         pub mod mod_power_of_2_adjugate;
         pub mod mod_power_of_2_characteristic_polynomial;
         pub mod mod_power_of_2_cofactor;

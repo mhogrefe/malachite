@@ -26,28 +26,28 @@ use crate::unsigned_vector::modular::mod_dot::ModData;
 use alloc::vec;
 use alloc::vec::Vec;
 
-// A block of a matrix that LU decomposition works on in place: `xs` starts at the block's top-left
-// element, and row `i` of the block is `xs[i * stride..i * stride + width]`.
-pub(crate) struct LuBlock<'a, T> {
+// A block of a matrix that LU and PLE decomposition work on in place: `xs` starts at the block's
+// top-left element, and row `i` of the block is `xs[i * stride..i * stride + width]`.
+pub(crate) struct MatrixBlock<'a, T> {
     pub(crate) xs: &'a mut [T],
     pub(crate) stride: usize,
     pub(crate) height: usize,
     pub(crate) width: usize,
 }
 
-impl<T: PrimitiveUnsigned> LuBlock<'_, T> {
+impl<T: PrimitiveUnsigned> MatrixBlock<'_, T> {
     #[inline]
-    const fn get(&self, i: usize, j: usize) -> T {
+    pub(crate) const fn get(&self, i: usize, j: usize) -> T {
         self.xs[i * self.stride + j]
     }
 
     #[inline]
-    const fn set(&mut self, i: usize, j: usize, x: T) {
+    pub(crate) const fn set(&mut self, i: usize, j: usize, x: T) {
         self.xs[i * self.stride + j] = x;
     }
 
     // Rows `i` and `j` of the block, where `i < j`.
-    fn two_rows(&mut self, i: usize, j: usize) -> (&mut [T], &mut [T]) {
+    pub(crate) fn two_rows(&mut self, i: usize, j: usize) -> (&mut [T], &mut [T]) {
         let (top, bottom) = self.xs.split_at_mut(j * self.stride);
         (
             &mut top[i * self.stride..i * self.stride + self.width],
@@ -75,7 +75,7 @@ pub(crate) fn pivot_inverse<T: PrimitiveUnsigned>(x: T, m: T) -> T {
 // This is equivalent to `nmod_mat_pivot` from `nmod_mat/lu_classical.c`, FLINT 3.6.0, returning
 // whether a pivot was found.
 fn pivot<T: PrimitiveUnsigned>(
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     perm: &mut [usize],
     start_row: usize,
     col: usize,
@@ -94,7 +94,7 @@ fn pivot<T: PrimitiveUnsigned>(
 // This is equivalent to `nmod_mat_lu_classical` from `nmod_mat/lu_classical.c`, FLINT 3.6.0.
 pub(crate) fn lu_classical<T: PrimitiveUnsigned>(
     perm: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     m: T,
     rank_check: bool,
 ) -> usize {
@@ -136,7 +136,7 @@ pub(crate) fn lu_classical<T: PrimitiveUnsigned>(
 // FLINT 3.6.0. The unreduced elements are kept in the matrix itself.
 fn lu_classical_delayed_1<T: PrimitiveUnsigned>(
     perm: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     m: T,
     rank_check: bool,
 ) -> usize {
@@ -199,7 +199,7 @@ fn lu_classical_delayed_1<T: PrimitiveUnsigned>(
 }
 
 // An unreduced element accumulated in two or three words.
-trait Unreduced<T: PrimitiveUnsigned>: Copy {
+pub(crate) trait Unreduced<T: PrimitiveUnsigned>: Copy {
     fn from_word(x: T) -> Self;
 
     fn add_product(&mut self, x: T, y: T);
@@ -246,7 +246,7 @@ impl<T: PrimitiveUnsigned> Unreduced<T> for (T, T, T) {
 // An unreduced element of a type of at most 32 bits, accumulated in two words: a `u64`, which,
 // unlike a pair of words, the compiler can update in vectorized loops.
 #[derive(Clone, Copy)]
-struct NarrowUnreduced2(u64);
+pub(crate) struct NarrowUnreduced2(u64);
 
 impl<T: PrimitiveUnsigned> Unreduced<T> for NarrowUnreduced2 {
     #[inline]
@@ -272,7 +272,7 @@ impl<T: PrimitiveUnsigned> Unreduced<T> for NarrowUnreduced2 {
 
 // An unreduced element of a type of at most 32 bits, accumulated in three words: a `u128`.
 #[derive(Clone, Copy)]
-struct NarrowUnreduced3(u128);
+pub(crate) struct NarrowUnreduced3(u128);
 
 impl<T: PrimitiveUnsigned> Unreduced<T> for NarrowUnreduced3 {
     #[inline]
@@ -304,7 +304,7 @@ impl<T: PrimitiveUnsigned> Unreduced<T> for NarrowUnreduced3 {
 // separate matrix, `b`.
 fn lu_classical_delayed_unreduced<T: PrimitiveUnsigned, U: Unreduced<T>>(
     perm: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     m: T,
     rank_check: bool,
     d: &ModData<T>,
@@ -376,7 +376,7 @@ fn lu_classical_delayed_unreduced<T: PrimitiveUnsigned, U: Unreduced<T>>(
 // FLINT 3.6.0.
 pub(crate) fn lu_classical_delayed<T: PrimitiveUnsigned>(
     perm: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     m: T,
     rank_check: bool,
 ) -> usize {
@@ -409,7 +409,7 @@ pub(crate) fn lu_classical_delayed<T: PrimitiveUnsigned>(
 // the slicing of wide blocks.
 fn apply_permutation<T: PrimitiveUnsigned>(
     ap: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     p: &[usize],
     num_rows: usize,
     row_offset: usize,
@@ -438,13 +438,65 @@ fn apply_permutation<T: PrimitiveUnsigned>(
     ap[row_offset..row_offset + num_rows].copy_from_slice(&ap_tmp);
 }
 
+// The step of the column-split recursions of LU and PLE decomposition after the left half of `a`,
+// of rank `r1`, has been decomposed and the rows of the right half, from column `n1` on, put in the
+// same order. With A00 = rows 0..r1, columns 0..r1; A10 = rows r1..height, columns 0..r1; A01 =
+// rows 0..r1, columns n1..width; and A11 = rows r1..height, columns n1..width: A01 is replaced by
+// the solution X of A00 X = A01, where A00 is unit lower triangular, and A11 by A11 - A10 X. The
+// triangular solve needs a contiguous right-hand side, so A01 is copied, and A10 is copied for the
+// product, since it shares rows with A11.
+//
+// This is equivalent to the `nmod_mat_solve_tril` and `nmod_mat_submul` calls in
+// `nmod_mat_lu_recursive` from `nmod_mat/lu_recursive.c`, FLINT 3.6.0, and in
+// `_nmod_mat_ple_recursive_cutoff` from `nmod_mat/ple_recursive.c`, FLINT 3.7.0-dev.
+pub(crate) fn update_right_half<T: PrimitiveUnsigned>(
+    a: &mut MatrixBlock<'_, T>,
+    r1: usize,
+    n1: usize,
+    m: T,
+) {
+    if r1 == 0 {
+        return;
+    }
+    let (height, width, stride) = (a.height, a.width, a.stride);
+    let (h2, w2) = (height - r1, width - n1);
+    let mut a01 = block(a.xs, stride, 0..r1, n1..width);
+    let a00 = BlockRef {
+        xs: a.xs,
+        width: stride,
+        row: 0,
+        column: 0,
+    };
+    solve_lower(&mut a01, a00, r1, w2, m, true);
+    set_block(a.xs, stride, 0, n1, &a01, w2);
+    if h2 != 0 {
+        let a10 = block(a.xs, stride, r1..height, 0..r1);
+        matrix_mod_add_or_sub_mul(
+            &mut a.xs[r1 * stride + n1..],
+            ModMulOp::Sub,
+            &a10,
+            Strides {
+                out: stride,
+                xs: r1,
+            },
+            &a01,
+            ProductShape {
+                ar: h2,
+                br: r1,
+                bc: w2,
+            },
+            m,
+        );
+    }
+}
+
 // This is equivalent to `nmod_mat_lu_recursive` from `nmod_mat/lu_recursive.c`, FLINT 3.6.0. FLINT
 // references the blocks through windows; here the bottom-right block is updated and decomposed in
 // place, and the top-right and bottom-left blocks are copied, since the triangular solve needs a
 // contiguous right-hand side and the bottom-left block shares rows with the bottom-right one.
 pub(crate) fn lu_recursive<T: PrimitiveUnsigned>(
     perm: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     m: T,
     rank_check: bool,
 ) -> usize {
@@ -459,7 +511,7 @@ pub(crate) fn lu_recursive<T: PrimitiveUnsigned>(
     let mut p1 = vec![0; height];
     let r1 = lu(
         &mut p1,
-        &mut LuBlock {
+        &mut MatrixBlock {
             xs: a.xs,
             stride,
             height,
@@ -474,47 +526,15 @@ pub(crate) fn lu_recursive<T: PrimitiveUnsigned>(
     if r1 != 0 {
         apply_permutation(perm, a, &p1, height, 0, width - n1, n1);
     }
-    // A00 = rows 0..r1, columns 0..r1; A10 = rows r1..height, columns 0..r1; A01 = rows 0..r1,
-    // columns n1..width; A11 = rows r1..height, columns n1..width.
     let w2 = width - n1;
     let h2 = height - r1;
-    if r1 != 0 {
-        let mut a01 = block(a.xs, stride, 0..r1, n1..width);
-        let a00 = BlockRef {
-            xs: a.xs,
-            width: stride,
-            row: 0,
-            column: 0,
-        };
-        solve_lower(&mut a01, a00, r1, w2, m, true);
-        set_block(a.xs, stride, 0, n1, &a01, w2);
-        // A10 and A11 occupy the same rows, so A10 is copied in order to update A11 in place.
-        let a10 = block(a.xs, stride, r1..height, 0..r1);
-        if h2 != 0 {
-            matrix_mod_add_or_sub_mul(
-                &mut a.xs[r1 * stride + n1..],
-                ModMulOp::Sub,
-                &a10,
-                Strides {
-                    out: stride,
-                    xs: r1,
-                },
-                &a01,
-                ProductShape {
-                    ar: h2,
-                    br: r1,
-                    bc: w2,
-                },
-                m,
-            );
-        }
-    }
+    update_right_half(a, r1, n1, m);
     let r2 = if h2 == 0 {
         0
     } else {
         lu(
             &mut p1,
-            &mut LuBlock {
+            &mut MatrixBlock {
                 xs: &mut a.xs[r1 * stride + n1..],
                 stride,
                 height: h2,
@@ -585,7 +605,7 @@ const fn lu_recursive_cutoff<T: PrimitiveUnsigned>(bits: u64) -> usize {
 // This is equivalent to `nmod_mat_lu` from `nmod_mat/lu.c`, FLINT 3.7.0-dev.
 pub(crate) fn lu<T: PrimitiveUnsigned>(
     perm: &mut [usize],
-    a: &mut LuBlock<'_, T>,
+    a: &mut MatrixBlock<'_, T>,
     m: T,
     rank_check: bool,
 ) -> usize {
@@ -617,7 +637,7 @@ pub(crate) fn lu_in_place<T: PrimitiveUnsigned>(
     let mut perm = vec![0; a.height];
     let rank = lu(
         &mut perm,
-        &mut LuBlock {
+        &mut MatrixBlock {
             xs: &mut a.elements,
             stride: a.width,
             height: a.height,

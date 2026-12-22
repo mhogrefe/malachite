@@ -10,10 +10,10 @@
 use crate::num::linear_algebra::traits::{
     ModAdjugate, ModCharacteristicPolynomial, ModCofactor, ModDeterminant, ModGram, ModGramSchmidt,
     ModHowellForm, ModHowellFormAssign, ModLeftNullspace, ModLuDecomposition, ModMinimalPolynomial,
-    ModMinor, ModNullspace, ModPermanent, ModPowerOf2Adjugate, ModPowerOf2CharacteristicPolynomial,
-    ModPowerOf2Cofactor, ModPowerOf2Determinant, ModPowerOf2GramSchmidt, ModPowerOf2HowellForm,
-    ModPowerOf2HowellFormAssign, ModPowerOf2Minor, ModPowerOf2Permanent,
-    ModPowerOf2SimilarityTransform, ModPowerOf2SimilarityTransformAssign,
+    ModMinor, ModNullspace, ModPermanent, ModPleDecomposition, ModPowerOf2Adjugate,
+    ModPowerOf2CharacteristicPolynomial, ModPowerOf2Cofactor, ModPowerOf2Determinant,
+    ModPowerOf2GramSchmidt, ModPowerOf2HowellForm, ModPowerOf2HowellFormAssign, ModPowerOf2Minor,
+    ModPowerOf2Permanent, ModPowerOf2SimilarityTransform, ModPowerOf2SimilarityTransformAssign,
     ModPowerOf2SmithNormalForm, ModPowerOf2SmithNormalFormAssign, ModPowerOf2Solve,
     ModPowerOf2StrongEchelonForm, ModPowerOf2StrongEchelonFormAssign, ModPowerOf2Trace, ModRank,
     ModSimilarityTransform, ModSimilarityTransformAssign, ModSmithNormalForm,
@@ -114,6 +114,8 @@ pub mod mod_nullspace;
 /// Implementations of [`ModPermanent`], for computing the permanents of square matrices of unsigned
 /// integers modulo a number.
 pub mod mod_permanent;
+/// Implementations of [`ModPleDecomposition`], for computing PLE decompositions modulo a prime.
+pub mod mod_ple_decomposition;
 /// Implementations of [`ModPowerOf2Adjugate`], for computing the adjugates of square matrices
 /// modulo powers of 2.
 pub mod mod_power_of_2_adjugate;

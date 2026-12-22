@@ -14,6 +14,7 @@ pub mod mod_lu_decomposition;
 pub mod mod_minimal_polynomial;
 pub mod mod_nullspace;
 pub mod mod_permanent;
+pub mod mod_ple_decomposition;
 pub mod mod_power_of_2_characteristic_polynomial;
 pub mod mod_power_of_2_permanent;
 pub mod mod_rank;

@@ -7,11 +7,12 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
-use crate::num::modular::traits::{ModIsReduced, ModMul};
+use crate::num::modular::traits::{DivisibleBy, ModIsReduced, ModMul};
 use crate::unsigned_matrix::UnsignedMatrix;
 use crate::unsigned_vector::UnsignedVector;
 use crate::unsigned_vector::modular::mod_dot::{ModData, accumulate};
 use alloc::vec;
+use alloc::vec::Vec;
 
 // Checks the arguments of a vector-matrix product modulo `m`: `m` is positive, the vector's
 // dimension is the height of the matrix, and the elements of both are reduced.
@@ -32,31 +33,35 @@ fn assert_arguments<T: PrimitiveUnsigned>(v: &UnsignedVector<T>, a: &UnsignedMat
     );
 }
 
-// The product `v * a` modulo `m`, after checking the arguments. Each row of the matrix, scaled by
-// the matching element of the vector, is added to one exact accumulator per column, so the matrix
-// is read in storage order; as for dot products, the accumulators use one, two, or three words,
-// depending on how large the sums can get, and each is reduced once. With three words, the
-// accumulators are reduced after every `max_terms` rows, so they cannot overflow.
-fn vector_mod_mul<T: PrimitiveUnsigned>(
-    v: &UnsignedVector<T>,
-    a: &UnsignedMatrix<T>,
+// The product of the vector `v` and the matrix whose rows are `xs[i * stride..i * stride + width]`,
+// for `i` less than `v.len()`, modulo `m`, which must be positive; the elements must be reduced.
+// Each row of the matrix, scaled by the matching element of the vector, is added to one exact
+// accumulator per column, so the matrix is read in storage order; as for dot products, the
+// accumulators use one, two, or three words, depending on how large the sums can get, and each is
+// reduced once. With three words, the accumulators are reduced after every `max_terms` rows, so
+// they cannot overflow. Rows whose element of `v` is zero are skipped.
+//
+// This is equivalent to `nmod_mat_nmod_vec_mul` from `nmod_mat/nmod_vec_mul.c`, FLINT 3.6.0, with
+// the matrix possibly a block of a larger one.
+pub(crate) fn vector_block_mod_mul<T: PrimitiveUnsigned>(
+    v: &[T],
+    xs: &[T],
+    stride: usize,
+    width: usize,
     m: T,
-) -> UnsignedVector<T> {
-    assert_arguments(v, a, m);
-    let width = a.width;
-    if width == 0 || a.height == 0 {
-        return UnsignedVector {
-            elements: vec![T::ZERO; width],
-        };
+) -> Vec<T> {
+    let height = v.len();
+    if width == 0 || height == 0 {
+        return vec![T::ZERO; width];
     }
-    let d = ModData::new(m, a.height);
-    let rows = v.elements.iter().zip(a.elements.chunks_exact(width));
-    let elements = match d.words {
+    let row = |i: usize| &xs[i * stride..i * stride + width];
+    let d = ModData::new(m, height);
+    match d.words {
         1 => {
             let mut out = vec![T::ZERO; width];
-            for (&x, row) in rows {
+            for (i, &x) in v.iter().enumerate() {
                 if x != T::ZERO {
-                    for (o, &y) in out.iter_mut().zip(row) {
+                    for (o, &y) in out.iter_mut().zip(row(i)) {
                         o.wrapping_add_assign(x.wrapping_mul(y));
                     }
                 }
@@ -68,9 +73,9 @@ fn vector_mod_mul<T: PrimitiveUnsigned>(
         }
         2 => {
             let mut out = vec![(T::ZERO, T::ZERO); width];
-            for (&x, row) in rows {
+            for (i, &x) in v.iter().enumerate() {
                 if x != T::ZERO {
-                    for ((hi, lo), &y) in out.iter_mut().zip(row) {
+                    for ((hi, lo), &y) in out.iter_mut().zip(row(i)) {
                         let (p_hi, p_lo) = T::x_mul_y_to_zz(x, y);
                         (*hi, *lo) = T::xx_add_yy_to_zz(*hi, *lo, p_hi, p_lo);
                     }
@@ -80,22 +85,15 @@ fn vector_mod_mul<T: PrimitiveUnsigned>(
         }
         _ => {
             let mut out = vec![(T::ZERO, T::ZERO, T::ZERO); width];
-            for (i, (xs, block)) in v
-                .elements
-                .chunks(d.max_terms)
-                .zip(a.elements.chunks(d.max_terms.saturating_mul(width)))
-                .enumerate()
-            {
-                if i != 0 {
+            for (i, &x) in v.iter().enumerate() {
+                if i != 0 && i.divisible_by(d.max_terms) {
                     for acc in &mut out {
                         *acc = (T::ZERO, T::ZERO, d.reduce(acc.0, acc.1, acc.2));
                     }
                 }
-                for (&x, row) in xs.iter().zip(block.chunks_exact(width)) {
-                    if x != T::ZERO {
-                        for (acc, &y) in out.iter_mut().zip(row) {
-                            accumulate(acc, x, y);
-                        }
+                if x != T::ZERO {
+                    for (acc, &y) in out.iter_mut().zip(row(i)) {
+                        accumulate(acc, x, y);
                     }
                 }
             }
@@ -103,8 +101,19 @@ fn vector_mod_mul<T: PrimitiveUnsigned>(
                 .map(|(x2, x1, x0)| d.reduce(x2, x1, x0))
                 .collect()
         }
-    };
-    UnsignedVector { elements }
+    }
+}
+
+// The product `v * a` modulo `m`, after checking the arguments.
+fn vector_mod_mul<T: PrimitiveUnsigned>(
+    v: &UnsignedVector<T>,
+    a: &UnsignedMatrix<T>,
+    m: T,
+) -> UnsignedVector<T> {
+    assert_arguments(v, a, m);
+    UnsignedVector {
+        elements: vector_block_mod_mul(&v.elements, &a.elements, a.width, a.width, m),
+    }
 }
 
 impl<T: PrimitiveUnsigned> ModMul<UnsignedMatrix<T>, T> for UnsignedVector<T> {

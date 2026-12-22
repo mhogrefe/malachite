@@ -11,12 +11,12 @@ use crate::num::basic::unsigneds::PrimitiveUnsigned;
 use crate::num::conversion::traits::ExactFrom;
 use crate::unsigned_matrix::UnsignedMatrix;
 use crate::unsigned_matrix::linear_algebra::mod_lu_decomposition::{
-    LuBlock, lu, lu_classical, lu_classical_delayed, lu_recursive,
+    MatrixBlock, lu, lu_classical, lu_classical_delayed, lu_recursive,
 };
 use alloc::vec;
 use alloc::vec::Vec;
 
-type LuFn<T> = fn(&mut [usize], &mut LuBlock<'_, T>, T, bool) -> usize;
+type LuFn<T> = fn(&mut [usize], &mut MatrixBlock<'_, T>, T, bool) -> usize;
 
 fn packed_lu<T: PrimitiveUnsigned>(
     a: &UnsignedMatrix<T>,
@@ -30,7 +30,7 @@ fn packed_lu<T: PrimitiveUnsigned>(
     let mut perm = vec![0; height];
     let rank = f(
         &mut perm,
-        &mut LuBlock {
+        &mut MatrixBlock {
             xs: &mut a.elements,
             stride: width,
             height,

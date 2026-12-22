@@ -19,6 +19,7 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_inverse::register(runner);
     mod_left_nullspace::register(runner);
     mod_lu_decomposition::register(runner);
+    mod_ple_decomposition::register(runner);
     mod_minimal_polynomial::register(runner);
     mod_minor::register(runner);
     mod_nullspace::register(runner);
@@ -64,6 +65,7 @@ mod mod_minimal_polynomial;
 mod mod_minor;
 mod mod_nullspace;
 mod mod_permanent;
+mod mod_ple_decomposition;
 mod mod_power_of_2_adjugate;
 mod mod_power_of_2_characteristic_polynomial;
 mod mod_power_of_2_cofactor;
