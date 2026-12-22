@@ -24,8 +24,8 @@ pub(crate) fn register(runner: &mut Runner) {
     );
 }
 
-// A matrix of the shape of the product of `a` and `b`, reduced modulo m: their product, with
-// its rows reversed.
+// A matrix of the shape of the product of `a` and `b`, reduced modulo m: their product, with its
+// rows reversed.
 fn added_matrix(a: &UnsignedMatrix<u64>, b: &UnsignedMatrix<u64>, m: u64) -> UnsignedMatrix<u64> {
     let mut c = a.mod_mul(b, m);
     c.reverse_rows();

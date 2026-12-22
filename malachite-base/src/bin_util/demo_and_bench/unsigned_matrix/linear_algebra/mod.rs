@@ -43,7 +43,9 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_smith_normal_form::register(runner);
     mod_solve::register(runner);
     mod_solve_lower_triangular::register(runner);
+    mod_solve_lower_triangular_right::register(runner);
     mod_solve_upper_triangular::register(runner);
+    mod_solve_upper_triangular_right::register(runner);
     mod_strong_echelon_form::register(runner);
     mod_trace::register(runner);
 }
@@ -82,6 +84,8 @@ mod mod_similarity_transform;
 mod mod_smith_normal_form;
 mod mod_solve;
 mod mod_solve_lower_triangular;
+mod mod_solve_lower_triangular_right;
 mod mod_solve_upper_triangular;
+mod mod_solve_upper_triangular_right;
 mod mod_strong_echelon_form;
 mod mod_trace;

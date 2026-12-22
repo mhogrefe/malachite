@@ -15,8 +15,7 @@ use malachite_base::num::modular::traits::{
 use malachite_base::test_util::generators::*;
 use malachite_base::unsigned_matrix::UnsignedMatrix;
 
-// A matrix of words reduced modulo $2^k$, from a fixed pseudorandom sequence chosen by
-// `seed`.
+// A matrix of words reduced modulo $2^k$, from a fixed pseudorandom sequence chosen by `seed`.
 fn pseudorandom_matrix(height: u64, width: u64, pow: u64, seed: u64) -> UnsignedMatrix<u64> {
     let mut state = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
     let mut elements = Vec::new();

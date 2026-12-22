@@ -14,8 +14,7 @@ use malachite_base::num::modular::traits::{
 use malachite_base::test_util::generators::*;
 use malachite_base::unsigned_matrix::UnsignedMatrix;
 
-// A matrix of words reduced modulo `m`, from a fixed pseudorandom sequence chosen by
-// `seed`.
+// A matrix of words reduced modulo `m`, from a fixed pseudorandom sequence chosen by `seed`.
 fn pseudorandom_matrix(height: u64, width: u64, m: u64, seed: u64) -> UnsignedMatrix<u64> {
     let mut state = seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
     let mut elements = Vec::new();
@@ -112,8 +111,8 @@ fn test_mod_sub_mul_matrix_algorithms() {
         test(3, 4, 5, m, 1);
         test(21, 22, 23, m, 2);
     }
-    // Dimensions of at least 200, the cutoff for Strassen's algorithm with moduli of at least
-    // 2048: the product is computed first.
+    // Dimensions of at least 200, the cutoff for Strassen's algorithm with moduli of at least 2048:
+    // the product is computed first.
     test(200, 201, 202, (1 << 63) + 25, 3);
     // The inner dimension is 0, and the modulus is 1.
     test(3, 0, 2, 5, 4);

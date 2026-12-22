@@ -596,6 +596,24 @@ pub trait ModSolveUpperTriangular<RHS = Self, M = Self> {
     fn mod_solve_upper_triangular(self, b: RHS, m: M, unit_diagonal: bool) -> Self::Output;
 }
 
+/// Solves $XL = B$ modulo $m$ for $X$, where $L$ is a square lower triangular matrix. Only the
+/// elements of $L$ on and below its diagonal are used; if `unit_diagonal` is `true`, the diagonal
+/// elements are taken to be 1 and are not used either.
+pub trait ModSolveLowerTriangularRight<RHS = Self, M = Self> {
+    type Output;
+
+    fn mod_solve_lower_triangular_right(self, b: RHS, m: M, unit_diagonal: bool) -> Self::Output;
+}
+
+/// Solves $XU = B$ modulo $m$ for $X$, where $U$ is a square upper triangular matrix. Only the
+/// elements of $U$ on and above its diagonal are used; if `unit_diagonal` is `true`, the diagonal
+/// elements are taken to be 1 and are not used either.
+pub trait ModSolveUpperTriangularRight<RHS = Self, M = Self> {
+    type Output;
+
+    fn mod_solve_upper_triangular_right(self, b: RHS, m: M, unit_diagonal: bool) -> Self::Output;
+}
+
 /// Computes the Gram matrix of the rows of a matrix: $AA^T$, whose element in row $i$ and column
 /// $j$ is the dot product of rows $i$ and $j$ of $A$.
 pub trait Gram {

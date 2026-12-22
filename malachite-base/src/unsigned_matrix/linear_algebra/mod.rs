@@ -17,7 +17,8 @@ use crate::num::linear_algebra::traits::{
     ModPowerOf2SmithNormalForm, ModPowerOf2SmithNormalFormAssign, ModPowerOf2Solve,
     ModPowerOf2StrongEchelonForm, ModPowerOf2StrongEchelonFormAssign, ModPowerOf2Trace, ModRank,
     ModSimilarityTransform, ModSimilarityTransformAssign, ModSmithNormalForm,
-    ModSmithNormalFormAssign, ModSolve, ModSolveLowerTriangular, ModSolveUpperTriangular, ModTrace,
+    ModSmithNormalFormAssign, ModSolve, ModSolveLowerTriangular, ModSolveLowerTriangularRight,
+    ModSolveUpperTriangular, ModSolveUpperTriangularRight, ModTrace,
 };
 
 /// Berkowitz's division-free algorithm for characteristic polynomials, generic over the ring of
@@ -176,9 +177,15 @@ pub mod mod_solve;
 /// Implementations of [`ModSolveLowerTriangular`], for solving a lower triangular system of
 /// equations modulo a number.
 pub mod mod_solve_lower_triangular;
+/// Implementations of [`ModSolveLowerTriangularRight`], for solving a lower triangular system of
+/// equations on the right modulo a number.
+pub mod mod_solve_lower_triangular_right;
 /// Implementations of [`ModSolveUpperTriangular`], for solving a upper triangular system of
 /// equations modulo a number.
 pub mod mod_solve_upper_triangular;
+/// Implementations of [`ModSolveUpperTriangularRight`], for solving a upper triangular system of
+/// equations on the right modulo a number.
+pub mod mod_solve_upper_triangular_right;
 /// Implementations of [`ModStrongEchelonForm`][sef] and [`ModStrongEchelonFormAssign`][sefa], for
 /// computing the strong echelon form of an [`UnsignedMatrix`](super::UnsignedMatrix) modulo a
 /// number.

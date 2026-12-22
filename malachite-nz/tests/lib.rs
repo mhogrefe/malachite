@@ -1493,7 +1493,9 @@ pub mod natural_matrix {
         pub mod mod_smith_normal_form;
         pub mod mod_solve;
         pub mod mod_solve_lower_triangular;
+        pub mod mod_solve_lower_triangular_right;
         pub mod mod_solve_upper_triangular;
+        pub mod mod_solve_upper_triangular_right;
         pub mod mod_strong_echelon_form;
         pub mod mod_trace;
         pub mod permanent;

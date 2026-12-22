@@ -239,6 +239,9 @@ documented by git history.
 - `ModAddMul`, `ModSubMul`, `ModPowerOf2AddMul`, and `ModPowerOf2SubMul`, and their `Assign` forms,
   for `UnsignedMatrix` with a matrix as the third argument: $C \pm AB$ modulo $m$ or $2^k$, like
   FLINT's `nmod_mat_addmul` and `nmod_mat_submul`.
+- `ModSolveLowerTriangularRight` and `ModSolveUpperTriangularRight`, for solving $XL = B$ and
+  $XU = B$ modulo $m$, implemented for `UnsignedMatrix`, like FLINT's `nmod_mat_solve_tril_right` and
+  `nmod_mat_solve_triu_right`.
 
 ### malachite-nz
 
@@ -383,6 +386,7 @@ documented by git history.
 - `ModAddMul`, `ModSubMul`, `ModPowerOf2AddMul`, and `ModPowerOf2SubMul`, and their `Assign` forms,
   for `NaturalMatrix` with a matrix as the third argument: $C \pm AB$ modulo $m$ or $2^k$, like
   FLINT's `fmpz_mod_mat_submul`.
+- `ModSolveLowerTriangularRight` and `ModSolveUpperTriangularRight` for `NaturalMatrix`.
 
 ### malachite-q
 
