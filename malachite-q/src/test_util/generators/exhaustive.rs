@@ -1134,6 +1134,14 @@ pub fn exhaustive_rational_matrix_rational_pair_gen() -> It<(RationalMatrix, Rat
     ))
 }
 
+// All `(a, c)` where `a` is a `RationalMatrix` and `c` is a nonzero `Rational`.
+pub fn exhaustive_rational_matrix_rational_pair_gen_var_1() -> It<(RationalMatrix, Rational)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_rational_matrices(),
+        exhaustive_nonzero_rationals(),
+    ))
+}
+
 pub fn exhaustive_rational_matrix_unsigned_rational_triple_gen_var_1()
 -> It<(RationalMatrix, u64, Rational)> {
     Box::new(

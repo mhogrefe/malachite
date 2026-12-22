@@ -2484,6 +2484,31 @@ pub fn random_rational_matrix_rational_pair_gen(
     ))
 }
 
+// All `(a, c)` where `a` is a `RationalMatrix` and `c` is a nonzero `Rational`.
+pub fn random_rational_matrix_rational_pair_gen_var_1(
+    config: &GenConfig,
+) -> It<(RationalMatrix, Rational)> {
+    Box::new(random_pairs(
+        EXAMPLE_SEED,
+        &|seed| {
+            random_rational_matrices(
+                seed,
+                config.get_or("mean_bits_n", 64),
+                config.get_or("mean_bits_d", 1),
+                config.get_or("mean_dimension_n", 4),
+                config.get_or("mean_dimension_d", 1),
+            )
+        },
+        &|seed| {
+            random_nonzero_rationals(
+                seed,
+                config.get_or("mean_bits_n", 64),
+                config.get_or("mean_bits_d", 1),
+            )
+        },
+    ))
+}
+
 pub fn random_rational_matrix_unsigned_rational_triple_gen_var_1(
     config: &GenConfig,
 ) -> It<(RationalMatrix, u64, Rational)> {

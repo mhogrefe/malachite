@@ -9,7 +9,9 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    mod_natural::register(runner);
     reconstruct::register(runner);
 }
 
+mod mod_natural;
 mod reconstruct;

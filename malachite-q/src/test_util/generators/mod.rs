@@ -1399,6 +1399,15 @@ pub fn rational_matrix_rational_pair_gen() -> Generator<(RationalMatrix, Rationa
     )
 }
 
+// All `(a, c)` where `a` is a `RationalMatrix` and `c` is a nonzero `Rational`.
+pub fn rational_matrix_rational_pair_gen_var_1() -> Generator<(RationalMatrix, Rational)> {
+    Generator::new(
+        &exhaustive_rational_matrix_rational_pair_gen_var_1,
+        &random_rational_matrix_rational_pair_gen_var_1,
+        &special_random_rational_matrix_rational_pair_gen_var_1,
+    )
+}
+
 // All `(a, r, d)` where `a` is a square `RationalMatrix` and `r` is one of its row indices.
 pub fn rational_matrix_unsigned_rational_triple_gen_var_1()
 -> Generator<(RationalMatrix, u64, Rational)> {

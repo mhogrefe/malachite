@@ -373,6 +373,18 @@ documented by git history.
   `fmpz_lll_is_reduced_d_with_removal` and `fmpz_lll_is_reduced_mpfr_with_removal`, extended to
   find the smallest number of rows to keep.
 
+### malachite-q
+
+- `RationalMatrix::hilbert`, the Hilbert matrix of any shape, like FLINT's
+  `fmpq_mat_hilbert_matrix`.
+- Division of a `RationalMatrix` by a `Rational`, `Div` and `DivAssign`, like FLINT's
+  `fmpq_mat_scalar_div_fmpz`, `_si`, and `_ui`.
+- `RationalMatrix::to_numerators_and_denominators` and `into_numerators_and_denominators`, which
+  split a matrix into a matrix of numerators and a matrix of denominators, one for each element,
+  like FLINT's `fmpq_mat_get_fmpz_mat_entrywise`.
+- `RationalMatrix::mod_natural`, which reduces every element modulo a `Natural`, like FLINT's
+  `fmpq_mat_get_fmpz_mat_mod_fmpz`, returning `None` if some denominator is not invertible.
+
 ### malachite-float
 
 - The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and

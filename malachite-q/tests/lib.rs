@@ -185,6 +185,7 @@ pub mod rational_matrix {
         pub mod mul_vector;
         pub mod neg;
         pub mod pow;
+        pub mod scalar_div;
         pub mod scalar_mul;
         pub mod shl;
         pub mod shr;
@@ -233,6 +234,7 @@ pub mod rational_matrix {
         pub mod to_elements;
         pub mod to_numerators_and_column_denominators;
         pub mod to_numerators_and_denominator;
+        pub mod to_numerators_and_denominators;
         pub mod to_numerators_and_row_denominators;
         pub mod to_numerators_and_row_denominators_2;
         pub mod unsigned_matrix_from_rational_matrix;
@@ -261,8 +263,10 @@ pub mod rational_matrix {
         pub mod trace;
     }
     pub mod modular {
+        pub mod mod_natural;
         pub mod reconstruct;
     }
+    pub mod hilbert;
     pub mod identity;
     pub mod is_diagonal;
     pub mod is_empty;

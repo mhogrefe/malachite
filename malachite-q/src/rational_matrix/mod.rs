@@ -2317,6 +2317,8 @@ pub mod comparison;
 pub mod conversion;
 /// Iterators that generate [`RationalMatrix`]s without repetition.
 pub mod exhaustive;
+/// The function [`hilbert`](RationalMatrix::hilbert), for constructing Hilbert matrices.
+pub mod hilbert;
 /// Linear algebra on [`RationalMatrix`]s: determinants, ranks, nullspaces, solving, decompositions,
 /// and normal forms.
 pub mod linear_algebra;

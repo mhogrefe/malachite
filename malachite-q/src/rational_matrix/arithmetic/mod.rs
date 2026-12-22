@@ -128,6 +128,9 @@ pub mod neg;
 /// [`PowAssign`](malachite_base::num::arithmetic::traits::PowAssign), for raising a square
 /// [`RationalMatrix`](super::RationalMatrix) to a power.
 pub mod pow;
+/// Implementations of [`Div`](core::ops::Div) and [`DivAssign`](core::ops::DivAssign), for
+/// dividing a [`RationalMatrix`](super::RationalMatrix) by a scalar.
+pub mod scalar_div;
 /// Implementations of [`Mul`](core::ops::Mul) and [`MulAssign`](core::ops::MulAssign), for
 /// multiplying a [`RationalMatrix`](super::RationalMatrix) by a scalar on either side.
 pub mod scalar_mul;
