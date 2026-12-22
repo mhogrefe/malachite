@@ -16,6 +16,7 @@ use core::mem::{swap, take};
 use core::ops::{Deref, Range};
 use malachite_base::matrix::Matrix;
 use malachite_base::named::Named;
+use malachite_base::num::arithmetic::traits::Height;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::comparison::traits::EqAbs;
 use malachite_base::num::conversion::traits::ExactFrom;
@@ -1151,6 +1152,47 @@ impl Matrix for RationalMatrix {
         } else {
             None
         }
+    }
+
+    /// Returns the number of significant bits of the height of a [`RationalMatrix`], the largest of
+    /// the heights of its elements, together with whether any element is negative.
+    ///
+    /// The height of a rational number is the larger of the absolute values of its numerator and
+    /// denominator. A matrix with no elements gives 0.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n)$
+    ///
+    /// $M(n) = O(1)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is the number of elements.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::matrix::Matrix;
+    /// use malachite_q::rational_matrix::RationalMatrix;
+    ///
+    /// assert_eq!(
+    ///     RationalMatrix::from_str("[1/9, -5; 2, 0]")
+    ///         .unwrap()
+    ///         .max_bits(),
+    ///     (4, true)
+    /// );
+    /// assert_eq!(
+    ///     RationalMatrix::from_str("[]_{2,0}").unwrap().max_bits(),
+    ///     (0, false)
+    /// );
+    /// ```
+    fn max_bits(&self) -> (u64, bool) {
+        (
+            self.elements
+                .iter()
+                .map(Rational::height_significant_bits)
+                .max()
+                .unwrap_or(0),
+            self.elements.iter().any(|x| *x < 0u32),
+        )
     }
 
     /// Determines whether a [`RationalMatrix`] is symmetric: square, and equal to its transpose.

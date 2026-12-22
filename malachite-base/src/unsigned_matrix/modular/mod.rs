@@ -14,6 +14,10 @@ pub mod mod_add;
 /// [`ModAddMulAssign`](crate::num::modular::traits::ModAddMulAssign), for adding a scalar multiple
 /// of one matrix to another modulo a number.
 pub mod mod_add_mul;
+/// Implementations of [`ModAddMul`](crate::num::modular::traits::ModAddMul) and
+/// [`ModAddMulAssign`](crate::num::modular::traits::ModAddMulAssign), for adding the product of two
+/// matrices to a matrix modulo a number.
+pub mod mod_add_mul_matrix;
 /// An implementation of [`ModIsReduced`](crate::num::modular::traits::ModIsReduced), a trait for
 /// checking whether every element of an [`UnsignedMatrix`](super::UnsignedMatrix) is reduced modulo
 /// a number.
@@ -60,6 +64,10 @@ pub mod mod_power_of_2_add;
 /// [`ModPowerOf2AddMulAssign`](crate::num::modular::traits::ModPowerOf2AddMulAssign), for adding a
 /// scalar multiple of one matrix to another modulo a power of 2.
 pub mod mod_power_of_2_add_mul;
+/// Implementations of [`ModPowerOf2AddMul`](crate::num::modular::traits::ModPowerOf2AddMul) and
+/// [`ModPowerOf2AddMulAssign`](crate::num::modular::traits::ModPowerOf2AddMulAssign), for adding
+/// the product of two matrices to a matrix modulo $2^k$.
+pub mod mod_power_of_2_add_mul_matrix;
 /// An implementation of
 /// [`ModPowerOf2IsReduced`](crate::num::modular::traits::ModPowerOf2IsReduced), a trait for
 /// checking whether every element of an [`UnsignedMatrix`](super::UnsignedMatrix) is reduced modulo
@@ -151,6 +159,10 @@ pub mod mod_power_of_2_sub;
 /// [`ModPowerOf2SubMulAssign`](crate::num::modular::traits::ModPowerOf2SubMulAssign), for
 /// subtracting a scalar multiple of one matrix from another modulo a power of 2.
 pub mod mod_power_of_2_sub_mul;
+/// Implementations of [`ModPowerOf2SubMul`](crate::num::modular::traits::ModPowerOf2SubMul) and
+/// [`ModPowerOf2SubMulAssign`](crate::num::modular::traits::ModPowerOf2SubMulAssign), for
+/// subtracting the product of two matrices from a matrix modulo $2^k$.
+pub mod mod_power_of_2_sub_mul_matrix;
 /// Implementations of [`ModShl`](crate::num::modular::traits::ModShl) and
 /// [`ModShlAssign`](crate::num::modular::traits::ModShlAssign), for left-shifting a matrix
 /// (multiplying it by a power of 2) modulo a number.
@@ -196,6 +208,10 @@ pub mod mod_sub;
 /// [`ModSubMulAssign`](crate::num::modular::traits::ModSubMulAssign), for subtracting a scalar
 /// multiple of one matrix from another modulo a number.
 pub mod mod_sub_mul;
+/// Implementations of [`ModSubMul`](crate::num::modular::traits::ModSubMul) and
+/// [`ModSubMulAssign`](crate::num::modular::traits::ModSubMulAssign), for subtracting the product
+/// of two matrices from a matrix modulo a number.
+pub mod mod_sub_mul_matrix;
 /// Implementations of [`ModMul`](crate::num::modular::traits::ModMul) for multiplying an
 /// [`UnsignedVector`](crate::unsigned_vector::UnsignedVector) by an
 /// [`UnsignedMatrix`](super::UnsignedMatrix) on the right modulo a number.

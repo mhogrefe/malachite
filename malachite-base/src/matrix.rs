@@ -130,6 +130,14 @@ pub trait Matrix: Sized {
     /// j)`.
     fn standard_basis_index(&self) -> Option<(u64, u64)>;
 
+    /// Returns the number of significant bits of a matrix's height, together with whether any of
+    /// its elements is negative.
+    ///
+    /// The bit count is the largest bit length of any element's height (for an integer, its
+    /// absolute value), or 0 for a matrix with no elements; this is what
+    /// [`Vector::max_bits`](crate::vector::Vector::max_bits) returns for a vector.
+    fn max_bits(&self) -> (u64, bool);
+
     /// Determines whether a matrix is symmetric: square, and equal to its transpose.
     fn is_symmetric(&self) -> bool;
 
@@ -172,6 +180,65 @@ pub trait Matrix: Sized {
     /// Reverses the order of the columns of a matrix: column $j$ of a $w$-column matrix becomes
     /// column $w - 1 - j$.
     fn reverse_columns(&mut self);
+
+    /// Permutes the rows of a matrix: row $i$ of the result is row `perm[i]` of the original.
+    ///
+    /// The rows are moved, not cloned: each cycle of the permutation is carried out by swapping
+    /// rows.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, h) = O(n + h)$
+    ///
+    /// $M(h) = O(h)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is the number of elements, and $h$ is the
+    /// height of the matrix.
+    ///
+    /// # Panics
+    /// Panics if `perm` is not a permutation of the row indices: if its length is not the height,
+    /// or if it contains an index out of range or the same index twice.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::matrix::Matrix;
+    /// use malachite_base::unsigned_matrix::UnsignedMatrix;
+    ///
+    /// let mut a = UnsignedMatrix::<u64>::from_str("[1, 2; 3, 4; 5, 6]").unwrap();
+    /// a.permute_rows(&[1, 2, 0]);
+    /// assert_eq!(a.to_string(), "[3, 4; 5, 6; 1, 2]");
+    /// ```
+    ///
+    /// This is equivalent to `nmod_mat_permute_rows` from `nmod_mat/permute_rows.c`, FLINT
+    /// 3.7.0-dev, with a null `perm_store`.
+    fn permute_rows(&mut self, perm: &[u64]) {
+        let height = usize::wrapping_from(self.height());
+        assert_eq!(perm.len(), height, "the permutation has the wrong length");
+        let mut seen = vec![false; height];
+        for &p in perm {
+            let p = usize::wrapping_from(p);
+            assert!(p < height && !seen[p], "not a permutation of the rows");
+            seen[p] = true;
+        }
+        // Each cycle is followed from its smallest unvisited index; `seen` now marks the rows still
+        // to be placed.
+        for i in 0..height {
+            if !seen[i] {
+                continue;
+            }
+            seen[i] = false;
+            let mut j = i;
+            loop {
+                let k = usize::wrapping_from(perm[j]);
+                if k == i {
+                    break;
+                }
+                self.swap_rows(u64::wrapping_from(j), u64::wrapping_from(k));
+                seen[k] = false;
+                j = k;
+            }
+        }
+    }
 
     /// Returns the window of a matrix made of the given ranges of rows and columns, as a new
     /// matrix, cloning its elements.

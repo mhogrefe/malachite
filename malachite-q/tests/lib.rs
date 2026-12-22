@@ -279,6 +279,7 @@ pub mod rational_matrix {
     pub mod is_upper_triangular;
     pub mod is_zero;
     pub mod is_zero_row;
+    pub mod max_bits;
     pub mod random {
         pub mod random_rational_matrices;
         pub mod random_rational_matrices_from_iterator;
@@ -290,6 +291,7 @@ pub mod rational_matrix {
         pub mod striped_random_rational_matrices_with_dimensions;
         pub mod striped_random_rational_square_matrices;
     }
+    pub mod permute_rows;
     pub mod rectangular_identity;
     pub mod reverse_columns;
     pub mod reverse_rows;

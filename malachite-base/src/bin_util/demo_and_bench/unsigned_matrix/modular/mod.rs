@@ -11,6 +11,7 @@ use malachite_base::test_util::runner::Runner;
 pub(crate) fn register(runner: &mut Runner) {
     mod_add::register(runner);
     mod_add_mul::register(runner);
+    mod_add_mul_matrix::register(runner);
     mod_is_reduced::register(runner);
     mod_kronecker_product::register(runner);
     mod_mul::register(runner);
@@ -22,6 +23,7 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_power_of_2::register(runner);
     mod_power_of_2_add::register(runner);
     mod_power_of_2_add_mul::register(runner);
+    mod_power_of_2_add_mul_matrix::register(runner);
     mod_power_of_2_is_reduced::register(runner);
     mod_power_of_2_kronecker_product::register(runner);
     mod_power_of_2_mul::register(runner);
@@ -33,16 +35,19 @@ pub(crate) fn register(runner: &mut Runner) {
     mod_power_of_2_square::register(runner);
     mod_power_of_2_sub::register(runner);
     mod_power_of_2_sub_mul::register(runner);
+    mod_power_of_2_sub_mul_matrix::register(runner);
     mod_shl::register(runner);
     mod_square::register(runner);
     mod_sub::register(runner);
     mod_sub_mul::register(runner);
+    mod_sub_mul_matrix::register(runner);
     vector_mod_mul::register(runner);
     vector_mod_power_of_2_mul::register(runner);
 }
 
 mod mod_add;
 mod mod_add_mul;
+mod mod_add_mul_matrix;
 mod mod_is_reduced;
 mod mod_kronecker_product;
 mod mod_mul;
@@ -54,6 +59,7 @@ mod mod_pow;
 mod mod_power_of_2;
 mod mod_power_of_2_add;
 mod mod_power_of_2_add_mul;
+mod mod_power_of_2_add_mul_matrix;
 mod mod_power_of_2_is_reduced;
 mod mod_power_of_2_kronecker_product;
 mod mod_power_of_2_mul;
@@ -65,9 +71,11 @@ mod mod_power_of_2_shl;
 mod mod_power_of_2_square;
 mod mod_power_of_2_sub;
 mod mod_power_of_2_sub_mul;
+mod mod_power_of_2_sub_mul_matrix;
 mod mod_shl;
 mod mod_square;
 mod mod_sub;
 mod mod_sub_mul;
+mod mod_sub_mul_matrix;
 mod vector_mod_mul;
 mod vector_mod_power_of_2_mul;

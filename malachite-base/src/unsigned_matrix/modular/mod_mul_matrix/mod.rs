@@ -82,33 +82,46 @@ crate_test_fn! {matrix_mod_mul<T: PrimitiveUnsigned>(
     }
 }}
 
-// Subtracts the product of the matrices with elements `xs` and `ys` from the matrix with elements
-// `out`, all reduced modulo `m`, which must be positive. The output and the first matrix may be
-// blocks of larger matrices, with the row strides `strides`. Below the cutoff for Strassen's
-// algorithm, the classical algorithm subtracts each dot product as it is computed, reading and
-// writing the blocks in place; otherwise, the first matrix is copied, and the product is computed
-// and then subtracted.
+// Adds the product of the matrices with elements `xs` and `ys` to the matrix with elements `out`,
+// or subtracts it, as `op` says, all reduced modulo `m`, which must be positive; `op` must be `Add`
+// or `Sub`. The output and the first matrix may be blocks of larger matrices, with the row strides
+// `strides`. Below the cutoff for Strassen's algorithm, the classical algorithm adds or subtracts
+// each dot product as it is computed, reading and writing the blocks in place; otherwise, the
+// product is computed, from a copy of the first matrix if it is a block, and then added or
+// subtracted.
 //
-// This is equivalent to `nmod_mat_submul` from `nmod_mat/submul.c`, FLINT 3.6.0, with one thread
-// and with the output the same as the matrix that is subtracted from.
-pub(crate) fn matrix_mod_sub_mul<T: PrimitiveUnsigned>(
+// This is equivalent to `nmod_mat_addmul` from `nmod_mat/addmul.c` and `nmod_mat_submul` from
+// `nmod_mat/submul.c`, FLINT 3.6.0, with one thread and with the output the same as the matrix that
+// is added to or subtracted from.
+pub(crate) fn matrix_mod_add_or_sub_mul<T: PrimitiveUnsigned>(
     out: &mut [T],
+    op: ModMulOp,
     xs: &[T],
     strides: Strides,
     ys: &[T],
     shape: ProductShape,
     m: T,
 ) {
+    debug_assert_ne!(op, ModMulOp::Set);
     let ProductShape { ar, br, bc } = shape;
     if ar.min(br).min(bc) < classical_cutoff(m) {
-        matrix_mod_mul_classical_op_strided(out, ModMulOp::Sub, xs, strides, ys, shape, m);
+        matrix_mod_mul_classical_op_strided(out, op, xs, strides, ys, shape, m);
     } else {
-        let xs = block(xs, strides.xs, 0..ar, 0..br);
-        let product = matrix_mod_mul(&xs, ys, shape, m);
+        let product = if strides.xs == br {
+            matrix_mod_mul(&xs[..ar * br], ys, shape, m)
+        } else {
+            matrix_mod_mul(&block(xs, strides.xs, 0..ar, 0..br), ys, shape, m)
+        };
         for (i, p_row) in product.chunks_exact(bc).enumerate() {
             let out_row = &mut out[i * strides.out..i * strides.out + bc];
-            for (z, &p) in out_row.iter_mut().zip(p_row) {
-                z.mod_sub_assign(p, m);
+            if op == ModMulOp::Add {
+                for (z, &p) in out_row.iter_mut().zip(p_row) {
+                    z.mod_add_assign(p, m);
+                }
+            } else {
+                for (z, &p) in out_row.iter_mut().zip(p_row) {
+                    z.mod_sub_assign(p, m);
+                }
             }
         }
     }
@@ -168,6 +181,42 @@ fn mod_mul_matrix_assign<T: PrimitiveUnsigned>(
     a.elements.clear();
     a.elements.extend_from_slice(&product);
     a.width = b.width;
+}
+
+// Adds `a * b` to `c` modulo `m`, or subtracts it, as `op` says, after checking the arguments: `m`
+// is positive, the width of `a` is the height of `b`, `c` has the shape of the product, and the
+// elements of all three are reduced.
+pub(crate) fn mod_add_or_sub_mul_matrix_assign<T: PrimitiveUnsigned>(
+    c: &mut UnsignedMatrix<T>,
+    op: ModMulOp,
+    a: &UnsignedMatrix<T>,
+    b: &UnsignedMatrix<T>,
+    m: T,
+) {
+    assert_arguments(a, b, m);
+    assert_eq!(
+        (c.height, c.width),
+        (a.height, b.width),
+        "the matrix that is added to or subtracted from must have the shape of the product"
+    );
+    assert!(
+        c.mod_is_reduced(&m),
+        "self must be reduced mod m, but {c} has an element >= {m}"
+    );
+    let shape = product_shape(a, b);
+    let strides = Strides {
+        out: shape.bc,
+        xs: shape.br,
+    };
+    matrix_mod_add_or_sub_mul(
+        &mut c.elements,
+        op,
+        &a.elements,
+        strides,
+        &b.elements,
+        shape,
+        m,
+    );
 }
 
 impl<T: PrimitiveUnsigned> ModMul<Self, T> for UnsignedMatrix<T> {

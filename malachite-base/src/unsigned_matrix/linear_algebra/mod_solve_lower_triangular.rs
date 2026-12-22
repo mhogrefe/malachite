@@ -16,7 +16,9 @@ use crate::num::modular::traits::{DivisibleBy, ModIsReduced};
 use crate::unsigned_matrix::UnsignedMatrix;
 use crate::unsigned_matrix::modular::mod_mul_matrix::classical::Strides;
 use crate::unsigned_matrix::modular::mod_mul_matrix::strassen::BlockRef;
-use crate::unsigned_matrix::modular::mod_mul_matrix::{ProductShape, matrix_mod_sub_mul};
+use crate::unsigned_matrix::modular::mod_mul_matrix::{
+    ModMulOp, ProductShape, matrix_mod_add_or_sub_mul,
+};
 use crate::unsigned_vector::modular::mod_dot::{ModData, accumulate};
 use alloc::vec;
 
@@ -132,8 +134,9 @@ fn solve_lower_recursive<T: PrimitiveUnsigned>(
     };
     let (xx, xy) = xs.split_at_mut(r * k);
     solve_lower(xx, la, r, k, m, unit);
-    matrix_mod_sub_mul(
+    matrix_mod_add_or_sub_mul(
         xy,
+        ModMulOp::Sub,
         &l.xs[(l.row + r) * l.width + l.column..],
         Strides {
             out: k,

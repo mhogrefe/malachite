@@ -231,6 +231,14 @@ documented by git history.
   `LllReduceAssign`, `LllReduceAndTransform`, and `IsLllReduced`, and, for LLL reduction with
   removal, `LllReduceWithRemoval`, `LllReduceWithRemovalAssign`,
   `LllReduceWithRemovalAndTransform`, and `IsLllReducedWithRemoval`.
+- Two new `Matrix` methods, implemented for `UnsignedMatrix`, `NaturalMatrix`, `IntegerMatrix`, and
+  `RationalMatrix`: `max_bits`, which returns the number of significant bits of the largest element
+  (by height, for rationals) and whether any element is negative, like FLINT's `fmpz_mat_max_bits`
+  and as `Vector::max_bits` does for vectors; and `permute_rows`, which permutes the rows in place,
+  like FLINT's `nmod_mat_permute_rows`.
+- `ModAddMul`, `ModSubMul`, `ModPowerOf2AddMul`, and `ModPowerOf2SubMul`, and their `Assign` forms,
+  for `UnsignedMatrix` with a matrix as the third argument: $C \pm AB$ modulo $m$ or $2^k$, like
+  FLINT's `nmod_mat_addmul` and `nmod_mat_submul`.
 
 ### malachite-nz
 
@@ -372,6 +380,9 @@ documented by git history.
   FLINT's floating-point strategies with removal and its removal certificates,
   `fmpz_lll_is_reduced_d_with_removal` and `fmpz_lll_is_reduced_mpfr_with_removal`, extended to
   find the smallest number of rows to keep.
+- `ModAddMul`, `ModSubMul`, `ModPowerOf2AddMul`, and `ModPowerOf2SubMul`, and their `Assign` forms,
+  for `NaturalMatrix` with a matrix as the third argument: $C \pm AB$ modulo $m$ or $2^k$, like
+  FLINT's `fmpz_mod_mat_submul`.
 
 ### malachite-q
 

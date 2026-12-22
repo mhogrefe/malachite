@@ -8,6 +8,7 @@
 
 use crate::integer::Integer;
 use crate::integer_vector::IntegerVector;
+use crate::integer_vector::arithmetic::max_bits::vec_max_bits;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::{max, min};
@@ -1144,6 +1145,46 @@ impl Matrix for IntegerMatrix {
         } else {
             None
         }
+    }
+
+    /// Returns the number of significant bits of the largest absolute value of an element of an
+    /// [`IntegerMatrix`], together with whether any element is negative.
+    ///
+    /// The top limbs of the elements with the most limbs are or-ed together, so no element's bit
+    /// length is computed separately. A matrix with no elements gives 0.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n)$
+    ///
+    /// $M(n) = O(1)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is the number of elements.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::matrix::Matrix;
+    /// use malachite_nz::integer_matrix::IntegerMatrix;
+    ///
+    /// assert_eq!(
+    ///     IntegerMatrix::from_str("[1, -5; 2, 0]").unwrap().max_bits(),
+    ///     (3, true)
+    /// );
+    /// assert_eq!(
+    ///     IntegerMatrix::from_str("[1, 5; 2, 0]").unwrap().max_bits(),
+    ///     (3, false)
+    /// );
+    /// assert_eq!(
+    ///     IntegerMatrix::from_str("[]_{2,0}").unwrap().max_bits(),
+    ///     (0, false)
+    /// );
+    /// ```
+    ///
+    /// This is equivalent to `fmpz_mat_max_bits` from `fmpz_mat/max_bits.c`, FLINT 3.7.0-dev, which
+    /// returns the two results combined, as a count that is negated when some element is negative.
+    #[inline]
+    fn max_bits(&self) -> (u64, bool) {
+        vec_max_bits(&self.elements)
     }
 
     /// Determines whether an [`IntegerMatrix`] is symmetric: square, and equal to its transpose.

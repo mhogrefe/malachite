@@ -9,7 +9,7 @@
 use crate::num::basic::unsigneds::PrimitiveUnsigned;
 use crate::num::modular::traits::{ModPowerOf2IsReduced, ModPowerOf2Mul, ModPowerOf2MulAssign};
 use crate::unsigned_matrix::UnsignedMatrix;
-use crate::unsigned_matrix::modular::mod_mul_matrix::ProductShape;
+use crate::unsigned_matrix::modular::mod_mul_matrix::{ModMulOp, ProductShape};
 use crate::unsigned_matrix::modular::mod_power_of_2_mul_matrix::classical::*;
 use crate::unsigned_matrix::modular::mod_power_of_2_mul_matrix::strassen::*;
 use alloc::vec::Vec;
@@ -93,6 +93,50 @@ const fn product_shape<T: PrimitiveUnsigned>(
         ar: a.height,
         br: b.height,
         bc: b.width,
+    }
+}
+
+// Adds `a * b` to `c` modulo $2^k$, or subtracts it, as `op` says, after checking the arguments:
+// $k$ is at most the width of `T`, the width of `a` is the height of `b`, `c` has the shape of the
+// product, and the elements of all three are reduced. The product is accumulated in wrapping
+// arithmetic, which $2^k$ divides, and reduced once at the end. Below the cutoff for Strassen's
+// algorithm, an addition is fused into the classical product.
+pub(crate) fn mod_power_of_2_add_or_sub_mul_matrix_assign<T: PrimitiveUnsigned>(
+    c: &mut UnsignedMatrix<T>,
+    op: ModMulOp,
+    a: &UnsignedMatrix<T>,
+    b: &UnsignedMatrix<T>,
+    pow: u64,
+) {
+    debug_assert_ne!(op, ModMulOp::Set);
+    assert_arguments(a, b, pow);
+    assert_eq!(
+        (c.height, c.width),
+        (a.height, b.width),
+        "the matrix that is added to or subtracted from must have the shape of the product"
+    );
+    assert!(
+        c.mod_power_of_2_is_reduced(pow),
+        "self must be reduced mod 2^{pow}, but {c} has an element >= 2^{pow}"
+    );
+    let shape = product_shape(a, b);
+    let ProductShape { ar, br, bc } = shape;
+    if op == ModMulOp::Add && ar.min(br).min(bc) < strassen_cutoff::<T>() {
+        matrix_wrapping_add_mul_classical(&mut c.elements, &a.elements, &b.elements, shape);
+    } else {
+        let product = matrix_wrapping_mul(&a.elements, &b.elements, shape);
+        if op == ModMulOp::Add {
+            for (z, p) in c.elements.iter_mut().zip(product) {
+                z.wrapping_add_assign(p);
+            }
+        } else {
+            for (z, p) in c.elements.iter_mut().zip(product) {
+                z.wrapping_sub_assign(p);
+            }
+        }
+    }
+    for z in &mut c.elements {
+        z.mod_power_of_2_assign(pow);
     }
 }
 

@@ -14,9 +14,7 @@ use alloc::vec::Vec;
 use malachite_base::matrix::Matrix;
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::conversion::traits::{ExactFrom, WrappingFrom};
-use malachite_base::num::modular::traits::{
-    ModPowerOf2Assign, ModPowerOf2IsReduced, ModPowerOf2Mul, ModPowerOf2MulAssign,
-};
+use malachite_base::num::modular::traits::*;
 use malachite_base::unsigned_matrix::UnsignedMatrix;
 
 // Checks the arguments of a matrix product modulo $2^k$: the width of the first matrix is the
@@ -95,6 +93,55 @@ fn mod_power_of_2_mul_matrix_assign(a: &mut NaturalMatrix, b: &NaturalMatrix, po
         }
     }
     a.width = b.width;
+}
+
+// Adds `a * b` to `c` modulo $2^k$, or subtracts it if `subtract` is set, after checking the
+// arguments: the width of `a` is the height of `b`, `c` has the shape of the product, and the
+// elements of all three are reduced. When $k$ is at most the width of a limb, the matrices are
+// handled as `UnsignedMatrix`es of limbs; otherwise the exact product is computed, and each of its
+// elements reduced once and then added or subtracted.
+pub(crate) fn mod_power_of_2_add_or_sub_mul_matrix_assign(
+    c: &mut NaturalMatrix,
+    subtract: bool,
+    a: &NaturalMatrix,
+    b: &NaturalMatrix,
+    pow: u64,
+) {
+    assert_arguments(a, b, pow);
+    assert_eq!(
+        (c.height, c.width),
+        (a.height, b.width),
+        "the matrix that is added to or subtracted from must have the shape of the product"
+    );
+    assert!(
+        c.mod_power_of_2_is_reduced(pow),
+        "self must be reduced mod 2^{pow}, but {c} has an element >= 2^{pow}"
+    );
+    if pow <= Limb::WIDTH {
+        let mut limb_c = limb_matrix(c.height, c.width, &c.elements);
+        let limb_a = limb_matrix(a.height, a.width, &a.elements);
+        let limb_b = limb_matrix(b.height, b.width, &b.elements);
+        if subtract {
+            limb_c.mod_power_of_2_sub_mul_assign(limb_a, limb_b, pow);
+        } else {
+            limb_c.mod_power_of_2_add_mul_assign(limb_a, limb_b, pow);
+        }
+        c.elements = limb_c
+            .into_elements()
+            .into_iter()
+            .map(Natural::from)
+            .collect();
+    } else {
+        let product = matrix_mul(&a.elements, &b.elements, product_shape(a, b));
+        for (z, mut p) in c.elements.iter_mut().zip(product) {
+            p.mod_power_of_2_assign(pow);
+            if subtract {
+                z.mod_power_of_2_sub_assign(p, pow);
+            } else {
+                z.mod_power_of_2_add_assign(p, pow);
+            }
+        }
+    }
 }
 
 impl ModPowerOf2Mul<Self> for NaturalMatrix {

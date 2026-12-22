@@ -1019,6 +1019,7 @@ pub mod unsigned_matrix {
     pub mod modular {
         pub mod mod_add;
         pub mod mod_add_mul;
+        pub mod mod_add_mul_matrix;
         pub mod mod_is_reduced;
         pub mod mod_kronecker_product;
         pub mod mod_mul;
@@ -1030,6 +1031,7 @@ pub mod unsigned_matrix {
         pub mod mod_power_of_2;
         pub mod mod_power_of_2_add;
         pub mod mod_power_of_2_add_mul;
+        pub mod mod_power_of_2_add_mul_matrix;
         pub mod mod_power_of_2_is_reduced;
         pub mod mod_power_of_2_kronecker_product;
         pub mod mod_power_of_2_mul;
@@ -1041,10 +1043,12 @@ pub mod unsigned_matrix {
         pub mod mod_power_of_2_square;
         pub mod mod_power_of_2_sub;
         pub mod mod_power_of_2_sub_mul;
+        pub mod mod_power_of_2_sub_mul_matrix;
         pub mod mod_shl;
         pub mod mod_square;
         pub mod mod_sub;
         pub mod mod_sub_mul;
+        pub mod mod_sub_mul_matrix;
         pub mod vector_mod_mul;
         pub mod vector_mod_power_of_2_mul;
     }
@@ -1060,6 +1064,7 @@ pub mod unsigned_matrix {
     pub mod is_upper_triangular;
     pub mod is_zero;
     pub mod is_zero_row;
+    pub mod max_bits;
     pub mod random {
         pub mod properties;
         pub mod random_unsigned_lower_triangular_matrices_mod;
@@ -1077,6 +1082,7 @@ pub mod unsigned_matrix {
         pub mod striped_random_unsigned_matrices_with_dimensions;
         pub mod striped_random_unsigned_square_matrices;
     }
+    pub mod permute_rows;
     pub mod rectangular_identity;
     pub mod reverse_columns;
     pub mod reverse_rows;

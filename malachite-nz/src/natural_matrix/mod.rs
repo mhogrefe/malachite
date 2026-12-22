@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::integer_vector::arithmetic::max_bits::vec_max_bits;
 use crate::natural::Natural;
 use crate::natural_vector::NaturalVector;
 use alloc::vec;
@@ -1146,6 +1147,39 @@ impl Matrix for NaturalMatrix {
         } else {
             None
         }
+    }
+
+    /// Returns the number of significant bits of the largest element of a [`NaturalMatrix`],
+    /// together with `false`, since no element is negative.
+    ///
+    /// The top limbs of the elements with the most limbs are or-ed together, so no element's bit
+    /// length is computed separately. A matrix with no elements gives 0.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n)$
+    ///
+    /// $M(n) = O(1)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is the number of elements.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::matrix::Matrix;
+    /// use malachite_nz::natural_matrix::NaturalMatrix;
+    ///
+    /// assert_eq!(
+    ///     NaturalMatrix::from_str("[1, 5; 2, 0]").unwrap().max_bits(),
+    ///     (3, false)
+    /// );
+    /// assert_eq!(
+    ///     NaturalMatrix::from_str("[]_{2,0}").unwrap().max_bits(),
+    ///     (0, false)
+    /// );
+    /// ```
+    #[inline]
+    fn max_bits(&self) -> (u64, bool) {
+        vec_max_bits(&self.elements)
     }
 
     /// Determines whether a [`NaturalMatrix`] is symmetric: square, and equal to its transpose.

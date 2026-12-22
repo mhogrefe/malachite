@@ -19,7 +19,9 @@ use crate::unsigned_matrix::linear_algebra::mod_solve_lower_triangular::{
 };
 use crate::unsigned_matrix::modular::mod_mul_matrix::classical::Strides;
 use crate::unsigned_matrix::modular::mod_mul_matrix::strassen::BlockRef;
-use crate::unsigned_matrix::modular::mod_mul_matrix::{ProductShape, matrix_mod_sub_mul};
+use crate::unsigned_matrix::modular::mod_mul_matrix::{
+    ModMulOp, ProductShape, matrix_mod_add_or_sub_mul,
+};
 use crate::unsigned_vector::modular::mod_dot::{ModData, accumulate};
 use alloc::vec;
 
@@ -119,8 +121,9 @@ fn solve_upper_recursive<T: PrimitiveUnsigned>(
     };
     let (xx, xy) = xs.split_at_mut(r * k);
     solve_upper(xy, ud, n - r, k, m, unit);
-    matrix_mod_sub_mul(
+    matrix_mod_add_or_sub_mul(
         xx,
+        ModMulOp::Sub,
         &u.xs[u.row * u.width + u.column + r..],
         Strides {
             out: k,

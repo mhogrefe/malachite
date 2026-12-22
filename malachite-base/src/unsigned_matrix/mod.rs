@@ -1182,6 +1182,46 @@ impl<T: PrimitiveUnsigned> Matrix for UnsignedMatrix<T> {
         }
     }
 
+    /// Returns the number of significant bits of the largest element of an [`UnsignedMatrix`],
+    /// together with `false`, since no element is negative.
+    ///
+    /// The elements are or-ed together, so no element's bit length is computed separately. A matrix
+    /// with no elements gives 0.
+    ///
+    /// # Worst-case complexity
+    /// $T(n) = O(n)$
+    ///
+    /// $M(n) = O(1)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, and $n$ is the number of elements.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::matrix::Matrix;
+    /// use malachite_base::unsigned_matrix::UnsignedMatrix;
+    ///
+    /// assert_eq!(
+    ///     UnsignedMatrix::<u64>::from_str("[1, 5; 2, 0]")
+    ///         .unwrap()
+    ///         .max_bits(),
+    ///     (3, false)
+    /// );
+    /// assert_eq!(
+    ///     UnsignedMatrix::<u64>::from_str("[]_{2,0}")
+    ///         .unwrap()
+    ///         .max_bits(),
+    ///     (0, false)
+    /// );
+    /// ```
+    fn max_bits(&self) -> (u64, bool) {
+        let mut or = T::ZERO;
+        for &x in &self.elements {
+            or |= x;
+        }
+        (or.significant_bits(), false)
+    }
+
     /// Determines whether an [`UnsignedMatrix`] is symmetric: square, and equal to its transpose.
     ///
     /// # Worst-case complexity

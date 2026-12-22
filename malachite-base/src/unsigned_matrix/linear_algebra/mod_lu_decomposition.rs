@@ -19,7 +19,9 @@ use crate::unsigned_matrix::UnsignedMatrix;
 use crate::unsigned_matrix::linear_algebra::mod_solve_lower_triangular::solve_lower;
 use crate::unsigned_matrix::modular::mod_mul_matrix::classical::Strides;
 use crate::unsigned_matrix::modular::mod_mul_matrix::strassen::{BlockRef, block, set_block};
-use crate::unsigned_matrix::modular::mod_mul_matrix::{ProductShape, matrix_mod_sub_mul};
+use crate::unsigned_matrix::modular::mod_mul_matrix::{
+    ModMulOp, ProductShape, matrix_mod_add_or_sub_mul,
+};
 use crate::unsigned_vector::modular::mod_dot::ModData;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -489,8 +491,9 @@ pub(crate) fn lu_recursive<T: PrimitiveUnsigned>(
         // A10 and A11 occupy the same rows, so A10 is copied in order to update A11 in place.
         let a10 = block(a.xs, stride, r1..height, 0..r1);
         if h2 != 0 {
-            matrix_mod_sub_mul(
+            matrix_mod_add_or_sub_mul(
                 &mut a.xs[r1 * stride + n1..],
+                ModMulOp::Sub,
                 &a10,
                 Strides {
                     out: stride,

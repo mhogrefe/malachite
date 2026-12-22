@@ -13,7 +13,7 @@ use crate::natural_matrix::NaturalMatrix;
 use crate::platform::Limb;
 use malachite_base::matrix::Matrix;
 use malachite_base::num::conversion::traits::WrappingFrom;
-use malachite_base::num::modular::traits::{ModAssign, ModIsReduced, ModMul, ModMulAssign};
+use malachite_base::num::modular::traits::*;
 use malachite_base::unsigned_matrix::UnsignedMatrix;
 
 // Checks the arguments of a matrix product modulo `m`: `m` is positive, the width of the first
@@ -88,6 +88,49 @@ fn mod_mul_matrix_assign(a: &mut NaturalMatrix, b: &NaturalMatrix, m: &Natural) 
             x.mod_assign(m);
         }
         a.width = b.width;
+    }
+}
+
+// Adds `a * b` to `c` modulo `m`, or subtracts it if `subtract` is set, after checking the
+// arguments: `m` is positive, the width of `a` is the height of `b`, `c` has the shape of the
+// product, and the elements of all three are reduced. When `m` fits in a limb, the matrices are
+// handled as `UnsignedMatrix`es of limbs; otherwise the exact product is computed, and each of its
+// elements reduced once and then added or subtracted.
+pub(crate) fn mod_add_or_sub_mul_matrix_assign(
+    c: &mut NaturalMatrix,
+    subtract: bool,
+    a: &NaturalMatrix,
+    b: &NaturalMatrix,
+    m: &Natural,
+) {
+    assert_arguments(a, b, m);
+    assert_eq!(
+        (c.height, c.width),
+        (a.height, b.width),
+        "the matrix that is added to or subtracted from must have the shape of the product"
+    );
+    assert!(
+        c.mod_is_reduced(m),
+        "self must be reduced mod m, but {c} has an element >= {m}"
+    );
+    if let Natural(Small(small_m)) = *m {
+        let mut limb_c = to_limb_matrix(c);
+        if subtract {
+            limb_c.mod_sub_mul_assign(to_limb_matrix(a), to_limb_matrix(b), small_m);
+        } else {
+            limb_c.mod_add_mul_assign(to_limb_matrix(a), to_limb_matrix(b), small_m);
+        }
+        *c = NaturalMatrix::from(limb_c);
+    } else {
+        let product = matrix_mul(&a.elements, &b.elements, product_shape(a, b));
+        for (z, mut p) in c.elements.iter_mut().zip(product) {
+            p.mod_assign(m);
+            if subtract {
+                z.mod_sub_assign(p, m);
+            } else {
+                z.mod_add_assign(p, m);
+            }
+        }
     }
 }
 

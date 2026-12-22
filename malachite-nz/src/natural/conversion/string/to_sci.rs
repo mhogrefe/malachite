@@ -62,6 +62,7 @@ impl ToSci for Natural {
     /// let mut options = ToSciOptions::default();
     /// assert!(Natural::from(123u8).fmt_sci_valid(options));
     /// assert!(Natural::from(u128::MAX).fmt_sci_valid(options));
+    ///
     /// // u128::MAX has more than 16 significant digits
     /// options.set_rounding_mode(Exact);
     /// assert!(!Natural::from(u128::MAX).fmt_sci_valid(options));

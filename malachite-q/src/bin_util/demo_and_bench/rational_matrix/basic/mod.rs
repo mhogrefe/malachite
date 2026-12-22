@@ -34,6 +34,8 @@ pub(crate) fn register(runner: &mut Runner) {
     is_zero_row::register(runner);
     rectangular_identity::register(runner);
     reverse_columns::register(runner);
+    max_bits::register(runner);
+    permute_rows::register(runner);
     reverse_rows::register(runner);
     row::register(runner);
     row_iter::register(runner);
@@ -75,6 +77,8 @@ mod is_symmetric;
 mod is_upper_triangular;
 mod is_zero;
 mod is_zero_row;
+mod max_bits;
+mod permute_rows;
 mod rectangular_identity;
 mod reverse_columns;
 mod reverse_rows;

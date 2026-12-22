@@ -26,6 +26,10 @@ pub mod mod_add;
 /// [`ModAddMulAssign`](malachite_base::num::modular::traits::ModAddMulAssign), for adding a scalar
 /// multiple of one matrix to another modulo a number.
 pub mod mod_add_mul;
+/// Implementations of [`ModAddMul`](malachite_base::num::modular::traits::ModAddMul) and
+/// [`ModAddMulAssign`](malachite_base::num::modular::traits::ModAddMulAssign), for adding the
+/// product of two matrices to a matrix modulo a number.
+pub mod mod_add_mul_matrix;
 /// An implementation of [`ModIsReduced`](malachite_base::num::modular::traits::ModIsReduced), a
 /// trait for checking whether every element of a [`NaturalMatrix`](super::NaturalMatrix) is reduced
 /// modulo a number.
@@ -75,6 +79,11 @@ pub mod mod_power_of_2_add;
 /// [`ModPowerOf2AddMulAssign`](malachite_base::num::modular::traits::ModPowerOf2AddMulAssign), for
 /// adding a scalar multiple of one matrix to another modulo a power of 2.
 pub mod mod_power_of_2_add_mul;
+/// Implementations of
+/// [`ModPowerOf2AddMul`](malachite_base::num::modular::traits::ModPowerOf2AddMul) and
+/// [`ModPowerOf2AddMulAssign`](malachite_base::num::modular::traits::ModPowerOf2AddMulAssign), for
+/// adding the product of two matrices to a matrix modulo $2^k$.
+pub mod mod_power_of_2_add_mul_matrix;
 /// An implementation of
 /// [`ModPowerOf2IsReduced`](malachite_base::num::modular::traits::ModPowerOf2IsReduced), a trait
 /// for checking whether every element of a [`NaturalMatrix`](super::NaturalMatrix) is reduced
@@ -168,6 +177,11 @@ pub mod mod_power_of_2_sub;
 /// [`ModPowerOf2SubMulAssign`](malachite_base::num::modular::traits::ModPowerOf2SubMulAssign), for
 /// subtracting a scalar multiple of one matrix from another modulo a power of 2.
 pub mod mod_power_of_2_sub_mul;
+/// Implementations of
+/// [`ModPowerOf2SubMul`](malachite_base::num::modular::traits::ModPowerOf2SubMul) and
+/// [`ModPowerOf2SubMulAssign`](malachite_base::num::modular::traits::ModPowerOf2SubMulAssign), for
+/// subtracting the product of two matrices from a matrix modulo $2^k$.
+pub mod mod_power_of_2_sub_mul_matrix;
 /// Implementations of [`ModShl`](malachite_base::num::modular::traits::ModShl) and
 /// [`ModShlAssign`](malachite_base::num::modular::traits::ModShlAssign), for left-shifting a vector
 /// (multiplying it by a power of 2) modulo a number.
@@ -224,6 +238,10 @@ pub mod mod_sub;
 /// [`ModSubMulAssign`](malachite_base::num::modular::traits::ModSubMulAssign), for subtracting a
 /// scalar multiple of one matrix from another modulo a number.
 pub mod mod_sub_mul;
+/// Implementations of [`ModSubMul`](malachite_base::num::modular::traits::ModSubMul) and
+/// [`ModSubMulAssign`](malachite_base::num::modular::traits::ModSubMulAssign), for subtracting the
+/// product of two matrices from a matrix modulo a number.
+pub mod mod_sub_mul_matrix;
 /// [`NaturalMatrix::multi_crt`](super::NaturalMatrix::multi_crt), which combines matrices of
 /// residues modulo many word-sized moduli by the Chinese remainder theorem.
 pub mod multi_crt;
