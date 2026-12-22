@@ -8,14 +8,21 @@
 
 use core::str::FromStr;
 use malachite_base::matrix::Matrix;
+use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
-use malachite_base::num::linear_algebra::traits::{Determinant, HermiteNormalForm, IsLllReduced};
+use malachite_base::num::linear_algebra::traits::{
+    Determinant, HermiteNormalForm, IsLllReduced, IsLllReducedWithRemoval,
+};
 use malachite_nz::integer_matrix::IntegerMatrix;
 use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2_mpf::{
-    lll_l2_mpf, lll_l2_mpf_with_packing, lll_mpf,
+    lll_l2_mpf, lll_l2_mpf_with_packing, lll_l2_mpf_with_removal, lll_mpf, lll_mpf_with_removal,
 };
+use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::{integer_matrix_gen, integer_matrix_pair_gen_var_4};
-use malachite_nz::test_util::integer_matrix::lll::{lll_params_for_index, lll_prec_for_index};
+use malachite_nz::test_util::integer_matrix::lll::{
+    is_lll_reduced_with_removal_naive, lll_params_for_index, lll_prec_for_index,
+    lll_removal_bound_for_index,
+};
 
 // The rows are not packed here; see `test_lll_l2_mpf_packed`.
 #[test]
@@ -329,6 +336,130 @@ fn lll_l2_mpf_properties() {
 
     integer_matrix_pair_gen_var_4().test_properties(|(a, b)| {
         verify_lll_l2_mpf(&(a * b), i);
+        i += 1;
+    });
+}
+
+#[test]
+fn test_lll_l2_mpf_with_removal() {
+    let test = |s, delta, eta, prec, bound, out: &str| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let bound = Natural::from_str(bound).unwrap();
+        let mut b = a.clone();
+        let newd = lll_l2_mpf_with_removal(&mut b, None, p, prec, &bound);
+        assert!(b.is_valid());
+        assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+        assert_eq!(format!("({b}, {newd:?})"), out);
+    };
+    // - the last row is removed early
+    test(
+        "[3, 1, -1887238, 0, 0; 7, 338, -2, 1, -2]",
+        0.99,
+        0.51,
+        64,
+        "0",
+        "([3, 1, -1887238, 0, 0; 7, 338, -2, 1, -2], Some(0))",
+    );
+    // - the last row is not removed early
+    test(
+        "[98, 1, -1; 1, 1, -1; 3, -2, 0]",
+        0.99,
+        0.51,
+        64,
+        "0",
+        "([1, 1, -1; 3, -2, 0; 11, 14, 26], Some(0))",
+    );
+    // - rows are removed at the end
+    test(
+        "[51, -3; -1, 1702]",
+        0.99,
+        0.51,
+        64,
+        "0",
+        "([51, -3; 101, 1696], Some(0))",
+    );
+    test(
+        "[51, -3; -1, 1702]",
+        0.99,
+        0.51,
+        128,
+        "4096",
+        "([51, -3; 101, 1696], Some(1))",
+    );
+}
+
+#[test]
+fn test_lll_mpf_with_removal() {
+    let test = |s, delta, eta, bound, out: &str| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let bound = Natural::from_str(bound).unwrap();
+        let mut b = a.clone();
+        let newd = lll_mpf_with_removal(&mut b, None, p, &bound);
+        assert!(b.is_valid());
+        assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+        if let Some(newd) = newd {
+            assert!(is_lll_reduced_with_removal_naive(
+                &b,
+                p,
+                &bound,
+                u64::exact_from(newd)
+            ));
+        }
+        assert_eq!(format!("({b}, {newd:?})"), out);
+    };
+    test(
+        "[51, -3; -1, 1702]",
+        0.99,
+        0.51,
+        "0",
+        "([51, -3; 101, 1696], Some(0))",
+    );
+    test(
+        "[51, -3; -1, 1702]",
+        0.99,
+        0.51,
+        "4096",
+        "([51, -3; 101, 1696], Some(1))",
+    );
+    test(
+        "[1000, 0; 504, 861]",
+        0.99,
+        0.51,
+        "800000",
+        "([1000, 0; 504, 861], Some(2))",
+    );
+    // - linearly dependent rows
+    test(
+        "[1, 2; 2, 4; 3, 7]",
+        0.99,
+        0.51,
+        "0",
+        "([1, 2; 2, 4; 3, 7], None)",
+    );
+}
+
+#[test]
+fn lll_mpf_with_removal_properties() {
+    let mut i = 0;
+    integer_matrix_gen().test_properties(|a| {
+        let p = lll_params_for_index(i);
+        let bound = lll_removal_bound_for_index(i, &a);
+        let mut b = a.clone();
+        let mut u = IntegerMatrix::identity(a.height());
+        let newd = lll_mpf_with_removal(&mut b, Some(&mut u), p, &bound);
+        assert!(b.is_valid());
+        assert_eq!(&u * &a, b);
+        if let Some(newd) = newd {
+            assert!(b.is_lll_reduced_with_removal(p, &bound, u64::exact_from(newd)));
+        }
+        let mut b = a.clone();
+        let newd = lll_l2_mpf_with_removal(&mut b, None, p, lll_prec_for_index(i), &bound);
+        assert_eq!((&a).hermite_normal_form(), (&b).hermite_normal_form());
+        if let Some(newd) = newd {
+            assert!(u64::exact_from(newd) <= b.height());
+        }
         i += 1;
     });
 }

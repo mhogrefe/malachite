@@ -8,16 +8,23 @@
 
 use core::str::FromStr;
 use malachite_base::matrix::Matrix;
+use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
-use malachite_base::num::linear_algebra::traits::{Determinant, HermiteNormalForm, IsLllReduced};
+use malachite_base::num::linear_algebra::traits::{
+    Determinant, HermiteNormalForm, IsLllReduced, IsLllReducedWithRemoval,
+};
 use malachite_nz::integer_matrix::IntegerMatrix;
-use malachite_nz::integer_matrix::linear_algebra::lll_reduce_ulll::lll_ulll;
+use malachite_nz::integer_matrix::linear_algebra::lll_reduce_ulll::{
+    lll_ulll, lll_ulll_with_removal,
+};
+use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::{
     integer_matrix_gen, integer_matrix_gen_var_6, integer_matrix_gen_var_7,
     integer_matrix_pair_gen_var_4,
 };
 use malachite_nz::test_util::integer_matrix::lll::{
-    lll_params_for_index, lll_ulll_new_size_for_index,
+    is_lll_reduced_with_removal_naive, lll_params_for_index, lll_removal_bound_for_index,
+    lll_ulll_new_size_for_index,
 };
 
 #[test]
@@ -132,6 +139,78 @@ fn lll_ulll_properties() {
 
     integer_matrix_pair_gen_var_4().test_properties(|(a, b)| {
         verify_lll_ulll(&(a * b), i);
+        i += 1;
+    });
+}
+
+#[test]
+fn test_lll_ulll_with_removal() {
+    let test = |s, new_size, delta, eta, bound, out: &str| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let bound = Natural::from_str(bound).unwrap();
+        let mut b = a.clone();
+        let newd = lll_ulll_with_removal(&mut b, None, new_size, p, &bound);
+        assert!(b.is_valid());
+        assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+        if let Some(newd) = newd {
+            assert!(is_lll_reduced_with_removal_naive(
+                &b,
+                p,
+                &bound,
+                u64::exact_from(newd)
+            ));
+        }
+        assert_eq!(format!("({b}, {newd:?})"), out);
+    };
+    // - no truncation
+    test(
+        "[51, -3; -1, 1702]",
+        250,
+        0.99,
+        0.51,
+        "0",
+        "([51, -3; 101, 1696], Some(0))",
+    );
+    // - truncation
+    test(
+        "[51, -3; -1, 1702]",
+        8,
+        0.99,
+        0.51,
+        "0",
+        "([51, -3; 101, 1696], Some(0))",
+    );
+    test(
+        "[426922, 10; -75, 51]",
+        8,
+        0.99,
+        0.51,
+        "1",
+        "([-75, 51; 135022, 198502], Some(0))",
+    );
+}
+
+#[test]
+fn lll_ulll_with_removal_properties() {
+    let mut i = 0;
+    integer_matrix_gen().test_properties(|a| {
+        let p = lll_params_for_index(i);
+        let bound = lll_removal_bound_for_index(i, &a);
+        let mut b = a.clone();
+        let mut u = IntegerMatrix::identity(a.height());
+        let newd = lll_ulll_with_removal(
+            &mut b,
+            Some(&mut u),
+            lll_ulll_new_size_for_index(i),
+            p,
+            &bound,
+        );
+        assert!(b.is_valid());
+        assert_eq!(&u * &a, b);
+        if let Some(newd) = newd {
+            assert!(b.is_lll_reduced_with_removal(p, &bound, u64::exact_from(newd)));
+        }
         i += 1;
     });
 }

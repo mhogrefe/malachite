@@ -151,8 +151,8 @@ fn ref_div_rm(x: &LllFloat, y: &LllFloat, prec: u64, rm: RoundingMode) -> LllFlo
     }
 }
 
-// The square root of x = m 2^e >= 0, rounded to `prec` bits in the direction `rm`. The root is
-// q 2^f with 2^(prec - 1) <= sqrt(x) / 2^f < 2^prec; q is computed from x 2^(-2f) = m 2^t.
+// The square root of x = m 2^e >= 0, rounded to `prec` bits in the direction `rm`. The root is q
+// 2^f with 2^(prec - 1) <= sqrt(x) / 2^f < 2^prec; q is computed from x 2^(-2f) = m 2^t.
 fn ref_sqrt_rm(x: &LllFloat, prec: u64, rm: RoundingMode) -> LllFloat {
     if x.mantissa == 0u32 {
         return LllFloat::ZERO;

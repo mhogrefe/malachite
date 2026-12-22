@@ -92,6 +92,11 @@ pub mod is_in_hermite_normal_form;
 ///
 /// [ilr]: malachite_base::num::linear_algebra::traits::IsLllReduced
 pub mod is_lll_reduced;
+/// Implementations of [`IsLllReducedWithRemoval`][ilrr], for determining whether the rows of an
+/// integer matrix are LLL-reduced with removal.
+///
+/// [ilrr]: malachite_base::num::linear_algebra::traits::IsLllReducedWithRemoval
+pub mod is_lll_reduced_with_removal;
 crate_test_mod! {
     /// A floating-point test, with rigorous error bounds, of whether the rows of an integer matrix
     /// form an LLL-reduced basis. Internal machinery for [`IsLllReduced`][ilr], public only under
@@ -163,6 +168,17 @@ pub mod lll_reduce_original;
 /// Storjohann's modified LLL algorithm, for LLL-reducing linearly independent rows of integer
 /// matrices.
 pub mod lll_reduce_storjohann;
+/// Implementations of [`LllReduceWithRemoval`][lrr] and [`LllReduceWithRemovalAssign`][lrra], for
+/// LLL-reducing the rows of integer matrices with removal.
+///
+/// [lrr]: malachite_base::num::linear_algebra::traits::LllReduceWithRemoval [lrra]:
+/// malachite_base::num::linear_algebra::traits::LllReduceWithRemovalAssign
+pub mod lll_reduce_with_removal;
+/// Implementations of [`LllReduceWithRemovalAndTransform`][lrrt], for LLL-reducing the rows of
+/// integer matrices with removal, together with transformation matrices.
+///
+/// [lrrt]: malachite_base::num::linear_algebra::traits::LllReduceWithRemovalAndTransform
+pub mod lll_reduce_with_removal_and_transform;
 crate_test_mod! {
     /// ULLL, which LLL-reduces a matrix with large elements by repeatedly reducing a truncated copy
     /// of it. Internal machinery for [`LllReduce`][lr], public only under `test_build`.

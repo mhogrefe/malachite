@@ -16,9 +16,11 @@ use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
 use crate::integer_matrix::linear_algebra::lll_reduce::leading_zero_rows;
+use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::*;
+use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 
@@ -156,7 +158,7 @@ fn gram_minus_identity_bound(
 // - The bound norm^2 / (1 - norm) divides by 1 - norm rounded down rather than up.
 // - The lower bound of |mu| used in Lovász's condition is clamped at 0 before it is squared.
 // These are the same as the differences of `certify_lll_reduced` from `fmpz_lll_is_reduced_d`.
-#[allow(clippy::too_many_lines)]
+#[inline]
 pub(crate) fn certify_lll_reduced_mpf(
     rows: &[Integer],
     n: usize,
@@ -164,6 +166,43 @@ pub(crate) fn certify_lll_reduced_mpf(
     params: LllParams,
     prec: u64,
 ) -> bool {
+    certify_core(rows, n, m, params, prec, None).is_some()
+}
+
+// Tries to certify that the first `newd` of the `n` linearly independent rows of width `m` in
+// `rows`, with n >= 2, form a (delta, eta)-reduced basis, and that every later row has a squared
+// Gram–Schmidt length greater than `bound`, as `certify_lll_reduced_with_removal` does, using
+// floating-point arithmetic with `prec` bits of precision. Returns the smallest number of rows that
+// can be kept if it succeeds; `None` means that the test is inconclusive.
+//
+// This is equivalent to `fmpz_lll_is_reduced_mpfr_with_removal` from
+// `fmpz_lll/is_reduced_mpfr_with_removal.c`, FLINT 3.7.0-dev, for a basis given by its rows, with
+// the differences of `certify_lll_reduced_mpf` and those of `certify_lll_reduced_with_removal`.
+#[inline]
+pub(crate) fn certify_lll_reduced_mpf_with_removal(
+    rows: &[Integer],
+    n: usize,
+    m: usize,
+    params: LllParams,
+    prec: u64,
+    bound: &Natural,
+    newd: usize,
+) -> Option<usize> {
+    certify_core(rows, n, m, params, prec, Some((bound, newd)))
+}
+
+// `certify_lll_reduced_mpf`, with removal if `removal`, a bound and a number of rows to keep, is
+// given. Returns the number of rows that can be kept, or `None` if the test is inconclusive.
+#[allow(clippy::too_many_lines)]
+fn certify_core(
+    rows: &[Integer],
+    n: usize,
+    m: usize,
+    params: LllParams,
+    prec: u64,
+    removal: Option<(&Natural, usize)>,
+) -> Option<usize> {
+    let kept = removal.map_or(n, |(_, newd)| newd);
     let prec = prec.max(MIN_PREC);
     let one = LllFloat::from_f64(1.0);
     let two = LllFloat::from_f64(2.0);
@@ -196,7 +235,7 @@ pub(crate) fn certify_lll_reduced_mpf(
         }
         let s = LllFloat::dot(None, false, q_k, q_k, prec).sqrt_rm(prec, Nearest);
         if s.sign() == Equal {
-            return false;
+            return None;
         }
         let inv = one.div(&s, prec);
         for x in q_k.iter_mut() {
@@ -240,7 +279,7 @@ pub(crate) fn certify_lll_reduced_mpf(
         norm = max(norm, s);
     }
     if norm.cmp_value(&one) != Less {
-        return false;
+        return None;
     }
     // |(RV)^-1| <= |2I - RV| + norm^2 / (1 - norm) on and above the diagonal. Below it, RV is
     // approximately 0 and its inverse is 0.
@@ -280,7 +319,7 @@ pub(crate) fn certify_lll_reduced_mpf(
     let mut bound = mat_mul(&bound_t, &bound, n, n, n, prec, Ceiling);
     let norm = row_sum_norm(&bound, n, prec);
     if norm.cmp_value(&one) != Less {
-        return false;
+        return None;
     }
     let tail = neumann_tail(&norm, prec);
     for i in 0..n {
@@ -298,17 +337,17 @@ pub(crate) fn certify_lll_reduced_mpf(
     let bound = mat_mul(&bound, &abs_r, n, n, n, prec, Ceiling);
     let delta = LllFloat::from_f64(params.delta());
     let eta = LllFloat::from_f64(params.eta());
-    for i in 0..n - 1 {
+    for i in 0..kept.saturating_sub(1) {
         let ii = i * n + i;
         // Size reduction: |r_ij| <= eta r_ii.
         let ti = r[ii]
             .sub_rm(&bound[ii], prec, Floor)
             .mul_rm(&eta, prec, Floor);
-        for j in i + 1..n {
+        for j in i + 1..kept {
             let k = i * n + j;
             let tj = r[k].abs().add_rm(&bound[k], prec, Ceiling);
             if tj.cmp_value(&ti) == Greater {
-                return false;
+                return None;
             }
         }
         // Lovász's condition: r_{i+1,i+1} >= r_ii sqrt(delta - mu^2), where mu = r_{i,i+1} / r_ii.
@@ -322,14 +361,43 @@ pub(crate) fn certify_lll_reduced_mpf(
         .div_rm(&ti, prec, Floor);
         let s = delta.sub_rm(&mu.mul_rm(&mu, prec, Floor), prec, Ceiling);
         if s.sign() == Less {
-            return false;
+            return None;
         }
         let s = s.sqrt_rm(prec, Ceiling).mul_rm(&ti, prec, Ceiling);
         if s.cmp_value(&tj) == Greater {
-            return false;
+            return None;
         }
     }
-    true
+    let Some((gs_bound, _)) = removal else {
+        return Some(n);
+    };
+    let gs_bound = LllFloat {
+        mantissa: Integer::from(gs_bound),
+        exponent: 0,
+    };
+    // Lower and upper bounds on the squared Gram–Schmidt length of row i.
+    let lower = |i: usize| {
+        let ii = i * n + i;
+        let x = max(r[ii].sub_rm(&bound[ii], prec, Floor), LllFloat::ZERO);
+        x.mul_rm(&x, prec, Floor)
+    };
+    let upper = |i: usize| {
+        let ii = i * n + i;
+        let x = r[ii].add_rm(&bound[ii], prec, Ceiling);
+        x.mul_rm(&x, prec, Ceiling)
+    };
+    let exceeds = |x: LllFloat| x.cmp_value(&gs_bound) == Greater;
+    if !(kept..n).all(|i| exceeds(lower(i))) {
+        return None;
+    }
+    let mut kept = kept;
+    while kept != 0 && exceeds(lower(kept - 1)) {
+        kept -= 1;
+    }
+    if kept != 0 && upper(kept - 1).cmp_value(&gs_bound) == Greater {
+        return None;
+    }
+    Some(kept)
 }
 
 crate_test_fn! {
@@ -341,5 +409,36 @@ is_lll_reduced_mpf(a: &IntegerMatrix, params: LllParams, prec: u64) -> bool {
     let zeros = leading_zero_rows(&a.elements, a.height, m);
     let n = a.height - zeros;
     n <= 1 || certify_lll_reduced_mpf(&a.elements[zeros * m..], n, m, params, prec)
+}
+}
+
+crate_test_fn! {
+// Tries to certify that the rows of `a`, with `newd` rows kept, are reduced with removal, and to
+// find the smallest number of rows that can be kept, as `certify_lll_reduced_mpf_with_removal`
+// does. Returns `None` if the test is inconclusive, which it always is if `newd` is not between the
+// number of leading zero rows and the height, or if there are fewer than two other rows.
+is_lll_reduced_mpf_with_removal(
+    a: &IntegerMatrix,
+    params: LllParams,
+    bound: &Natural,
+    newd: u64, prec: u64,
+) -> Option<u64> {
+    let m = a.width;
+    let zeros = leading_zero_rows(&a.elements, a.height, m);
+    let n = a.height - zeros;
+    let newd = usize::try_from(newd).ok()?;
+    if n < 2 || newd < zeros || newd > a.height {
+        return None;
+    }
+    certify_lll_reduced_mpf_with_removal(
+        &a.elements[zeros * m..],
+        n,
+        m,
+        params,
+        prec,
+        bound,
+        newd - zeros,
+    )
+        .map(|kept| u64::exact_from(zeros + kept))
 }
 }

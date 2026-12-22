@@ -20999,6 +20999,36 @@ fn test_against_flint(build: bool) {
             "integer_matrix_is_lll_reduced_mpf_of_reduced",
             "fmpz_lll_is_reduced_mpfr",
         ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_with_removal",
+            "fmpz_lll_with_removal",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_with_removal_val",
+            "fmpz_lll_with_removal",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_with_removal_and_transform",
+            "fmpz_lll_with_removal_transform",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_lll_reduce_with_removal_and_transform_val",
+            "fmpz_lll_with_removal_transform",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_is_lll_reduced_with_removal",
+            "fmpz_mat_is_reduced_with_removal",
+        ),
+        (
+            "../malachite-nz",
+            "integer_matrix_is_lll_reduced_with_removal_of_reduced",
+            "fmpz_mat_is_reduced_with_removal",
+        ),
         ("../malachite-nz", "integer_matrix_gram", "fmpz_mat_gram"),
         (
             "../malachite-nz",

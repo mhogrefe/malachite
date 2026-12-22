@@ -20,13 +20,13 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
-use crate::integer_matrix::linear_algebra::lll_reduce_l2::{L2Strategy, lll_l2_d};
-use crate::integer_matrix::linear_algebra::lll_reduce_l2_mpf::lll_mpf;
+use crate::integer_matrix::linear_algebra::lll_reduce::lll_wrapper;
+use crate::integer_matrix::linear_algebra::lll_reduce_l2::L2Strategy;
+use crate::natural::Natural;
 use alloc::vec::Vec;
 use malachite_base::num::arithmetic::traits::ShrRound;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::linear_algebra::lll::LllParams;
-use malachite_base::num::linear_algebra::traits::IsLllReduced;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::*;
 
@@ -59,24 +59,6 @@ fn set_truncated(big: &mut IntegerMatrix, fm: &IntegerMatrix, s: u64) {
     };
 }
 
-// FLINT's `fmpz_lll_wrapper_with_removal_knapsack` with a null `gs_B`, for a basis with an
-// approximate Gram matrix: the knapsack strategy of the double-precision L^2 algorithm, then the
-// heuristic one, then the multiprecision one, each tried only if the previous one failed or gave a
-// matrix that is not reduced. Returns whether the result is reduced; `lll_mpf` checks its own
-// results.
-fn lll_wrapper_knapsack(
-    b: &mut IntegerMatrix,
-    mut u: Option<&mut IntegerMatrix>,
-    params: LllParams,
-) -> bool {
-    for strategy in [L2Strategy::Knapsack, L2Strategy::Heuristic] {
-        if lll_l2_d(b, u.as_deref_mut(), params, strategy) && b.is_lll_reduced(params) {
-            return true;
-        }
-    }
-    lll_mpf(b, u, params)
-}
-
 crate_test_fn! {
 // LLL-reduces the rows of `fm`, applying the same row operations to `um`. While the elements of
 // `fm` have more than `new_size` bits, the matrix [I | T], where T is `fm` truncated to `new_size`
@@ -87,12 +69,45 @@ crate_test_fn! {
 //
 // This is equivalent to `fmpz_lll_with_removal_ulll` from `fmpz_lll/lll_with_removal_ulll.c`, FLINT
 // 3.7.0-dev, for a basis with an approximate Gram matrix and a null `gs_B`.
+#[inline]
 lll_ulll(
+    fm: &mut IntegerMatrix,
+    um: Option<&mut IntegerMatrix>,
+    new_size: u64,
+    params: LllParams,
+) -> bool {
+    lll_ulll_core(fm, um, new_size, params, None).is_some()
+}}
+
+crate_test_fn! {
+// `lll_ulll` with removal. Returns `None` if the final reduction fails, and otherwise the smallest
+// number of rows that can be kept.
+//
+// This is equivalent to `fmpz_lll_with_removal_ulll` from `fmpz_lll/lll_with_removal_ulll.c`, FLINT
+// 3.7.0-dev, for a basis with an approximate Gram matrix, except that it returns the smallest
+// number of rows that can be kept. As in FLINT, the reductions of the truncated matrices also
+// remove rows whose estimated squared Gram–Schmidt lengths exceed the bound, although those
+// matrices are scaled down; this only affects which transformations are applied.
+#[inline]
+lll_ulll_with_removal(
+    fm: &mut IntegerMatrix,
+    um: Option<&mut IntegerMatrix>,
+    new_size: u64,
+    params: LllParams,
+    bound: &Natural,
+) -> Option<usize> {
+    lll_ulll_core(fm, um, new_size, params, Some(bound))
+}}
+
+// ULLL, with removal if `gs_b` is given. Returns `None` if the final reduction fails, and otherwise
+// the number of rows kept: all of them, without removal.
+pub(crate) fn lll_ulll_core(
     fm: &mut IntegerMatrix,
     mut um: Option<&mut IntegerMatrix>,
     new_size: u64,
     params: LllParams,
-) -> bool {
+    gs_b: Option<&Natural>,
+) -> Option<usize> {
     let r = fm.height;
     let mut mbits = max_bits(fm);
     let mut prev_mbits = mbits;
@@ -107,10 +122,16 @@ lll_ulll(
     }
     loop {
         if full_prec {
-            return lll_wrapper_knapsack(fm, um, params);
+            return lll_wrapper(fm, um, params, L2Strategy::Knapsack, gs_b);
         }
         // FLINT ignores the result of reducing the truncated matrix: only its left block is used.
-        lll_wrapper_knapsack(&mut big_td, um.as_deref_mut(), params);
+        lll_wrapper(
+            &mut big_td,
+            um.as_deref_mut(),
+            params,
+            L2Strategy::Knapsack,
+            gs_b,
+        );
         let w = big_td.width;
         let is_u_i = (0..r).all(|i| {
             big_td.elements[i * w..i * w + r]
@@ -138,4 +159,4 @@ lll_ulll(
         }
         prev_mbits = mbits;
     }
-}}
+}

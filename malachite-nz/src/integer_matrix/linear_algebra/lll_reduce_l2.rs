@@ -20,9 +20,11 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
 use crate::integer_matrix::linear_algebra::lll_packed::{
     PACKED_MAX_LIMBS, PACKED_MAX_SIZE, PackedRows, packed_limbs,
 };
+use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::*;
@@ -38,6 +40,26 @@ const CPU_SIZE_1: i64 = 53;
 const MAX_LONG: f64 = 9007199254740991.0;
 // FLINT's `SIZE_RED_FAILURE_THRESH`.
 const SIZE_RED_FAILURE_THRESH: i64 = 5;
+
+// Whether x, truncated to an integer, is greater than `bound`; that is, whether x >= bound + 1.
+// This is FLINT's comparison of a Gram–Schmidt length, converted to an `fmpz` by truncation, with
+// `gs_B`.
+pub(crate) fn truncation_exceeds(x: &LllFloat, bound: &Natural) -> bool {
+    x.cmp_value(&LllFloat {
+        mantissa: Integer::from(bound + Natural::ONE),
+        exponent: 0,
+    }) != Less
+}
+
+// Whether x * 2^e, truncated to an integer, is greater than `bound`, as `truncation_exceeds`. This
+// is FLINT's `fmpz_set_d_2exp` followed by a comparison with `gs_B`.
+fn truncation_2exp_exceeds(x: f64, e: i64, bound: &Natural) -> bool {
+    x.is_finite() && {
+        let mut x = LllFloat::from_f64(x);
+        x.exponent += e;
+        truncation_exceeds(&x, bound)
+    }
+}
 
 #[inline]
 fn mul_2exp(x: f64, e: i64) -> f64 {
@@ -538,11 +560,45 @@ lll_l2_d_with_packing(
     strategy: L2Strategy,
     allow_packing: bool,
 ) -> bool {
+    lll_l2_d_core(b, u, params, strategy, allow_packing, None).is_some()
+}}
+
+crate_test_fn! {
+// `lll_l2_d` with removal: rows whose squared Gram–Schmidt lengths are estimated to exceed
+// `bound` are removed from the end. Returns `None` if the reduction fails, and otherwise the number
+// of rows that are kept.
+//
+// This is equivalent to `_fmpz_lll_d` from `fmpz_lll/lll_d.c`, FLINT 3.7.0-dev, for a basis with an
+// approximate Gram matrix and removals, as called by `fmpz_lll_d_with_removal` (`Plain`),
+// `fmpz_lll_d_heuristic_with_removal` (`Heuristic`), and `fmpz_lll_d_with_removal_knapsack`
+// (`Knapsack`).
+#[inline]
+lll_l2_d_with_removal(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    strategy: L2Strategy,
+    bound: &Natural,
+) -> Option<usize> {
+    lll_l2_d_core(b, u, params, strategy, true, Some(bound))
+}}
+
+// The L^2 algorithm with double-precision Gram–Schmidt data, with removal if `gs_b` is given.
+// Returns `None` if it fails, and otherwise the number of rows kept: all of them, without removal.
+#[allow(clippy::too_many_lines)]
+fn lll_l2_d_core(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    strategy: L2Strategy,
+    allow_packing: bool,
+    gs_b: Option<&Natural>,
+) -> Option<usize> {
     let knapsack = strategy == L2Strategy::Knapsack;
     let d = b.height;
     let n = b.width;
     if d == 0 {
-        return true;
+        return Some(0);
     }
     let delta = params.delta();
     let ctt = (delta + 1.0) / 2.0;
@@ -575,7 +631,11 @@ lll_l2_d_with_packing(
         l2.set_app_row(i, n);
         max_exp = max_exp.max(l2.expo[i]);
     }
-    #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
     let max_iter = {
         let df = d as f64;
         ((df - 1.0)
@@ -611,7 +671,9 @@ lll_l2_d_with_packing(
     let mut newvec = 0u64;
     let mut newvec_max = 1u64;
     let mut iter = 0u64;
-    while kappa < d {
+    // The number of rows not yet removed: FLINT's d, which a removal decreases.
+    let mut d_active = d;
+    while kappa < d_active {
         if iter >= max_iter {
             break;
         }
@@ -647,7 +709,7 @@ lll_l2_d_with_packing(
             break;
         }
         if new_kappa && knapsack {
-            for kappa2 in (kappa + 1..d).rev() {
+            for kappa2 in (kappa + 1..d_active).rev() {
                 if !l2.check_babai(Some(kappa), kappa2, alpha[kappa2], zeros, kappa + 1, n) {
                     heuristic_fail = !l2.check_babai_heuristic(
                         Some(kappa),
@@ -674,6 +736,19 @@ lll_l2_d_with_packing(
         }
         // Find the insertion index.
         let kappa2 = kappa;
+        if let Some(bound) = gs_b
+            && kappa == d_active - 1
+        {
+            // The last row is removed, without being moved, if a heuristic lower bound on its final
+            // squared Gram–Schmidt length exceeds the bound.
+            let tmp = 2.0 * l2.mu[kappa][kappa - 1] * l2.r[kappa][kappa - 1];
+            if truncation_2exp_exceeds(l2.s[kappa - 1] - tmp, l2.expo[kappa] << 1, bound) {
+                d_active -= 1;
+            }
+            if kappa >= d_active {
+                break;
+            }
+        }
         let mut tmp = tmp;
         let z2 = zeros + 2;
         loop {
@@ -724,5 +799,22 @@ lll_l2_d_with_packing(
     if let Some(p) = l2.packed.as_ref() {
         p.to_matrix(l2.b);
     }
-    !failed && kappa >= d
-}}
+    if failed || kappa < d_active {
+        return None;
+    }
+    let mut newd = d_active;
+    if let Some(bound) = gs_b {
+        // Rows are removed from the end while half their squared Gram–Schmidt lengths exceed the
+        // bound.
+        while newd != 0
+            && truncation_2exp_exceeds(
+                l2.r[newd - 1][newd - 1],
+                (l2.expo[newd - 1] << 1) - 1,
+                bound,
+            )
+        {
+            newd -= 1;
+        }
+    }
+    Some(newd)
+}

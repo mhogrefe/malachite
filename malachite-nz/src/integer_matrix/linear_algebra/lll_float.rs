@@ -333,6 +333,18 @@ impl LllFloat {
         )
     }}
 
+    // self * 2^e, exactly.
+    pub(crate) fn mul_2exp(&self, e: i64) -> Self {
+        if self.mantissa == 0u32 {
+            Self::ZERO
+        } else {
+            Self {
+                mantissa: self.mantissa.clone(),
+                exponent: self.exponent + e,
+            }
+        }
+    }
+
     crate_test_fn! {
     // |self|, exactly.
     abs(&self) -> Self {
@@ -407,16 +419,16 @@ impl LllFloat {
     // Limb::WIDTH), the top limb having weight 2^s, where s exceeds the exponent of the largest
     // term by floor(log_2(len + 1)) + 2 bits, or one more with directed rounding. A term shifted by
     // d whole limbs below the accumulator contributes the high k = n + 1 - d limbs of the
-    // approximate high product of the top k limbs of the two mantissas, whose error is less than
-    // k + 3 units of the lowest limb of the accumulator, plus one for the shift; an initial value
-    // has an error of less than 2 units. Before the final rounding, the error is therefore less
-    // than len (n + 5) + 2 units, and with directed rounding the accumulator is moved by that much
-    // in the direction of rounding first.
+    // approximate high product of the top k limbs of the two mantissas, whose error is less than k
+    // + 3 units of the lowest limb of the accumulator, plus one for the shift; an initial value has
+    // an error of less than 2 units. Before the final rounding, the error is therefore less than
+    // len (n + 5) + 2 units, and with directed rounding the accumulator is moved by that much in
+    // the direction of rounding first.
     //
     // This is equivalent to `_nfloat_vec_dot` from `nfloat/dot.c`, FLINT 3.7.0-dev, for a context
     // without infinities or NaNs and with more than one limb, except that the result is rounded
-    // rather than truncated, that the mantissas may have more bits than the precision, and that
-    // the error bound allows for that and for the high product used.
+    // rather than truncated, that the mantissas may have more bits than the precision, and that the
+    // error bound allows for that and for the high product used.
     dot_rm(
         initial: Option<&Self>,
         subtract: bool,

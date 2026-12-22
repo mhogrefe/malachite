@@ -8,16 +8,22 @@
 
 use core::str::FromStr;
 use malachite_base::matrix::Matrix;
+use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
-use malachite_base::num::linear_algebra::traits::{Determinant, HermiteNormalForm};
+use malachite_base::num::linear_algebra::traits::{
+    Determinant, HermiteNormalForm, IsLllReducedWithRemoval,
+};
 use malachite_nz::integer_matrix::IntegerMatrix;
 use malachite_nz::integer_matrix::linear_algebra::lll_reduce_l2::{
-    L2Strategy, lll_l2_d, lll_l2_d_with_packing,
+    L2Strategy, lll_l2_d, lll_l2_d_with_packing, lll_l2_d_with_removal,
 };
+use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::{
     integer_matrix_gen, integer_matrix_gen_var_7, integer_matrix_pair_gen_var_4,
 };
-use malachite_nz::test_util::integer_matrix::lll::lll_params_for_index;
+use malachite_nz::test_util::integer_matrix::lll::{
+    lll_params_for_index, lll_removal_bound_for_index,
+};
 
 #[test]
 fn test_lll_l2_d_knapsack() {
@@ -127,6 +133,90 @@ fn lll_l2_d_properties() {
 
     integer_matrix_gen_var_7().test_properties(|a| {
         verify_lll_l2_d(&a, i);
+        i += 1;
+    });
+}
+
+#[test]
+fn test_lll_l2_d_with_removal() {
+    let test = |s, delta, eta, strategy, bound, out: &str| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let bound = Natural::from_str(bound).unwrap();
+        let mut b = a.clone();
+        let newd = lll_l2_d_with_removal(&mut b, None, p, strategy, &bound);
+        assert!(b.is_valid());
+        assert_eq!(a.hermite_normal_form(), (&b).hermite_normal_form());
+        assert_eq!(format!("({b}, {newd:?})"), out);
+    };
+    // - the last row is removed early
+    test(
+        "[426922, 10; -75, 51]",
+        0.99,
+        0.51,
+        L2Strategy::Plain,
+        "0",
+        "([-75, 51; 135022, 198502], Some(0))",
+    );
+    // - the last row is not removed early
+    test(
+        "[98, 1, -1; 1, 1, -1; 3, -2, 0]",
+        0.99,
+        0.51,
+        L2Strategy::Plain,
+        "0",
+        "([1, 1, -1; 3, -2, 0; 11, 14, 26], Some(0))",
+    );
+    // - rows are removed at the end
+    test(
+        "[51, -3; -1, 1702]",
+        0.99,
+        0.51,
+        L2Strategy::Plain,
+        "0",
+        "([51, -3; 101, 1696], Some(0))",
+    );
+    test(
+        "[51, -3; -1, 1702]",
+        0.99,
+        0.51,
+        L2Strategy::Heuristic,
+        "4096",
+        "([51, -3; 101, 1696], Some(1))",
+    );
+    test(
+        "[51, -3; -1, 1702]",
+        0.99,
+        0.51,
+        L2Strategy::Knapsack,
+        "100000000",
+        "([51, -3; 101, 1696], Some(2))",
+    );
+}
+
+#[test]
+fn lll_l2_d_with_removal_properties() {
+    let mut i = 0;
+    integer_matrix_gen().test_properties(|a| {
+        let p = lll_params_for_index(i);
+        let bound = lll_removal_bound_for_index(i, &a);
+        for strategy in [L2Strategy::Plain, L2Strategy::Heuristic, L2Strategy::Knapsack] {
+            let mut b = a.clone();
+            let mut u = IntegerMatrix::identity(a.height());
+            let newd = lll_l2_d_with_removal(&mut b, Some(&mut u), p, strategy, &bound);
+            assert!(b.is_valid());
+            assert_eq!(&u * &a, b);
+            assert_eq!((&a).hermite_normal_form(), (&b).hermite_normal_form());
+            if let Some(newd) = newd {
+                assert!(u64::exact_from(newd) <= b.height());
+                // The result is not necessarily reduced with removal, but if it is, the number of
+                // rows kept can only be lowered.
+                assert!(
+                    (u64::exact_from(newd) + 1..=b.height())
+                        .all(|k| !b.is_lll_reduced_with_removal(p, &bound, k))
+                );
+            }
+        }
         i += 1;
     });
 }

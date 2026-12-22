@@ -228,7 +228,9 @@ documented by git history.
   `IntegerMatrix` and `NaturalMatrix` (malachite-nz) and `RationalMatrix` (malachite-q), like
   FLINT's `fmpz_mat_gram`, and modulo $m$ for `UnsignedMatrix`.
 - New `LllParams`, the parameters of LLL reduction, and the traits `LllReduce`,
-  `LllReduceAssign`, `LllReduceAndTransform`, and `IsLllReduced`.
+  `LllReduceAssign`, `LllReduceAndTransform`, and `IsLllReduced`, and, for LLL reduction with
+  removal, `LllReduceWithRemoval`, `LllReduceWithRemovalAssign`,
+  `LllReduceWithRemovalAndTransform`, and `IsLllReducedWithRemoval`.
 
 ### malachite-nz
 
@@ -361,6 +363,15 @@ documented by git history.
   When the elements are large enough for it to pay off, `IsLllReduced` first tries FLINT's
   double-precision certificate `fmpz_lll_is_reduced_d`, with directed rounding emulated exactly and
   the conversion of wide elements accounted for, and decides exactly only when it is inconclusive.
+- LLL reduction with removal of the rows of an `IntegerMatrix`: `LllReduceWithRemoval`,
+  `LllReduceWithRemovalAssign`, and `LllReduceWithRemovalAndTransform`, like FLINT's
+  `fmpz_lll_with_removal`, which also give the number of rows to keep: the first rows are
+  reduced, and the remaining rows have squared Gram–Schmidt lengths greater than a bound. Unlike
+  FLINT's, that number is always as small as possible. `IsLllReducedWithRemoval`, like
+  `fmpz_mat_is_reduced_with_removal`, checks the same conditions exactly. The reduction uses
+  FLINT's floating-point strategies with removal and its removal certificates,
+  `fmpz_lll_is_reduced_d_with_removal` and `fmpz_lll_is_reduced_mpfr_with_removal`, extended to
+  find the smallest number of rows to keep.
 
 ### malachite-float
 

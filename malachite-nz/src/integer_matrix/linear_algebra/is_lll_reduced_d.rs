@@ -12,11 +12,13 @@
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
+use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
 use crate::integer_matrix::linear_algebra::lll_reduce::leading_zero_rows;
 use crate::integer_matrix::linear_algebra::lll_reduce_l2::get_d_2exp;
+use crate::natural::Natural;
 use alloc::vec;
-use core::cmp::Ordering::*;
 use alloc::vec::Vec;
+use core::cmp::Ordering::{self, *};
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::logic::traits::SignificantBits;
@@ -200,12 +202,34 @@ fn gram_minus_identity_bound(wd: &[f64], wu: &[f64], rows: usize, cols: usize) -
     bound
 }
 
+// The exponent s such that the elements of `rows`, scaled by 2^-s, have at most MAX_UNSCALED_BITS
+// bits.
+fn scale_exponent(rows: &[Integer]) -> i64 {
+    let max_bits = rows
+        .iter()
+        .map(SignificantBits::significant_bits)
+        .max()
+        .unwrap_or(0);
+    i64::exact_from(max_bits.saturating_sub(MAX_UNSCALED_BITS))
+}
+
+// Compares x * 2^e, for a finite x, with `bound`.
+fn cmp_2exp_with_bound(x: f64, e: i64, bound: &Natural) -> Ordering {
+    let mut x = LllFloat::from_f64(x);
+    if x.mantissa != 0u32 {
+        x.exponent += e;
+    }
+    x.cmp_value(&LllFloat {
+        mantissa: Integer::from(bound),
+        exponent: 0,
+    })
+}
+
 // Converts the `n` rows of width `m` to the `m` by `n` transposed matrix of f64s, scaled by 2^-s so
 // that no element exceeds 2^MAX_UNSCALED_BITS. Also returns an entrywise bound on the conversion
 // error, or `None` if every conversion is exact.
 fn to_f64_transpose(rows: &[Integer], n: usize, m: usize) -> (Vec<f64>, Option<Vec<f64>>) {
-    let max_bits = rows.iter().map(SignificantBits::significant_bits).max().unwrap_or(0);
-    let s = i64::exact_from(max_bits.saturating_sub(MAX_UNSCALED_BITS));
+    let s = scale_exponent(rows);
     let mut a = vec![0.0; m * n];
     let mut err: Option<Vec<f64>> = None;
     for k in 0..n {
@@ -250,8 +274,48 @@ fn to_f64_transpose(rows: &[Integer], n: usize, m: usize) -> (Vec<f64>, Option<V
 //   the rounded matrix.
 // - The bound norm^2 / (1 - norm) divides by 1 - norm rounded down rather than up, and the lower
 //   bound of |mu| used in Lovász's condition is clamped at 0 before it is squared.
-#[allow(clippy::too_many_lines)]
+#[inline]
 pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: LllParams) -> bool {
+    certify_core(rows, n, m, params, None).is_some()
+}
+
+// Tries to certify that the first `newd` of the `n` linearly independent rows of width `m` in
+// `rows`, with n >= 2, form a (delta, eta)-reduced basis, and that every later row has a squared
+// Gram–Schmidt length greater than `bound`. If it does, it also tries to find the smallest number
+// of rows that can be kept, removing rows from the end of the kept ones while their squared
+// Gram–Schmidt lengths are certified to exceed `bound`, and to certify that the next row's does
+// not. Returns that number of rows if it succeeds; `None` means that the test is inconclusive.
+//
+// This is equivalent to `fmpz_lll_is_reduced_d_with_removal` from
+// `fmpz_lll/is_reduced_d_with_removal.c`, FLINT 3.7.0-dev, for a basis given by its rows, with the
+// differences of `certify_lll_reduced`, and these: the removed rows are not required to be
+// size-reduced against the kept ones, nor the first removed row to satisfy Lovász's condition;
+// their squared Gram–Schmidt lengths must exceed `bound`, rather than be at least `bound`; and
+// the smallest number of rows to keep is found.
+#[inline]
+pub(crate) fn certify_lll_reduced_with_removal(
+    rows: &[Integer],
+    n: usize,
+    m: usize,
+    params: LllParams,
+    bound: &Natural,
+    newd: usize,
+) -> Option<usize> {
+    certify_core(rows, n, m, params, Some((bound, newd)))
+}
+
+// `certify_lll_reduced`, with removal if `removal`, a bound and a number of rows to keep, is given.
+// Returns the number of rows that can be kept, or `None` if the test is inconclusive.
+#[allow(clippy::too_many_lines)]
+fn certify_core(
+    rows: &[Integer],
+    n: usize,
+    m: usize,
+    params: LllParams,
+    removal: Option<(&Natural, usize)>,
+) -> Option<usize> {
+    let kept = removal.map_or(n, |(_, newd)| newd);
+    let scale = scale_exponent(rows) << 1;
     let (a, a_err) = to_f64_transpose(rows, n, m);
     // A QR factorization of the m by n matrix A, the transpose of the basis, by modified
     // Gram–Schmidt, rounding to nearest.
@@ -276,7 +340,7 @@ pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: 
         s = libm::sqrt(s);
         r[k * n + k] = s;
         if s == 0.0 {
-            return false;
+            return None;
         }
         let s = 1.0 / s;
         for j in 0..m {
@@ -315,7 +379,7 @@ pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: 
     }
     // A NaN fails the test.
     if norm.partial_cmp(&1.0) != Some(Less) {
-        return false;
+        return None;
     }
     // |(RV)^-1| <= |2I - RV| + norm^2 / (1 - norm) on and above the diagonal. Below it, RV is
     // approximately 0 and its inverse is 0.
@@ -325,7 +389,11 @@ pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: 
         for j in 0..n {
             let k = i * n + j;
             bound[k] = match i.cmp(&j) {
-                Equal => add(max_abs(sub(wd[k], 2.0, Down), sub(wu[k], 2.0, Up)), tail, Up),
+                Equal => add(
+                    max_abs(sub(wd[k], 2.0, Down), sub(wu[k], 2.0, Up)),
+                    tail,
+                    Up,
+                ),
                 Less => add(max_abs(wd[k], wu[k]), tail, Up),
                 Greater => max_abs(wd[k], wu[k]),
             };
@@ -367,7 +435,7 @@ pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: 
     }
     // A NaN fails the test.
     if norm.partial_cmp(&1.0) != Some(Less) {
-        return false;
+        return None;
     }
     let tail = neumann_tail(norm);
     for i in 0..n {
@@ -381,14 +449,14 @@ pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: 
     let bound = mat_mul(&bound, &abs_r, n, n, n, Up);
     let delta = params.delta();
     let eta = params.eta();
-    for i in 0..n - 1 {
+    for i in 0..kept.saturating_sub(1) {
         let ii = i * n + i;
         // Size reduction: |r_ij| <= eta r_ii.
         let ti = mul(sub(r[ii], bound[ii], Down), eta, Down);
-        for j in i + 1..n {
+        for j in i + 1..kept {
             let tj = add(libm::fabs(r[i * n + j]), bound[i * n + j], Up);
             if !matches!(tj.partial_cmp(&ti), Some(Less | Equal)) {
-                return false;
+                return None;
             }
         }
         // Lovász's condition: r_{i+1,i+1} >= r_ii sqrt(delta - mu^2), where mu = r_{i,i+1} / r_ii.
@@ -403,10 +471,38 @@ pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: 
         let s = -sub(mul(mu, mu, Down), delta, Down);
         let s = mul(sqrt_up(s), ti, Up);
         if !matches!(s.partial_cmp(&tj), Some(Less | Equal)) {
-            return false;
+            return None;
         }
     }
-    true
+    let Some((gs_bound, _)) = removal else {
+        return Some(n);
+    };
+    // Lower and upper bounds on the squared Gram–Schmidt length of row i, scaled by 2^-scale.
+    let lower = |i: usize| {
+        let ii = i * n + i;
+        let x = max_nan(sub(r[ii], bound[ii], Down), 0.0);
+        mul(x, x, Down)
+    };
+    let upper = |i: usize| {
+        let ii = i * n + i;
+        let x = add(r[ii], bound[ii], Up);
+        mul(x, x, Up)
+    };
+    let exceeds = |x: f64| x.is_finite() && cmp_2exp_with_bound(x, scale, gs_bound) == Greater;
+    if !(kept..n).all(|i| exceeds(lower(i))) {
+        return None;
+    }
+    let mut kept = kept;
+    while kept != 0 && exceeds(lower(kept - 1)) {
+        kept -= 1;
+    }
+    if kept != 0 {
+        let x = upper(kept - 1);
+        if !(x.is_finite() && cmp_2exp_with_bound(x, scale, gs_bound) != Greater) {
+            return None;
+        }
+    }
+    Some(kept)
 }
 
 crate_test_fn! {
@@ -418,5 +514,28 @@ is_lll_reduced_d(a: &IntegerMatrix, params: LllParams) -> bool {
     let zeros = leading_zero_rows(&a.elements, a.height, m);
     let n = a.height - zeros;
     n <= 1 || certify_lll_reduced(&a.elements[zeros * m..], n, m, params)
+}
+}
+
+crate_test_fn! {
+// Tries to certify that the rows of `a`, with `newd` rows kept, are reduced with removal, and to
+// find the smallest number of rows that can be kept, as `certify_lll_reduced_with_removal` does.
+// Returns `None` if the test is inconclusive, which it always is if `newd` is not between the
+// number of leading zero rows and the height, or if there are fewer than two other rows.
+is_lll_reduced_d_with_removal(
+    a: &IntegerMatrix,
+    params: LllParams,
+    bound: &Natural,
+    newd: u64,
+) -> Option<u64> {
+    let m = a.width;
+    let zeros = leading_zero_rows(&a.elements, a.height, m);
+    let n = a.height - zeros;
+    let newd = usize::try_from(newd).ok()?;
+    if n < 2 || newd < zeros || newd > a.height {
+        return None;
+    }
+    certify_lll_reduced_with_removal(&a.elements[zeros * m..], n, m, params, bound, newd - zeros)
+        .map(|kept| u64::exact_from(zeros + kept))
 }
 }

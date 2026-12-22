@@ -449,6 +449,7 @@ pub mod integer_matrix {
         pub mod is_lll_reduced;
         pub mod is_lll_reduced_d;
         pub mod is_lll_reduced_mpf;
+        pub mod is_lll_reduced_with_removal;
         pub mod lll_float;
         pub mod lll_packed;
         pub mod lll_reduce;
@@ -458,6 +459,7 @@ pub mod integer_matrix {
         pub mod lll_reduce_original;
         pub mod lll_reduce_storjohann;
         pub mod lll_reduce_ulll;
+        pub mod lll_reduce_with_removal;
         pub mod minimal_polynomial;
         pub mod minor;
         pub mod permanent;

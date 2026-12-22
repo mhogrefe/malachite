@@ -23,14 +23,16 @@
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::is_lll_reduced::is_lll_reduced_with_prec;
+use crate::integer_matrix::linear_algebra::is_lll_reduced_with_removal::*;
 use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
 use crate::integer_matrix::linear_algebra::lll_packed::{
     PACKED_MAX_LIMBS_MPF, PACKED_MAX_SIZE, PackedRows, packed_limbs,
 };
 use crate::integer_matrix::linear_algebra::lll_reduce::leading_zero_rows;
 use crate::integer_matrix::linear_algebra::lll_reduce_l2::{
-    move_row, row_sub_mul, update_after_insertion,
+    move_row, row_sub_mul, truncation_exceeds, update_after_insertion,
 };
+use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::*;
@@ -276,10 +278,42 @@ lll_l2_mpf_with_packing(
     prec: u64,
     allow_packing: bool,
 ) -> bool {
+    lll_l2_mpf_core(b, u, params, prec, allow_packing, None).is_some()
+}}
+
+crate_test_fn! {
+// `lll_l2_mpf` with removal: rows whose squared Gram–Schmidt lengths are estimated to exceed
+// `bound` are removed from the end. Returns `None` if the reduction fails, and otherwise the number
+// of rows that are kept.
+//
+// This is equivalent to `fmpz_lll_mpf2_with_removal` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev,
+// for a basis with an approximate Gram matrix, with the same differences as `lll_l2_mpf`.
+#[inline]
+lll_l2_mpf_with_removal(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    prec: u64,
+    bound: &Natural,
+) -> Option<usize> {
+    lll_l2_mpf_core(b, u, params, prec, true, Some(bound))
+}}
+
+// The multiprecision L^2 algorithm, with removal if `gs_b` is given. Returns `None` if it fails,
+// and otherwise the number of rows kept: all of them, without removal.
+#[allow(clippy::too_many_lines)]
+fn lll_l2_mpf_core(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    prec: u64,
+    allow_packing: bool,
+    gs_b: Option<&Natural>,
+) -> Option<usize> {
     let d = b.height;
     let n = b.width;
     if d == 0 {
-        return true;
+        return Some(0);
     }
     let ctt = LllFloat::from_f64((params.delta() + 1.0) / 2.0);
     // Pack the rows if their elements are small; the scalar products are then computed exactly.
@@ -327,7 +361,9 @@ lll_l2_mpf_with_packing(
     if zeros < isize::exact_from(d) - 1 {
         l2.r[i][i] = l2.sp(i, i).clone();
     }
-    while kappa < d {
+    // The number of rows not yet removed: FLINT's d, which a removal decreases.
+    let mut d_active = d;
+    while kappa < d_active {
         kappamax = kappamax.max(kappa);
         if let Some(p) = l2.packed.as_mut() {
             p.maybe_shrink();
@@ -336,7 +372,7 @@ lll_l2_mpf_with_packing(
             if let Some(p) = l2.packed.as_ref() {
                 p.to_matrix(l2.b);
             }
-            return false;
+            return None;
         }
         // Lovász's condition, relaxed to (delta + 1) / 2.
         let tmp = l2.r[kappa - 1][kappa - 1].mul(&ctt, prec);
@@ -349,6 +385,21 @@ lll_l2_mpf_with_packing(
         }
         // Find the insertion index.
         let kappa2 = kappa;
+        if let Some(bound) = gs_b
+            && kappa == d_active - 1
+        {
+            // The last row is removed, without being moved, if a heuristic lower bound on its final
+            // squared Gram–Schmidt length exceeds the bound.
+            let t = l2.mu[kappa][kappa - 1]
+                .mul(&l2.r[kappa][kappa - 1], prec)
+                .mul_2exp(1);
+            if truncation_exceeds(&l2.s[kappa - 1].sub(&t, prec), bound) {
+                d_active -= 1;
+            }
+            if kappa >= d_active {
+                break;
+            }
+        }
         let mut tmp = tmp;
         let z2 = zeros + 2;
         loop {
@@ -394,8 +445,16 @@ lll_l2_mpf_with_packing(
     if let Some(p) = l2.packed.as_ref() {
         p.to_matrix(l2.b);
     }
-    true
-}}
+    let mut newd = d_active;
+    if let Some(bound) = gs_b {
+        // Rows are removed from the end while half their squared Gram–Schmidt lengths exceed the
+        // bound.
+        while newd != 0 && truncation_exceeds(&l2.r[newd - 1][newd - 1].mul_2exp(-1), bound) {
+            newd -= 1;
+        }
+    }
+    Some(newd)
+}
 
 // Reduces the rows of `b` by the multiprecision L^2 algorithm with increasing precision, applying
 // the same row operations to `u`, until the result is reduced. Returns false, leaving `b` and `u`
@@ -409,11 +468,40 @@ lll_l2_mpf_with_packing(
 // This is equivalent to `fmpz_lll_mpf` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev, for a basis with
 // an approximate Gram matrix.
 crate_test_fn! {
+#[inline]
 lll_mpf(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+) -> bool {
+    lll_mpf_core(b, u, params, None).is_some()
+}}
+
+crate_test_fn! {
+// `lll_mpf` with removal. Returns `None` if it gives up, and otherwise the smallest number of rows
+// that can be kept, as `lll_removal_newd_exact` determines it.
+//
+// This is equivalent to `fmpz_lll_mpf_with_removal` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev, for
+// a basis with an approximate Gram matrix, with the same differences as `lll_mpf`.
+#[inline]
+lll_mpf_with_removal(
+    b: &mut IntegerMatrix,
+    u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    bound: &Natural,
+) -> Option<usize> {
+    lll_mpf_core(b, u, params, Some(bound))
+}}
+
+// The multiprecision L^2 algorithm with increasing precision, with removal if `gs_b` is given.
+// Returns `None` if it gives up, and otherwise the number of rows kept: all of them, without
+// removal.
+fn lll_mpf_core(
     b: &mut IntegerMatrix,
     mut u: Option<&mut IntegerMatrix>,
     params: LllParams,
-) -> bool {
+    gs_b: Option<&Natural>,
+) -> Option<usize> {
     let n = b.width;
     let zeros = leading_zero_rows(&b.elements, b.height, n);
     let m = b.height - zeros;
@@ -426,7 +514,7 @@ lll_mpf(
     // modulo the prime is deficient.
     let full = u64::exact_from(m);
     if (&rows).mod_op(U64_MAX_PRIME).mod_rank(U64_MAX_PRIME) < full && rows.rank() < full {
-        return false;
+        return None;
     }
     // The Gram determinants of the rows have at most 2 d (bits + log_2 n) bits.
     let max_bits = b
@@ -445,13 +533,20 @@ lll_mpf(
         } else {
             prec <<= 1;
         }
-        let ok = lll_l2_mpf(b, u.as_deref_mut(), params, prec);
+        let result = lll_l2_mpf_core(b, u.as_deref_mut(), params, prec, true, gs_b);
         loops += 1;
-        if ok && is_lll_reduced_with_prec(b, params, prec) {
-            return true;
+        let newd = match (result, gs_b) {
+            (Some(_), None) => is_lll_reduced_with_prec(b, params, prec).then_some(b.height),
+            (Some(newd), Some(bound)) => {
+                is_lll_reduced_with_removal_with_prec(b, params, bound, newd, prec)
+            }
+            (None, _) => None,
+        };
+        if newd.is_some() {
+            return newd;
         }
         if prec > max_prec {
-            return false;
+            return None;
         }
     }
-}}
+}

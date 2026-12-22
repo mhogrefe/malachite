@@ -352,6 +352,39 @@ pub trait IsLllReduced {
     fn is_lll_reduced(&self, params: LllParams) -> bool;
 }
 
+/// LLL-reduces the rows of a matrix with removal: replaces them by a basis of the lattice that they
+/// generate whose first $d'$ rows are $(\delta, \eta)$-LLL-reduced and whose remaining rows have
+/// squared Gram–Schmidt lengths greater than a bound, with $d'$ as small as possible, giving the
+/// result together with $d'$. See [`LllParams`].
+pub trait LllReduceWithRemoval<B> {
+    type Output;
+
+    fn lll_reduce_with_removal(self, params: LllParams, bound: B) -> Self::Output;
+}
+
+/// Replaces the rows of a matrix by a basis of the lattice that they generate, as
+/// [`LllReduceWithRemoval`] does, returning the number $d'$ of rows that are kept.
+pub trait LllReduceWithRemovalAssign<B> {
+    fn lll_reduce_with_removal_assign(&mut self, params: LllParams, bound: B) -> u64;
+}
+
+/// LLL-reduces the rows of a matrix $A$ with removal, as [`LllReduceWithRemoval`] does, giving the
+/// result $B$ together with a unimodular matrix $U$ such that $UA = B$, and the number $d'$ of rows
+/// that are kept.
+pub trait LllReduceWithRemovalAndTransform<B> {
+    type Output;
+
+    fn lll_reduce_with_removal_and_transform(self, params: LllParams, bound: B) -> Self::Output;
+}
+
+/// Determines whether the first $d'$ rows of a matrix, after any leading zero rows, form a
+/// $(\delta, \eta)$-LLL-reduced basis, the remaining rows have squared Gram–Schmidt lengths greater
+/// than a bound, and $d'$ is as small as possible: either it is 0, or row $d' - 1$ has a squared
+/// Gram–Schmidt length at most the bound. See [`LllParams`].
+pub trait IsLllReducedWithRemoval<B> {
+    fn is_lll_reduced_with_removal(&self, params: LllParams, bound: B, newd: u64) -> bool;
+}
+
 /// Computes the Smith normal form of a matrix: the unique diagonal matrix $S = UAV$, for unimodular
 /// $U$ and $V$, whose diagonal elements are nonnegative and each divide the next.
 pub trait SmithNormalForm {

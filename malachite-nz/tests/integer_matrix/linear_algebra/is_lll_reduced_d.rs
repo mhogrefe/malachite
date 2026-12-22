@@ -13,9 +13,15 @@ use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::linear_algebra::traits::{IsLllReduced, LllReduce};
 use malachite_nz::integer::Integer;
 use malachite_nz::integer_matrix::IntegerMatrix;
-use malachite_nz::integer_matrix::linear_algebra::is_lll_reduced_d::is_lll_reduced_d;
+use malachite_nz::integer_matrix::linear_algebra::is_lll_reduced_d::{
+    is_lll_reduced_d, is_lll_reduced_d_with_removal,
+};
+use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::integer_matrix_gen;
-use malachite_nz::test_util::integer_matrix::lll::{is_lll_reduced_naive, lll_params_for_index};
+use malachite_nz::test_util::integer_matrix::lll::{
+    is_lll_reduced_naive, is_lll_reduced_with_removal_naive, lll_params_for_index,
+    lll_removal_bound_for_index,
+};
 
 #[test]
 fn test_is_lll_reduced_d() {
@@ -192,6 +198,56 @@ fn is_lll_reduced_d_properties() {
         elements.extend(a.elements_ref().iter().cloned());
         let c = IntegerMatrix::from_owned_elements(a.height() + 1, a.width(), elements);
         assert_eq!(is_lll_reduced_d(&c, p), certified);
+        i += 1;
+    });
+}
+
+#[test]
+fn test_is_lll_reduced_d_with_removal() {
+    let test = |s, delta, eta, bound, newd, out: &str| {
+        let a = IntegerMatrix::from_str(s).unwrap();
+        let p = LllParams::new(delta, eta);
+        let bound = Natural::from_str(bound).unwrap();
+        let result = is_lll_reduced_d_with_removal(&a, p, &bound, newd);
+        if let Some(k) = result {
+            assert!(k <= newd);
+            assert!(is_lll_reduced_with_removal_naive(&a, p, &bound, k));
+        }
+        assert_eq!(format!("{result:?}"), out);
+    };
+    // - fewer than two nonzero rows
+    test("[0, 0; 3, 4]", 0.99, 0.51, "0", 1, "None");
+    // - newd below the number of zero rows
+    test("[0, 0; 1, 0; 0, 5]", 0.99, 0.51, "0", 0, "None");
+    // - newd above the height
+    test("[1, 0; 0, 5]", 0.99, 0.51, "0", 3, "None");
+    // - a removed row is not certified to be longer than the bound
+    test("[51, -3; -1, 1702]", 0.99, 0.51, "4096", 0, "None");
+    // - the number of rows kept is lowered
+    test("[51, -3; -1, 1702]", 0.99, 0.51, "0", 1, "Some(0)");
+    test("[1, 0; 0, 5]", 0.99, 0.51, "24", 1, "Some(1)");
+    test("[1, 0; 0, 5]", 0.99, 0.51, "0", 0, "Some(0)");
+    // - the last kept row is not certified to be at most the bound
+    test("[1, 0; 0, 5]", 0.99, 0.51, "25", 2, "None");
+    test("[0, 0; 1, 0; 0, 5]", 0.99, 0.51, "25", 3, "None");
+}
+
+#[test]
+fn is_lll_reduced_d_with_removal_properties() {
+    let mut i = 0;
+    integer_matrix_gen().test_properties(|a| {
+        let p = lll_params_for_index(i);
+        let bound = lll_removal_bound_for_index(i, &a);
+        let b = (&a).lll_reduce(p);
+        for m in [&a, &b] {
+            for newd in 0..=m.height() {
+                // The certificate never accepts a matrix that is not reduced with removal.
+                if let Some(k) = is_lll_reduced_d_with_removal(m, p, &bound, newd) {
+                    assert!(k <= newd);
+                    assert!(is_lll_reduced_with_removal_naive(m, p, &bound, k));
+                }
+            }
+        }
         i += 1;
     });
 }

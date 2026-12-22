@@ -147,6 +147,9 @@ fn test_lll_reduce() {
         0.5,
         "[0, -4195327; 68702699520, 2095103]",
     );
+    // - eta = 1/2, and the exact size reduction of the floating-point result breaks Lovász's
+    //   condition, so the reduction is finished exactly
+    test("[1000, 0; 504, 861]", 0.99, 0.5, "[-496, 861; 504, 861]");
     // - elements of more than 250 bits, reduced by ULLL
     test(
         "[20859580312218865646897778306815225303422708886741152208540651887199299480215273267990894\

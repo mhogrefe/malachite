@@ -108,7 +108,7 @@ pub(crate) fn is_lll_reduced_with_prec(a: &IntegerMatrix, params: LllParams, pre
 // is faster even when the certificate succeeds. The thresholds were measured on reduced bases with
 // up to 40 rows; the certificate is relatively more expensive for very few rows and for rows much
 // wider than their number.
-fn certificate_worthwhile(rows: &[Integer], m: usize, n: usize) -> bool {
+pub(crate) fn certificate_worthwhile(rows: &[Integer], m: usize, n: usize) -> bool {
     let mut min_bits = u64::MAX;
     let mut max_bits = 0;
     for row in rows.chunks_exact(n) {

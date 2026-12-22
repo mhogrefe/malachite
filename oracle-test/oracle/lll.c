@@ -46,6 +46,32 @@
     way against `fmpz_mat_is_reduced`, comparing it with FLINT's `fmpz_lll_is_reduced_mpfr` at the
     same precision.
 
+    The `fmpz_lll_with_removal` mode reads
+    `(&A).lll_reduce_with_removal(LllParams::new(D, E), &G) = (B, n)`, and the
+    `fmpz_lll_with_removal_transform` mode `... = (B, U, n)`. B is checked as in the `fmpz_lll`
+    mode, except that only its first n rows need to be reduced: after its leading zero rows are
+    stripped, and n reduced by their number, FLINT's exact `fmpz_mat_is_reduced_with_removal` must
+    accept it with bound G. Malachite's contract is stronger than that test (the removed rows'
+    squared Gram–Schmidt lengths must exceed G, not merely reach it, and n must be as small as
+    possible), so it implies it. When the rows of A are linearly independent, A is also reduced by
+    `fmpz_lll_with_removal`, whose number of rows kept is compared with n; FLINT keeps a row unless
+    half its squared Gram–Schmidt length exceeds G, so its count is usually at least n, and the
+    counts are printed. FLINT's reduction is skipped for dependent rows, on which its multiprecision
+    strategy does not terminate, and for a matrix with no rows, on which FLINT's LLL functions crash
+    (they read the first row before checking the number of rows).
+
+    The `fmpz_mat_is_reduced_with_removal` mode reads
+    `A.is_lll_reduced_with_removal(LllParams::new(D, E), &G, n) = b`. If b is true, then after
+    stripping the leading zero rows of A, and reducing n by their number, FLINT's
+    `fmpz_mat_is_reduced_with_removal` must also be true; the converse need not hold, since
+    FLINT accepts a squared length equal to G and does not require n to be as small as possible.
+    The counts of agreement and disagreement are printed. FLINT's test may not terminate when the
+    rows after the leading zero rows are linearly dependent: with a bound of 0, a removed row of
+    Gram–Schmidt length 0 passes its check, the division by that length for the next row fails, and
+    the answer stays unknown while the precision is doubled forever. Lines with dependent rows are
+    therefore not passed to it; b must then be false, since a dependent row can be neither kept nor
+    removed, and they are counted as skipped.
+
     Matrices are read by fmpz_mat_init_set_str_malachite in util.c. Any other nonempty line is an
     error, and so is an input with no lines at all.
 */
@@ -70,7 +96,10 @@ enum
     KIND_TRANSFORM,
     KIND_IS_REDUCED,
     KIND_IS_REDUCED_D,
-    KIND_IS_REDUCED_MPF
+    KIND_IS_REDUCED_MPF,
+    KIND_WITH_REMOVAL,
+    KIND_WITH_REMOVAL_TRANSFORM,
+    KIND_IS_REDUCED_WITH_REMOVAL
 };
 
 static long checked;
@@ -79,6 +108,10 @@ static long certified_by_both;
 static long certified_by_malachite_only;
 static long certified_by_flint_only;
 static long certified_by_neither;
+static long kept_fewer_than_flint;
+static long kept_as_many_as_flint;
+static long kept_more_than_flint;
+static long flint_skipped;
 static const char * current_name;
 static int current_kind;
 
@@ -263,6 +296,83 @@ check_transform(const fmpz_mat_t a, const fmpz_mat_t b, const fmpz_mat_t u, int 
     return result;
 }
 
+/*
+    Checks that `b`, with `newd` rows kept, is an LLL reduction with removal of `a`, with bound
+    `bound`: see the comment at the top. Also compares `newd` with the number of rows that
+    fmpz_lll_with_removal keeps.
+*/
+static int
+check_reduction_with_removal(const fmpz_mat_t a, const fmpz_mat_t b, double delta, double eta,
+                             const fmpz_t bound, slong newd, int line_number)
+{
+    slong m = fmpz_mat_nrows(a);
+    if (fmpz_mat_nrows(b) != m || fmpz_mat_ncols(b) != fmpz_mat_ncols(a))
+    {
+        return error("the result has the wrong shape", line_number);
+    }
+    slong rank = fmpz_mat_rank(a);
+    slong zeros = leading_zero_rows(b);
+    if (zeros != m - rank)
+    {
+        return error("the result has the wrong number of leading zero rows", line_number);
+    }
+    if (newd < zeros || newd > m)
+    {
+        return error("the number of rows kept is out of range", line_number);
+    }
+    int result = 0;
+    fmpz_mat_t ha, hb;
+    fmpz_mat_init(ha, m, fmpz_mat_ncols(a));
+    fmpz_mat_init(hb, m, fmpz_mat_ncols(a));
+    fmpz_mat_hnf(ha, a);
+    fmpz_mat_hnf(hb, b);
+    if (!fmpz_mat_equal(ha, hb))
+    {
+        result = error("the result generates a different lattice", line_number);
+    }
+    fmpz_mat_clear(ha);
+    fmpz_mat_clear(hb);
+    if (result == 0)
+    {
+        fmpz_mat_t stripped;
+        _fmpz_mat_window_readonly_init_strip_initial_zero_rows(stripped, b);
+        if (!fmpz_mat_is_reduced_with_removal(stripped, delta, eta, bound, newd - zeros))
+        {
+            result = error("FLINT's exact test rejects the result", line_number);
+        }
+        _fmpz_mat_window_readonly_clear(stripped);
+    }
+    if (result == 0)
+    {
+        if (rank == m && m != 0)
+        {
+            fmpz_lll_t fl;
+            fmpz_lll_context_init(fl, delta, eta, Z_BASIS, APPROX);
+            fmpz_mat_t c;
+            fmpz_mat_init_set(c, a);
+            slong flint_newd = fmpz_lll_with_removal(c, NULL, bound, fl);
+            if (newd < flint_newd)
+            {
+                kept_fewer_than_flint++;
+            }
+            else if (newd == flint_newd)
+            {
+                kept_as_many_as_flint++;
+            }
+            else
+            {
+                kept_more_than_flint++;
+            }
+            fmpz_mat_clear(c);
+        }
+        else
+        {
+            flint_skipped++;
+        }
+    }
+    return result;
+}
+
 static int
 check_line(char * line, int line_number)
 {
@@ -294,6 +404,39 @@ check_line(char * line, int line_number)
         return error("unreadable eta", line_number);
     }
     long prec = 0;
+    fmpz_t bound;
+    fmpz_init(bound);
+    slong checked_newd = 0;
+    int removal = current_kind == KIND_WITH_REMOVAL || current_kind == KIND_WITH_REMOVAL_TRANSFORM
+                  || current_kind == KIND_IS_REDUCED_WITH_REMOVAL;
+    if (removal)
+    {
+        if (strncmp(end, "), &", 4) != 0)
+        {
+            fmpz_clear(bound);
+            return error("unreadable bound", line_number);
+        }
+        char * b_start = end + 4;
+        char * b_end = b_start + strspn(b_start, "0123456789");
+        char saved = *b_end;
+        *b_end = '\0';
+        int ok = b_end != b_start && fmpz_set_str(bound, b_start, 10) == 0;
+        *b_end = saved;
+        end = b_end;
+        if (ok && current_kind == KIND_IS_REDUCED_WITH_REMOVAL)
+        {
+            ok = strncmp(end, ", ", 2) == 0;
+            if (ok)
+            {
+                checked_newd = strtol(end + 2, &end, 10);
+            }
+        }
+        if (!ok || *end != ')')
+        {
+            fmpz_clear(bound);
+            return error("unreadable bound or number of rows", line_number);
+        }
+    }
     if (current_kind == KIND_IS_REDUCED_MPF)
     {
         if (strncmp(end, "), ", 3) != 0)
@@ -327,6 +470,69 @@ check_line(char * line, int line_number)
         return error("unreadable input", line_number);
     }
     int result = 0;
+    if (current_kind == KIND_IS_REDUCED_WITH_REMOVAL)
+    {
+        int expected;
+        if (strcmp(rest, "true") == 0)
+        {
+            expected = 1;
+        }
+        else if (strcmp(rest, "false") == 0)
+        {
+            expected = 0;
+        }
+        else
+        {
+            fmpz_mat_clear(a);
+            fmpz_clear(bound);
+            return error("unreadable result", line_number);
+        }
+        slong zeros = leading_zero_rows(a);
+        int flint = 0;
+        if (fmpz_mat_rank(a) != fmpz_mat_nrows(a) - zeros)
+        {
+            if (expected)
+            {
+                result = error("Malachite accepts linearly dependent rows", line_number);
+            }
+            skipped++;
+            fmpz_mat_clear(a);
+            fmpz_clear(bound);
+            return result;
+        }
+        if (checked_newd >= zeros && checked_newd <= fmpz_mat_nrows(a))
+        {
+            fmpz_mat_t stripped;
+            _fmpz_mat_window_readonly_init_strip_initial_zero_rows(stripped, a);
+            flint = fmpz_mat_is_reduced_with_removal(stripped, delta, eta, bound,
+                                                     checked_newd - zeros);
+            _fmpz_mat_window_readonly_clear(stripped);
+        }
+        if (expected && !flint)
+        {
+            result = error("FLINT's exact test rejects a matrix that Malachite accepts",
+                           line_number);
+        }
+        if (expected && flint)
+        {
+            certified_by_both++;
+        }
+        else if (expected)
+        {
+            certified_by_malachite_only++;
+        }
+        else if (flint)
+        {
+            certified_by_flint_only++;
+        }
+        else
+        {
+            certified_by_neither++;
+        }
+        fmpz_mat_clear(a);
+        fmpz_clear(bound);
+        return result;
+    }
     if (current_kind == KIND_IS_REDUCED || current_kind == KIND_IS_REDUCED_D
         || current_kind == KIND_IS_REDUCED_MPF)
     {
@@ -387,7 +593,35 @@ check_line(char * line, int line_number)
     }
     char * b_str = rest;
     char * u_str = NULL;
-    if (current_kind == KIND_TRANSFORM)
+    slong newd = 0;
+    if (removal)
+    {
+        size_t len = strlen(rest);
+        char * comma = strrchr(rest, ',');
+        if (len < 2 || rest[0] != '(' || rest[len - 1] != ')' || comma == NULL)
+        {
+            fmpz_mat_clear(a);
+            fmpz_clear(bound);
+            return error("expected (B, n) or (B, U, n)", line_number);
+        }
+        rest[len - 1] = '\0';
+        newd = strtol(comma + 2, NULL, 10);
+        *comma = '\0';
+        b_str = rest + 1;
+        if (current_kind == KIND_WITH_REMOVAL_TRANSFORM)
+        {
+            size_t b_length = matrix_length(b_str);
+            if (b_length == 0 || strncmp(b_str + b_length, ", ", 2) != 0)
+            {
+                fmpz_mat_clear(a);
+                fmpz_clear(bound);
+                return error("expected (B, U, n)", line_number);
+            }
+            b_str[b_length] = '\0';
+            u_str = b_str + b_length + 2;
+        }
+    }
+    else if (current_kind == KIND_TRANSFORM)
     {
         size_t len = strlen(rest);
         if (len < 2 || rest[0] != '(' || rest[len - 1] != ')')
@@ -410,6 +644,7 @@ check_line(char * line, int line_number)
     if (!fmpz_mat_init_set_str_malachite(b, b_str))
     {
         fmpz_mat_clear(a);
+        fmpz_clear(bound);
         return error("unreadable result", line_number);
     }
     if (current_kind == KIND_STORJOHANN && !storjohann_is_feasible(a))
@@ -444,7 +679,8 @@ check_line(char * line, int line_number)
     }
     else
     {
-        result = check_reduction(a, b, delta, eta, line_number);
+        result = removal ? check_reduction_with_removal(a, b, delta, eta, bound, newd, line_number)
+                         : check_reduction(a, b, delta, eta, line_number);
         if (result == 0 && u_str != NULL)
         {
             fmpz_mat_t u;
@@ -461,6 +697,7 @@ check_line(char * line, int line_number)
     }
     fmpz_mat_clear(b);
     fmpz_mat_clear(a);
+    fmpz_clear(bound);
     return result;
 }
 
@@ -473,21 +710,40 @@ run(const char * arg, const char * name, int kind)
     certified_by_malachite_only = 0;
     certified_by_flint_only = 0;
     certified_by_neither = 0;
+    kept_fewer_than_flint = 0;
+    kept_as_many_as_flint = 0;
+    kept_more_than_flint = 0;
+    flint_skipped = 0;
     current_name = name;
     current_kind = kind;
     int result = for_each_line(arg, check_line);
-    if (skipped != 0)
+    if (skipped != 0 && kind == KIND_IS_REDUCED_WITH_REMOVAL)
+    {
+        flint_printf("%s: skipped %ld of %ld lines with linearly dependent rows\n", name, skipped,
+                     checked);
+    }
+    else if (skipped != 0)
     {
         flint_printf("%s: skipped %ld of %ld lines whose Gram determinants are too large for "
                      "fmpz_mat_lll_storjohann\n", name, skipped, checked);
     }
-    if (kind == KIND_IS_REDUCED_D || kind == KIND_IS_REDUCED_MPF)
+    if (kind == KIND_WITH_REMOVAL || kind == KIND_WITH_REMOVAL_TRANSFORM)
+    {
+        flint_printf("%s: Malachite keeps fewer rows than FLINT %ld, as many %ld, more %ld; FLINT "
+                     "skipped for dependent or no rows %ld\n", name, kept_fewer_than_flint,
+                     kept_as_many_as_flint, kept_more_than_flint, flint_skipped);
+    }
+    if (kind == KIND_IS_REDUCED_D || kind == KIND_IS_REDUCED_MPF
+        || kind == KIND_IS_REDUCED_WITH_REMOVAL)
     {
         flint_printf("%s: certified by both %ld, Malachite only %ld, FLINT only %ld, neither %ld\n",
                      name, certified_by_both, certified_by_malachite_only, certified_by_flint_only,
                      certified_by_neither);
     }
-    return result != 0 ? result : require_some_lines(name, checked - skipped);
+    return result != 0 ? result
+                       : require_some_lines(name, kind == KIND_IS_REDUCED_WITH_REMOVAL
+                                                      ? checked
+                                                      : checked - skipped);
 }
 
 int
@@ -530,4 +786,22 @@ int
 run_fmpz_lll_is_reduced_mpfr(const char * arg)
 {
     return run(arg, "fmpz_lll_is_reduced_mpfr", KIND_IS_REDUCED_MPF);
+}
+
+int
+run_fmpz_lll_with_removal(const char * arg)
+{
+    return run(arg, "fmpz_lll_with_removal", KIND_WITH_REMOVAL);
+}
+
+int
+run_fmpz_lll_with_removal_transform(const char * arg)
+{
+    return run(arg, "fmpz_lll_with_removal_transform", KIND_WITH_REMOVAL_TRANSFORM);
+}
+
+int
+run_fmpz_mat_is_reduced_with_removal(const char * arg)
+{
+    return run(arg, "fmpz_mat_is_reduced_with_removal", KIND_IS_REDUCED_WITH_REMOVAL);
 }

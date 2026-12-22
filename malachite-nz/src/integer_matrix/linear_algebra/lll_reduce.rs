@@ -15,9 +15,12 @@
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::is_lll_reduced::is_lll_reduced_exact;
-use crate::integer_matrix::linear_algebra::lll_reduce_l2::{L2Strategy, lll_l2_d};
-use crate::integer_matrix::linear_algebra::lll_reduce_l2_mpf::lll_mpf;
-use crate::integer_matrix::linear_algebra::lll_reduce_ulll::lll_ulll;
+use crate::integer_matrix::linear_algebra::is_lll_reduced_with_removal::*;
+use crate::integer_matrix::linear_algebra::lll_reduce_l2::{
+    L2Strategy, lll_l2_d, lll_l2_d_with_removal,
+};
+use crate::integer_matrix::linear_algebra::lll_reduce_l2_mpf::{lll_mpf, lll_mpf_with_removal};
+use crate::integer_matrix::linear_algebra::lll_reduce_ulll::lll_ulll_core;
 use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -182,10 +185,16 @@ fn size_reduce_row(
 }
 
 // Size-reduces the rows of `a` after its leading zero rows exactly, so that |mu_{kl}| <= eta,
-// applying the same operations to `u`. Those rows must be linearly independent. Size reduction
-// leaves the Gram–Schmidt vectors unchanged and only decreases |mu_{k,k-1}|, so a matrix that
-// satisfies Lovász's condition still does afterwards.
-fn size_reduce_exact(a: &mut IntegerMatrix, mut u: Option<&mut IntegerMatrix>, params: LllParams) {
+// applying the same operations to `u`. Those rows must be linearly independent. Returns whether the
+// rows before row `newd` then satisfy Lovász's condition. Size reduction leaves the Gram–Schmidt
+// vectors unchanged, but it can decrease |mu_{k,k-1}|, which makes Lovász's condition harder to
+// satisfy: a matrix that was reduced with a larger eta need not be reduced afterwards.
+pub(crate) fn size_reduce_exact(
+    a: &mut IntegerMatrix,
+    mut u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    newd: usize,
+) -> bool {
     let n = a.width;
     let z = leading_zero_rows(&a.elements, a.height, n);
     let m = a.height - z;
@@ -199,6 +208,14 @@ fn size_reduce_exact(a: &mut IntegerMatrix, mut u: Option<&mut IntegerMatrix>, p
             size_reduce_row(a, u.as_deref_mut(), &mut gs, &params, m, z, k, l);
         }
     }
+    (1..newd.saturating_sub(z)).all(|k| {
+        params.satisfies_lovasz(
+            &gs.d[k - 1],
+            &gs.d[k],
+            &gs.d[k + 1],
+            &gs.lambda[k * m + k - 1],
+        )
+    })
 }
 
 struct OriginalLll<'a> {
@@ -375,11 +392,11 @@ fn lll_original_after_zero_rows(
 }
 
 // The number of bits to which `fmpz_lll` truncates the elements in ULLL.
-const ULLL_NEW_SIZE: u64 = 250;
+pub(crate) const ULLL_NEW_SIZE: u64 = 250;
 
 // The parameters for the floating-point reduction: `params`, unless eta is 1/2, in which case eta
 // is replaced by 0.51, or, if that is not less than sqrt(delta), by a value closer to 1/2.
-fn float_lll_params(params: LllParams) -> LllParams {
+pub(crate) fn float_lll_params(params: LllParams) -> LllParams {
     let delta = params.delta();
     if params.eta() != 0.5 {
         return params;
@@ -396,40 +413,79 @@ fn float_lll_params(params: LllParams) -> LllParams {
     params
 }
 
-// The floating-point strategies of `fmpz_lll_wrapper`, each result accepted only if it is reduced.
-fn lll_float(a: &mut IntegerMatrix, mut u: Option<&mut IntegerMatrix>, params: LllParams) -> bool {
-    for strategy in [L2Strategy::Plain, L2Strategy::Heuristic] {
-        if lll_l2_d(a, u.as_deref_mut(), params, strategy) && a.is_lll_reduced(params) {
-            return true;
+// The floating-point strategies of FLINT's `fmpz_lll_wrapper` (with `first` `Plain`) or
+// `fmpz_lll_wrapper_with_removal_knapsack` (with `first` `Knapsack`), with removal if `gs_b` is
+// given: the L^2 algorithm with double-precision Gram–Schmidt data using `first`, then the
+// heuristic strategy, then the multiprecision strategy. Each result is accepted only if it is
+// reduced, with removal. Returns `None` if all fail, and otherwise the number of rows kept: with
+// removal, the smallest possible.
+pub(crate) fn lll_wrapper(
+    a: &mut IntegerMatrix,
+    mut u: Option<&mut IntegerMatrix>,
+    params: LllParams,
+    first: L2Strategy,
+    gs_b: Option<&Natural>,
+) -> Option<usize> {
+    for strategy in [first, L2Strategy::Heuristic] {
+        let newd = if let Some(bound) = gs_b {
+            lll_l2_d_with_removal(a, u.as_deref_mut(), params, strategy, bound).and_then(|newd| {
+                is_lll_reduced_with_removal_with_prec(a, params, bound, newd, WRAPPER_PREC)
+            })
+        } else {
+            (lll_l2_d(a, u.as_deref_mut(), params, strategy) && a.is_lll_reduced(params))
+                .then_some(a.height)
+        };
+        if newd.is_some() {
+            return newd;
         }
     }
-    lll_mpf(a, u, params)
+    if let Some(bound) = gs_b {
+        lll_mpf_with_removal(a, u, params, bound)
+    } else {
+        lll_mpf(a, u, params).then_some(a.height)
+    }
 }
 
-// LLL-reduces the rows of `a` in place, returning the transformation matrix if `transform` is true.
+// The precision of the multiprecision test with removal in `lll_wrapper`, as in FLINT.
+const WRAPPER_PREC: u64 = 120;
+
+// The number of rows of `a`, a reduced matrix, that are kept: all of them without removal, and
+// otherwise the smallest number that can be kept with the bound `gs_b`.
+fn rows_kept(a: &IntegerMatrix, params: LllParams, gs_b: Option<&Natural>) -> usize {
+    gs_b.map_or(a.height, |bound| {
+        lll_removal_newd_exact(&a.elements, a.height, a.width, params, bound, a.height).unwrap()
+    })
+}
+
+// LLL-reduces the rows of `a` in place, with removal if `gs_b` is given, returning the
+// transformation matrix if `transform` is true, and the number of rows kept: all of them without
+// removal, and otherwise the smallest number that can be kept.
 //
 // A matrix that is already reduced is left unchanged. If its elements have more than
-// `ULLL_NEW_SIZE` bits, it is reduced, as in FLINT's `fmpz_lll`, by ULLL (`lll_ulll`), which
-// reduces copies of it truncated to `ULLL_NEW_SIZE` bits and finishes with the L^2 algorithm.
-// Otherwise, as in FLINT's `fmpz_lll_wrapper`, the L^2 algorithm with double-precision Gram–Schmidt
-// data is tried first, then the same with scalar products recomputed exactly where they cancel, and
-// then, as in `fmpz_lll_mpf`, with multiprecision Gram–Schmidt data of increasing precision; each
-// result is accepted only if `is_lll_reduced` confirms it. FLINT uses ULLL for every matrix, but
-// without truncation, ULLL starts with the knapsack strategy, which is slower than the plain one on
-// matrices that are not knapsack-like. If all fail, the reduction is finished exactly, from the
-// partly reduced matrix, by `lll_reduce_exact`.
+// `ULLL_NEW_SIZE` bits, it is reduced, as in FLINT's `fmpz_lll` and `fmpz_lll_with_removal`, by
+// ULLL, which reduces copies of it truncated to `ULLL_NEW_SIZE` bits and finishes with the L^2
+// algorithm. Otherwise, as in FLINT's `fmpz_lll_wrapper` and `fmpz_lll_wrapper_with_removal`, the
+// L^2 algorithm with double-precision Gram–Schmidt data is tried first, then the same with scalar
+// products recomputed exactly where they cancel, and then, as in `fmpz_lll_mpf`, with
+// multiprecision Gram–Schmidt data of increasing precision; each result is accepted only if it is
+// confirmed to be reduced, with removal if `gs_b` is given, with the number of rows kept made as
+// small as possible. FLINT uses ULLL for every matrix, but without truncation, ULLL starts with the
+// knapsack strategy, which is slower than the plain one on matrices that are not knapsack-like. If
+// all fail, the reduction is finished exactly, from the partly reduced matrix, by
+// `lll_reduce_exact`, and the number of rows kept is computed exactly.
 pub(crate) fn lll_reduce_helper(
     a: &mut IntegerMatrix,
     transform: bool,
     params: LllParams,
-) -> Option<IntegerMatrix> {
+    gs_b: Option<&Natural>,
+) -> (Option<IntegerMatrix>, usize) {
     let mut u = transform.then(|| IntegerMatrix::identity(u64::exact_from(a.height)));
     // A reduced matrix is left unchanged. The exact test usually fails within the first few rows of
     // a matrix that is not reduced, so the certificate, which does all its work first, is skipped.
     let n = a.width;
     let zeros = leading_zero_rows(&a.elements, a.height, n);
     if is_lll_reduced_exact(&a.elements[zeros * n..], a.height - zeros, n, params) {
-        return u;
+        return (u, rows_kept(a, params, gs_b));
     }
     // With eta = 1/2, the size-reduction condition of the L^2 algorithm leaves no room for rounding
     // errors: a mu of exactly +-1/2 can be computed as slightly larger in absolute value, reduced
@@ -443,20 +499,21 @@ pub(crate) fn lll_reduce_helper(
         .map(SignificantBits::significant_bits)
         .max()
         .unwrap_or(0);
-    let reduced = if max_bits > ULLL_NEW_SIZE {
-        lll_ulll(a, u.as_mut(), ULLL_NEW_SIZE, float_params)
+    let newd = if max_bits > ULLL_NEW_SIZE {
+        lll_ulll_core(a, u.as_mut(), ULLL_NEW_SIZE, float_params, gs_b)
     } else {
-        lll_float(a, u.as_mut(), float_params)
+        lll_wrapper(a, u.as_mut(), float_params, L2Strategy::Plain, gs_b)
     };
-    if reduced {
-        if float_params.eta() != params.eta() {
-            size_reduce_exact(a, u.as_mut(), params);
-        }
-        return u;
+    // Size reduction leaves the Gram–Schmidt lengths, and therefore the number of rows to keep,
+    // unchanged.
+    if let Some(newd) = newd
+        && (float_params.eta() == params.eta() || size_reduce_exact(a, u.as_mut(), params, newd))
+    {
+        return (u, newd);
     }
     let v = lll_reduce_exact(a, transform, params);
     // v transforms the partly reduced matrix, which u gave.
-    u.zip(v).map(|(u, v)| v * u)
+    (u.zip(v).map(|(u, v)| v * u), rows_kept(a, params, gs_b))
 }
 
 // LLL-reduces the rows of `a` exactly, returning the transformation matrix if `transform` is true.
@@ -566,7 +623,7 @@ impl LllReduce for IntegerMatrix {
     /// );
     /// ```
     fn lll_reduce(mut self, params: LllParams) -> Self {
-        lll_reduce_helper(&mut self, false, params);
+        lll_reduce_helper(&mut self, false, params, None);
         self
     }
 }
@@ -656,6 +713,6 @@ impl LllReduceAssign for IntegerMatrix {
     /// ```
     #[inline]
     fn lll_reduce_assign(&mut self, params: LllParams) {
-        lll_reduce_helper(self, false, params);
+        lll_reduce_helper(self, false, params, None);
     }
 }

@@ -50,7 +50,7 @@ impl LllReduceAndTransform for IntegerMatrix {
     /// assert_eq!(u.to_string(), "[-4, -1, 1; 5, 1, -1; 0, 1, 0]");
     /// ```
     fn lll_reduce_and_transform(mut self, params: LllParams) -> (Self, Self) {
-        let u = lll_reduce_helper(&mut self, true, params).unwrap();
+        let u = lll_reduce_helper(&mut self, true, params, None).0.unwrap();
         (self, u)
     }
 }
