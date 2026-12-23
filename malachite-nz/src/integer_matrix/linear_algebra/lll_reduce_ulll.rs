@@ -32,7 +32,7 @@ use malachite_base::rounding_modes::RoundingMode::*;
 
 // The maximum number of significant bits of the elements of `a`, as FLINT's `fmpz_mat_max_bits`
 // followed by `FLINT_ABS`.
-fn max_bits(a: &IntegerMatrix) -> u64 {
+pub(crate) fn max_bits(a: &IntegerMatrix) -> u64 {
     a.elements
         .iter()
         .map(SignificantBits::significant_bits)
@@ -43,7 +43,7 @@ fn max_bits(a: &IntegerMatrix) -> u64 {
 // Sets `big` to the r x (r + c) matrix whose first r columns form the identity matrix and whose
 // remaining columns are the elements of the r x c matrix `fm` divided by 2^s and truncated toward
 // zero, as FLINT's `fmpz_mat_scalar_tdiv_q_2exp`.
-fn set_truncated(big: &mut IntegerMatrix, fm: &IntegerMatrix, s: u64) {
+pub(crate) fn set_truncated(big: &mut IntegerMatrix, fm: &IntegerMatrix, s: u64) {
     let r = fm.height;
     let c = fm.width;
     let w = r + c;

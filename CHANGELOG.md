@@ -377,6 +377,8 @@ documented by git history.
   `fmpz_mat_lll_original`; and `IntegerMatrix::lll_reduce_storjohann_assign`, which gives the
   same basis as FLINT's `fmpz_mat_lll_storjohann` but computes Storjohann's modulus exactly, so it
   also works when the Gram determinants are too large for a double, where FLINT's fails.
+  `IntegerMatrix::lll_reduce_storjohann_ulll_assign`, like FLINT's `fmpz_lll_storjohann_ulll`,
+  applies the same algorithm to truncated copies of a matrix with large elements first.
   `LllReduce` tries FLINT's double-precision L² strategies first, as `fmpz_lll` does, then its
   multiprecision L² strategy `fmpz_lll_mpf`, accepting a result only if it is confirmed to be
   reduced (for the multiprecision strategy, first by FLINT's certificate

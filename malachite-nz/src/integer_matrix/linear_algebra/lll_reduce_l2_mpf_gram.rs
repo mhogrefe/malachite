@@ -17,9 +17,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 //! The $L^2$ algorithm of Nguyen and Stehlé with multiprecision Gram–Schmidt data, for a basis
-//given
-//! by its exact Gram matrix, ported from FLINT's `fmpz_lll_mpf2` for the `GRAM` representation. The
-//! result may fail to be reduced; callers check it.
+//! given by its exact Gram matrix, ported from FLINT's `fmpz_lll_mpf2` for the `GRAM`
+//! representation. The result may fail to be reduced; callers check it.
 
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;

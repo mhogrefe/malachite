@@ -20971,6 +20971,11 @@ fn test_against_flint(build: bool) {
         ),
         (
             "../malachite-nz",
+            "integer_matrix_lll_reduce_storjohann_ulll_assign",
+            "fmpz_lll_storjohann_ulll",
+        ),
+        (
+            "../malachite-nz",
             "integer_matrix_is_lll_reduced",
             "fmpz_lll_is_reduced",
         ),

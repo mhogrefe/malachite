@@ -213,6 +213,9 @@ pub mod lll_reduce_original;
 /// Storjohann's modified LLL algorithm, for LLL-reducing linearly independent rows of integer
 /// matrices.
 pub mod lll_reduce_storjohann;
+/// Storjohann's modified LLL algorithm applied to truncated copies of a matrix, for LLL-reducing
+/// linearly independent rows of integer matrices with large elements.
+pub mod lll_reduce_storjohann_ulll;
 /// Implementations of [`LllReduceWithRemoval`][lrr] and [`LllReduceWithRemovalAssign`][lrra], for
 /// LLL-reducing the rows of integer matrices with removal.
 ///

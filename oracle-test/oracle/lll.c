@@ -24,6 +24,13 @@
     precision and fails when the Gram determinants do not fit in a double, so such lines are
     skipped, and counted.
 
+    The `fmpz_lll_storjohann_ulll` mode reads
+    `a := A; a.lll_reduce_storjohann_ulll_assign(LllParams::new(D, E), S); a = B` and compares B
+    with the result of `fmpz_lll_storjohann_ulll` with truncation size S, for a basis. It reduces
+    with `fmpz_mat_lll_storjohann`, both the truncated matrices and the final one, so a line is
+    skipped, and counted, unless every matrix that it passes to that function is feasible in the
+    sense above; to find out, the loop of `fmpz_lll_storjohann_ulll` is first replayed on a copy.
+
     The `fmpz_lll` mode reads lines ending in `= B`, and the `fmpz_lll_transform` mode lines ending
     in `= (B, U)`. A reduced basis is not unique, so B is checked rather than compared: it must have
     the shape of A, begin with as many zero rows as A has rows beyond its rank, have the Hermite
@@ -92,6 +99,7 @@ enum
 {
     KIND_ORIGINAL,
     KIND_STORJOHANN,
+    KIND_STORJOHANN_ULLL,
     KIND_REDUCE,
     KIND_TRANSFORM,
     KIND_IS_REDUCED,
@@ -208,6 +216,93 @@ storjohann_is_feasible(const fmpz_mat_t a)
     fmpq_clear(gsn);
     fmpz_mat_clear(t);
     return isfinite(e);
+}
+
+/*
+    Whether every matrix that `fmpz_lll_storjohann_ulll(a, new_size, fl)` passes to
+    `fmpz_mat_lll_storjohann` is feasible, in the sense of `storjohann_is_feasible`. This replays
+    the loop of `fmpz_lll_storjohann_ulll` for a basis on a copy of `a`, checking each matrix before
+    reducing it.
+*/
+static int
+storjohann_ulll_is_feasible(const fmpz_mat_t a, slong new_size, const fmpq_t delta,
+                            const fmpq_t eta)
+{
+    slong r = fmpz_mat_nrows(a), c = fmpz_mat_ncols(a), i, j;
+    int feasible = 1, full_prec, done = 0;
+    fmpz_mat_t fm, big_td, trunc_data, u;
+    fmpz_mat_init_set(fm, a);
+    fmpz_mat_init(big_td, r, c + r);
+    fmpz_mat_init(trunc_data, r, c);
+    slong mbits = FLINT_ABS(fmpz_mat_max_bits(fm));
+    slong prev_mbits = mbits;
+    full_prec = mbits <= new_size;
+    if (!full_prec)
+    {
+        fmpz_mat_scalar_tdiv_q_2exp(trunc_data, fm, (ulong) (mbits - new_size));
+        for (i = 0; i < r; i++)
+        {
+            fmpz_one(fmpz_mat_entry(big_td, i, i));
+            for (j = r; j < r + c; j++)
+            {
+                fmpz_set(fmpz_mat_entry(big_td, i, j), fmpz_mat_entry(trunc_data, i, j - r));
+            }
+        }
+    }
+    while (!done && feasible)
+    {
+        if (full_prec)
+        {
+            feasible = storjohann_is_feasible(fm);
+            done = 1;
+            continue;
+        }
+        if (!storjohann_is_feasible(big_td))
+        {
+            feasible = 0;
+            continue;
+        }
+        fmpz_mat_lll_storjohann(big_td, delta, eta);
+        fmpz_mat_window_init(u, big_td, 0, 0, r, r);
+        int is_u_i = fmpz_mat_is_one(u);
+        if (!is_u_i)
+        {
+            fmpz_mat_mul(fm, u, fm);
+        }
+        fmpz_mat_window_clear(u);
+        mbits = FLINT_ABS(fmpz_mat_max_bits(fm));
+        if (mbits - new_size > 0 && mbits <= prev_mbits - new_size / 4 && !is_u_i)
+        {
+            fmpz_mat_scalar_tdiv_q_2exp(trunc_data, fm, (ulong) (mbits - new_size));
+            for (i = 0; i < r; i++)
+            {
+                for (j = 0; j < r; j++)
+                {
+                    if (i == j)
+                    {
+                        fmpz_one(fmpz_mat_entry(big_td, i, j));
+                    }
+                    else
+                    {
+                        fmpz_zero(fmpz_mat_entry(big_td, i, j));
+                    }
+                }
+                for (j = r; j < r + c; j++)
+                {
+                    fmpz_set(fmpz_mat_entry(big_td, i, j), fmpz_mat_entry(trunc_data, i, j - r));
+                }
+            }
+        }
+        else
+        {
+            full_prec = 1;
+        }
+        prev_mbits = mbits;
+    }
+    fmpz_mat_clear(fm);
+    fmpz_mat_clear(big_td);
+    fmpz_mat_clear(trunc_data);
+    return feasible;
 }
 
 /* The number of leading zero rows of `a`. */
@@ -437,6 +532,19 @@ check_line(char * line, int line_number)
             return error("unreadable bound or number of rows", line_number);
         }
     }
+    long new_size = 0;
+    if (current_kind == KIND_STORJOHANN_ULLL)
+    {
+        if (strncmp(end, "), ", 3) != 0)
+        {
+            return error("unreadable truncation size", line_number);
+        }
+        new_size = strtol(end + 3, &end, 10);
+        if (new_size < 0 || *end != ')')
+        {
+            return error("unreadable truncation size", line_number);
+        }
+    }
     if (current_kind == KIND_IS_REDUCED_MPF)
     {
         if (strncmp(end, "), ", 3) != 0)
@@ -651,6 +759,34 @@ check_line(char * line, int line_number)
     {
         skipped++;
     }
+    else if (current_kind == KIND_STORJOHANN_ULLL)
+    {
+        fmpq_t q_delta, q_eta;
+        fmpq_init(q_delta);
+        fmpq_init(q_eta);
+        fmpq_set_d_exact(q_delta, delta);
+        fmpq_set_d_exact(q_eta, eta);
+        if (!storjohann_ulll_is_feasible(a, new_size, q_delta, q_eta))
+        {
+            skipped++;
+        }
+        else
+        {
+            fmpz_lll_t fl;
+            fmpz_lll_context_init(fl, delta, eta, Z_BASIS, APPROX);
+            fmpz_mat_t c;
+            fmpz_mat_init_set(c, a);
+            fmpz_lll_storjohann_ulll(c, new_size, fl);
+            if (fmpz_mat_nrows(b) != fmpz_mat_nrows(c) || fmpz_mat_ncols(b) != fmpz_mat_ncols(c)
+                || !fmpz_mat_equal(b, c))
+            {
+                result = error("the reduced matrices differ", line_number);
+            }
+            fmpz_mat_clear(c);
+        }
+        fmpq_clear(q_delta);
+        fmpq_clear(q_eta);
+    }
     else if (current_kind == KIND_ORIGINAL || current_kind == KIND_STORJOHANN)
     {
         fmpq_t q_delta, q_eta;
@@ -756,6 +892,12 @@ int
 run_fmpz_mat_lll_storjohann(const char * arg)
 {
     return run(arg, "fmpz_mat_lll_storjohann", KIND_STORJOHANN);
+}
+
+int
+run_fmpz_lll_storjohann_ulll(const char * arg)
+{
+    return run(arg, "fmpz_lll_storjohann_ulll", KIND_STORJOHANN_ULLL);
 }
 
 int

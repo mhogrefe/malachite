@@ -44,6 +44,7 @@ pub(crate) fn register(runner: &mut Runner) {
     lll_reduce_l2_mpf_gram::register(runner);
     lll_reduce_original::register(runner);
     lll_reduce_storjohann::register(runner);
+    lll_reduce_storjohann_ulll::register(runner);
     lll_reduce_ulll::register(runner);
     lll_reduce_with_removal::register(runner);
     lll_reduce_with_removal_and_transform::register(runner);
@@ -100,6 +101,7 @@ mod lll_reduce_l2_mpf;
 mod lll_reduce_l2_mpf_gram;
 mod lll_reduce_original;
 mod lll_reduce_storjohann;
+mod lll_reduce_storjohann_ulll;
 mod lll_reduce_ulll;
 mod lll_reduce_with_removal;
 mod lll_reduce_with_removal_and_transform;
