@@ -231,6 +231,10 @@ documented by git history.
   `LllReduceAssign`, `LllReduceAndTransform`, and `IsLllReduced`, and, for LLL reduction with
   removal, `LllReduceWithRemoval`, `LllReduceWithRemovalAssign`,
   `LllReduceWithRemovalAndTransform`, and `IsLllReducedWithRemoval`.
+- New traits for LLL reduction of a basis given by its Gram matrix: `LllReduceGram`,
+  `LllReduceGramAssign`, `LllReduceGramAndTransform`, and `IsLllReducedGram`, and, with removal,
+  `LllReduceGramWithRemoval`, `LllReduceGramWithRemovalAssign`,
+  `LllReduceGramWithRemovalAndTransform`, and `IsLllReducedGramWithRemoval`.
 - Two new `Matrix` methods, implemented for `UnsignedMatrix`, `NaturalMatrix`, `IntegerMatrix`, and
   `RationalMatrix`: `max_bits`, which returns the number of significant bits of the largest element
   (by height, for rationals) and whether any element is negative, like FLINT's `fmpz_mat_max_bits`
@@ -391,6 +395,19 @@ documented by git history.
   FLINT's floating-point strategies with removal and its removal certificates,
   `fmpz_lll_is_reduced_d_with_removal` and `fmpz_lll_is_reduced_mpfr_with_removal`, extended to
   find the smallest number of rows to keep.
+- LLL reduction of a basis given by its Gram matrix, an `IntegerMatrix` that must be symmetric
+  and positive semidefinite: `LllReduceGram`, `LllReduceGramAssign`, and
+  `LllReduceGramAndTransform`, like FLINT's `fmpz_lll` with the `GRAM` representation, which give
+  the Gram matrix $UGU^T$ of a reduced basis, with the zero vectors of linearly dependent input
+  first; the removal forms `LllReduceGramWithRemoval`, `LllReduceGramWithRemovalAssign`, and
+  `LllReduceGramWithRemovalAndTransform`, like `fmpz_lll_with_removal`; and the tests
+  `IsLllReducedGram` and `IsLllReducedGramWithRemoval`, like `fmpz_mat_is_reduced_gram` and
+  `fmpz_mat_is_reduced_gram_with_removal`. The reduction uses FLINT's double-precision and
+  multiprecision L² strategies for Gram matrices, accepting a result only if it is confirmed to be
+  reduced, and finishes exactly when they fail. Unlike FLINT's, it undoes a failed floating-point
+  run, which can leave the Gram matrix inconsistent with the transformation matrix, and it reduces
+  linearly dependent vectors, on which FLINT's `fmpz_lll` aborts. `IsLllReducedGram` first tries
+  FLINT's double-precision Cholesky certificate when it is likely to pay off.
 - `ModAddMul`, `ModSubMul`, `ModPowerOf2AddMul`, and `ModPowerOf2SubMul`, and their `Assign` forms,
   for `NaturalMatrix` with a matrix as the third argument: $C \pm AB$ modulo $m$ or $2^k$, like
   FLINT's `fmpz_mod_mat_submul`.

@@ -167,10 +167,16 @@ crate_test_mod! {
     lll_reduce_l2
 }
 crate_test_mod! {
-    /// The $L^2$ algorithm of Nguyen and Stehlé with double-precision Gram–Schmidt data, for a basis
-    /// given by its Gram matrix. Internal machinery for LLL reduction of Gram matrices, public only
-    /// under `test_build`.
+    /// The $L^2$ algorithm of Nguyen and Stehlé with double-precision Gram–Schmidt data, for a
+    /// basis given by its Gram matrix. Internal machinery for LLL reduction of Gram matrices,
+    /// public only under `test_build`.
     lll_reduce_l2_gram
+}
+crate_test_mod! {
+    /// The $L^2$ algorithm of Nguyen and Stehlé with multiprecision Gram–Schmidt data, for a
+    /// basis given by its Gram matrix. Internal machinery for LLL reduction of Gram matrices,
+    /// public only under `test_build`.
+    lll_reduce_l2_mpf_gram
 }
 crate_test_mod! {
     /// The $L^2$ algorithm of Nguyen and Stehlé with multiprecision Gram–Schmidt data. Internal
@@ -179,6 +185,29 @@ crate_test_mod! {
     /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
     lll_reduce_l2_mpf
 }
+/// Implementations of [`LllReduceGram`][lrg] and [`LllReduceGramAssign`][lrga], for LLL-reducing
+/// bases given by their Gram matrices.
+///
+/// [lrg]: malachite_base::num::linear_algebra::traits::LllReduceGram [lrga]:
+/// malachite_base::num::linear_algebra::traits::LllReduceGramAssign
+pub mod lll_reduce_gram;
+/// Implementations of [`LllReduceGramAndTransform`][lrgt], for LLL-reducing bases given by their
+/// Gram matrices together with transformation matrices.
+///
+/// [lrgt]: malachite_base::num::linear_algebra::traits::LllReduceGramAndTransform
+pub mod lll_reduce_gram_and_transform;
+/// Implementations of [`LllReduceGramWithRemoval`][lrgr] and
+/// [`LllReduceGramWithRemovalAssign`][lrgra], for LLL-reducing bases given by their Gram matrices
+/// with removal.
+///
+/// [lrgr]: malachite_base::num::linear_algebra::traits::LllReduceGramWithRemoval [lrgra]:
+/// malachite_base::num::linear_algebra::traits::LllReduceGramWithRemovalAssign
+pub mod lll_reduce_gram_with_removal;
+/// Implementations of [`LllReduceGramWithRemovalAndTransform`][lrgrt], for LLL-reducing bases given
+/// by their Gram matrices with removal, together with transformation matrices.
+///
+/// [lrgrt]: malachite_base::num::linear_algebra::traits::LllReduceGramWithRemovalAndTransform
+pub mod lll_reduce_gram_with_removal_and_transform;
 /// The original LLL algorithm, for LLL-reducing linearly independent rows of integer matrices.
 pub mod lll_reduce_original;
 /// Storjohann's modified LLL algorithm, for LLL-reducing linearly independent rows of integer

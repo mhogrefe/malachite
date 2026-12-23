@@ -8,6 +8,7 @@
 
 use core::str::FromStr;
 use malachite_base::matrix::Matrix;
+use malachite_base::num::basic::traits::One;
 use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::linear_algebra::traits::{
     Gram, IsLllReducedGramWithRemoval, IsLllReducedWithRemoval, LllReduceWithRemoval,
@@ -89,7 +90,7 @@ fn is_lll_reduced_gram_with_removal_fail() {
     // The matrix is not symmetric.
     IntegerMatrix::from_str("[1, 0; 1, 1]")
         .unwrap()
-        .is_lll_reduced_gram_with_removal(LllParams::default(), &Natural::from(1u32), 1);
+        .is_lll_reduced_gram_with_removal(LllParams::default(), &Natural::ONE, 1);
 }
 
 #[test]

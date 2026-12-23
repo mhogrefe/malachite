@@ -28,10 +28,17 @@ use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::*;
-use malachite_base::num::arithmetic::traits::AddMulAssign;
+use malachite_base::fail_on_untested_path;
+use malachite_base::num::arithmetic::traits::{
+    AddMulAssign, AddMulShlAssign, Square, SubMulShlAssign,
+};
 use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::linear_algebra::lll::LllParams;
+
+// C's `INT_MAX` and `INT_MIN`, FLINT's initial bounds on the exponents of mu in a size reduction.
+const INT_MAX: i64 = 0x7fff_ffff;
+const INT_MIN: i64 = -0x8000_0000;
 
 // The state of the algorithm. The lower triangle of `g` is the Gram matrix of the current basis;
 // its upper triangle is not read or kept up to date until the end. `expo[i]` is the exponent of
@@ -54,11 +61,6 @@ impl L2Gram<'_> {
         &self.g.elements[i * self.g.width + j]
     }
 
-    #[inline]
-    fn gm_mut(&mut self, i: usize, j: usize) -> &mut Integer {
-        let w = self.g.width;
-        &mut self.g.elements[i * w + j]
-    }
 
     // g[i][j], converted to an f64 and scaled by 2^-expo[k].
     fn gm_scaled(&self, i: usize, j: usize, k: usize) -> f64 {
@@ -66,11 +68,6 @@ impl L2Gram<'_> {
         mul_2exp(m, e - self.expo[k])
     }
 
-    // Swaps g[i1][j1] and g[i2][j2].
-    fn swap_gm(&mut self, i1: usize, j1: usize, i2: usize, j2: usize) {
-        let w = self.g.width;
-        self.g.elements.swap(i1 * w + j1, i2 * w + j2);
-    }
 
     // Subtracts x times row j of U from row `kappa`.
     fn sub_u_rows(&mut self, kappa: usize, j: usize, x: &Integer) {
@@ -94,7 +91,7 @@ impl L2Gram<'_> {
         let mut aa = aa;
         let halfplus = (self.eta + 0.5) / 2.0;
         let onedothalfplus = 1.0 + halfplus;
-        let mut max_expo = i64::from(i32::MAX);
+        let mut max_expo = INT_MAX;
         let mut loops = 0u64;
         loop {
             let mut test = false;
@@ -133,7 +130,7 @@ impl L2Gram<'_> {
                 self.mu[kappa][j] = x / self.r[j][j];
             }
             if loops >= 20 {
-                let mut new_max_expo = i64::from(i32::MIN);
+                let mut new_max_expo = INT_MIN;
                 for j in 0..kappa {
                     let expo2 = i64::from(libm::frexp(self.mu[kappa][j]).1);
                     new_max_expo = new_max_expo.max(self.expo[kappa] - self.expo[j] + expo2);
@@ -170,7 +167,7 @@ impl L2Gram<'_> {
                 }
                 // Now |X| >= 2.
                 let tmp = mul_2exp(self.mu[kappa][j], -exponent);
-                if tmp < MAX_LONG && tmp > -MAX_LONG {
+                if libm::fabs(tmp) < MAX_LONG {
                     let tmp = if tmp < 0.0 {
                         libm::ceil(tmp - 0.5)
                     } else {
@@ -220,7 +217,8 @@ impl L2Gram<'_> {
             }
             if test {
                 aa = z1;
-                self.update_gram(kappa, z1, &x);
+                update_gram(self.g, kappa, z1, &x);
+                self.expo[kappa] = get_d_2exp(self.gm(kappa, kappa)).1;
             }
             loops += 1;
             if !test {
@@ -239,80 +237,117 @@ impl L2Gram<'_> {
         true
     }
 
-    // After vector `kappa` has had x[j - z1] times vector j subtracted from it, for z1 <= j <
-    // kappa, updates the Gram matrix: its diagonal element, the rest of its row, and its column.
-    fn update_gram(&mut self, kappa: usize, z1: usize, x: &[Integer]) {
-        let mut t;
-        for j in z1..kappa {
-            let xj = &x[j - z1];
-            t = xj * xj;
-            let gjj = self.gm(j, j).clone();
-            self.gm_mut(kappa, kappa).add_mul_assign(&t, &gjj);
-            t = (xj * self.gm(kappa, j)) << 1u32;
-            *self.gm_mut(kappa, kappa) -= &t;
-            for i in z1..j {
-                t = (&x[i - z1] * xj * self.gm(j, i)) << 1u32;
-                *self.gm_mut(kappa, kappa) += &t;
-            }
-        }
-        self.expo[kappa] = get_d_2exp(self.gm(kappa, kappa)).1;
-        for i in z1..kappa {
-            let mut sum = Integer::ZERO;
-            for j in z1..=i {
-                sum.add_mul_assign(&x[j - z1], self.gm(i, j));
-            }
-            for j in i + 1..kappa {
-                sum.add_mul_assign(&x[j - z1], self.gm(j, i));
-            }
-            *self.gm_mut(kappa, i) -= sum;
-        }
-        for i in kappa + 1..self.g.height {
-            let mut sum = Integer::ZERO;
-            for j in z1..kappa {
-                sum.add_mul_assign(&x[j - z1], self.gm(i, j));
-            }
-            *self.gm_mut(i, kappa) -= sum;
+}
+
+// After vector `kappa` has had x[j - z1] times vector j subtracted from it, for z1 <= j < kappa,
+// updates the lower triangle of the Gram matrix `g`: the diagonal element of vector `kappa`, the
+// rest of its row, and its column.
+//
+// This is the update of the Gram matrix in `_fmpz_lll_check_babai` from
+// `fmpz_lll/lll_check_babai.c` and in `_fmpz_lll_check_babai_heuristic` from
+// `fmpz_lll/check_babai_heuristic.c`, FLINT 3.7.0-dev, for an exact Gram matrix.
+pub(crate) fn update_gram(g: &mut IntegerMatrix, kappa: usize, z1: usize, x: &[Integer]) {
+    let w = g.width;
+    let mut diag = g.elements[kappa * w + kappa].clone();
+    for j in z1..kappa {
+        let xj = &x[j - z1];
+        diag.add_mul_assign(xj.square(), &g.elements[j * w + j]);
+        diag.sub_mul_shl_assign(xj, &g.elements[kappa * w + j], 1);
+        for i in z1..j {
+            diag.add_mul_shl_assign(&x[i - z1] * xj, &g.elements[j * w + i], 1);
         }
     }
+    g.elements[kappa * w + kappa] = diag;
+    for i in z1..kappa {
+        let mut sum = Integer::ZERO;
+        for j in z1..=i {
+            sum.add_mul_assign(&x[j - z1], &g.elements[i * w + j]);
+        }
+        for j in i + 1..kappa {
+            sum.add_mul_assign(&x[j - z1], &g.elements[j * w + i]);
+        }
+        g.elements[kappa * w + i] -= sum;
+    }
+    for i in kappa + 1..g.height {
+        let mut sum = Integer::ZERO;
+        for j in z1..kappa {
+            sum.add_mul_assign(&x[j - z1], &g.elements[i * w + j]);
+        }
+        g.elements[i * w + kappa] -= sum;
+    }
+}
 
-    // After vector `kappa2` has been moved to position `kappa < kappa2`, permutes the lower
-    // triangle of the Gram matrix accordingly.
-    //
-    // This is step 8 of the main loop of `_fmpz_lll_d` from `fmpz_lll/lll_d.c`, FLINT 3.7.0-dev,
-    // for an exact Gram matrix.
-    fn move_gram_row(&mut self, kappa: usize, kappa2: usize) {
-        let d = self.d;
-        for j in (kappa + 1..=kappa2).rev() {
-            for i in kappa2..d {
-                self.swap_gm(i, j, i, j - 1);
-            }
-            for i in 0..kappa {
-                self.swap_gm(j, i, j - 1, i);
-            }
+// After vector `kappa2` has been moved to position `kappa < kappa2`, permutes the lower triangle of
+// the Gram matrix `g` accordingly, in its first `d` rows from row `kappa2` on.
+//
+// This is step 8 of the main loops of `_fmpz_lll_d` from `fmpz_lll/lll_d.c` and of
+// `fmpz_lll_mpf2_with_removal` from `fmpz_lll/lll_mpf.c`, FLINT 3.7.0-dev, for an exact Gram
+// matrix.
+pub(crate) fn move_gram_row(g: &mut IntegerMatrix, d: usize, kappa: usize, kappa2: usize) {
+    let w = g.width;
+    let mut swap = |i1: usize, j1: usize, i2: usize, j2: usize| {
+        g.elements.swap(i1 * w + j1, i2 * w + j2);
+    };
+    for j in (kappa + 1..=kappa2).rev() {
+        for i in kappa2..d {
+            swap(i, j, i, j - 1);
         }
-        for j in (kappa + 1..=kappa2).rev() {
-            for i in (kappa + 1..=j).rev() {
-                self.swap_gm(j, i, j - 1, i - 1);
-            }
+        for i in 0..kappa {
+            swap(j, i, j - 1, i);
         }
-        let mut j = 0;
-        while j << 1 < kappa2 - kappa {
-            self.swap_gm(kappa + j, kappa, kappa2 - j, kappa);
-            j += 1;
+    }
+    for j in (kappa + 1..=kappa2).rev() {
+        for i in (kappa + 1..=j).rev() {
+            swap(j, i, j - 1, i - 1);
+        }
+    }
+    let mut j = 0;
+    while j << 1 < kappa2 - kappa {
+        swap(kappa + j, kappa, kappa2 - j, kappa);
+        j += 1;
+    }
+}
+
+// The maximum number of iterations of the main loop of the L^2 algorithm for a d by d Gram matrix
+// whose diagonal elements have at most `max_exp` bits: (d - 1) + (d - 1) d max_exp / log_2(8 /
+// (delta + 7)). Each swap decreases the potential of a basis by a factor of at least (delta + 1) /
+// 2, so for a positive semidefinite Gram matrix the bound is not reached.
+//
+// This is the iteration bound of `_fmpz_lll_d` from `fmpz_lll/lll_d.c`, FLINT 3.7.0-dev, for an
+// exact Gram matrix.
+pub(crate) fn gram_max_iter(d: usize, max_exp: u64, delta: f64) -> u64 {
+    let d64 = u64::exact_from(d);
+    #[allow(
+        clippy::cast_precision_loss,
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss
+    )]
+    let max_iter = ((d64 - 1) as f64
+        + ((d64 - 1) * d64 * max_exp) as f64 / libm::log2(8.0 / (delta + 7.0)))
+        as u64;
+    max_iter
+}
+
+// Copies the lower triangle of the Gram matrix `g` to its upper triangle.
+pub(crate) fn symmetrize_gram(g: &mut IntegerMatrix) {
+    let w = g.width;
+    for i in 0..g.height {
+        for j in i + 1..g.height {
+            g.elements[i * w + j] = g.elements[j * w + i].clone();
         }
     }
 }
 
 crate_test_fn! {
 // The L^2 algorithm with double-precision Gram–Schmidt data, for the basis whose `d` by `d` Gram
-// matrix is `g`, which is replaced by the Gram matrix of the reduced basis. The same operations
-// are applied to the rows of `u`, if given. With `bound`, vectors whose squared Gram–Schmidt
-// lengths are estimated to exceed it are removed from the end. Returns `None` if the reduction
-// fails, and otherwise the number of vectors that are kept: all of them, without removal.
+// matrix is `g`, which is replaced by the Gram matrix of the reduced basis. The same operations are
+// applied to the rows of `u`, if given. With `bound`, vectors whose squared Gram–Schmidt lengths
+// are estimated to exceed it are removed from the end. Returns `None` if the reduction fails, and
+// otherwise the number of vectors that are kept: all of them, without removal.
 //
 // This is equivalent to `_fmpz_lll_d` from `fmpz_lll/lll_d.c`, FLINT 3.7.0-dev, for a Gram matrix,
-// as called by `fmpz_lll_d` (without `bound`) and `fmpz_lll_d_with_removal_knapsack` (with it):
-// for a Gram matrix the two differ only in the removals.
+// as called by `fmpz_lll_d` (without `bound`) and `fmpz_lll_d_with_removal_knapsack` (with it): for
+// a Gram matrix the two differ only in the removals.
 #[allow(clippy::too_many_lines)]
 lll_l2_gram_d(
     g: &mut IntegerMatrix,
@@ -346,16 +381,7 @@ lll_l2_gram_d(
         l2.expo[i] = e;
         max_exp = max_exp.max(u64::try_from(e).unwrap_or(0));
     }
-    #[allow(
-        clippy::cast_precision_loss,
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss
-    )]
-    let max_iter = {
-        let d64 = u64::exact_from(d);
-        ((d64 - 1) as f64
-            + ((d64 - 1) * d64 * max_exp) as f64 / libm::log2(8.0 / (delta + 7.0))) as u64
-    };
+    let max_iter = gram_max_iter(d, max_exp, delta);
     // The vectors with index at most `zeros` are zero vectors.
     let mut i = 0;
     while *l2.gm(i, i) <= 0u32 {
@@ -375,12 +401,16 @@ lll_l2_gram_d(
     let mut iter = 0u64;
     while kappa < l2.d {
         if iter >= max_iter {
+            fail_on_untested_path("lll_l2_gram_d, iter >= max_iter");
             break;
         }
         iter += 1;
         kappamax = kappamax.max(kappa);
         // The Babai algorithm. For a Gram matrix, FLINT's heuristic version is the same as the
         // plain one.
+        if num_failed_fast >= 50 {
+            fail_on_untested_path("lll_l2_gram_d, num_failed_fast >= 50");
+        }
         let babai_ok = num_failed_fast < 50 && l2.check_babai(kappa, alpha[kappa], zeros);
         if !babai_ok {
             num_failed_fast += 1;
@@ -458,7 +488,7 @@ lll_l2_gram_d(
             move_row(&mut u.elements, w, kappa2, kappa);
         }
         l2.expo[kappa..=kappa2].rotate_right(1);
-        l2.move_gram_row(kappa, kappa2);
+        move_gram_row(l2.g, l2.d, kappa, kappa2);
         if l2.r[kappa][kappa] <= 0.0 {
             zeros += 1;
             kappa += 1;
@@ -466,13 +496,7 @@ lll_l2_gram_d(
         }
         kappa += 1;
     }
-    // Restore the upper triangle of the Gram matrix.
-    let w = l2.g.width;
-    for i in 0..d {
-        for j in i + 1..d {
-            l2.g.elements[i * w + j] = l2.g.elements[j * w + i].clone();
-        }
-    }
+    symmetrize_gram(l2.g);
     let mut newd = l2.d;
     if let Some(bound) = bound {
         // Vectors are removed from the end while half their squared Gram–Schmidt lengths exceed

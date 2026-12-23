@@ -10,7 +10,7 @@ use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::is_lll_reduced_d::certify_lll_reduced_gram_with_removal;
 use crate::integer_matrix::linear_algebra::is_lll_reduced_gram::{
-    assert_gram, gram_tail, leading_zero_gram_rows,
+    assert_gram, gram_certificate_worthwhile, gram_tail, leading_zero_gram_rows,
 };
 use crate::integer_matrix::linear_algebra::is_lll_reduced_mpf::*;
 use crate::integer_matrix::linear_algebra::is_lll_reduced_with_removal::removal_newd_exact_input;
@@ -49,6 +49,40 @@ pub(crate) fn gram_removal_newd_exact(
         newd - zeros,
     )
     .map(|kept| zeros + kept)
+}
+
+// Determines whether `a`, a square symmetric matrix, is the Gram matrix of a basis that is reduced
+// with removal, with `newd` vectors kept, and if so returns the smallest number of vectors that can
+// be kept, as `gram_removal_newd_exact` does. The certificate
+// `certify_lll_reduced_gram_with_removal` is tried first, if it is likely to be worth it, then
+// `certify_lll_reduced_gram_mpf_with_removal` with `prec` bits of precision, and then the exact
+// test.
+//
+// This is equivalent to `fmpz_lll_is_reduced_with_removal` from
+// `fmpz_lll/is_reduced_with_removal.c`, FLINT 3.7.0-dev, for a Gram matrix, with the differences of
+// `is_lll_reduced_with_removal_with_prec`.
+pub(crate) fn is_lll_reduced_gram_with_removal_with_prec(
+    a: &IntegerMatrix,
+    params: LllParams,
+    bound: &Natural,
+    newd: usize,
+    prec: u64,
+) -> Option<usize> {
+    let d = a.height;
+    let zeros = leading_zero_gram_rows(&a.elements, d);
+    if (zeros..=d).contains(&newd) && d - zeros >= 2 {
+        let m = d - zeros;
+        let g = gram_tail(&a.elements, d, zeros);
+        let kept = newd - zeros;
+        if let Some(kept) = (gram_certificate_worthwhile(&g, m)
+            .then(|| certify_lll_reduced_gram_with_removal(&g, m, params, bound, kept))
+            .flatten())
+        .or_else(|| certify_lll_reduced_gram_mpf_with_removal(&g, m, params, prec, bound, kept))
+        {
+            return Some(zeros + kept);
+        }
+    }
+    gram_removal_newd_exact(&a.elements, d, params, bound, newd)
 }
 
 impl IsLllReducedGramWithRemoval<&Natural> for IntegerMatrix {

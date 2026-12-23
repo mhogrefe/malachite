@@ -52,7 +52,7 @@ pub(crate) fn gram_tail(g: &[Integer], d: usize, zeros: usize) -> Vec<Integer> {
 // Whether the certificate `certify_lll_reduced_gram` is worth trying on the `m` by `m` Gram matrix
 // `g` of a basis with no zero vectors: `certificate_worthwhile` for a basis, with the size of a
 // vector taken to be half the number of bits of its squared length.
-fn gram_certificate_worthwhile(g: &[Integer], m: usize) -> bool {
+pub(crate) fn gram_certificate_worthwhile(g: &[Integer], m: usize) -> bool {
     let mut min_bits = u64::MAX;
     let mut max_bits = 0;
     for i in 0..m {
@@ -140,6 +140,30 @@ impl IsLllReducedGram for IntegerMatrix {
         gram_certificate_worthwhile(&g, m) && certify_lll_reduced_gram(&g, m, params)
             || is_lll_reduced_exact_input(LllInput::Gram(&g), m, params)
     }
+}
+
+// Determines whether `a`, a square symmetric matrix, is the Gram matrix of a basis that, after any
+// leading zero vectors, is (delta, eta)-reduced, as `is_lll_reduced_gram` does, but trying the
+// certificate `certify_lll_reduced_gram_mpf` with `prec` bits of precision before the exact test.
+// This is for Gram matrices from the multiprecision L^2 algorithm with precision `prec`.
+//
+// This is equivalent to `fmpz_lll_is_reduced` from `fmpz_lll/is_reduced.c`, FLINT 3.7.0-dev, for a
+// Gram matrix, with the differences of `is_lll_reduced_gram`.
+pub(crate) fn is_lll_reduced_gram_with_prec(
+    a: &IntegerMatrix,
+    params: LllParams,
+    prec: u64,
+) -> bool {
+    let d = a.height;
+    let zeros = leading_zero_gram_rows(&a.elements, d);
+    let m = d - zeros;
+    if m <= 1 {
+        return true;
+    }
+    let g = gram_tail(&a.elements, d, zeros);
+    gram_certificate_worthwhile(&g, m) && certify_lll_reduced_gram(&g, m, params)
+        || certify_lll_reduced_gram_mpf(&g, m, params, prec)
+        || is_lll_reduced_exact_input(LllInput::Gram(&g), m, params)
 }
 
 crate_test_fn! {

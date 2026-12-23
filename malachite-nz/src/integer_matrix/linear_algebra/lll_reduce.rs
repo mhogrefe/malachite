@@ -232,7 +232,7 @@ fn size_reduce_row(
 // satisfy: a matrix that was reduced with a larger eta need not be reduced afterwards.
 pub(crate) fn size_reduce_exact(
     a: &mut IntegerMatrix,
-    mut u: Option<&mut IntegerMatrix>,
+    u: Option<&mut IntegerMatrix>,
     params: LllParams,
     newd: usize,
 ) -> bool {
@@ -243,13 +243,28 @@ pub(crate) fn size_reduce_exact(
     for i in 0..m {
         assert!(gs.add_row(&a.elements[z * n..], n, m, i));
     }
+    size_reduce_all(a, u, gs, params, m, z, newd.saturating_sub(z))
+}
+
+// Size-reduces the `m` rows of `a` that start at row `offset`, whose integral Gram–Schmidt data
+// are `gs`, so that |mu_{kl}| <= eta, applying the same operations to `u`. Returns whether the
+// first `kept` of those rows then satisfy Lovász's condition.
+fn size_reduce_all(
+    a: &mut IntegerMatrix,
+    mut u: Option<&mut IntegerMatrix>,
+    mut gs: IntegralGramSchmidt,
+    params: LllParams,
+    m: usize,
+    offset: usize,
+    kept: usize,
+) -> bool {
     let params = ExactLllParams::new(params);
     for k in 1..m {
         for l in (0..k).rev() {
-            size_reduce_row(a, u.as_deref_mut(), &mut gs, &params, m, z, k, l);
+            size_reduce_row(a, u.as_deref_mut(), &mut gs, &params, m, offset, k, l);
         }
     }
-    (1..newd.saturating_sub(z)).all(|k| {
+    (1..kept).all(|k| {
         params.satisfies_lovasz(
             &gs.d[k - 1],
             &gs.d[k],
@@ -257,6 +272,35 @@ pub(crate) fn size_reduce_exact(
             &gs.lambda[k * m + k - 1],
         )
     })
+}
+
+// The integral Gram–Schmidt data of the basis whose `m` by `m` Gram matrix is `g`, if its leading
+// principal minors are all positive, that is, if `g` is positive definite; otherwise, `None`.
+fn positive_definite_gram_schmidt(g: &[Integer], m: usize) -> Option<IntegralGramSchmidt> {
+    let mut gs = IntegralGramSchmidt::new(m);
+    for i in 0..m {
+        gs.add_row_from_products(m, i, |j| g[i * m + j].clone());
+        if gs.d[i + 1] <= 0u32 {
+            return None;
+        }
+    }
+    Some(gs)
+}
+
+// Size-reduces the basis whose `m` by `m` Gram matrix is `g` exactly, as `size_reduce_exact` does,
+// applying the row operations to the `m` rows of `v`; the Gram matrix of the size-reduced basis is
+// then V G V^T, where V is the matrix of the operations. Returns whether the first `kept` vectors
+// then satisfy Lovász's condition. Panics if `g` is not positive definite.
+pub(crate) fn size_reduce_gram_exact(
+    g: &[Integer],
+    m: usize,
+    v: &mut IntegerMatrix,
+    params: LllParams,
+    kept: usize,
+) -> bool {
+    let gs = positive_definite_gram_schmidt(g, m)
+        .expect("the Gram matrix must be positive semidefinite");
+    size_reduce_all(v, None, gs, params, m, 0, kept)
 }
 
 struct OriginalLll<'a> {
@@ -368,6 +412,34 @@ pub(crate) fn lll_original(
     OriginalLll {
         a,
         u,
+        gs,
+        params: ExactLllParams::new(params),
+        m,
+    }
+    .run();
+    true
+}
+
+// LLL-reduces the basis whose `m` by `m` Gram matrix is `g` by the algorithm of `lll_original`,
+// applying every row operation to the `m` rows of `v`; the Gram matrix of the reduced basis is then
+// V G V^T, where V is the matrix of the operations. Returns `false`, leaving `v` unchanged, unless
+// `g` is positive definite, that is, unless the vectors are linearly independent (or, if `g` is not
+// positive semidefinite, not a Gram matrix at all).
+pub(crate) fn lll_original_gram(
+    g: &[Integer],
+    m: usize,
+    v: &mut IntegerMatrix,
+    params: LllParams,
+) -> bool {
+    if m == 0 {
+        return true;
+    }
+    let Some(gs) = positive_definite_gram_schmidt(g, m) else {
+        return false;
+    };
+    OriginalLll {
+        a: v,
+        u: None,
         gs,
         params: ExactLllParams::new(params),
         m,
@@ -488,7 +560,7 @@ pub(crate) fn lll_wrapper(
 }
 
 // The precision of the multiprecision test with removal in `lll_wrapper`, as in FLINT.
-const WRAPPER_PREC: u64 = 120;
+pub(crate) const WRAPPER_PREC: u64 = 120;
 
 // The number of rows of `a`, a reduced matrix, that are kept: all of them without removal, and
 // otherwise the smallest number that can be kept with the bound `gs_b`.

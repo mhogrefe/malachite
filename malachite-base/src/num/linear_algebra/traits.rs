@@ -411,6 +411,62 @@ pub trait IsLllReducedGramWithRemoval<B> {
     fn is_lll_reduced_gram_with_removal(&self, params: LllParams, bound: B, newd: u64) -> bool;
 }
 
+/// LLL-reduces a basis given by its Gram matrix $G$: replaces $G$ by the Gram matrix of a $(\delta,
+/// \eta)$-LLL-reduced basis of the lattice that the basis generates, preceded by zero vectors if
+/// the vectors are linearly dependent, as [`LllReduce`] does for the rows of a matrix. The matrix
+/// must be symmetric and positive semidefinite. See [`LllParams`].
+pub trait LllReduceGram {
+    type Output;
+
+    fn lll_reduce_gram(self, params: LllParams) -> Self::Output;
+}
+
+/// Replaces the Gram matrix $G$ of a basis by the Gram matrix of a $(\delta, \eta)$-LLL-reduced
+/// basis of the lattice that the basis generates, as [`LllReduceGram`] does. The matrix must be
+/// symmetric and positive semidefinite. See [`LllParams`].
+pub trait LllReduceGramAssign {
+    fn lll_reduce_gram_assign(&mut self, params: LllParams);
+}
+
+/// LLL-reduces a basis given by its Gram matrix $G$, as [`LllReduceGram`] does, giving the result
+/// together with a unimodular matrix $U$ such that the result is $UGU^T$: the rows of $U$ express
+/// the reduced basis in terms of the original one.
+pub trait LllReduceGramAndTransform {
+    type Output;
+
+    fn lll_reduce_gram_and_transform(self, params: LllParams) -> Self::Output;
+}
+
+/// LLL-reduces a basis given by its Gram matrix with removal, as [`LllReduceWithRemoval`] does for
+/// the rows of a matrix, giving the Gram matrix of the result together with the number $d'$ of
+/// vectors that are kept. The matrix must be symmetric and positive semidefinite. See
+/// [`LllParams`].
+pub trait LllReduceGramWithRemoval<B> {
+    type Output;
+
+    fn lll_reduce_gram_with_removal(self, params: LllParams, bound: B) -> Self::Output;
+}
+
+/// Replaces the Gram matrix of a basis by the Gram matrix of a basis that is LLL-reduced with
+/// removal, as [`LllReduceGramWithRemoval`] does, returning the number $d'$ of vectors that are
+/// kept.
+pub trait LllReduceGramWithRemovalAssign<B> {
+    fn lll_reduce_gram_with_removal_assign(&mut self, params: LllParams, bound: B) -> u64;
+}
+
+/// LLL-reduces a basis given by its Gram matrix $G$ with removal, as [`LllReduceGramWithRemoval`]
+/// does, giving the result together with a unimodular matrix $U$ such that the result is $UGU^T$,
+/// and the number $d'$ of vectors that are kept.
+pub trait LllReduceGramWithRemovalAndTransform<B> {
+    type Output;
+
+    fn lll_reduce_gram_with_removal_and_transform(
+        self,
+        params: LllParams,
+        bound: B,
+    ) -> Self::Output;
+}
+
 /// Computes the Smith normal form of a matrix: the unique diagonal matrix $S = UAV$, for unimodular
 /// $U$ and $V$, whose diagonal elements are nonnegative and each divide the next.
 pub trait SmithNormalForm {
