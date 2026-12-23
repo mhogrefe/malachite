@@ -35,11 +35,11 @@ use malachite_base::num::linear_algebra::lll::LllParams;
 use malachite_base::num::logic::traits::SignificantBits;
 
 // The number of mantissa bits of an f64 that the reduction relies on, FLINT's `CPU_SIZE_1`.
-const CPU_SIZE_1: i64 = 53;
+pub(crate) const CPU_SIZE_1: i64 = 53;
 // 2^53 - 1, the largest integer handled as an exact f64, FLINT's `FMPZ_LLL_MAX_LONG`.
-const MAX_LONG: f64 = 9007199254740991.0;
+pub(crate) const MAX_LONG: f64 = 9007199254740991.0;
 // FLINT's `SIZE_RED_FAILURE_THRESH`.
-const SIZE_RED_FAILURE_THRESH: i64 = 5;
+pub(crate) const SIZE_RED_FAILURE_THRESH: i64 = 5;
 
 // Whether x, truncated to an integer, is greater than `bound`; that is, whether x >= bound + 1.
 // This is FLINT's comparison of a Gram–Schmidt length, converted to an `fmpz` by truncation, with
@@ -53,7 +53,7 @@ pub(crate) fn truncation_exceeds(x: &LllFloat, bound: &Natural) -> bool {
 
 // Whether x * 2^e, truncated to an integer, is greater than `bound`, as `truncation_exceeds`. This
 // is FLINT's `fmpz_set_d_2exp` followed by a comparison with `gs_B`.
-fn truncation_2exp_exceeds(x: f64, e: i64, bound: &Natural) -> bool {
+pub(crate) fn truncation_2exp_exceeds(x: f64, e: i64, bound: &Natural) -> bool {
     x.is_finite() && {
         let mut x = LllFloat::from_f64(x);
         x.exponent += e;
@@ -62,7 +62,7 @@ fn truncation_2exp_exceeds(x: f64, e: i64, bound: &Natural) -> bool {
 }
 
 #[inline]
-fn mul_2exp(x: f64, e: i64) -> f64 {
+pub(crate) fn mul_2exp(x: f64, e: i64) -> f64 {
     libm::scalbn(x, i32::exact_from(e.clamp(-4000, 4000)))
 }
 

@@ -92,6 +92,16 @@ pub mod is_in_hermite_normal_form;
 ///
 /// [ilr]: malachite_base::num::linear_algebra::traits::IsLllReduced
 pub mod is_lll_reduced;
+/// An implementation of [`IsLllReducedGram`][ilrg], for determining whether an integer matrix is
+/// the Gram matrix of an LLL-reduced basis.
+///
+/// [ilrg]: malachite_base::num::linear_algebra::traits::IsLllReducedGram
+pub mod is_lll_reduced_gram;
+/// Implementations of [`IsLllReducedGramWithRemoval`][ilrgr], for determining whether an integer
+/// matrix is the Gram matrix of a basis that is LLL-reduced with removal.
+///
+/// [ilrgr]: malachite_base::num::linear_algebra::traits::IsLllReducedGramWithRemoval
+pub mod is_lll_reduced_gram_with_removal;
 /// Implementations of [`IsLllReducedWithRemoval`][ilrr], for determining whether the rows of an
 /// integer matrix are LLL-reduced with removal.
 ///
@@ -155,6 +165,12 @@ crate_test_mod! {
     ///
     /// [lr]: malachite_base::num::linear_algebra::traits::LllReduce
     lll_reduce_l2
+}
+crate_test_mod! {
+    /// The $L^2$ algorithm of Nguyen and Stehlé with double-precision Gram–Schmidt data, for a basis
+    /// given by its Gram matrix. Internal machinery for LLL reduction of Gram matrices, public only
+    /// under `test_build`.
+    lll_reduce_l2_gram
 }
 crate_test_mod! {
     /// The $L^2$ algorithm of Nguyen and Stehlé with multiprecision Gram–Schmidt data. Internal

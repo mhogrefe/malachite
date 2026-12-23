@@ -12,7 +12,7 @@ use crate::integer_matrix::linear_algebra::is_lll_reduced::certificate_worthwhil
 use crate::integer_matrix::linear_algebra::is_lll_reduced_d::certify_lll_reduced_with_removal;
 use crate::integer_matrix::linear_algebra::is_lll_reduced_mpf::certify_lll_reduced_mpf_with_removal;
 use crate::integer_matrix::linear_algebra::lll_reduce::{
-    ExactLllParams, IntegralGramSchmidt, leading_zero_rows,
+    ExactLllParams, IntegralGramSchmidt, LllInput, leading_zero_rows,
 };
 use crate::natural::Natural;
 use core::cmp::Ordering::*;
@@ -47,13 +47,31 @@ pub(crate) fn lll_removal_newd_exact(
     if newd < zeros {
         return None;
     }
-    let rows = &elements[zeros * n..];
     let m = height - zeros;
-    let kept = newd - zeros;
+    removal_newd_exact_input(
+        LllInput::Basis(&elements[zeros * n..], n),
+        m,
+        params,
+        bound,
+        newd - zeros,
+    )
+    .map(|kept| zeros + kept)
+}
+
+// `lll_removal_newd_exact`, for a basis of `m` rows with no leading zero rows, given by its rows or
+// its Gram matrix, with `kept` rows kept. Returns the smallest number of rows that can be kept, or
+// `None`.
+pub(crate) fn removal_newd_exact_input(
+    input: LllInput<'_>,
+    m: usize,
+    params: LllParams,
+    bound: &Natural,
+    kept: usize,
+) -> Option<usize> {
     let exact_params = ExactLllParams::new(params);
     let mut gs = IntegralGramSchmidt::new(m);
     for i in 0..m {
-        if !gs.add_row(rows, n, m, i) {
+        if !gs.add_row_from_products(m, i, |j| input.product(m, i, j)) {
             return None;
         }
         if i < kept {
@@ -80,7 +98,7 @@ pub(crate) fn lll_removal_newd_exact(
     while kept != 0 && length_exceeds(bound, &gs.d[kept - 1], &gs.d[kept]) {
         kept -= 1;
     }
-    Some(zeros + kept)
+    Some(kept)
 }
 
 // Determines whether the rows of `a`, with `newd` rows kept, are reduced with removal, as

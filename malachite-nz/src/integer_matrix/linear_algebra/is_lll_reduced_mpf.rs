@@ -15,7 +15,7 @@
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
-use crate::integer_matrix::linear_algebra::lll_reduce::leading_zero_rows;
+use crate::integer_matrix::linear_algebra::lll_reduce::{LllInput, leading_zero_rows};
 use crate::natural::Natural;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -141,6 +141,74 @@ fn gram_minus_identity_bound(
     bound
 }
 
+// The Cholesky factor R, with R^T R = G, of the `n` by `n` Gram matrix `g`, whose elements are
+// rounded to `prec` bits, computed rounding to nearest, or `None` if a diagonal element of R would
+// not be positive.
+//
+// This is the factorization in the branch of `fmpz_lll_is_reduced_mpfr` from
+// `fmpz_lll/is_reduced_mpfr.c`, FLINT 3.7.0-dev, for a Gram matrix, except that each update `x -
+// yz` is rounded once.
+fn cholesky_r(g: &[Integer], n: usize, prec: u64) -> Option<Vec<LllFloat>> {
+    let mut r = vec![LllFloat::ZERO; n * n];
+    for j in 0..n {
+        r[j * n + j] = LllFloat::from_integer(&g[j * n + j], prec);
+        for i in 0..j {
+            let mut x = LllFloat::from_integer(&g[j * n + i], prec);
+            for k in 0..i {
+                x = x.sub_mul(&r[k * n + i], &r[k * n + j], prec);
+            }
+            if r[i * n + i].sign() != Equal {
+                x = x.div(&r[i * n + i], prec);
+                r[j * n + j] = r[j * n + j].sub_mul(&x, &x, prec);
+            }
+            r[i * n + j] = x;
+        }
+        if r[j * n + j].sign() != Greater {
+            return None;
+        }
+        r[j * n + j] = r[j * n + j].sqrt_rm(prec, Nearest);
+    }
+    Some(r)
+}
+
+// Given the exact `n` by `n` Gram matrix `a` and V, returns an upper bound of |V^T A V - I|,
+// entrywise. V^T A is enclosed in an interval, which is multiplied by V in midpoint-radius form.
+fn quadratic_form_minus_identity_bound(
+    a: &[LllFloat],
+    v: &[LllFloat],
+    n: usize,
+    prec: u64,
+) -> Vec<LllFloat> {
+    let one = LllFloat::from_f64(1.0);
+    let two = LllFloat::from_f64(2.0);
+    let vt = transpose(v, n, n);
+    let xd = mat_mul(&vt, a, n, n, n, prec, Floor);
+    let xu = mat_mul(&vt, a, n, n, n, prec, Ceiling);
+    let (mid, rad): (Vec<LllFloat>, Vec<LllFloat>) = xd
+        .iter()
+        .zip(&xu)
+        .map(|(lo, hi)| {
+            let mid = hi.add_rm(lo, prec, Ceiling).div_rm(&two, prec, Ceiling);
+            let rad = mid.sub_rm(lo, prec, Ceiling);
+            (mid, rad)
+        })
+        .unzip();
+    let mut lo = mat_mul(&mid, v, n, n, n, prec, Floor);
+    let mut hi = mat_mul(&mid, v, n, n, n, prec, Ceiling);
+    for i in 0..n {
+        let k = i * n + i;
+        lo[k] = lo[k].sub_rm(&one, prec, Floor);
+        hi[k] = hi[k].sub_rm(&one, prec, Ceiling);
+    }
+    let abs_v: Vec<LllFloat> = v.iter().map(LllFloat::abs).collect();
+    let spread = mat_mul(&rad, &abs_v, n, n, n, prec, Ceiling);
+    lo.iter()
+        .zip(&hi)
+        .zip(&spread)
+        .map(|((l, h), x)| max_abs(l, h).add_rm(x, prec, Ceiling))
+        .collect()
+}
+
 // Tries to certify that the `n` linearly independent rows of width `m` in `rows`, with n >= 2, form
 // a (delta, eta)-reduced basis, using floating-point arithmetic with `prec` bits of precision and
 // rigorous error bounds. Returns `true` only if they do; `false` means that the test is
@@ -166,7 +234,24 @@ pub(crate) fn certify_lll_reduced_mpf(
     params: LllParams,
     prec: u64,
 ) -> bool {
-    certify_core(rows, n, m, params, prec, None).is_some()
+    certify_core(LllInput::Basis(rows, m), n, params, prec, None).is_some()
+}
+
+// `certify_lll_reduced_mpf`, for the basis whose Gram matrix is `g`, `n` by `n`.
+//
+// This is equivalent to `fmpz_lll_is_reduced_mpfr` from `fmpz_lll/is_reduced_mpfr.c`, FLINT
+// 3.7.0-dev, for a Gram matrix, with the differences of `certify_lll_reduced_mpf`, and this one:
+// the bound on |V^T G V - I| is computed in midpoint-radius form, from the exact Gram matrix,
+// rather than from products of the bounds of V^T G and V, which do not enclose the product when V
+// has elements of both signs.
+#[inline]
+pub(crate) fn certify_lll_reduced_gram_mpf(
+    g: &[Integer],
+    n: usize,
+    params: LllParams,
+    prec: u64,
+) -> bool {
+    certify_core(LllInput::Gram(g), n, params, prec, None).is_some()
 }
 
 // Tries to certify that the first `newd` of the `n` linearly independent rows of width `m` in
@@ -188,16 +273,32 @@ pub(crate) fn certify_lll_reduced_mpf_with_removal(
     bound: &Natural,
     newd: usize,
 ) -> Option<usize> {
-    certify_core(rows, n, m, params, prec, Some((bound, newd)))
+    certify_core(LllInput::Basis(rows, m), n, params, prec, Some((bound, newd)))
+}
+
+// `certify_lll_reduced_mpf_with_removal`, for the basis whose Gram matrix is `g`, `n` by `n`.
+//
+// This is equivalent to `fmpz_lll_is_reduced_mpfr_with_removal` from
+// `fmpz_lll/is_reduced_mpfr_with_removal.c`, FLINT 3.7.0-dev, for a Gram matrix, with the
+// differences of `certify_lll_reduced_mpf_with_removal` and `certify_lll_reduced_gram_mpf`.
+#[inline]
+pub(crate) fn certify_lll_reduced_gram_mpf_with_removal(
+    g: &[Integer],
+    n: usize,
+    params: LllParams,
+    prec: u64,
+    bound: &Natural,
+    newd: usize,
+) -> Option<usize> {
+    certify_core(LllInput::Gram(g), n, params, prec, Some((bound, newd)))
 }
 
 // `certify_lll_reduced_mpf`, with removal if `removal`, a bound and a number of rows to keep, is
 // given. Returns the number of rows that can be kept, or `None` if the test is inconclusive.
 #[allow(clippy::too_many_lines)]
 fn certify_core(
-    rows: &[Integer],
+    input: LllInput<'_>,
     n: usize,
-    m: usize,
     params: LllParams,
     prec: u64,
     removal: Option<(&Natural, usize)>,
@@ -206,44 +307,61 @@ fn certify_core(
     let prec = prec.max(MIN_PREC);
     let one = LllFloat::from_f64(1.0);
     let two = LllFloat::from_f64(2.0);
-    // A, the m by n transpose of the basis, exactly.
-    let mut a = vec![LllFloat::ZERO; m * n];
-    for k in 0..n {
-        for j in 0..m {
-            a[j * n + k] = LllFloat {
-                mantissa: rows[k * m + j].clone(),
-                exponent: 0,
-            };
-        }
-    }
-    // A QR factorization of A by modified Gram–Schmidt, rounding to nearest. The columns of Q are
-    // stored as the rows of its transpose.
-    let mut q_t: Vec<LllFloat> = rows
-        .iter()
-        .map(|x| LllFloat::from_integer(x, prec))
-        .collect();
-    let mut r = vec![LllFloat::ZERO; n * n];
-    for k in 0..n {
-        let (q_lo, q_hi) = q_t.split_at_mut(k * m);
-        let q_k = &mut q_hi[..m];
-        for (i, q_i) in q_lo.chunks_exact(m).enumerate() {
-            let s = LllFloat::dot(None, false, q_i, q_k, prec);
-            for (x, y) in q_k.iter_mut().zip(q_i) {
-                *x = x.sub_mul(&s, y, prec);
+    // A, exactly: the m by n transpose of the basis, or the n by n Gram matrix. And the R factor:
+    // of a QR factorization of A, or of a Cholesky factorization of A.
+    let (m, a, r) = match input {
+        LllInput::Basis(rows, m) => {
+        // A, the m by n transpose of the basis, exactly.
+        let mut a = vec![LllFloat::ZERO; m * n];
+        for k in 0..n {
+            for j in 0..m {
+                a[j * n + k] = LllFloat {
+                    mantissa: rows[k * m + j].clone(),
+                    exponent: 0,
+                };
             }
-            r[i * n + k] = s;
         }
-        let s = LllFloat::dot(None, false, q_k, q_k, prec).sqrt_rm(prec, Nearest);
-        if s.sign() == Equal {
-            return None;
+        // A QR factorization of A by modified Gram–Schmidt, rounding to nearest. The columns of Q
+        // are stored as the rows of its transpose.
+        let mut q_t: Vec<LllFloat> = rows
+            .iter()
+            .map(|x| LllFloat::from_integer(x, prec))
+            .collect();
+        let mut r = vec![LllFloat::ZERO; n * n];
+        for k in 0..n {
+            let (q_lo, q_hi) = q_t.split_at_mut(k * m);
+            let q_k = &mut q_hi[..m];
+            for (i, q_i) in q_lo.chunks_exact(m).enumerate() {
+                let s = LllFloat::dot(None, false, q_i, q_k, prec);
+                for (x, y) in q_k.iter_mut().zip(q_i) {
+                    *x = x.sub_mul(&s, y, prec);
+                }
+                r[i * n + k] = s;
+            }
+            let s = LllFloat::dot(None, false, q_k, q_k, prec).sqrt_rm(prec, Nearest);
+            if s.sign() == Equal {
+                return None;
+            }
+            let inv = one.div(&s, prec);
+            for x in q_k.iter_mut() {
+                *x = x.mul(&inv, prec);
+            }
+            r[k * n + k] = s;
         }
-        let inv = one.div(&s, prec);
-        for x in q_k.iter_mut() {
-            *x = x.mul(&inv, prec);
+        drop(q_t);
+            (m, a, r)
         }
-        r[k * n + k] = s;
-    }
-    drop(q_t);
+        LllInput::Gram(g) => {
+            let a: Vec<LllFloat> = g
+                .iter()
+                .map(|x| LllFloat {
+                    mantissa: x.clone(),
+                    exponent: 0,
+                })
+                .collect();
+            (n, a, cholesky_r(g, n, prec)?)
+        }
+    };
     // V, an approximate inverse of R, computed as its transpose.
     let mut v_t = vec![LllFloat::ZERO; n * n];
     for j in (0..n).rev() {
@@ -301,14 +419,17 @@ fn certify_core(
     }
     // |(RV)^T (RV) - I|.
     let bound2 = gram_minus_identity_bound(&wd, &wu, n, n, prec);
-    // Bounds on AV, which approximates the orthogonal factor Q.
-    let wd = mat_mul(&a, &v, m, n, n, prec, Floor);
-    let wu = mat_mul(&a, &v, m, n, n, prec, Ceiling);
+    let bound3 = match input {
+        // |(AV)^T (AV) - I|, from bounds on AV, which approximates the orthogonal factor Q.
+        LllInput::Basis(..) => {
+            let wd = mat_mul(&a, &v, m, n, n, prec, Floor);
+            let wu = mat_mul(&a, &v, m, n, n, prec, Ceiling);
+            gram_minus_identity_bound(&wd, &wu, m, n, prec)
+        }
+        // |V^T A V - I|, the same quantity, since A is the Gram matrix of the basis.
+        LllInput::Gram(_) => quadratic_form_minus_identity_bound(&a, &v, n, prec),
+    };
     drop(a);
-    // |(AV)^T (AV) - I|.
-    let bound3 = gram_minus_identity_bound(&wd, &wu, m, n, prec);
-    drop(wd);
-    drop(wu);
     let bound_t = transpose(&bound, n, n);
     let sum: Vec<LllFloat> = bound2
         .iter()

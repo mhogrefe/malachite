@@ -88,6 +88,33 @@ impl ExactLllParams {
     }
 }
 
+// A basis whose reduction is tested: its `n` rows, each of the given width, or its `n` by `n` Gram
+// matrix, whose element in row `i` and column `j` is the scalar product of rows `i` and `j`.
+#[derive(Clone, Copy)]
+pub(crate) enum LllInput<'a> {
+    Basis(&'a [Integer], usize),
+    Gram(&'a [Integer]),
+}
+
+impl LllInput<'_> {
+    // The scalar product of rows `i` and `j` of a basis of `n` rows.
+    pub(crate) fn product(&self, n: usize, i: usize, j: usize) -> Integer {
+        match *self {
+            LllInput::Basis(rows, width) => {
+                let mut u = Integer::ZERO;
+                for (x, y) in rows[i * width..(i + 1) * width]
+                    .iter()
+                    .zip(&rows[j * width..(j + 1) * width])
+                {
+                    u.add_mul_assign(x, y);
+                }
+                u
+            }
+            LllInput::Gram(g) => g[i * n + j].clone(),
+        }
+    }
+}
+
 // Integral Gram–Schmidt data for the first rows of a matrix with `m` rows: `d[i]` is the Gram
 // determinant of the first `i` rows, with `d[0] = 1`, and `lambda[i * m + j] = d[j + 1] mu_{ij}`
 // for `j < i`, an integer.
@@ -114,12 +141,26 @@ impl IntegralGramSchmidt {
     // Theory.
     pub(crate) fn add_row(&mut self, rows: &[Integer], n: usize, m: usize, i: usize) -> bool {
         let row_i = &rows[i * n..(i + 1) * n];
-        for j in 0..=i {
+        self.add_row_from_products(m, i, |j| {
             let row_j = &rows[j * n..(j + 1) * n];
             let mut u = Integer::ZERO;
             for (x, y) in row_i.iter().zip(row_j) {
                 u.add_mul_assign(x, y);
             }
+            u
+        })
+    }
+
+    // `add_row`, with the scalar product of rows `i` and `j`, for `j <= i`, given by `product(j)`,
+    // as it is for a basis given by its Gram matrix.
+    pub(crate) fn add_row_from_products(
+        &mut self,
+        m: usize,
+        i: usize,
+        product: impl Fn(usize) -> Integer,
+    ) -> bool {
+        for j in 0..=i {
+            let mut u = product(j);
             for l in 0..j {
                 u = (&self.d[l + 1])
                     .mul_sub_mul(&u, &self.lambda[i * m + l], &self.lambda[j * m + l])

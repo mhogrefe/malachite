@@ -28,6 +28,7 @@ pub(crate) fn register(runner: &mut Runner) {
     is_in_reduced_row_echelon_form_with_rank::register(runner);
     is_in_smith_normal_form::register(runner);
     is_lll_reduced::register(runner);
+    is_lll_reduced_gram::register(runner);
     is_lll_reduced_d::register(runner);
     is_lll_reduced_mpf::register(runner);
     is_lll_reduced_with_removal::register(runner);
@@ -78,6 +79,7 @@ mod is_in_reduced_row_echelon_form_with_rank;
 mod is_in_smith_normal_form;
 mod is_lll_reduced;
 mod is_lll_reduced_d;
+mod is_lll_reduced_gram;
 mod is_lll_reduced_mpf;
 mod is_lll_reduced_with_removal;
 mod lll_reduce;

@@ -13,7 +13,7 @@
 use crate::integer::Integer;
 use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::lll_float::LllFloat;
-use crate::integer_matrix::linear_algebra::lll_reduce::leading_zero_rows;
+use crate::integer_matrix::linear_algebra::lll_reduce::{LllInput, leading_zero_rows};
 use crate::integer_matrix::linear_algebra::lll_reduce_l2::get_d_2exp;
 use crate::natural::Natural;
 use alloc::vec;
@@ -260,66 +260,10 @@ fn to_f64_transpose(rows: &[Integer], n: usize, m: usize) -> (Vec<f64>, Option<V
     (a, err)
 }
 
-// Tries to certify that the `n` linearly independent rows of width `m` in `rows`, with n >= 2, form
-// a (delta, eta)-reduced basis, using floating-point arithmetic with rigorous error bounds. Returns
-// `true` only if they do; `false` means that the test is inconclusive.
-//
-// This is equivalent to `fmpz_lll_is_reduced_d` from `fmpz_lll/is_reduced_d.c`, FLINT 3.7.0-dev,
-// for a basis given by its rows, with these differences:
-// - Directed rounding is emulated with error-free transformations, since the rounding mode cannot
-//   be changed, and FLINT's compiled code may fuse some multiplications and additions, so the
-//   bounds may differ in their last bits.
-// - Elements are scaled by a power of 2 if they are large, and an element that is not exactly
-//   representable contributes its conversion error to the bound on Q = AV; FLINT instead certifies
-//   the rounded matrix.
-// - The bound norm^2 / (1 - norm) divides by 1 - norm rounded down rather than up, and the lower
-//   bound of |mu| used in Lovász's condition is clamped at 0 before it is squared.
-#[inline]
-pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: LllParams) -> bool {
-    certify_core(rows, n, m, params, None).is_some()
-}
-
-// Tries to certify that the first `newd` of the `n` linearly independent rows of width `m` in
-// `rows`, with n >= 2, form a (delta, eta)-reduced basis, and that every later row has a squared
-// Gram–Schmidt length greater than `bound`. If it does, it also tries to find the smallest number
-// of rows that can be kept, removing rows from the end of the kept ones while their squared
-// Gram–Schmidt lengths are certified to exceed `bound`, and to certify that the next row's does
-// not. Returns that number of rows if it succeeds; `None` means that the test is inconclusive.
-//
-// This is equivalent to `fmpz_lll_is_reduced_d_with_removal` from
-// `fmpz_lll/is_reduced_d_with_removal.c`, FLINT 3.7.0-dev, for a basis given by its rows, with the
-// differences of `certify_lll_reduced`, and these: the removed rows are not required to be
-// size-reduced against the kept ones, nor the first removed row to satisfy Lovász's condition;
-// their squared Gram–Schmidt lengths must exceed `bound`, rather than be at least `bound`; and
-// the smallest number of rows to keep is found.
-#[inline]
-pub(crate) fn certify_lll_reduced_with_removal(
-    rows: &[Integer],
-    n: usize,
-    m: usize,
-    params: LllParams,
-    bound: &Natural,
-    newd: usize,
-) -> Option<usize> {
-    certify_core(rows, n, m, params, Some((bound, newd)))
-}
-
-// `certify_lll_reduced`, with removal if `removal`, a bound and a number of rows to keep, is given.
-// Returns the number of rows that can be kept, or `None` if the test is inconclusive.
-#[allow(clippy::too_many_lines)]
-fn certify_core(
-    rows: &[Integer],
-    n: usize,
-    m: usize,
-    params: LllParams,
-    removal: Option<(&Natural, usize)>,
-) -> Option<usize> {
-    let kept = removal.map_or(n, |(_, newd)| newd);
-    let scale = scale_exponent(rows) << 1;
-    let (a, a_err) = to_f64_transpose(rows, n, m);
-    // A QR factorization of the m by n matrix A, the transpose of the basis, by modified
-    // Gram–Schmidt, rounding to nearest.
-    let mut q = a.clone();
+// The R factor of a QR factorization of the m by n matrix A, the transpose of a basis, by modified
+// Gram–Schmidt, rounding to nearest, or `None` if a diagonal element is 0.
+fn qr_r(a: &[f64], m: usize, n: usize) -> Option<Vec<f64>> {
+    let mut q = a.to_vec();
     let mut r = vec![0.0; n * n];
     for k in 0..n {
         for i in 0..k {
@@ -347,7 +291,178 @@ fn certify_core(
             q[j * n + k] *= s;
         }
     }
-    drop(q);
+    Some(r)
+}
+
+// The Cholesky factor R, with R^T R = A, of the symmetric n by n matrix A, rounding to nearest, or
+// `None` if a diagonal element of R would not be positive.
+//
+// This is the factorization in the branch of `fmpz_lll_is_reduced_d` from
+// `fmpz_lll/is_reduced_d.c`, FLINT 3.7.0-dev, for a Gram matrix.
+fn cholesky_r(a: &[f64], n: usize) -> Option<Vec<f64>> {
+    let mut r = vec![0.0; n * n];
+    for j in 0..n {
+        r[j * n + j] = a[j * n + j];
+        for i in 0..j {
+            let mut x = a[j * n + i];
+            for k in 0..i {
+                x -= r[k * n + i] * r[k * n + j];
+            }
+            r[i * n + j] = x;
+            let rii = r[i * n + i];
+            if rii != 0.0 {
+                let x = x / rii;
+                r[i * n + j] = x;
+                r[j * n + j] -= x * x;
+            }
+        }
+        let rjj = r[j * n + j];
+        if rjj.partial_cmp(&0.0) != Some(Greater) {
+            return None;
+        }
+        r[j * n + j] = libm::sqrt(rjj);
+    }
+    Some(r)
+}
+
+// Given the n by n matrix A, the f64 approximation of a scaled Gram matrix G with entrywise
+// conversion error bounded by `a_err`, and V, returns an upper bound of |V^T G V - I|, entrywise.
+// V^T G is enclosed in an interval, which is multiplied by V in midpoint-radius form.
+fn quadratic_form_minus_identity_bound(
+    a: &[f64],
+    a_err: Option<&[f64]>,
+    v: &[f64],
+    n: usize,
+) -> Vec<f64> {
+    let vt = transpose(v, n, n);
+    let mut xd = mat_mul(&vt, a, n, n, n, Down);
+    let mut xu = mat_mul(&vt, a, n, n, n, Up);
+    if let Some(a_err) = a_err {
+        let abs_vt: Vec<f64> = vt.iter().map(|&x| libm::fabs(x)).collect();
+        let e = mat_mul(&abs_vt, a_err, n, n, n, Up);
+        for k in 0..n * n {
+            xd[k] = sub(xd[k], e[k], Down);
+            xu[k] = add(xu[k], e[k], Up);
+        }
+    }
+    let (mid, rad): (Vec<f64>, Vec<f64>) = xd
+        .iter()
+        .zip(&xu)
+        .map(|(&lo, &hi)| {
+            let mid = div(add(hi, lo, Up), 2.0, Up);
+            (mid, sub(mid, lo, Up))
+        })
+        .unzip();
+    let mut lo = mat_mul(&mid, v, n, n, n, Down);
+    let mut hi = mat_mul(&mid, v, n, n, n, Up);
+    for i in 0..n {
+        let k = i * n + i;
+        lo[k] = sub(lo[k], 1.0, Down);
+        hi[k] = sub(hi[k], 1.0, Up);
+    }
+    let abs_v: Vec<f64> = v.iter().map(|&x| libm::fabs(x)).collect();
+    let spread = mat_mul(&rad, &abs_v, n, n, n, Up);
+    lo.iter()
+        .zip(&hi)
+        .zip(&spread)
+        .map(|((&l, &h), &x)| add(max_abs(l, h), x, Up))
+        .collect()
+}
+
+// Tries to certify that the `n` linearly independent rows of width `m` in `rows`, with n >= 2, form
+// a (delta, eta)-reduced basis, using floating-point arithmetic with rigorous error bounds. Returns
+// `true` only if they do; `false` means that the test is inconclusive.
+//
+// This is equivalent to `fmpz_lll_is_reduced_d` from `fmpz_lll/is_reduced_d.c`, FLINT 3.7.0-dev,
+// for a basis given by its rows, with these differences:
+// - Directed rounding is emulated with error-free transformations, since the rounding mode cannot
+//   be changed, and FLINT's compiled code may fuse some multiplications and additions, so the
+//   bounds may differ in their last bits.
+// - Elements are scaled by a power of 2 if they are large, and an element that is not exactly
+//   representable contributes its conversion error to the bound on Q = AV; FLINT instead certifies
+//   the rounded matrix.
+// - The bound norm^2 / (1 - norm) divides by 1 - norm rounded down rather than up, and the lower
+//   bound of |mu| used in Lovász's condition is clamped at 0 before it is squared.
+#[inline]
+pub(crate) fn certify_lll_reduced(rows: &[Integer], n: usize, m: usize, params: LllParams) -> bool {
+    certify_core(LllInput::Basis(rows, m), n, params, None).is_some()
+}
+
+// Tries to certify that the basis whose Gram matrix is `g`, `n` by `n`, with n >= 2 and the basis
+// linearly independent, is (delta, eta)-reduced, as `certify_lll_reduced` does for a basis.
+//
+// This is equivalent to `fmpz_lll_is_reduced_d` from `fmpz_lll/is_reduced_d.c`, FLINT 3.7.0-dev,
+// for a Gram matrix, with the differences of `certify_lll_reduced`, and this one: the bound on |V^T
+// G V - I| is computed in midpoint-radius form, as the bound on |(AV)^T (AV) - I| is for a basis,
+// rather than from products of the bounds of V^T G and V, which do not enclose the product when V
+// has elements of both signs.
+#[inline]
+pub(crate) fn certify_lll_reduced_gram(g: &[Integer], n: usize, params: LllParams) -> bool {
+    certify_core(LllInput::Gram(g), n, params, None).is_some()
+}
+
+// Tries to certify that the first `newd` of the `n` linearly independent rows of width `m` in
+// `rows`, with n >= 2, form a (delta, eta)-reduced basis, and that every later row has a squared
+// Gram–Schmidt length greater than `bound`. If it does, it also tries to find the smallest number
+// of rows that can be kept, removing rows from the end of the kept ones while their squared
+// Gram–Schmidt lengths are certified to exceed `bound`, and to certify that the next row's does
+// not. Returns that number of rows if it succeeds; `None` means that the test is inconclusive.
+//
+// This is equivalent to `fmpz_lll_is_reduced_d_with_removal` from
+// `fmpz_lll/is_reduced_d_with_removal.c`, FLINT 3.7.0-dev, for a basis given by its rows, with the
+// differences of `certify_lll_reduced`, and these: the removed rows are not required to be
+// size-reduced against the kept ones, nor the first removed row to satisfy Lovász's condition;
+// their squared Gram–Schmidt lengths must exceed `bound`, rather than be at least `bound`; and
+// the smallest number of rows to keep is found.
+#[inline]
+pub(crate) fn certify_lll_reduced_with_removal(
+    rows: &[Integer],
+    n: usize,
+    m: usize,
+    params: LllParams,
+    bound: &Natural,
+    newd: usize,
+) -> Option<usize> {
+    certify_core(LllInput::Basis(rows, m), n, params, Some((bound, newd)))
+}
+
+// `certify_lll_reduced_with_removal`, for the basis whose Gram matrix is `g`, `n` by `n`.
+//
+// This is equivalent to `fmpz_lll_is_reduced_d_with_removal` from
+// `fmpz_lll/is_reduced_d_with_removal.c`, FLINT 3.7.0-dev, for a Gram matrix, with the differences
+// of `certify_lll_reduced_with_removal` and `certify_lll_reduced_gram`.
+#[inline]
+pub(crate) fn certify_lll_reduced_gram_with_removal(
+    g: &[Integer],
+    n: usize,
+    params: LllParams,
+    bound: &Natural,
+    newd: usize,
+) -> Option<usize> {
+    certify_core(LllInput::Gram(g), n, params, Some((bound, newd)))
+}
+
+// `certify_lll_reduced`, with removal if `removal`, a bound and a number of rows to keep, is given.
+// Returns the number of rows that can be kept, or `None` if the test is inconclusive.
+#[allow(clippy::too_many_lines)]
+fn certify_core(
+    input: LllInput<'_>,
+    n: usize,
+    params: LllParams,
+    removal: Option<(&Natural, usize)>,
+) -> Option<usize> {
+    let kept = removal.map_or(n, |(_, newd)| newd);
+    // The squared Gram–Schmidt lengths computed below are scaled by 2^-scale.
+    let (scale, m, (a, a_err)) = match input {
+        LllInput::Basis(rows, m) => (scale_exponent(rows) << 1, m, to_f64_transpose(rows, n, m)),
+        LllInput::Gram(g) => (scale_exponent(g), n, to_f64_transpose(g, n, n)),
+    };
+    // The R factor: of a QR factorization of A, the transpose of the basis, or of a Cholesky
+    // factorization of A, the Gram matrix.
+    let r = match input {
+        LllInput::Basis(..) => qr_r(&a, m, n)?,
+        LllInput::Gram(_) => cholesky_r(&a, n)?,
+    };
     // V, an approximate inverse of R.
     let mut v = vec![0.0; n * n];
     for j in (0..n).rev() {
@@ -401,22 +516,25 @@ fn certify_core(
     }
     // |(RV)^T (RV) - I|.
     let bound2 = gram_minus_identity_bound(&wd, &wu, n, n);
-    // Bounds on AV, which approximates the orthogonal factor Q.
-    let mut wd = mat_mul(&a, &v, m, n, n, Down);
-    let mut wu = mat_mul(&a, &v, m, n, n, Up);
-    if let Some(a_err) = a_err {
-        let abs_v: Vec<f64> = v.iter().map(|&x| libm::fabs(x)).collect();
-        let e = mat_mul(&a_err, &abs_v, m, n, n, Up);
-        for k in 0..m * n {
-            wd[k] = sub(wd[k], e[k], Down);
-            wu[k] = add(wu[k], e[k], Up);
+    let bound3 = match input {
+        // |(AV)^T (AV) - I|, from bounds on AV, which approximates the orthogonal factor Q.
+        LllInput::Basis(..) => {
+            let mut wd = mat_mul(&a, &v, m, n, n, Down);
+            let mut wu = mat_mul(&a, &v, m, n, n, Up);
+            if let Some(a_err) = &a_err {
+                let abs_v: Vec<f64> = v.iter().map(|&x| libm::fabs(x)).collect();
+                let e = mat_mul(a_err, &abs_v, m, n, n, Up);
+                for k in 0..m * n {
+                    wd[k] = sub(wd[k], e[k], Down);
+                    wu[k] = add(wu[k], e[k], Up);
+                }
+            }
+            gram_minus_identity_bound(&wd, &wu, m, n)
         }
-    }
+        // |V^T A V - I|, the same quantity, since A is the Gram matrix of the basis.
+        LllInput::Gram(_) => quadratic_form_minus_identity_bound(&a, a_err.as_deref(), &v, n),
+    };
     drop(a);
-    // |(AV)^T (AV) - I|.
-    let bound3 = gram_minus_identity_bound(&wd, &wu, m, n);
-    drop(wd);
-    drop(wu);
     let bound_t = transpose(&bound, n, n);
     let sum: Vec<f64> = bound2
         .iter()

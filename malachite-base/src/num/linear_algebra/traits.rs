@@ -395,6 +395,22 @@ pub trait IsLllReducedWithRemoval<B> {
     fn is_lll_reduced_with_removal(&self, params: LllParams, bound: B, newd: u64) -> bool;
 }
 
+/// Determines whether a matrix is the Gram matrix of a basis that, after any leading zero vectors,
+/// is $(\delta, \eta)$-LLL-reduced. The matrix must be symmetric and positive semidefinite. See
+/// [`LllParams`].
+pub trait IsLllReducedGram {
+    fn is_lll_reduced_gram(&self, params: LllParams) -> bool;
+}
+
+/// Determines whether a matrix is the Gram matrix of a basis whose first $d'$ vectors, after any
+/// leading zero vectors, are $(\delta, \eta)$-LLL-reduced, whose remaining vectors have squared
+/// Gram–Schmidt lengths greater than a bound, and for which $d'$ is as small as possible, as
+/// [`IsLllReducedWithRemoval`] determines for the rows of a matrix. The matrix must be symmetric
+/// and positive semidefinite. See [`LllParams`].
+pub trait IsLllReducedGramWithRemoval<B> {
+    fn is_lll_reduced_gram_with_removal(&self, params: LllParams, bound: B, newd: u64) -> bool;
+}
+
 /// Computes the Smith normal form of a matrix: the unique diagonal matrix $S = UAV$, for unimodular
 /// $U$ and $V$, whose diagonal elements are nonnegative and each divide the next.
 pub trait SmithNormalForm {

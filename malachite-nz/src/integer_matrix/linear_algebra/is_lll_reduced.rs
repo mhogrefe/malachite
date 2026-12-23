@@ -11,7 +11,7 @@ use crate::integer_matrix::IntegerMatrix;
 use crate::integer_matrix::linear_algebra::is_lll_reduced_d::certify_lll_reduced;
 use crate::integer_matrix::linear_algebra::is_lll_reduced_mpf::certify_lll_reduced_mpf;
 use crate::integer_matrix::linear_algebra::lll_reduce::{
-    ExactLllParams, IntegralGramSchmidt, leading_zero_rows,
+    ExactLllParams, IntegralGramSchmidt, LllInput, leading_zero_rows,
 };
 use core::cmp::{max, min};
 use malachite_base::num::linear_algebra::lll::LllParams;
@@ -139,10 +139,15 @@ pub(crate) fn is_lll_reduced_exact(
     n: usize,
     params: LllParams,
 ) -> bool {
+    is_lll_reduced_exact_input(LllInput::Basis(rows, n), m, params)
+}
+
+// `is_lll_reduced_exact`, for a basis of `m` rows given by its rows or its Gram matrix.
+pub(crate) fn is_lll_reduced_exact_input(input: LllInput<'_>, m: usize, params: LllParams) -> bool {
     let params = ExactLllParams::new(params);
     let mut gs = IntegralGramSchmidt::new(m);
     for i in 0..m {
-        if !gs.add_row(rows, n, m, i) {
+        if !gs.add_row_from_products(m, i, |j| input.product(m, i, j)) {
             return false;
         }
         for j in 0..i {
