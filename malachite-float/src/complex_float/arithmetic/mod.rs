@@ -6,6 +6,8 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Addition of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.
+pub mod add;
 /// An implementation of
 /// [`CanonicalUnitIPow`](malachite_base::num::arithmetic::traits::CanonicalUnitIPow), a trait for
 /// finding the power of $i$ that brings a number into canonical Gaussian-unit form.
@@ -75,6 +77,133 @@ pub mod neg;
 /// assert_eq!(x.to_string(), "0.38-0.50i");
 /// ```
 pub mod shl;
+/// Left-shifting a [`ComplexFloat`](crate::ComplexFloat) (multiplying it by a power of 2), with
+/// each part rounded separately. A negative shift amount shifts in the opposite direction.
+///
+/// # shl_round
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// let (z, o_re, o_im) = x.shl_round_ref(2i8, Exact, Exact);
+/// assert_eq!(z.to_string(), "6.0-8.0i");
+/// assert_eq!((o_re, o_im), (Equal, Equal));
+/// let (z, o_re, o_im) = x.shl_round(2i8, Exact, Exact);
+/// assert_eq!(z.to_string(), "6.0-8.0i");
+/// assert_eq!((o_re, o_im), (Equal, Equal));
+///
+/// let x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// let (z, o_re, o_im) = x.shl_round_ref(i32::MAX, Floor, Nearest);
+/// assert_eq!(z.to_string(), "1.6e323228496-Infinity*i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+/// let (z, o_re, o_im) = x.shl_round(i32::MAX, Floor, Nearest);
+/// assert_eq!(z.to_string(), "1.6e323228496-Infinity*i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+/// ```
+///
+/// # shl_round_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let mut x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// assert_eq!(x.shl_round_assign(2i8, Exact, Exact), (Equal, Equal));
+/// assert_eq!(x.to_string(), "6.0-8.0i");
+///
+/// let mut x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// assert_eq!(x.shl_round_assign(i32::MAX, Floor, Nearest), (Less, Less));
+/// assert_eq!(x.to_string(), "1.6e323228496-Infinity*i");
+/// ```
+///
+/// # shl_prec_round
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shl_prec_round_ref(3u8, 5, 10, Floor, Ceiling);
+/// assert_eq!(z.to_string(), "2.62-21.719i");
+/// assert_eq!((o_re, o_im), (Less, Greater));
+/// let (z, o_re, o_im) = x.shl_prec_round(3u8, 5, 10, Floor, Ceiling);
+/// assert_eq!(z.to_string(), "2.62-21.719i");
+/// assert_eq!((o_re, o_im), (Less, Greater));
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shl_prec_round_ref(-3i32, 20, 5, Nearest, Up);
+/// assert_eq!(z.to_string(), "0.041666687-0.344i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// let (z, o_re, o_im) = x.shl_prec_round(-3i32, 20, 5, Nearest, Up);
+/// assert_eq!(z.to_string(), "0.041666687-0.344i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// ```
+///
+/// # shl_prec_round_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(
+///     x.shl_prec_round_assign(3u8, 5, 10, Floor, Ceiling),
+///     (Less, Greater)
+/// );
+/// assert_eq!(x.to_string(), "2.62-21.719i");
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(
+///     x.shl_prec_round_assign(-3i32, 20, 5, Nearest, Up),
+///     (Greater, Less)
+/// );
+/// assert_eq!(x.to_string(), "0.041666687-0.344i");
+/// ```
+///
+/// # shl_prec
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shl_prec_ref(3u8, 5, 10);
+/// assert_eq!(z.to_string(), "2.62-21.750i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+/// let (z, o_re, o_im) = x.shl_prec(3u8, 5, 10);
+/// assert_eq!(z.to_string(), "2.62-21.750i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shl_prec_ref(-3i32, 20, 5);
+/// assert_eq!(z.to_string(), "0.041666687-0.344i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// let (z, o_re, o_im) = x.shl_prec(-3i32, 20, 5);
+/// assert_eq!(z.to_string(), "0.041666687-0.344i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// ```
+///
+/// # shl_prec_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(x.shl_prec_assign(3u8, 5, 10), (Less, Less));
+/// assert_eq!(x.to_string(), "2.62-21.750i");
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(x.shl_prec_assign(-3i32, 20, 5), (Greater, Less));
+/// assert_eq!(x.to_string(), "0.041666687-0.344i");
+/// ```
+pub mod shl_round;
 /// Right-shifting a [`ComplexFloat`](crate::ComplexFloat) (dividing it by a power of 2). A negative
 /// shift amount shifts in the opposite direction.
 ///
@@ -103,3 +232,132 @@ pub mod shl;
 /// assert_eq!(x.to_string(), "6.0-8.0i");
 /// ```
 pub mod shr;
+/// Right-shifting a [`ComplexFloat`](crate::ComplexFloat) (dividing it by a power of 2), with each
+/// part rounded separately. A negative shift amount shifts in the opposite direction.
+///
+/// # shr_round
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// let (z, o_re, o_im) = x.shr_round_ref(2i8, Exact, Exact);
+/// assert_eq!(z.to_string(), "0.38-0.50i");
+/// assert_eq!((o_re, o_im), (Equal, Equal));
+/// let (z, o_re, o_im) = x.shr_round(2i8, Exact, Exact);
+/// assert_eq!(z.to_string(), "0.38-0.50i");
+/// assert_eq!((o_re, o_im), (Equal, Equal));
+///
+/// let x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// let (z, o_re, o_im) = x.shr_round_ref(i32::MIN, Floor, Nearest);
+/// assert_eq!(z.to_string(), "1.6e323228496-Infinity*i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+/// let (z, o_re, o_im) = x.shr_round(i32::MIN, Floor, Nearest);
+/// assert_eq!(z.to_string(), "1.6e323228496-Infinity*i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+/// ```
+///
+/// # shr_round_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let mut x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// assert_eq!(x.shr_round_assign(2i8, Exact, Exact), (Equal, Equal));
+/// assert_eq!(x.to_string(), "0.38-0.50i");
+///
+/// let mut x = ComplexFloat::from_str("1.5-2.0i").unwrap();
+/// assert_eq!(x.shr_round_assign(i32::MIN, Floor, Nearest), (Less, Less));
+/// assert_eq!(x.to_string(), "1.6e323228496-Infinity*i");
+/// ```
+///
+/// # shr_prec_round
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shr_prec_round_ref(3u8, 5, 10, Floor, Ceiling);
+/// assert_eq!(z.to_string(), "0.0410-0.33936i");
+/// assert_eq!((o_re, o_im), (Less, Greater));
+/// let (z, o_re, o_im) = x.shr_prec_round(3u8, 5, 10, Floor, Ceiling);
+/// assert_eq!(z.to_string(), "0.0410-0.33936i");
+/// assert_eq!((o_re, o_im), (Less, Greater));
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shr_prec_round_ref(-3i32, 20, 5, Nearest, Up);
+/// assert_eq!(z.to_string(), "2.6666679-22.0i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// let (z, o_re, o_im) = x.shr_prec_round(-3i32, 20, 5, Nearest, Up);
+/// assert_eq!(z.to_string(), "2.6666679-22.0i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// ```
+///
+/// # shr_prec_round_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_base::rounding_modes::RoundingMode::*;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(
+///     x.shr_prec_round_assign(3u8, 5, 10, Floor, Ceiling),
+///     (Less, Greater)
+/// );
+/// assert_eq!(x.to_string(), "0.0410-0.33936i");
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(
+///     x.shr_prec_round_assign(-3i32, 20, 5, Nearest, Up),
+///     (Greater, Less)
+/// );
+/// assert_eq!(x.to_string(), "2.6666679-22.0i");
+/// ```
+///
+/// # shr_prec
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shr_prec_ref(3u8, 5, 10);
+/// assert_eq!(z.to_string(), "0.0410-0.33984i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+/// let (z, o_re, o_im) = x.shr_prec(3u8, 5, 10);
+/// assert_eq!(z.to_string(), "0.0410-0.33984i");
+/// assert_eq!((o_re, o_im), (Less, Less));
+///
+/// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// let (z, o_re, o_im) = x.shr_prec_ref(-3i32, 20, 5);
+/// assert_eq!(z.to_string(), "2.6666679-22.0i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// let (z, o_re, o_im) = x.shr_prec(-3i32, 20, 5);
+/// assert_eq!(z.to_string(), "2.6666679-22.0i");
+/// assert_eq!((o_re, o_im), (Greater, Less));
+/// ```
+///
+/// # shr_prec_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexFloat;
+/// use std::cmp::Ordering::*;
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(x.shr_prec_assign(3u8, 5, 10), (Less, Less));
+/// assert_eq!(x.to_string(), "0.0410-0.33984i");
+///
+/// let mut x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+/// assert_eq!(x.shr_prec_assign(-3i32, 20, 5), (Greater, Less));
+/// assert_eq!(x.to_string(), "2.6666679-22.0i");
+/// ```
+pub mod shr_round;
+/// Subtraction of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.
+pub mod sub;

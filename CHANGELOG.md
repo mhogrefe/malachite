@@ -475,6 +475,12 @@ documented by git history.
   type, which multiply and divide by powers of 2. `CanonicalUnitIPow` and
   `CanonicalizeGaussianUnit` bring all four rotations of any value, special values and signed zeros
   included, to the same one. `CanonicalizeUnit`, `IsUnit`, and `IsPowerOf2` are also implemented.
+- Addition and subtraction of `ComplexFloat`s and of `ComplexBigExponentFloat`s. The operators act on
+  the parts as they do on `Float`s and `BigExponentFloat`s, so they are exact for the latter.
+  `add_prec_round`, `add_prec`, `add_round`, and their `sub` and in-place counterparts, take a
+  precision and a rounding mode for each part and return an `Ordering` for each part.
+  (`ComplexBigExponentFloat` has no `add_round` or `sub_round`.) `ComplexFloat` also has
+  `shl_round`, `shl_prec_round`, `shl_prec`, and their `shr` and in-place counterparts.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

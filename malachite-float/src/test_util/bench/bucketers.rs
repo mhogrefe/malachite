@@ -1783,3 +1783,79 @@ pub fn quintuple_complex_big_exponent_float_prec_prec_max_bucketer<'a, T, U>(
         bucketing_label: format!("max(size of {x_name}, prec_re, prec_im)"),
     }
 }
+
+pub fn quadruple_1_2_complex_float_max_complexity_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (ComplexFloat, ComplexFloat, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _)| {
+            max(complex_float_complexity(x), complex_float_complexity(y))
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name} and {y_name}"),
+    }
+}
+
+pub fn sextuple_1_2_complex_float_max_complexity_bucketer<'a, T, U, V, W>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (ComplexFloat, ComplexFloat, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _)| {
+            max(complex_float_complexity(x), complex_float_complexity(y))
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name} and {y_name}"),
+    }
+}
+
+pub fn quadruple_1_complex_float_complexity_bucketer<T, U, V>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexFloat, T, U, V)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _)| complex_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn sextuple_1_complex_float_complexity_bucketer<T, U, V, W, X>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexFloat, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _, _)| complex_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn quadruple_1_2_complex_big_exponent_float_max_complexity_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (ComplexBigExponentFloat, ComplexBigExponentFloat, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _)| {
+            max(
+                complex_big_exponent_float_complexity(x),
+                complex_big_exponent_float_complexity(y),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name} and {y_name}"),
+    }
+}
+
+pub fn sextuple_1_2_complex_big_exponent_float_max_complexity_bucketer<'a, T, U, V, W>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (ComplexBigExponentFloat, ComplexBigExponentFloat, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _)| {
+            max(
+                complex_big_exponent_float_complexity(x),
+                complex_big_exponent_float_complexity(y),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name} and {y_name}"),
+    }
+}

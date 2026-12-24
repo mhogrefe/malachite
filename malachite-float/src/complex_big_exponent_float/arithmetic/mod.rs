@@ -6,6 +6,9 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Addition of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, exact or with each
+/// part rounded separately.
+pub mod add;
 /// An implementation of
 /// [`CanonicalUnitIPow`](malachite_base::num::arithmetic::traits::CanonicalUnitIPow), a trait for
 /// finding the power of $i$ that brings a number into canonical Gaussian-unit form.
@@ -103,3 +106,6 @@ pub mod shl;
 /// assert_eq!(x.to_string(), "6.0-8.0i");
 /// ```
 pub mod shr;
+/// Subtraction of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, exact or with each
+/// part rounded separately.
+pub mod sub;

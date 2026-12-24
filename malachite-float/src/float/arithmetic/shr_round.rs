@@ -391,7 +391,7 @@ impl Float {
     }
 }
 
-fn shr_round_primitive_int_ref<T: PrimitiveInt>(
+pub(crate) fn shr_round_primitive_int_ref<T: PrimitiveInt>(
     x: &Float,
     bits: T,
     rm: RoundingMode,
@@ -456,7 +456,7 @@ fn shr_round_primitive_int_ref<T: PrimitiveInt>(
     }
 }
 
-fn shr_round_assign_primitive_int<T: PrimitiveInt>(
+pub(crate) fn shr_round_assign_primitive_int<T: PrimitiveInt>(
     x: &mut Float,
     bits: T,
     rm: RoundingMode,

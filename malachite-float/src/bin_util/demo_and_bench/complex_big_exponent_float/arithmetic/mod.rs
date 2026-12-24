@@ -9,6 +9,7 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    add::register(runner);
     canonical_unit_i_pow::register(runner);
     canonicalize_gaussian_unit::register(runner);
     canonicalize_unit::register(runner);
@@ -21,8 +22,10 @@ pub(crate) fn register(runner: &mut Runner) {
     neg::register(runner);
     shl::register(runner);
     shr::register(runner);
+    sub::register(runner);
 }
 
+mod add;
 mod canonical_unit_i_pow;
 mod canonicalize_gaussian_unit;
 mod canonicalize_unit;
@@ -35,3 +38,4 @@ mod mul_i_pow;
 mod neg;
 mod shl;
 mod shr;
+mod sub;

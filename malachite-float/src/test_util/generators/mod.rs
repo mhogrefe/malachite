@@ -11372,3 +11372,230 @@ pub fn complex_big_exponent_float_part_precs_and_rms_gen() -> Generator<(
         &special_random_complex_big_exponent_float_part_precs_and_rms_gen,
     )
 }
+
+// Both `u64`s are positive.
+pub fn complex_float_pair_part_precs_gen() -> Generator<(ComplexFloat, ComplexFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_float_pair_part_precs_gen,
+        &random_complex_float_pair_part_precs_gen,
+        &special_random_complex_float_pair_part_precs_gen,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if rounding the corresponding part
+// of the sum to the corresponding precision is exact.
+pub fn complex_float_pair_part_precs_and_rms_gen_var_1() -> Generator<(
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_float_pair_part_precs_and_rms_gen_var_1,
+        &random_complex_float_pair_part_precs_and_rms_gen_var_1,
+        &special_random_complex_float_pair_part_precs_and_rms_gen_var_1,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the sum is exact when its precision
+// is the maximum precision of the corresponding parts.
+pub fn complex_float_pair_rms_gen_var_1()
+-> Generator<(ComplexFloat, ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_pair_rms_gen_var_1,
+        &random_complex_float_pair_rms_gen_var_1,
+        &special_random_complex_float_pair_rms_gen_var_1,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if rounding the corresponding part
+// of the difference to the corresponding precision is exact.
+pub fn complex_float_pair_part_precs_and_rms_gen_var_2() -> Generator<(
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_float_pair_part_precs_and_rms_gen_var_2,
+        &random_complex_float_pair_part_precs_and_rms_gen_var_2,
+        &special_random_complex_float_pair_part_precs_and_rms_gen_var_2,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the difference is exact when its
+// precision is the maximum precision of the corresponding parts.
+pub fn complex_float_pair_rms_gen_var_2()
+-> Generator<(ComplexFloat, ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_pair_rms_gen_var_2,
+        &random_complex_float_pair_rms_gen_var_2,
+        &special_random_complex_float_pair_rms_gen_var_2,
+    )
+}
+
+// Both `u64`s are positive.
+pub fn complex_big_exponent_float_pair_part_precs_gen()
+-> Generator<(ComplexBigExponentFloat, ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_pair_part_precs_gen,
+        &random_complex_big_exponent_float_pair_part_precs_gen,
+        &special_random_complex_big_exponent_float_pair_part_precs_gen,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if rounding the corresponding part
+// of the sum to the corresponding precision is exact.
+pub fn complex_big_exponent_float_pair_part_precs_and_rms_gen_var_1() -> Generator<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_pair_part_precs_and_rms_gen_var_1,
+        &random_complex_big_exponent_float_pair_part_precs_and_rms_gen_var_1,
+        &special_random_complex_big_exponent_float_pair_part_precs_and_rms_gen_var_1,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if rounding the corresponding part
+// of the difference to the corresponding precision is exact.
+pub fn complex_big_exponent_float_pair_part_precs_and_rms_gen_var_2() -> Generator<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_pair_part_precs_and_rms_gen_var_2,
+        &random_complex_big_exponent_float_pair_part_precs_and_rms_gen_var_2,
+        &special_random_complex_big_exponent_float_pair_part_precs_and_rms_gen_var_2,
+    )
+}
+
+// The exponents of all the parts are small.
+pub fn complex_big_exponent_float_pair_gen_var_1()
+-> Generator<(ComplexBigExponentFloat, ComplexBigExponentFloat)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_pair_gen_var_1,
+        &random_complex_big_exponent_float_pair_gen_var_1,
+        &special_random_complex_big_exponent_float_pair_gen_var_1,
+    )
+}
+
+// The `T` is small, and both `u64`s are positive.
+pub fn complex_float_unsigned_part_precs_gen<T: PrimitiveUnsigned>()
+-> Generator<(ComplexFloat, T, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_part_precs_gen::<T>,
+        &random_complex_float_unsigned_part_precs_gen::<T>,
+        &special_random_complex_float_unsigned_part_precs_gen::<T>,
+    )
+}
+
+// The `T` is small, both `u64`s are positive, and a rounding mode is `Exact` only if rounding the
+// corresponding left-shifted part to the corresponding precision is exact.
+pub fn complex_float_unsigned_part_precs_and_rms_gen_var_1<T: PrimitiveUnsigned>()
+-> Generator<(ComplexFloat, T, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_part_precs_and_rms_gen_var_1::<T>,
+        &random_complex_float_unsigned_part_precs_and_rms_gen_var_1::<T>,
+        &special_random_complex_float_unsigned_part_precs_and_rms_gen_var_1::<T>,
+    )
+}
+
+// The `T` is small, and a rounding mode is `Exact` only if left-shifting the corresponding part is
+// exact.
+pub fn complex_float_unsigned_rms_gen_var_1<T: PrimitiveUnsigned>()
+-> Generator<(ComplexFloat, T, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_rms_gen_var_1::<T>,
+        &random_complex_float_unsigned_rms_gen_var_1::<T>,
+        &special_random_complex_float_unsigned_rms_gen_var_1::<T>,
+    )
+}
+
+// The `T` is small, both `u64`s are positive, and a rounding mode is `Exact` only if rounding the
+// corresponding right-shifted part to the corresponding precision is exact.
+pub fn complex_float_unsigned_part_precs_and_rms_gen_var_2<T: PrimitiveUnsigned>()
+-> Generator<(ComplexFloat, T, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_part_precs_and_rms_gen_var_2::<T>,
+        &random_complex_float_unsigned_part_precs_and_rms_gen_var_2::<T>,
+        &special_random_complex_float_unsigned_part_precs_and_rms_gen_var_2::<T>,
+    )
+}
+
+// The `T` is small, and a rounding mode is `Exact` only if right-shifting the corresponding part is
+// exact.
+pub fn complex_float_unsigned_rms_gen_var_2<T: PrimitiveUnsigned>()
+-> Generator<(ComplexFloat, T, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_rms_gen_var_2::<T>,
+        &random_complex_float_unsigned_rms_gen_var_2::<T>,
+        &special_random_complex_float_unsigned_rms_gen_var_2::<T>,
+    )
+}
+
+// The `T` is small, and both `u64`s are positive.
+pub fn complex_float_signed_part_precs_gen<T: PrimitiveSigned>()
+-> Generator<(ComplexFloat, T, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_float_signed_part_precs_gen::<T>,
+        &random_complex_float_signed_part_precs_gen::<T>,
+        &special_random_complex_float_signed_part_precs_gen::<T>,
+    )
+}
+
+// The `T` is small, both `u64`s are positive, and a rounding mode is `Exact` only if rounding the
+// corresponding left-shifted part to the corresponding precision is exact.
+pub fn complex_float_signed_part_precs_and_rms_gen_var_1<T: PrimitiveSigned>()
+-> Generator<(ComplexFloat, T, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_signed_part_precs_and_rms_gen_var_1::<T>,
+        &random_complex_float_signed_part_precs_and_rms_gen_var_1::<T>,
+        &special_random_complex_float_signed_part_precs_and_rms_gen_var_1::<T>,
+    )
+}
+
+// The `T` is small, and a rounding mode is `Exact` only if left-shifting the corresponding part is
+// exact.
+pub fn complex_float_signed_rms_gen_var_1<T: PrimitiveSigned>()
+-> Generator<(ComplexFloat, T, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_signed_rms_gen_var_1::<T>,
+        &random_complex_float_signed_rms_gen_var_1::<T>,
+        &special_random_complex_float_signed_rms_gen_var_1::<T>,
+    )
+}
+
+// The `T` is small, both `u64`s are positive, and a rounding mode is `Exact` only if rounding the
+// corresponding right-shifted part to the corresponding precision is exact.
+pub fn complex_float_signed_part_precs_and_rms_gen_var_2<T: PrimitiveSigned>()
+-> Generator<(ComplexFloat, T, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_signed_part_precs_and_rms_gen_var_2::<T>,
+        &random_complex_float_signed_part_precs_and_rms_gen_var_2::<T>,
+        &special_random_complex_float_signed_part_precs_and_rms_gen_var_2::<T>,
+    )
+}
+
+// The `T` is small, and a rounding mode is `Exact` only if right-shifting the corresponding part is
+// exact.
+pub fn complex_float_signed_rms_gen_var_2<T: PrimitiveSigned>()
+-> Generator<(ComplexFloat, T, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_signed_rms_gen_var_2::<T>,
+        &random_complex_float_signed_rms_gen_var_2::<T>,
+        &special_random_complex_float_signed_rms_gen_var_2::<T>,
+    )
+}
