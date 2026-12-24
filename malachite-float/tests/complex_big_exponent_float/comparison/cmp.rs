@@ -15,13 +15,6 @@ use malachite_float::test_util::generators::big_exponent_float_triple_gen;
 use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 use std::cmp::Ordering::*;
 
-fn complex(real: &str, imaginary: &str) -> ComplexBigExponentFloat {
-    ComplexBigExponentFloat {
-        real: BigExponentFloat::from_str(real).unwrap(),
-        imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-    }
-}
-
 // All the `ComplexBigExponentFloat`s whose parts are among three values.
 fn combinations(
     a: &BigExponentFloat,
@@ -44,21 +37,22 @@ fn combinations(
 fn test_cmp() {
     // - the values, in increasing order
     let xs = [
-        complex("-Infinity", "1.0"),
-        complex("-1.0", "Infinity"),
-        complex("NaN", "-Infinity"),
-        complex("NaN", "NaN"),
-        complex("NaN", "1.0"),
-        complex("0.0", "-Infinity"),
-        complex("0.0", "-1.0"),
-        complex("0.0", "NaN"),
-        complex("0.0", "0.0"),
-        complex("0.0", "1.0"),
-        complex("1.0", "-1.0"),
-        complex("1.0", "0.0"),
-        complex("Infinity", "-1.0"),
-        complex("Infinity", "Infinity"),
-    ];
+        "-Infinity+1.0i",
+        "-1.0+Infinity*i",
+        "NaN-Infinity*i",
+        "NaN+NaN*i",
+        "NaN+1.0i",
+        "-Infinity*i",
+        "-1.0i",
+        "NaN*i",
+        "0.0",
+        "1.0i",
+        "1.0-1.0i",
+        "1.0",
+        "Infinity-1.0i",
+        "Infinity+Infinity*i",
+    ]
+    .map(|s| ComplexBigExponentFloat::from_str(s).unwrap());
     for (i, x) in xs.iter().enumerate() {
         for (j, y) in xs.iter().enumerate() {
             let o = i.cmp(&j);

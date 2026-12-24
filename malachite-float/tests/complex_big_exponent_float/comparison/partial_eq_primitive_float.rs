@@ -12,55 +12,48 @@ use malachite_base::num::basic::traits::{Infinity, NaN, NegativeInfinity, One, Z
 use malachite_float::test_util::generators::big_exponent_float_primitive_float_pair_gen;
 use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 
-fn complex(real: &str, imaginary: &str) -> ComplexBigExponentFloat {
-    ComplexBigExponentFloat {
-        real: BigExponentFloat::from_str(real).unwrap(),
-        imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-    }
-}
-
 #[test]
 fn test_partial_eq_f32() {
-    let test = |real, imaginary, y: f32, out| {
-        let x = complex(real, imaginary);
+    let test = |s, y: f32, out| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
-    test("0.0", "0.0", 0.0, true);
-    test("-0.0", "-0.0", 0.0, true);
-    test("0.0", "0.0", -0.0, true);
-    test("0.5", "0.0", 0.5, true);
-    test("-0.5", "0.0", 0.5, false);
-    test("0.5", "0.5", 0.5, false);
-    test("0.0", "0.5", 0.5, false);
-    test("Infinity", "0.0", f32::INFINITY, true);
-    test("-Infinity", "0.0", f32::INFINITY, false);
-    test("-Infinity", "-0.0", f32::NEGATIVE_INFINITY, true);
-    test("Infinity", "NaN", f32::INFINITY, false);
-    test("NaN", "0.0", f32::NAN, false);
-    test("NaN", "0.0", 0.0, false);
+    test("0.0", 0.0, true);
+    test("-0.0-0.0i", 0.0, true);
+    test("0.0", -0.0, true);
+    test("0.5", 0.5, true);
+    test("-0.5", 0.5, false);
+    test("0.5+0.5i", 0.5, false);
+    test("0.5i", 0.5, false);
+    test("Infinity", f32::INFINITY, true);
+    test("-Infinity", f32::INFINITY, false);
+    test("-Infinity-0.0i", f32::NEGATIVE_INFINITY, true);
+    test("Infinity+NaN*i", f32::INFINITY, false);
+    test("NaN", f32::NAN, false);
+    test("NaN", 0.0, false);
 }
 
 #[test]
 fn test_partial_eq_f64() {
-    let test = |real, imaginary, y: f64, out| {
-        let x = complex(real, imaginary);
+    let test = |s, y: f64, out| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
-    test("0.0", "0.0", 0.0, true);
-    test("-0.0", "-0.0", 0.0, true);
-    test("0.0", "0.0", -0.0, true);
-    test("0.5", "0.0", 0.5, true);
-    test("-0.5", "0.0", 0.5, false);
-    test("0.5", "0.5", 0.5, false);
-    test("0.0", "0.5", 0.5, false);
-    test("Infinity", "0.0", f64::INFINITY, true);
-    test("-Infinity", "0.0", f64::INFINITY, false);
-    test("-Infinity", "-0.0", f64::NEGATIVE_INFINITY, true);
-    test("Infinity", "NaN", f64::INFINITY, false);
-    test("NaN", "0.0", f64::NAN, false);
-    test("NaN", "0.0", 0.0, false);
+    test("0.0", 0.0, true);
+    test("-0.0-0.0i", 0.0, true);
+    test("0.0", -0.0, true);
+    test("0.5", 0.5, true);
+    test("-0.5", 0.5, false);
+    test("0.5+0.5i", 0.5, false);
+    test("0.5i", 0.5, false);
+    test("Infinity", f64::INFINITY, true);
+    test("-Infinity", f64::INFINITY, false);
+    test("-Infinity-0.0i", f64::NEGATIVE_INFINITY, true);
+    test("Infinity+NaN*i", f64::INFINITY, false);
+    test("NaN", f64::NAN, false);
+    test("NaN", 0.0, false);
 }
 
 fn partial_eq_primitive_float_properties_helper<

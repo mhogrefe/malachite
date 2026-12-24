@@ -15,19 +15,21 @@ use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 
 #[test]
 fn test_imaginary_from() {
-    let test = |z: ComplexBigExponentFloat, imaginary| {
+    let test = |z: ComplexBigExponentFloat, out| {
         assert!(z.is_valid());
-        assert_eq!(z.real.to_string(), "0.0");
-        assert_eq!(z.imaginary.to_string(), imaginary);
+        assert_eq!(z.to_string(), out);
     };
     test(ComplexBigExponentFloat::imaginary_from(0u8), "0.0");
-    test(ComplexBigExponentFloat::imaginary_from(-123i64), "-123.0");
-    test(ComplexBigExponentFloat::imaginary_from(1.5f32), "1.5");
+    test(ComplexBigExponentFloat::imaginary_from(-123i64), "-123.0i");
+    test(ComplexBigExponentFloat::imaginary_from(1.5f32), "1.5i");
     test(
         ComplexBigExponentFloat::imaginary_from(BigExponentFloat::from(1.5)),
-        "1.5",
+        "1.5i",
     );
-    assert!(ComplexBigExponentFloat::imaginary_from(1u32) == ComplexBigExponentFloat::I);
+    assert_eq!(
+        ComplexBigExponentFloat::imaginary_from(1u32),
+        ComplexBigExponentFloat::I
+    );
 }
 
 #[test]

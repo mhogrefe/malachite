@@ -27,13 +27,18 @@ impl PartialEq<GaussianRational> for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
-    /// assert!(ComplexFloat::ONE == GaussianRational::ONE);
-    /// assert!(ComplexFloat::I != GaussianRational::ONE);
-    /// assert!(ComplexFloat::I == GaussianRational::I);
+    /// assert!(
+    ///     ComplexFloat::from_str("0.5-0.75i").unwrap()
+    ///         == GaussianRational::from_str("1/2-3i/4").unwrap()
+    /// );
+    /// assert!(
+    ///     ComplexFloat::from_str("0.5-0.75i").unwrap()
+    ///         != GaussianRational::from_str("1/2+3i/4").unwrap()
+    /// );
     /// ```
     fn eq(&self, other: &GaussianRational) -> bool {
         // Both parts of `self` are dyadic rationals or not finite, and the numerator and
@@ -62,13 +67,18 @@ impl PartialEq<ComplexFloat> for GaussianRational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
-    /// assert!(GaussianRational::ONE == ComplexFloat::ONE);
-    /// assert!(GaussianRational::ONE != ComplexFloat::I);
-    /// assert!(GaussianRational::I == ComplexFloat::I);
+    /// assert!(
+    ///     GaussianRational::from_str("1/2-3i/4").unwrap()
+    ///         == ComplexFloat::from_str("0.5-0.75i").unwrap()
+    /// );
+    /// assert!(
+    ///     GaussianRational::from_str("1/2+3i/4").unwrap()
+    ///         != ComplexFloat::from_str("0.5-0.75i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexFloat) -> bool {

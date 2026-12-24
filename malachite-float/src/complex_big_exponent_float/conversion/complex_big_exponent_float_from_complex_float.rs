@@ -29,8 +29,7 @@ impl From<ComplexFloat> for ComplexBigExponentFloat {
     /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     ///
     /// let z = ComplexBigExponentFloat::from(ComplexFloat::I);
-    /// assert_eq!(z.real.to_string(), "0.0");
-    /// assert_eq!(z.imaginary.to_string(), "1.0");
+    /// assert_eq!(z.to_string(), "1.0i");
     /// ```
     #[inline]
     fn from(x: ComplexFloat) -> Self {
@@ -62,8 +61,7 @@ impl From<&ComplexFloat> for ComplexBigExponentFloat {
     /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     ///
     /// let z = ComplexBigExponentFloat::from(&ComplexFloat::I);
-    /// assert_eq!(z.real.to_string(), "0.0");
-    /// assert_eq!(z.imaginary.to_string(), "1.0");
+    /// assert_eq!(z.to_string(), "1.0i");
     /// ```
     #[inline]
     fn from(x: &ComplexFloat) -> Self {

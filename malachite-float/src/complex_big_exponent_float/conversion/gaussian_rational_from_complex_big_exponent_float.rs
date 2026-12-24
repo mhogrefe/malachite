@@ -28,12 +28,16 @@ impl TryFrom<ComplexBigExponentFloat> for GaussianRational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::NaN;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
-    /// let z = ComplexBigExponentFloat::I;
-    /// assert_eq!(GaussianRational::try_from(z).unwrap().to_string(), "i");
+    /// let z = ComplexBigExponentFloat::from_str("0.5-0.75i").unwrap();
+    /// assert_eq!(
+    ///     GaussianRational::try_from(z).unwrap().to_string(),
+    ///     "1/2-3i/4"
+    /// );
     ///
     /// assert!(GaussianRational::try_from(ComplexBigExponentFloat::NAN).is_err());
     /// ```
@@ -62,12 +66,16 @@ impl TryFrom<&ComplexBigExponentFloat> for GaussianRational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::NaN;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
-    /// let z = ComplexBigExponentFloat::I;
-    /// assert_eq!(GaussianRational::try_from(&z).unwrap().to_string(), "i");
+    /// let z = ComplexBigExponentFloat::from_str("0.5-0.75i").unwrap();
+    /// assert_eq!(
+    ///     GaussianRational::try_from(&z).unwrap().to_string(),
+    ///     "1/2-3i/4"
+    /// );
     ///
     /// assert!(GaussianRational::try_from(&ComplexBigExponentFloat::NAN).is_err());
     /// ```
@@ -94,13 +102,16 @@ impl ConvertibleFrom<&ComplexBigExponentFloat> for GaussianRational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::NaN;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
     /// assert_eq!(
-    ///     GaussianRational::convertible_from(&ComplexBigExponentFloat::I),
+    ///     GaussianRational::convertible_from(
+    ///         &ComplexBigExponentFloat::from_str("0.5-0.75i").unwrap()
+    ///     ),
     ///     true
     /// );
     /// assert_eq!(

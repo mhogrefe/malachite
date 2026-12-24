@@ -23,12 +23,12 @@ impl From<Float> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::{ComplexFloat, Float};
     ///
-    /// let x = Float::from(1.5);
+    /// let x = Float::from_str("1.5").unwrap();
     /// let z = ComplexFloat::from(x);
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "1.5");
     /// ```
     fn from(x: Float) -> Self {
         Self {
@@ -52,12 +52,12 @@ impl From<&Float> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::{ComplexFloat, Float};
     ///
-    /// let x = Float::from(1.5);
+    /// let x = Float::from_str("1.5").unwrap();
     /// let z = ComplexFloat::from(&x);
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "1.5");
     /// ```
     fn from(x: &Float) -> Self {
         Self {

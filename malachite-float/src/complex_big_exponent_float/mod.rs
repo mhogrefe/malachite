@@ -19,6 +19,7 @@ use core::ops::Deref;
 /// there is no negative zero.
 ///
 /// This is the counterpart of FLINT's `acf_t`.
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 pub struct ComplexBigExponentFloat {
     /// The real part.
     pub real: BigExponentFloat,
@@ -79,7 +80,10 @@ impl ComparableComplexBigExponentFloat {
     /// };
     ///
     /// let x = ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I);
-    /// assert!(x.as_ref() == ComparableComplexBigExponentFloatRef(&ComplexBigExponentFloat::I));
+    /// assert_eq!(
+    ///     x.as_ref(),
+    ///     ComparableComplexBigExponentFloatRef(&ComplexBigExponentFloat::I)
+    /// );
     /// ```
     pub const fn as_ref(&self) -> ComparableComplexBigExponentFloatRef<'_> {
         ComparableComplexBigExponentFloatRef(&self.0)
@@ -98,7 +102,7 @@ impl Deref for ComparableComplexBigExponentFloat {
     /// use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloat;
     ///
     /// let x = ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I);
-    /// assert!(*x == ComplexBigExponentFloat::I);
+    /// assert_eq!(*x, ComplexBigExponentFloat::I);
     /// ```
     fn deref(&self) -> &ComplexBigExponentFloat {
         &self.0
@@ -118,7 +122,7 @@ impl Deref for ComparableComplexBigExponentFloatRef<'_> {
     ///
     /// let x = ComplexBigExponentFloat::I;
     /// let y = ComparableComplexBigExponentFloatRef(&x);
-    /// assert!(*y == ComplexBigExponentFloat::I);
+    /// assert_eq!(*y, ComplexBigExponentFloat::I);
     /// ```
     fn deref(&self) -> &ComplexBigExponentFloat {
         self.0

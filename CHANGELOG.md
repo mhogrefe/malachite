@@ -441,6 +441,9 @@ documented by git history.
   value from a real one, and `from_gaussian_integer_prec_round`,
   `from_gaussian_rational_prec_round`, `ComplexFloat::from_complex_big_exponent_float_prec_round`,
   and their variants round each part to its own precision with its own rounding mode.
+  They are written like `1.5-2.0i`, leaving out a part that is a positive zero, and read back with
+  `FromStr` and `FromStringBase`; `ToStringBase`, the binary, octal, and hexadecimal formats,
+  `ToLatex`, `ToTypst`, and serde are also supported.
 - The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and
   `hypot_rational_prec` compute $\sqrt{x^2+y^2}$ for two `Rational`s, and
   `Float::hypot_float_rational_prec_round`, `hypot_float_rational_prec`, and

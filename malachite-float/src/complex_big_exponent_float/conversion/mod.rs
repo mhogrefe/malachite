@@ -47,8 +47,7 @@ pub mod from_natural;
 /// use malachite_float::ComplexBigExponentFloat;
 ///
 /// let z = ComplexBigExponentFloat::from(1.5f64);
-/// assert_eq!(z.real.to_string(), "1.5");
-/// assert_eq!(z.imaginary.to_string(), "0.0");
+/// assert_eq!(z.to_string(), "1.5");
 ///
 /// assert_eq!(
 ///     ComplexBigExponentFloat::from(f32::INFINITY)
@@ -66,13 +65,9 @@ pub mod from_primitive_float;
 /// use malachite_float::ComplexBigExponentFloat;
 ///
 /// let z = ComplexBigExponentFloat::from(123u8);
-/// assert_eq!(z.real.to_string(), "123.0");
-/// assert_eq!(z.imaginary.to_string(), "0.0");
+/// assert_eq!(z.to_string(), "123.0");
 ///
-/// assert_eq!(
-///     ComplexBigExponentFloat::from(-123i64).real.to_string(),
-///     "-123.0"
-/// );
+/// assert_eq!(ComplexBigExponentFloat::from(-123i64).to_string(), "-123.0");
 /// ```
 pub mod from_primitive_int;
 /// Functions for converting a [`Rational`](malachite_q::Rational) to a
@@ -175,3 +170,6 @@ pub mod primitive_int_from_complex_big_exponent_float;
 /// Functions for converting a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to a
 /// [`Rational`](malachite_q::Rational).
 pub mod rational_from_complex_big_exponent_float;
+/// Functions for converting a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to and
+/// from a string.
+pub mod string;

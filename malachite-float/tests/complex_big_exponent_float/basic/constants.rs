@@ -7,52 +7,21 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::traits::{I, NaN, NegativeI, NegativeOne, One, OneHalf, Two, Zero};
-use malachite_float::big_exponent_float::ComparableBigExponentFloat;
-use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
+use malachite_float::ComplexBigExponentFloat;
 
 #[test]
 fn test_constants() {
-    let test = |c: ComplexBigExponentFloat, real: BigExponentFloat, imaginary: BigExponentFloat| {
+    let test = |c: ComplexBigExponentFloat, out| {
         assert!(c.is_valid());
-        assert_eq!(
-            ComparableBigExponentFloat(c.real),
-            ComparableBigExponentFloat(real)
-        );
-        assert_eq!(
-            ComparableBigExponentFloat(c.imaginary),
-            ComparableBigExponentFloat(imaginary)
-        );
+        assert_eq!(c.to_string(), out);
     };
-    let zero = BigExponentFloat::ZERO;
-    let one = BigExponentFloat::ONE;
-    let negative_one = BigExponentFloat::NEGATIVE_ONE;
-    test(ComplexBigExponentFloat::ZERO, zero.clone(), zero.clone());
-    test(ComplexBigExponentFloat::ONE, one.clone(), zero.clone());
-    test(
-        ComplexBigExponentFloat::TWO,
-        BigExponentFloat::TWO,
-        zero.clone(),
-    );
-    test(
-        ComplexBigExponentFloat::NEGATIVE_ONE,
-        negative_one.clone(),
-        zero.clone(),
-    );
-    test(
-        ComplexBigExponentFloat::ONE_HALF,
-        BigExponentFloat::ONE_HALF,
-        zero.clone(),
-    );
-    test(ComplexBigExponentFloat::I, zero.clone(), one);
-    test(ComplexBigExponentFloat::NEGATIVE_I, zero, negative_one);
-    test(
-        ComplexBigExponentFloat::NAN,
-        BigExponentFloat::NAN,
-        BigExponentFloat::NAN,
-    );
-    test(
-        ComplexBigExponentFloat::default(),
-        BigExponentFloat::NAN,
-        BigExponentFloat::NAN,
-    );
+    test(ComplexBigExponentFloat::ZERO, "0.0");
+    test(ComplexBigExponentFloat::ONE, "1.0");
+    test(ComplexBigExponentFloat::TWO, "2.0");
+    test(ComplexBigExponentFloat::NEGATIVE_ONE, "-1.0");
+    test(ComplexBigExponentFloat::ONE_HALF, "0.50");
+    test(ComplexBigExponentFloat::I, "1.0i");
+    test(ComplexBigExponentFloat::NEGATIVE_I, "-1.0i");
+    test(ComplexBigExponentFloat::NAN, "NaN+NaN*i");
+    test(ComplexBigExponentFloat::default(), "NaN+NaN*i");
 }

@@ -32,8 +32,7 @@ impl From<GaussianInteger> for ComplexBigExponentFloat {
     ///
     /// let x = GaussianInteger::from_str("2-3i").unwrap();
     /// let z = ComplexBigExponentFloat::from(x);
-    /// assert_eq!(z.real.to_string(), "2.0");
-    /// assert_eq!(z.imaginary.to_string(), "-3.0");
+    /// assert_eq!(z.to_string(), "2.0-3.0i");
     /// ```
     fn from(x: GaussianInteger) -> Self {
         Self {
@@ -64,8 +63,7 @@ impl From<&GaussianInteger> for ComplexBigExponentFloat {
     ///
     /// let x = GaussianInteger::from_str("2-3i").unwrap();
     /// let z = ComplexBigExponentFloat::from(&x);
-    /// assert_eq!(z.real.to_string(), "2.0");
-    /// assert_eq!(z.imaginary.to_string(), "-3.0");
+    /// assert_eq!(z.to_string(), "2.0-3.0i");
     /// ```
     fn from(x: &GaussianInteger) -> Self {
         Self {
@@ -107,8 +105,7 @@ impl ComplexBigExponentFloat {
     /// let x = GaussianInteger::from_str("123-45i").unwrap();
     /// let (z, o_re, o_im) =
     ///     ComplexBigExponentFloat::from_gaussian_integer_prec_round(x, 4, 2, Floor, Ceiling);
-    /// assert_eq!(z.real.to_string(), "120.0");
-    /// assert_eq!(z.imaginary.to_string(), "-32.0");
+    /// assert_eq!(z.to_string(), "120.0-32.0i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -156,8 +153,7 @@ impl ComplexBigExponentFloat {
     /// let x = GaussianInteger::from_str("123-45i").unwrap();
     /// let (z, o_re, o_im) =
     ///     ComplexBigExponentFloat::from_gaussian_integer_prec_round_ref(&x, 4, 2, Floor, Ceiling);
-    /// assert_eq!(z.real.to_string(), "120.0");
-    /// assert_eq!(z.imaginary.to_string(), "-32.0");
+    /// assert_eq!(z.to_string(), "120.0-32.0i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -202,8 +198,7 @@ impl ComplexBigExponentFloat {
     ///
     /// let x = GaussianInteger::from_str("123-45i").unwrap();
     /// let (z, o_re, o_im) = ComplexBigExponentFloat::from_gaussian_integer_prec(x, 4, 2);
-    /// assert_eq!(z.real.to_string(), "120.0");
-    /// assert_eq!(z.imaginary.to_string(), "-48.0");
+    /// assert_eq!(z.to_string(), "120.0-48.0i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Less);
     /// ```
@@ -245,8 +240,7 @@ impl ComplexBigExponentFloat {
     ///
     /// let x = GaussianInteger::from_str("123-45i").unwrap();
     /// let (z, o_re, o_im) = ComplexBigExponentFloat::from_gaussian_integer_prec_ref(&x, 4, 2);
-    /// assert_eq!(z.real.to_string(), "120.0");
-    /// assert_eq!(z.imaginary.to_string(), "-48.0");
+    /// assert_eq!(z.to_string(), "120.0-48.0i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Less);
     /// ```

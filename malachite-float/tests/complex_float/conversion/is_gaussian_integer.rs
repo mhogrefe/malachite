@@ -15,24 +15,21 @@ use malachite_nz::gaussian_integer::GaussianInteger;
 
 #[test]
 fn test_is_gaussian_integer() {
-    let test = |real, imaginary, out| {
-        let z = ComplexFloat {
-            real: Float::from_str(real).unwrap(),
-            imaginary: Float::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out| {
+        let z = ComplexFloat::from_str(s).unwrap();
         assert_eq!(z.is_gaussian_integer(), out);
     };
-    test("0.0", "0.0", true);
-    test("123.0", "0.0", true);
-    test("0.5", "0.0", false);
-    test("0.0", "1.0", true);
-    test("0.0", "0.5", false);
-    test("123.0", "-45.0", true);
-    test("NaN", "0.0", false);
-    test("0.0", "NaN", false);
-    test("Infinity", "0.0", false);
-    test("0.0", "-Infinity", false);
-    test("-0.0", "-0.0", true);
+    test("0.0", true);
+    test("123.0", true);
+    test("0.5", false);
+    test("1.0i", true);
+    test("0.5i", false);
+    test("123.0-45.0i", true);
+    test("NaN", false);
+    test("NaN*i", false);
+    test("Infinity", false);
+    test("-Infinity*i", false);
+    test("-0.0-0.0i", true);
 }
 
 #[test]

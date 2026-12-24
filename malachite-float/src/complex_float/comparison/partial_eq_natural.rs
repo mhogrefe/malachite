@@ -26,12 +26,12 @@ impl PartialEq<Natural> for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::natural::Natural;
     ///
-    /// assert!(ComplexFloat::ONE == Natural::ONE);
-    /// assert!(ComplexFloat::I != Natural::ONE);
+    /// assert!(ComplexFloat::from_str("123.0").unwrap() == Natural::from_str("123").unwrap());
+    /// assert!(ComplexFloat::from_str("123.0+1.0i").unwrap() != Natural::from_str("123").unwrap());
     /// ```
     #[inline]
     fn eq(&self, other: &Natural) -> bool {
@@ -56,12 +56,12 @@ impl PartialEq<ComplexFloat> for Natural {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::natural::Natural;
     ///
-    /// assert!(Natural::ONE == ComplexFloat::ONE);
-    /// assert!(Natural::ONE != ComplexFloat::I);
+    /// assert!(Natural::from_str("123").unwrap() == ComplexFloat::from_str("123.0").unwrap());
+    /// assert!(Natural::from_str("123").unwrap() != ComplexFloat::from_str("123.0+1.0i").unwrap());
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexFloat) -> bool {

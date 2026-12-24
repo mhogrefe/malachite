@@ -13,44 +13,37 @@ use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 use malachite_q::gaussian_rational::GaussianRational;
 use malachite_q::test_util::generators::gaussian_rational_gen;
 
-fn complex(real: &str, imaginary: &str) -> ComplexBigExponentFloat {
-    ComplexBigExponentFloat {
-        real: BigExponentFloat::from_str(real).unwrap(),
-        imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-    }
-}
-
 #[test]
 fn test_partial_eq_gaussian_rational() {
-    let test = |real, imaginary, t, out| {
-        let x = complex(real, imaginary);
+    let test = |s, t, out| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
         let y = GaussianRational::from_str(t).unwrap();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
-    test("0.0", "0.0", "0", true);
-    test("-0.0", "-0.0", "0", true);
-    test("123.0", "0.0", "123", true);
-    test("-123.0", "0.0", "123", false);
-    test("123.0", "1.0", "123", false);
-    test("123.5", "0.0", "123", false);
-    test("0.0", "123.0", "123", false);
-    test("123.0", "NaN", "123", false);
-    test("NaN", "0.0", "0", false);
-    test("Infinity", "0.0", "123", false);
-    test("-123.0", "-0.0", "-123", true);
-    test("-123.0", "1.0", "-123", false);
-    test("0.0", "1.0", "i", true);
-    test("-0.0", "-1.0", "-i", true);
-    test("123.0", "-45.0", "123-45i", true);
-    test("-45.0", "123.0", "123-45i", false);
-    test("123.0", "-45.5", "123-45i", false);
-    test("123.0", "Infinity", "123-45i", false);
-    test("0.5", "-0.75", "1/2-3i/4", true);
-    test("0.5", "0.333", "1/2+i/3", false);
-    test("0.333", "0.5", "1/3+i/2", false);
-    test("0.5", "2.0", "1/2+2i", true);
-    test("0.5", "0.0", "1/2", true);
+    test("0.0", "0", true);
+    test("-0.0-0.0i", "0", true);
+    test("123.0", "123", true);
+    test("-123.0", "123", false);
+    test("123.0+1.0i", "123", false);
+    test("123.5", "123", false);
+    test("123.0i", "123", false);
+    test("123.0+NaN*i", "123", false);
+    test("NaN", "0", false);
+    test("Infinity", "123", false);
+    test("-123.0-0.0i", "-123", true);
+    test("-123.0+1.0i", "-123", false);
+    test("1.0i", "i", true);
+    test("-0.0-1.0i", "-i", true);
+    test("123.0-45.0i", "123-45i", true);
+    test("-45.0+123.0i", "123-45i", false);
+    test("123.0-45.5i", "123-45i", false);
+    test("123.0+Infinity*i", "123-45i", false);
+    test("0.5-0.75i", "1/2-3i/4", true);
+    test("0.5+0.333i", "1/2+i/3", false);
+    test("0.333+0.5i", "1/3+i/2", false);
+    test("0.5+2.0i", "1/2+2i", true);
+    test("0.5", "1/2", true);
 }
 
 #[test]

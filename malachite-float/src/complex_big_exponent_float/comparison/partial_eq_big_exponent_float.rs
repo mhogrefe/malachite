@@ -25,11 +25,17 @@ impl PartialEq<BigExponentFloat> for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
-    /// assert!(ComplexBigExponentFloat::ONE == BigExponentFloat::ONE);
-    /// assert!(ComplexBigExponentFloat::I != BigExponentFloat::ONE);
+    /// assert!(
+    ///     ComplexBigExponentFloat::from_str("1.5").unwrap()
+    ///         == BigExponentFloat::from_str("1.5").unwrap()
+    /// );
+    /// assert!(
+    ///     ComplexBigExponentFloat::from_str("1.5+1.0i").unwrap()
+    ///         != BigExponentFloat::from_str("1.5").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &BigExponentFloat) -> bool {
@@ -54,11 +60,17 @@ impl PartialEq<ComplexBigExponentFloat> for BigExponentFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
-    /// assert!(BigExponentFloat::ONE == ComplexBigExponentFloat::ONE);
-    /// assert!(BigExponentFloat::ONE != ComplexBigExponentFloat::I);
+    /// assert!(
+    ///     BigExponentFloat::from_str("1.5").unwrap()
+    ///         == ComplexBigExponentFloat::from_str("1.5").unwrap()
+    /// );
+    /// assert!(
+    ///     BigExponentFloat::from_str("1.5").unwrap()
+    ///         != ComplexBigExponentFloat::from_str("1.5+1.0i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexBigExponentFloat) -> bool {

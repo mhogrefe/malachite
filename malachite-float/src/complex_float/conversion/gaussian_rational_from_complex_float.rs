@@ -30,12 +30,16 @@ impl TryFrom<ComplexFloat> for GaussianRational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::NaN;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
-    /// let z = ComplexFloat::I;
-    /// assert_eq!(GaussianRational::try_from(z).unwrap().to_string(), "i");
+    /// let z = ComplexFloat::from_str("0.5-0.75i").unwrap();
+    /// assert_eq!(
+    ///     GaussianRational::try_from(z).unwrap().to_string(),
+    ///     "1/2-3i/4"
+    /// );
     ///
     /// assert!(GaussianRational::try_from(ComplexFloat::NAN).is_err());
     /// ```
@@ -63,12 +67,16 @@ impl TryFrom<&ComplexFloat> for GaussianRational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::NaN;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
-    /// let z = ComplexFloat::I;
-    /// assert_eq!(GaussianRational::try_from(&z).unwrap().to_string(), "i");
+    /// let z = ComplexFloat::from_str("0.5-0.75i").unwrap();
+    /// assert_eq!(
+    ///     GaussianRational::try_from(&z).unwrap().to_string(),
+    ///     "1/2-3i/4"
+    /// );
     ///
     /// assert!(GaussianRational::try_from(&ComplexFloat::NAN).is_err());
     /// ```
@@ -95,12 +103,16 @@ impl ConvertibleFrom<&ComplexFloat> for GaussianRational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::NaN;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::gaussian_rational::GaussianRational;
     ///
-    /// assert_eq!(GaussianRational::convertible_from(&ComplexFloat::I), true);
+    /// assert_eq!(
+    ///     GaussianRational::convertible_from(&ComplexFloat::from_str("0.5-0.75i").unwrap()),
+    ///     true
+    /// );
     /// assert_eq!(
     ///     GaussianRational::convertible_from(&ComplexFloat::NAN),
     ///     false

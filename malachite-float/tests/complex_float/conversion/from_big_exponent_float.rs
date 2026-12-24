@@ -14,22 +14,21 @@ use malachite_float::{BigExponentFloat, ComparableFloatRef, ComplexFloat, Float}
 
 #[test]
 fn test_try_from_big_exponent_float() {
-    let test = |s, out: Option<(&str, &str)>| {
+    let test = |s, out: Option<&str>| {
         let x = BigExponentFloat::from_str(s).unwrap();
         assert_eq!(ComplexFloat::convertible_from(&x), out.is_some());
         for z in [ComplexFloat::try_from(&x), ComplexFloat::try_from(x)] {
             let z = z.ok();
             assert!(z.as_ref().is_none_or(ComplexFloat::is_valid));
-            let strings = z.map(|z| (z.real.to_string(), z.imaginary.to_string()));
-            assert_eq!(strings.as_ref().map(|(a, b)| (a.as_str(), b.as_str())), out);
+            assert_eq!(z.map(|z| z.to_string()).as_deref(), out);
         }
     };
-    test("0.0", Some(("0.0", "0.0")));
-    test("1.0", Some(("1.0", "0.0")));
-    test("-0.5", Some(("-0.50", "0.0")));
-    test("NaN", Some(("NaN", "0.0")));
-    test("Infinity", Some(("Infinity", "0.0")));
-    test("-Infinity", Some(("-Infinity", "0.0")));
+    test("0.0", Some("0.0"));
+    test("1.0", Some("1.0"));
+    test("-0.5", Some("-0.50"));
+    test("NaN", Some("NaN"));
+    test("Infinity", Some("Infinity"));
+    test("-Infinity", Some("-Infinity"));
 }
 
 #[test]

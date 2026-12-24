@@ -13,13 +13,6 @@ use malachite_float::{
 };
 use std::cmp::Ordering::*;
 
-fn complex(real: &str, imaginary: &str) -> ComplexFloat {
-    ComplexFloat {
-        real: Float::from_str(real).unwrap(),
-        imaginary: Float::from_str(imaginary).unwrap(),
-    }
-}
-
 // All the `ComplexFloat`s whose parts are among three values.
 fn combinations(a: &Float, b: &Float, c: &Float) -> Vec<ComplexFloat> {
     let mut out = Vec::new();
@@ -38,23 +31,24 @@ fn combinations(a: &Float, b: &Float, c: &Float) -> Vec<ComplexFloat> {
 fn test_cmp() {
     // - the values, in increasing order
     let xs = [
-        complex("-Infinity", "1.0"),
-        complex("-1.0", "Infinity"),
-        complex("-0.0", "1.0"),
-        complex("NaN", "-Infinity"),
-        complex("NaN", "NaN"),
-        complex("NaN", "1.0"),
-        complex("0.0", "-Infinity"),
-        complex("0.0", "-1.0"),
-        complex("0.0", "-0.0"),
-        complex("0.0", "NaN"),
-        complex("0.0", "0.0"),
-        complex("0.0", "1.0"),
-        complex("1.0", "-1.0"),
-        complex("1.0", "0.0"),
-        complex("Infinity", "-1.0"),
-        complex("Infinity", "Infinity"),
-    ];
+        "-Infinity+1.0i",
+        "-1.0+Infinity*i",
+        "-0.0+1.0i",
+        "NaN-Infinity*i",
+        "NaN+NaN*i",
+        "NaN+1.0i",
+        "-Infinity*i",
+        "-1.0i",
+        "-0.0i",
+        "NaN*i",
+        "0.0",
+        "1.0i",
+        "1.0-1.0i",
+        "1.0",
+        "Infinity-1.0i",
+        "Infinity+Infinity*i",
+    ]
+    .map(|s| ComplexFloat::from_str(s).unwrap());
     for (i, x) in xs.iter().enumerate() {
         for (j, y) in xs.iter().enumerate() {
             let o = i.cmp(&j);

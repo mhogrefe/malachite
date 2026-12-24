@@ -16,28 +16,25 @@ use malachite_q::Rational;
 
 #[test]
 fn test_try_from_complex_big_exponent_float() {
-    let test = |real, imaginary, out: Option<&str>| {
-        let z = ComplexBigExponentFloat {
-            real: BigExponentFloat::from_str(real).unwrap(),
-            imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out: Option<&str>| {
+        let z = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(Rational::convertible_from(&z), out.is_some());
         let x = Rational::try_from(&z).ok();
         assert_eq!(x.map(|x| x.to_string()).as_deref(), out);
         let x = Rational::try_from(z).ok();
         assert_eq!(x.map(|x| x.to_string()).as_deref(), out);
     };
-    test("0.0", "0.0", Some("0"));
-    test("123.0", "0.0", Some("123"));
-    test("-0.75", "0.0", Some("-3/4"));
-    test("123.0", "1.0", None);
-    test("0.0", "1.0", None);
-    test("123.0", "NaN", None);
-    test("123.0", "Infinity", None);
-    test("NaN", "0.0", None);
-    test("0.0", "NaN", None);
-    test("Infinity", "0.0", None);
-    test("0.0", "-Infinity", None);
+    test("0.0", Some("0"));
+    test("123.0", Some("123"));
+    test("-0.75", Some("-3/4"));
+    test("123.0+1.0i", None);
+    test("1.0i", None);
+    test("123.0+NaN*i", None);
+    test("123.0+Infinity*i", None);
+    test("NaN", None);
+    test("NaN*i", None);
+    test("Infinity", None);
+    test("-Infinity*i", None);
 }
 
 #[test]

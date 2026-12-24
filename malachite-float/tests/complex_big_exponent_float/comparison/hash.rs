@@ -6,13 +6,14 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use core::str::FromStr;
 use malachite_base::num::basic::traits::{I, NaN, NegativeI, One, Zero};
 use malachite_base::test_util::hash::hash;
+use malachite_float::ComplexBigExponentFloat;
 use malachite_float::complex_big_exponent_float::{
     ComparableComplexBigExponentFloat, ComparableComplexBigExponentFloatRef,
 };
 use malachite_float::test_util::generators::big_exponent_float_pair_gen;
-use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 
 #[test]
 fn test_hash() {
@@ -44,10 +45,7 @@ fn test_hash() {
         )),
         h(&ComplexBigExponentFloat::I)
     );
-    let x = ComplexBigExponentFloat {
-        real: BigExponentFloat::ONE,
-        imaginary: BigExponentFloat::ZERO,
-    };
+    let x = ComplexBigExponentFloat::from_str("1.0").unwrap();
     assert_eq!(h(&x), h(&ComplexBigExponentFloat::ONE));
 }
 

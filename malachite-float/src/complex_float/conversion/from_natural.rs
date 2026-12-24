@@ -31,13 +31,13 @@ impl TryFrom<Natural> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::natural::Natural;
     ///
-    /// let x = Natural::from(123u32);
+    /// let x = Natural::from_str("123").unwrap();
     /// let z = ComplexFloat::try_from(x).unwrap();
-    /// assert_eq!(z.real.to_string(), "123.0");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "123.0");
     /// ```
     fn try_from(x: Natural) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -66,13 +66,13 @@ impl TryFrom<&Natural> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::natural::Natural;
     ///
-    /// let x = Natural::from(123u32);
+    /// let x = Natural::from_str("123").unwrap();
     /// let z = ComplexFloat::try_from(&x).unwrap();
-    /// assert_eq!(z.real.to_string(), "123.0");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "123.0");
     /// ```
     fn try_from(x: &Natural) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -95,11 +95,12 @@ impl ConvertibleFrom<&Natural> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::natural::Natural;
     ///
-    /// let x = Natural::from(123u32);
+    /// let x = Natural::from_str("123").unwrap();
     /// assert_eq!(ComplexFloat::convertible_from(&x), true);
     /// ```
     #[inline]

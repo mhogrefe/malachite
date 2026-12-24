@@ -36,8 +36,7 @@ impl TryFrom<GaussianRational> for ComplexBigExponentFloat {
     ///
     /// let x = GaussianRational::from_str("3/2-i").unwrap();
     /// let z = ComplexBigExponentFloat::try_from(x).unwrap();
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "-1.0");
+    /// assert_eq!(z.to_string(), "1.5-1.0i");
     ///
     /// assert!(
     ///     ComplexBigExponentFloat::try_from(GaussianRational::from_str("1/3+i").unwrap())
@@ -76,8 +75,7 @@ impl TryFrom<&GaussianRational> for ComplexBigExponentFloat {
     ///
     /// let x = GaussianRational::from_str("3/2-i").unwrap();
     /// let z = ComplexBigExponentFloat::try_from(&x).unwrap();
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "-1.0");
+    /// assert_eq!(z.to_string(), "1.5-1.0i");
     ///
     /// assert!(
     ///     ComplexBigExponentFloat::try_from(&GaussianRational::from_str("1/3+i").unwrap())
@@ -155,8 +153,7 @@ impl ComplexBigExponentFloat {
     /// let x = GaussianRational::from_str("1/3-i/7").unwrap();
     /// let (z, o_re, o_im) =
     ///     ComplexBigExponentFloat::from_gaussian_rational_prec_round(x, 10, 5, Floor, Ceiling);
-    /// assert_eq!(z.real.to_string(), "0.3330");
-    /// assert_eq!(z.imaginary.to_string(), "-0.141");
+    /// assert_eq!(z.to_string(), "0.3330-0.141i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -206,8 +203,7 @@ impl ComplexBigExponentFloat {
     /// let (z, o_re, o_im) = ComplexBigExponentFloat::from_gaussian_rational_prec_round_ref(
     ///     &x, 10, 5, Floor, Ceiling,
     /// );
-    /// assert_eq!(z.real.to_string(), "0.3330");
-    /// assert_eq!(z.imaginary.to_string(), "-0.141");
+    /// assert_eq!(z.to_string(), "0.3330-0.141i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -252,8 +248,7 @@ impl ComplexBigExponentFloat {
     ///
     /// let x = GaussianRational::from_str("1/3-i/7").unwrap();
     /// let (z, o_re, o_im) = ComplexBigExponentFloat::from_gaussian_rational_prec(x, 10, 5);
-    /// assert_eq!(z.real.to_string(), "0.33350");
-    /// assert_eq!(z.imaginary.to_string(), "-0.141");
+    /// assert_eq!(z.to_string(), "0.33350-0.141i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -296,8 +291,7 @@ impl ComplexBigExponentFloat {
     ///
     /// let x = GaussianRational::from_str("1/3-i/7").unwrap();
     /// let (z, o_re, o_im) = ComplexBigExponentFloat::from_gaussian_rational_prec_ref(&x, 10, 5);
-    /// assert_eq!(z.real.to_string(), "0.33350");
-    /// assert_eq!(z.imaginary.to_string(), "-0.141");
+    /// assert_eq!(z.to_string(), "0.33350-0.141i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
     /// ```

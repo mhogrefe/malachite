@@ -21,15 +21,12 @@ impl Clone for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_float::{ComplexFloat, Float};
+    /// use core::str::FromStr;
+    /// use malachite_float::ComplexFloat;
     ///
-    /// let x = ComplexFloat {
-    ///     real: Float::from(1.5),
-    ///     imaginary: Float::from(-0.25),
-    /// };
+    /// let x = ComplexFloat::from_str("1.5-0.25i").unwrap();
     /// let y = x.clone();
-    /// assert_eq!(y.real.to_string(), "1.5");
-    /// assert_eq!(y.imaginary.to_string(), "-0.25");
+    /// assert_eq!(y.to_string(), "1.5-0.25i");
     /// ```
     #[inline]
     fn clone(&self) -> Self {
@@ -54,16 +51,13 @@ impl Clone for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
-    /// use malachite_float::{ComplexFloat, Float};
+    /// use malachite_float::ComplexFloat;
     ///
-    /// let mut x = ComplexFloat {
-    ///     real: Float::from(1.5),
-    ///     imaginary: Float::from(-0.25),
-    /// };
+    /// let mut x = ComplexFloat::from_str("1.5-0.25i").unwrap();
     /// x.clone_from(&ComplexFloat::I);
-    /// assert_eq!(x.real.to_string(), "0.0");
-    /// assert_eq!(x.imaginary.to_string(), "1.0");
+    /// assert_eq!(x.to_string(), "1.0i");
     /// ```
     #[inline]
     fn clone_from(&mut self, source: &Self) {

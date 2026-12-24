@@ -29,10 +29,11 @@ impl TryFrom<ComplexBigExponentFloat> for BigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
-    /// let z = ComplexBigExponentFloat::from(-1.5);
+    /// let z = ComplexBigExponentFloat::from_str("-1.5").unwrap();
     /// assert_eq!(BigExponentFloat::try_from(z).unwrap().to_string(), "-1.5");
     ///
     /// assert!(BigExponentFloat::try_from(ComplexBigExponentFloat::I).is_err());
@@ -65,10 +66,11 @@ impl TryFrom<&ComplexBigExponentFloat> for BigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
-    /// let z = ComplexBigExponentFloat::from(-1.5);
+    /// let z = ComplexBigExponentFloat::from_str("-1.5").unwrap();
     /// assert_eq!(BigExponentFloat::try_from(&z).unwrap().to_string(), "-1.5");
     ///
     /// assert!(BigExponentFloat::try_from(&ComplexBigExponentFloat::I).is_err());
@@ -96,12 +98,13 @@ impl ConvertibleFrom<&ComplexBigExponentFloat> for BigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
     /// assert_eq!(
-    ///     BigExponentFloat::convertible_from(&ComplexBigExponentFloat::from(-1.5)),
+    ///     BigExponentFloat::convertible_from(&ComplexBigExponentFloat::from_str("-1.5").unwrap()),
     ///     true
     /// );
     /// assert_eq!(

@@ -8,34 +8,31 @@
 
 use core::str::FromStr;
 use malachite_base::num::conversion::traits::ConvertibleFrom;
+use malachite_float::ComplexFloat;
 use malachite_float::test_util::generators::float_pair_gen;
-use malachite_float::{ComplexFloat, Float};
 use malachite_nz::gaussian_integer::GaussianInteger;
 use malachite_nz::integer::Integer;
 
 #[test]
 fn test_try_from_complex_float() {
-    let test = |real, imaginary, out: Option<&str>| {
-        let z = ComplexFloat {
-            real: Float::from_str(real).unwrap(),
-            imaginary: Float::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out: Option<&str>| {
+        let z = ComplexFloat::from_str(s).unwrap();
         assert_eq!(GaussianInteger::convertible_from(&z), out.is_some());
         let x = GaussianInteger::try_from(&z).ok();
         assert_eq!(x.map(|x| x.to_string()).as_deref(), out);
         let x = GaussianInteger::try_from(z).ok();
         assert_eq!(x.map(|x| x.to_string()).as_deref(), out);
     };
-    test("0.0", "0.0", Some("0"));
-    test("123.0", "-45.0", Some("123-45i"));
-    test("0.0", "1.0", Some("i"));
-    test("1.0", "0.5", None);
-    test("0.5", "1.0", None);
-    test("-0.0", "-0.0", Some("0"));
-    test("NaN", "0.0", None);
-    test("0.0", "NaN", None);
-    test("Infinity", "0.0", None);
-    test("0.0", "-Infinity", None);
+    test("0.0", Some("0"));
+    test("123.0-45.0i", Some("123-45i"));
+    test("1.0i", Some("i"));
+    test("1.0+0.5i", None);
+    test("0.5+1.0i", None);
+    test("-0.0-0.0i", Some("0"));
+    test("NaN", None);
+    test("NaN*i", None);
+    test("Infinity", None);
+    test("-Infinity*i", None);
 }
 
 #[test]

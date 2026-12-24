@@ -19,6 +19,7 @@ use core::ops::Deref;
 /// This is the counterpart of the `mpc_t` type in [MPC](https://www.multiprecision.org/mpc/). As
 /// with [`Float`]s and `mpfr_t`s, one difference is that a part that is NaN, infinite, or zero has
 /// no precision.
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
 pub struct ComplexFloat {
     /// The real part.
     pub real: Float,
@@ -56,7 +57,10 @@ impl ComplexFloat {
 /// `ComparableComplexFloat` owns its value. This is useful in many cases, for example if you want
 /// to use [`ComplexFloat`]s as keys in a hash map. In other situations, it is better to use
 /// [`ComparableComplexFloatRef`], which only has a reference to its value.
+// Serialized as its inner `ComplexFloat`, since the wrapper adds no data of its own.
 #[derive(Clone)]
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[cfg_attr(feature = "serde", serde(transparent))]
 pub struct ComparableComplexFloat(pub ComplexFloat);
 
 /// `ComparableComplexFloatRef` is a wrapper around a [`ComplexFloat`], taking the [`ComplexFloat`]
@@ -78,7 +82,7 @@ impl ComparableComplexFloat {
     /// use malachite_float::{ComparableComplexFloat, ComparableComplexFloatRef, ComplexFloat};
     ///
     /// let x = ComparableComplexFloat(ComplexFloat::I);
-    /// assert!(x.as_ref() == ComparableComplexFloatRef(&ComplexFloat::I));
+    /// assert_eq!(x.as_ref(), ComparableComplexFloatRef(&ComplexFloat::I));
     /// ```
     pub const fn as_ref(&self) -> ComparableComplexFloatRef<'_> {
         ComparableComplexFloatRef(&self.0)
@@ -95,7 +99,7 @@ impl Deref for ComparableComplexFloat {
     /// use malachite_float::{ComparableComplexFloat, ComplexFloat};
     ///
     /// let x = ComparableComplexFloat(ComplexFloat::I);
-    /// assert!(*x == ComplexFloat::I);
+    /// assert_eq!(*x, ComplexFloat::I);
     /// ```
     fn deref(&self) -> &ComplexFloat {
         &self.0
@@ -113,7 +117,7 @@ impl Deref for ComparableComplexFloatRef<'_> {
     ///
     /// let x = ComplexFloat::I;
     /// let y = ComparableComplexFloatRef(&x);
-    /// assert!(*y == ComplexFloat::I);
+    /// assert_eq!(*y, ComplexFloat::I);
     /// ```
     fn deref(&self) -> &ComplexFloat {
         self.0

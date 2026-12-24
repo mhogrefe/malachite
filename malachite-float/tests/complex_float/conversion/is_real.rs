@@ -15,24 +15,21 @@ use malachite_q::Rational;
 
 #[test]
 fn test_is_real() {
-    let test = |real, imaginary, out| {
-        let z = ComplexFloat {
-            real: Float::from_str(real).unwrap(),
-            imaginary: Float::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out| {
+        let z = ComplexFloat::from_str(s).unwrap();
         assert_eq!(z.is_real(), out);
     };
-    test("0.0", "0.0", true);
-    test("123.0", "0.0", true);
-    test("0.5", "0.0", true);
-    test("0.0", "1.0", false);
-    test("0.0", "0.5", false);
-    test("123.0", "-45.0", false);
-    test("NaN", "0.0", false);
-    test("0.0", "NaN", false);
-    test("Infinity", "0.0", false);
-    test("0.0", "-Infinity", false);
-    test("-0.0", "-0.0", true);
+    test("0.0", true);
+    test("123.0", true);
+    test("0.5", true);
+    test("1.0i", false);
+    test("0.5i", false);
+    test("123.0-45.0i", false);
+    test("NaN", false);
+    test("NaN*i", false);
+    test("Infinity", false);
+    test("-Infinity*i", false);
+    test("-0.0-0.0i", true);
 }
 
 #[test]

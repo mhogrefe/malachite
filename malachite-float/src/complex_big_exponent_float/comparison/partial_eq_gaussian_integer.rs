@@ -25,13 +25,18 @@ impl PartialEq<GaussianInteger> for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_nz::gaussian_integer::GaussianInteger;
     ///
-    /// assert!(ComplexBigExponentFloat::ONE == GaussianInteger::ONE);
-    /// assert!(ComplexBigExponentFloat::I != GaussianInteger::ONE);
-    /// assert!(ComplexBigExponentFloat::I == GaussianInteger::I);
+    /// assert!(
+    ///     ComplexBigExponentFloat::from_str("2.0-3.0i").unwrap()
+    ///         == GaussianInteger::from_str("2-3i").unwrap()
+    /// );
+    /// assert!(
+    ///     ComplexBigExponentFloat::from_str("2.0-3.5i").unwrap()
+    ///         != GaussianInteger::from_str("2-3i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &GaussianInteger) -> bool {
@@ -55,13 +60,18 @@ impl PartialEq<ComplexBigExponentFloat> for GaussianInteger {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_nz::gaussian_integer::GaussianInteger;
     ///
-    /// assert!(GaussianInteger::ONE == ComplexBigExponentFloat::ONE);
-    /// assert!(GaussianInteger::ONE != ComplexBigExponentFloat::I);
-    /// assert!(GaussianInteger::I == ComplexBigExponentFloat::I);
+    /// assert!(
+    ///     GaussianInteger::from_str("2-3i").unwrap()
+    ///         == ComplexBigExponentFloat::from_str("2.0-3.0i").unwrap()
+    /// );
+    /// assert!(
+    ///     GaussianInteger::from_str("2-3i").unwrap()
+    ///         != ComplexBigExponentFloat::from_str("2.0-3.5i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexBigExponentFloat) -> bool {

@@ -28,12 +28,10 @@ where
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
     /// let z = ComplexBigExponentFloat::imaginary_from(-123);
-    /// assert_eq!(z.real.to_string(), "0.0");
-    /// assert_eq!(z.imaginary.to_string(), "-123.0");
+    /// assert_eq!(z.to_string(), "-123.0i");
     ///
     /// let z = ComplexBigExponentFloat::imaginary_from(BigExponentFloat::from(1.5));
-    /// assert_eq!(z.real.to_string(), "0.0");
-    /// assert_eq!(z.imaginary.to_string(), "1.5");
+    /// assert_eq!(z.to_string(), "1.5i");
     /// ```
     #[inline]
     fn imaginary_from(x: T) -> Self {

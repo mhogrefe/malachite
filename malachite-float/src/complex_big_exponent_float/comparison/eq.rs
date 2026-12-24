@@ -35,9 +35,9 @@ impl PartialEq for ComplexBigExponentFloat {
     /// use malachite_base::num::basic::traits::{I, NaN, One};
     /// use malachite_float::ComplexBigExponentFloat;
     ///
-    /// assert!(ComplexBigExponentFloat::I == ComplexBigExponentFloat::I);
-    /// assert!(ComplexBigExponentFloat::I != ComplexBigExponentFloat::ONE);
-    /// assert!(ComplexBigExponentFloat::NAN != ComplexBigExponentFloat::NAN);
+    /// assert_eq!(ComplexBigExponentFloat::I, ComplexBigExponentFloat::I);
+    /// assert_ne!(ComplexBigExponentFloat::I, ComplexBigExponentFloat::ONE);
+    /// assert_ne!(ComplexBigExponentFloat::NAN, ComplexBigExponentFloat::NAN);
     /// ```
     #[inline]
     fn eq(&self, other: &Self) -> bool {
@@ -65,17 +65,17 @@ impl PartialEq for ComparableComplexBigExponentFloat {
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloat;
     ///
-    /// assert!(
+    /// assert_eq!(
+    ///     ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I),
     ///     ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I)
-    ///         == ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I)
     /// );
-    /// assert!(
-    ///     ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I)
-    ///         != ComparableComplexBigExponentFloat(ComplexBigExponentFloat::ONE)
+    /// assert_ne!(
+    ///     ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I),
+    ///     ComparableComplexBigExponentFloat(ComplexBigExponentFloat::ONE)
     /// );
-    /// assert!(
+    /// assert_eq!(
+    ///     ComparableComplexBigExponentFloat(ComplexBigExponentFloat::NAN),
     ///     ComparableComplexBigExponentFloat(ComplexBigExponentFloat::NAN)
-    ///         == ComparableComplexBigExponentFloat(ComplexBigExponentFloat::NAN)
     /// );
     /// ```
     #[inline]
@@ -111,15 +111,17 @@ impl<'a> PartialEq<ComparableComplexBigExponentFloatRef<'a>>
     /// let i = ComplexBigExponentFloat::I;
     /// let one = ComplexBigExponentFloat::ONE;
     /// let nan = ComplexBigExponentFloat::NAN;
-    /// assert!(
-    ///     ComparableComplexBigExponentFloatRef(&i) == ComparableComplexBigExponentFloatRef(&i)
+    /// assert_eq!(
+    ///     ComparableComplexBigExponentFloatRef(&i),
+    ///     ComparableComplexBigExponentFloatRef(&i)
     /// );
-    /// assert!(
-    ///     ComparableComplexBigExponentFloatRef(&i) != ComparableComplexBigExponentFloatRef(&one)
+    /// assert_ne!(
+    ///     ComparableComplexBigExponentFloatRef(&i),
+    ///     ComparableComplexBigExponentFloatRef(&one)
     /// );
-    /// assert!(
+    /// assert_eq!(
+    ///     ComparableComplexBigExponentFloatRef(&nan),
     ///     ComparableComplexBigExponentFloatRef(&nan)
-    ///         == ComparableComplexBigExponentFloatRef(&nan)
     /// );
     /// ```
     #[inline]

@@ -13,17 +13,16 @@ use malachite_float::{ComparableFloatRef, ComplexFloat, Float};
 
 #[test]
 fn test_from_primitive_float() {
-    let test = |z: ComplexFloat, real, imaginary| {
+    let test = |z: ComplexFloat, out| {
         assert!(z.is_valid());
-        assert_eq!(z.real.to_string(), real);
-        assert_eq!(z.imaginary.to_string(), imaginary);
+        assert_eq!(z.to_string(), out);
     };
-    test(ComplexFloat::from(0.0f32), "0.0", "0.0");
-    test(ComplexFloat::from(-0.0f64), "-0.0", "0.0");
-    test(ComplexFloat::from(1.5f32), "1.5", "0.0");
-    test(ComplexFloat::from(-1.5f64), "-1.5", "0.0");
-    test(ComplexFloat::from(f64::NAN), "NaN", "0.0");
-    test(ComplexFloat::from(f64::NEG_INFINITY), "-Infinity", "0.0");
+    test(ComplexFloat::from(0.0f32), "0.0");
+    test(ComplexFloat::from(-0.0f64), "-0.0");
+    test(ComplexFloat::from(1.5f32), "1.5");
+    test(ComplexFloat::from(-1.5f64), "-1.5");
+    test(ComplexFloat::from(f64::NAN), "NaN");
+    test(ComplexFloat::from(f64::NEG_INFINITY), "-Infinity");
 }
 
 fn from_primitive_float_helper<T: PrimitiveFloat>()

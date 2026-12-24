@@ -26,13 +26,14 @@ impl PartialEq<Rational> for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One, OneHalf};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// assert!(ComplexFloat::ONE == Rational::ONE);
-    /// assert!(ComplexFloat::I != Rational::ONE);
-    /// assert!(ComplexFloat::ONE_HALF == Rational::ONE_HALF);
+    /// assert!(ComplexFloat::from_str("-0.75").unwrap() == Rational::from_str("-3/4").unwrap());
+    /// assert!(
+    ///     ComplexFloat::from_str("-0.75+1.0i").unwrap() != Rational::from_str("-3/4").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &Rational) -> bool {
@@ -57,13 +58,14 @@ impl PartialEq<ComplexFloat> for Rational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One, OneHalf};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// assert!(Rational::ONE == ComplexFloat::ONE);
-    /// assert!(Rational::ONE != ComplexFloat::I);
-    /// assert!(Rational::ONE_HALF == ComplexFloat::ONE_HALF);
+    /// assert!(Rational::from_str("-3/4").unwrap() == ComplexFloat::from_str("-0.75").unwrap());
+    /// assert!(
+    ///     Rational::from_str("-3/4").unwrap() != ComplexFloat::from_str("-0.75+1.0i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexFloat) -> bool {

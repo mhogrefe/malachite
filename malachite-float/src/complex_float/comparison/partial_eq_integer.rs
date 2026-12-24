@@ -26,12 +26,14 @@ impl PartialEq<Integer> for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// assert!(ComplexFloat::ONE == Integer::ONE);
-    /// assert!(ComplexFloat::I != Integer::ONE);
+    /// assert!(ComplexFloat::from_str("-123.0").unwrap() == Integer::from_str("-123").unwrap());
+    /// assert!(
+    ///     ComplexFloat::from_str("-123.0+1.0i").unwrap() != Integer::from_str("-123").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &Integer) -> bool {
@@ -56,12 +58,14 @@ impl PartialEq<ComplexFloat> for Integer {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// assert!(Integer::ONE == ComplexFloat::ONE);
-    /// assert!(Integer::ONE != ComplexFloat::I);
+    /// assert!(Integer::from_str("-123").unwrap() == ComplexFloat::from_str("-123.0").unwrap());
+    /// assert!(
+    ///     Integer::from_str("-123").unwrap() != ComplexFloat::from_str("-123.0+1.0i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexFloat) -> bool {

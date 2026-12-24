@@ -29,11 +29,12 @@ impl TryFrom<ComplexFloat> for Rational {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// let z = ComplexFloat::from(-1.5);
+    /// let z = ComplexFloat::from_str("-1.5").unwrap();
     /// assert_eq!(Rational::try_from(z).unwrap().to_string(), "-3/2");
     ///
     /// assert!(Rational::try_from(ComplexFloat::I).is_err());
@@ -63,11 +64,12 @@ impl TryFrom<&ComplexFloat> for Rational {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// let z = ComplexFloat::from(-1.5);
+    /// let z = ComplexFloat::from_str("-1.5").unwrap();
     /// assert_eq!(Rational::try_from(&z).unwrap().to_string(), "-3/2");
     ///
     /// assert!(Rational::try_from(&ComplexFloat::I).is_err());
@@ -95,12 +97,16 @@ impl ConvertibleFrom<&ComplexFloat> for Rational {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// assert_eq!(Rational::convertible_from(&ComplexFloat::from(-1.5)), true);
+    /// assert_eq!(
+    ///     Rational::convertible_from(&ComplexFloat::from_str("-1.5").unwrap()),
+    ///     true
+    /// );
     /// assert_eq!(Rational::convertible_from(&ComplexFloat::I), false);
     /// ```
     #[inline]

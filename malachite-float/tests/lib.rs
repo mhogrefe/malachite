@@ -383,6 +383,14 @@ pub mod complex_big_exponent_float {
         pub mod primitive_float_from_complex_big_exponent_float;
         pub mod primitive_int_from_complex_big_exponent_float;
         pub mod rational_from_complex_big_exponent_float;
+        #[cfg(feature = "serde")]
+        pub mod serde;
+        pub mod string {
+            pub mod from_string;
+            pub mod latex;
+            pub mod to_string;
+            pub mod typst;
+        }
     }
 }
 pub mod complex_float {
@@ -429,6 +437,14 @@ pub mod complex_float {
         pub mod primitive_float_from_complex_float;
         pub mod primitive_int_from_complex_float;
         pub mod rational_from_complex_float;
+        #[cfg(feature = "serde")]
+        pub mod serde;
+        pub mod string {
+            pub mod from_string;
+            pub mod latex;
+            pub mod to_string;
+            pub mod typst;
+        }
     }
 }
 pub mod float {

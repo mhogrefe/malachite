@@ -24,12 +24,12 @@ impl From<BigExponentFloat> for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
-    /// let x = BigExponentFloat::from(1.5);
+    /// let x = BigExponentFloat::from_str("1.5").unwrap();
     /// let z = ComplexBigExponentFloat::from(x);
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "1.5");
     /// ```
     fn from(x: BigExponentFloat) -> Self {
         Self {
@@ -54,12 +54,12 @@ impl From<&BigExponentFloat> for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
     ///
-    /// let x = BigExponentFloat::from(1.5);
+    /// let x = BigExponentFloat::from_str("1.5").unwrap();
     /// let z = ComplexBigExponentFloat::from(&x);
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "1.5");
     /// ```
     fn from(x: &BigExponentFloat) -> Self {
         Self {

@@ -15,29 +15,26 @@ use malachite_float::{BigExponentFloat, ComplexFloat, Float};
 
 #[test]
 fn test_try_from_complex_float() {
-    let test = |real, imaginary, out: Option<&str>| {
-        let z = ComplexFloat {
-            real: Float::from_str(real).unwrap(),
-            imaginary: Float::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out: Option<&str>| {
+        let z = ComplexFloat::from_str(s).unwrap();
         assert_eq!(BigExponentFloat::convertible_from(&z), out.is_some());
         let x = BigExponentFloat::try_from(&z).ok();
         assert_eq!(x.map(|x| x.to_string()).as_deref(), out);
         let x = BigExponentFloat::try_from(z).ok();
         assert_eq!(x.map(|x| x.to_string()).as_deref(), out);
     };
-    test("0.0", "0.0", Some("0.0"));
-    test("123.0", "0.0", Some("123.0"));
-    test("-0.75", "0.0", Some("-0.75"));
-    test("-0.0", "-0.0", Some("0.0"));
-    test("123.0", "1.0", None);
-    test("0.0", "1.0", None);
-    test("123.0", "NaN", None);
-    test("123.0", "Infinity", None);
-    test("NaN", "0.0", Some("NaN"));
-    test("Infinity", "0.0", Some("Infinity"));
-    test("-Infinity", "0.0", Some("-Infinity"));
-    test("NaN", "NaN", None);
+    test("0.0", Some("0.0"));
+    test("123.0", Some("123.0"));
+    test("-0.75", Some("-0.75"));
+    test("-0.0-0.0i", Some("0.0"));
+    test("123.0+1.0i", None);
+    test("1.0i", None);
+    test("123.0+NaN*i", None);
+    test("123.0+Infinity*i", None);
+    test("NaN", Some("NaN"));
+    test("Infinity", Some("Infinity"));
+    test("-Infinity", Some("-Infinity"));
+    test("NaN+NaN*i", None);
 }
 
 #[test]

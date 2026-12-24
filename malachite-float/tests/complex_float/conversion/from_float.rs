@@ -13,21 +13,20 @@ use malachite_float::{ComparableFloatRef, ComplexFloat, Float};
 
 #[test]
 fn test_from_float() {
-    let test = |s, real, imaginary| {
+    let test = |s, out| {
         let x = Float::from_str(s).unwrap();
         for z in [ComplexFloat::from(&x), ComplexFloat::from(x)] {
             assert!(z.is_valid());
-            assert_eq!(z.real.to_string(), real);
-            assert_eq!(z.imaginary.to_string(), imaginary);
+            assert_eq!(z.to_string(), out);
         }
     };
-    test("0.0", "0.0", "0.0");
-    test("-0.0", "-0.0", "0.0");
-    test("1.0", "1.0", "0.0");
-    test("-0.5", "-0.50", "0.0");
-    test("NaN", "NaN", "0.0");
-    test("Infinity", "Infinity", "0.0");
-    test("-Infinity", "-Infinity", "0.0");
+    test("0.0", "0.0");
+    test("-0.0", "-0.0");
+    test("1.0", "1.0");
+    test("-0.5", "-0.50");
+    test("NaN", "NaN");
+    test("Infinity", "Infinity");
+    test("-Infinity", "-Infinity");
 }
 
 #[test]

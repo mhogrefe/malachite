@@ -9,26 +9,22 @@
 use core::str::FromStr;
 use malachite_float::big_exponent_float::ComparableBigExponentFloatRef;
 use malachite_float::test_util::generators::float_pair_gen;
-use malachite_float::{BigExponentFloat, ComplexBigExponentFloat, ComplexFloat, Float};
+use malachite_float::{BigExponentFloat, ComplexBigExponentFloat, ComplexFloat};
 
 #[test]
 fn test_from_complex_float() {
-    let test = |real, imaginary, out_real, out_imaginary| {
-        let x = ComplexFloat {
-            real: Float::from_str(real).unwrap(),
-            imaginary: Float::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out| {
+        let x = ComplexFloat::from_str(s).unwrap();
         for z in [ComplexBigExponentFloat::from(&x), ComplexBigExponentFloat::from(x)] {
             assert!(z.is_valid());
-            assert_eq!(z.real.to_string(), out_real);
-            assert_eq!(z.imaginary.to_string(), out_imaginary);
+            assert_eq!(z.to_string(), out);
         }
     };
-    test("0.0", "0.0", "0.0", "0.0");
+    test("0.0", "0.0");
     // - the signs of zeros are lost
-    test("-0.0", "-0.0", "0.0", "0.0");
-    test("1.5", "-0.75", "1.5", "-0.75");
-    test("NaN", "Infinity", "NaN", "Infinity");
+    test("-0.0-0.0i", "0.0");
+    test("1.5-0.75i", "1.5-0.75i");
+    test("NaN+Infinity*i", "NaN+Infinity*i");
 }
 
 #[test]

@@ -14,13 +14,6 @@ use malachite_float::complex_big_exponent_float::{
 use malachite_float::test_util::generators::big_exponent_float_triple_gen;
 use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 
-fn complex(real: &str, imaginary: &str) -> ComplexBigExponentFloat {
-    ComplexBigExponentFloat {
-        real: BigExponentFloat::from_str(real).unwrap(),
-        imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-    }
-}
-
 // All the `ComplexBigExponentFloat`s whose parts are among three values.
 fn combinations(
     a: &BigExponentFloat,
@@ -41,9 +34,9 @@ fn combinations(
 
 #[test]
 fn test_eq() {
-    let test = |a, b, c, d, eq, comparable_eq| {
-        let x = complex(a, b);
-        let y = complex(c, d);
+    let test = |s, t, eq, comparable_eq| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
+        let y = ComplexBigExponentFloat::from_str(t).unwrap();
         assert_eq!(x == y, eq);
         assert_eq!(y == x, eq);
         assert_eq!(
@@ -55,16 +48,16 @@ fn test_eq() {
             comparable_eq
         );
     };
-    test("0.0", "0.0", "0.0", "0.0", true, true);
-    test("1.0", "2.0", "1.0", "2.0", true, true);
-    test("1.0", "2.0", "2.0", "1.0", false, false);
-    test("1.0", "2.0", "1.0", "-2.0", false, false);
-    test("NaN", "0.0", "NaN", "0.0", false, true);
-    test("0.0", "NaN", "0.0", "NaN", false, true);
-    test("NaN", "NaN", "NaN", "NaN", false, true);
-    test("NaN", "0.0", "0.0", "NaN", false, false);
-    test("Infinity", "1.0", "Infinity", "1.0", true, true);
-    test("Infinity", "1.0", "-Infinity", "1.0", false, false);
+    test("0.0", "0.0", true, true);
+    test("1.0+2.0i", "1.0+2.0i", true, true);
+    test("1.0+2.0i", "2.0+1.0i", false, false);
+    test("1.0+2.0i", "1.0-2.0i", false, false);
+    test("NaN", "NaN", false, true);
+    test("NaN*i", "NaN*i", false, true);
+    test("NaN+NaN*i", "NaN+NaN*i", false, true);
+    test("NaN", "NaN*i", false, false);
+    test("Infinity+1.0i", "Infinity+1.0i", true, true);
+    test("Infinity+1.0i", "-Infinity+1.0i", false, false);
 }
 
 #[test]

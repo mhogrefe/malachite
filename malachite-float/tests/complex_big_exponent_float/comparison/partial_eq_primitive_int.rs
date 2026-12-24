@@ -15,91 +15,84 @@ use malachite_float::test_util::generators::{
 };
 use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 
-fn complex(real: &str, imaginary: &str) -> ComplexBigExponentFloat {
-    ComplexBigExponentFloat {
-        real: BigExponentFloat::from_str(real).unwrap(),
-        imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-    }
-}
-
 #[test]
 fn test_partial_eq_u32() {
-    let test = |real, imaginary, y: u32, out| {
-        let x = complex(real, imaginary);
+    let test = |s, y: u32, out| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
-    test("0.0", "0.0", 0, true);
-    test("-0.0", "-0.0", 0, true);
-    test("123.0", "0.0", 123, true);
-    test("-123.0", "0.0", 123, false);
-    test("123.0", "1.0", 123, false);
-    test("123.5", "0.0", 123, false);
-    test("0.0", "1.0", 0, false);
-    test("123.0", "NaN", 123, false);
-    test("NaN", "0.0", 0, false);
-    test("Infinity", "0.0", 123, false);
+    test("0.0", 0, true);
+    test("-0.0-0.0i", 0, true);
+    test("123.0", 123, true);
+    test("-123.0", 123, false);
+    test("123.0+1.0i", 123, false);
+    test("123.5", 123, false);
+    test("1.0i", 0, false);
+    test("123.0+NaN*i", 123, false);
+    test("NaN", 0, false);
+    test("Infinity", 123, false);
 }
 
 #[test]
 fn test_partial_eq_u64() {
-    let test = |real, imaginary, y: u64, out| {
-        let x = complex(real, imaginary);
+    let test = |s, y: u64, out| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
-    test("0.0", "0.0", 0, true);
-    test("-0.0", "-0.0", 0, true);
-    test("123.0", "0.0", 123, true);
-    test("-123.0", "0.0", 123, false);
-    test("123.0", "1.0", 123, false);
-    test("123.5", "0.0", 123, false);
-    test("0.0", "1.0", 0, false);
-    test("123.0", "NaN", 123, false);
-    test("NaN", "0.0", 0, false);
-    test("Infinity", "0.0", 123, false);
+    test("0.0", 0, true);
+    test("-0.0-0.0i", 0, true);
+    test("123.0", 123, true);
+    test("-123.0", 123, false);
+    test("123.0+1.0i", 123, false);
+    test("123.5", 123, false);
+    test("1.0i", 0, false);
+    test("123.0+NaN*i", 123, false);
+    test("NaN", 0, false);
+    test("Infinity", 123, false);
 }
 
 #[test]
 fn test_partial_eq_i32() {
-    let test = |real, imaginary, y: i32, out| {
-        let x = complex(real, imaginary);
+    let test = |s, y: i32, out| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
-    test("0.0", "0.0", 0, true);
-    test("-0.0", "-0.0", 0, true);
-    test("123.0", "0.0", 123, true);
-    test("-123.0", "0.0", 123, false);
-    test("123.0", "1.0", 123, false);
-    test("123.5", "0.0", 123, false);
-    test("0.0", "1.0", 0, false);
-    test("123.0", "NaN", 123, false);
-    test("NaN", "0.0", 0, false);
-    test("Infinity", "0.0", 123, false);
-    test("-123.0", "0.0", -123, true);
-    test("-123.0", "1.0", -123, false);
+    test("0.0", 0, true);
+    test("-0.0-0.0i", 0, true);
+    test("123.0", 123, true);
+    test("-123.0", 123, false);
+    test("123.0+1.0i", 123, false);
+    test("123.5", 123, false);
+    test("1.0i", 0, false);
+    test("123.0+NaN*i", 123, false);
+    test("NaN", 0, false);
+    test("Infinity", 123, false);
+    test("-123.0", -123, true);
+    test("-123.0+1.0i", -123, false);
 }
 
 #[test]
 fn test_partial_eq_i64() {
-    let test = |real, imaginary, y: i64, out| {
-        let x = complex(real, imaginary);
+    let test = |s, y: i64, out| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(x == y, out);
         assert_eq!(y == x, out);
     };
-    test("0.0", "0.0", 0, true);
-    test("-0.0", "-0.0", 0, true);
-    test("123.0", "0.0", 123, true);
-    test("-123.0", "0.0", 123, false);
-    test("123.0", "1.0", 123, false);
-    test("123.5", "0.0", 123, false);
-    test("0.0", "1.0", 0, false);
-    test("123.0", "NaN", 123, false);
-    test("NaN", "0.0", 0, false);
-    test("Infinity", "0.0", 123, false);
-    test("-123.0", "0.0", -123, true);
-    test("-123.0", "1.0", -123, false);
+    test("0.0", 0, true);
+    test("-0.0-0.0i", 0, true);
+    test("123.0", 123, true);
+    test("-123.0", 123, false);
+    test("123.0+1.0i", 123, false);
+    test("123.5", 123, false);
+    test("1.0i", 0, false);
+    test("123.0+NaN*i", 123, false);
+    test("NaN", 0, false);
+    test("Infinity", 123, false);
+    test("-123.0", -123, true);
+    test("-123.0+1.0i", -123, false);
 }
 
 fn partial_eq_unsigned_properties_helper<

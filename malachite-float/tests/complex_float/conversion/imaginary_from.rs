@@ -14,16 +14,15 @@ use malachite_float::{ComparableFloatRef, ComplexFloat, Float};
 
 #[test]
 fn test_imaginary_from() {
-    let test = |z: ComplexFloat, imaginary| {
+    let test = |z: ComplexFloat, out| {
         assert!(z.is_valid());
-        assert_eq!(z.real.to_string(), "0.0");
-        assert_eq!(z.imaginary.to_string(), imaginary);
+        assert_eq!(z.to_string(), out);
     };
     test(ComplexFloat::imaginary_from(0u8), "0.0");
-    test(ComplexFloat::imaginary_from(-123i64), "-123.0");
-    test(ComplexFloat::imaginary_from(1.5f32), "1.5");
-    test(ComplexFloat::imaginary_from(Float::from(1.5)), "1.5");
-    assert!(ComplexFloat::imaginary_from(1u32) == ComplexFloat::I);
+    test(ComplexFloat::imaginary_from(-123i64), "-123.0i");
+    test(ComplexFloat::imaginary_from(1.5f32), "1.5i");
+    test(ComplexFloat::imaginary_from(Float::from(1.5)), "1.5i");
+    assert_eq!(ComplexFloat::imaginary_from(1u32), ComplexFloat::I);
 }
 
 #[test]

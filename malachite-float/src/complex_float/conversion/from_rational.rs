@@ -32,15 +32,15 @@ impl TryFrom<Rational> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// let x = Rational::from_signeds(-3, 2);
+    /// let x = Rational::from_str("-3/2").unwrap();
     /// let z = ComplexFloat::try_from(x).unwrap();
-    /// assert_eq!(z.real.to_string(), "-1.5");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "-1.5");
     ///
-    /// assert!(ComplexFloat::try_from(Rational::from_signeds(1, 3)).is_err());
+    /// assert!(ComplexFloat::try_from(Rational::from_str("1/3").unwrap()).is_err());
     /// ```
     fn try_from(x: Rational) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -70,15 +70,15 @@ impl TryFrom<&Rational> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// let x = Rational::from_signeds(-3, 2);
+    /// let x = Rational::from_str("-3/2").unwrap();
     /// let z = ComplexFloat::try_from(&x).unwrap();
-    /// assert_eq!(z.real.to_string(), "-1.5");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "-1.5");
     ///
-    /// assert!(ComplexFloat::try_from(&Rational::from_signeds(1, 3)).is_err());
+    /// assert!(ComplexFloat::try_from(&Rational::from_str("1/3").unwrap()).is_err());
     /// ```
     fn try_from(x: &Rational) -> Result<Self, Self::Error> {
         Ok(Self {
@@ -101,14 +101,15 @@ impl ConvertibleFrom<&Rational> for ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::ComplexFloat;
     /// use malachite_q::Rational;
     ///
-    /// let x = Rational::from_signeds(-3, 2);
+    /// let x = Rational::from_str("-3/2").unwrap();
     /// assert_eq!(ComplexFloat::convertible_from(&x), true);
     ///
-    /// let x = Rational::from_signeds(1, 3);
+    /// let x = Rational::from_str("1/3").unwrap();
     /// assert_eq!(ComplexFloat::convertible_from(&x), false);
     /// ```
     #[inline]

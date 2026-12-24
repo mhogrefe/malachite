@@ -26,12 +26,18 @@ impl PartialEq<Integer> for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// assert!(ComplexBigExponentFloat::ONE == Integer::ONE);
-    /// assert!(ComplexBigExponentFloat::I != Integer::ONE);
+    /// assert!(
+    ///     ComplexBigExponentFloat::from_str("-123.0").unwrap()
+    ///         == Integer::from_str("-123").unwrap()
+    /// );
+    /// assert!(
+    ///     ComplexBigExponentFloat::from_str("-123.0+1.0i").unwrap()
+    ///         != Integer::from_str("-123").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &Integer) -> bool {
@@ -56,12 +62,18 @@ impl PartialEq<ComplexBigExponentFloat> for Integer {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// assert!(Integer::ONE == ComplexBigExponentFloat::ONE);
-    /// assert!(Integer::ONE != ComplexBigExponentFloat::I);
+    /// assert!(
+    ///     Integer::from_str("-123").unwrap()
+    ///         == ComplexBigExponentFloat::from_str("-123.0").unwrap()
+    /// );
+    /// assert!(
+    ///     Integer::from_str("-123").unwrap()
+    ///         != ComplexBigExponentFloat::from_str("-123.0+1.0i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexBigExponentFloat) -> bool {

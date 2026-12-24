@@ -26,13 +26,18 @@ impl PartialEq<GaussianInteger> for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::gaussian_integer::GaussianInteger;
     ///
-    /// assert!(ComplexFloat::ONE == GaussianInteger::ONE);
-    /// assert!(ComplexFloat::I != GaussianInteger::ONE);
-    /// assert!(ComplexFloat::I == GaussianInteger::I);
+    /// assert!(
+    ///     ComplexFloat::from_str("2.0-3.0i").unwrap()
+    ///         == GaussianInteger::from_str("2-3i").unwrap()
+    /// );
+    /// assert!(
+    ///     ComplexFloat::from_str("2.0-3.5i").unwrap()
+    ///         != GaussianInteger::from_str("2-3i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &GaussianInteger) -> bool {
@@ -57,13 +62,18 @@ impl PartialEq<ComplexFloat> for GaussianInteger {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::gaussian_integer::GaussianInteger;
     ///
-    /// assert!(GaussianInteger::ONE == ComplexFloat::ONE);
-    /// assert!(GaussianInteger::ONE != ComplexFloat::I);
-    /// assert!(GaussianInteger::I == ComplexFloat::I);
+    /// assert!(
+    ///     GaussianInteger::from_str("2-3i").unwrap()
+    ///         == ComplexFloat::from_str("2.0-3.0i").unwrap()
+    /// );
+    /// assert!(
+    ///     GaussianInteger::from_str("2-3i").unwrap()
+    ///         != ComplexFloat::from_str("2.0-3.5i").unwrap()
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexFloat) -> bool {

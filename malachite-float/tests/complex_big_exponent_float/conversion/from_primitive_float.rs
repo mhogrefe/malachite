@@ -14,20 +14,18 @@ use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 
 #[test]
 fn test_from_primitive_float() {
-    let test = |z: ComplexBigExponentFloat, real, imaginary| {
+    let test = |z: ComplexBigExponentFloat, out| {
         assert!(z.is_valid());
-        assert_eq!(z.real.to_string(), real);
-        assert_eq!(z.imaginary.to_string(), imaginary);
+        assert_eq!(z.to_string(), out);
     };
-    test(ComplexBigExponentFloat::from(0.0f32), "0.0", "0.0");
-    test(ComplexBigExponentFloat::from(-0.0f64), "0.0", "0.0");
-    test(ComplexBigExponentFloat::from(1.5f32), "1.5", "0.0");
-    test(ComplexBigExponentFloat::from(-1.5f64), "-1.5", "0.0");
-    test(ComplexBigExponentFloat::from(f64::NAN), "NaN", "0.0");
+    test(ComplexBigExponentFloat::from(0.0f32), "0.0");
+    test(ComplexBigExponentFloat::from(-0.0f64), "0.0");
+    test(ComplexBigExponentFloat::from(1.5f32), "1.5");
+    test(ComplexBigExponentFloat::from(-1.5f64), "-1.5");
+    test(ComplexBigExponentFloat::from(f64::NAN), "NaN");
     test(
         ComplexBigExponentFloat::from(f64::NEG_INFINITY),
         "-Infinity",
-        "0.0",
     );
 }
 

@@ -24,13 +24,13 @@ impl From<Integer> for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// let x = Integer::from(-123);
+    /// let x = Integer::from_str("-123").unwrap();
     /// let z = ComplexBigExponentFloat::from(x);
-    /// assert_eq!(z.real.to_string(), "-123.0");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "-123.0");
     /// ```
     fn from(x: Integer) -> Self {
         Self {
@@ -55,13 +55,13 @@ impl From<&Integer> for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexBigExponentFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// let x = Integer::from(-123);
+    /// let x = Integer::from_str("-123").unwrap();
     /// let z = ComplexBigExponentFloat::from(&x);
-    /// assert_eq!(z.real.to_string(), "-123.0");
-    /// assert_eq!(z.imaginary.to_string(), "0.0");
+    /// assert_eq!(z.to_string(), "-123.0");
     /// ```
     fn from(x: &Integer) -> Self {
         Self {

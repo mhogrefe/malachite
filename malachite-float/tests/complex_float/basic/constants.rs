@@ -7,29 +7,21 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::basic::traits::{I, NaN, NegativeI, NegativeOne, One, OneHalf, Two, Zero};
-use malachite_float::{ComparableFloat, ComplexFloat, Float};
+use malachite_float::{ComparableComplexFloat, ComplexFloat};
 
 #[test]
 fn test_constants() {
-    let test = |c: ComplexFloat, real: Float, imaginary: Float| {
+    let test = |c: ComplexFloat, out| {
         assert!(c.is_valid());
-        assert_eq!(ComparableFloat(c.real), ComparableFloat(real));
-        assert_eq!(ComparableFloat(c.imaginary), ComparableFloat(imaginary));
+        assert_eq!(ComparableComplexFloat(c).to_string(), out);
     };
-    let zero = Float::ZERO;
-    let one = Float::ONE;
-    let negative_one = Float::NEGATIVE_ONE;
-    test(ComplexFloat::ZERO, zero.clone(), zero.clone());
-    test(ComplexFloat::ONE, one.clone(), zero.clone());
-    test(ComplexFloat::TWO, Float::TWO, zero.clone());
-    test(
-        ComplexFloat::NEGATIVE_ONE,
-        negative_one.clone(),
-        zero.clone(),
-    );
-    test(ComplexFloat::ONE_HALF, Float::ONE_HALF, zero.clone());
-    test(ComplexFloat::I, zero.clone(), one);
-    test(ComplexFloat::NEGATIVE_I, zero, negative_one);
-    test(ComplexFloat::NAN, Float::NAN, Float::NAN);
-    test(ComplexFloat::default(), Float::NAN, Float::NAN);
+    test(ComplexFloat::ZERO, "0.0");
+    test(ComplexFloat::ONE, "1.0#1");
+    test(ComplexFloat::TWO, "2.0#1");
+    test(ComplexFloat::NEGATIVE_ONE, "-1.0#1");
+    test(ComplexFloat::ONE_HALF, "0.50#1");
+    test(ComplexFloat::I, "1.0#1i");
+    test(ComplexFloat::NEGATIVE_I, "-1.0#1i");
+    test(ComplexFloat::NAN, "NaN+NaN*i");
+    test(ComplexFloat::default(), "NaN+NaN*i");
 }

@@ -16,46 +16,40 @@ use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 
 #[test]
 fn test_try_from_complex_big_exponent_float_f32() {
-    let test = |real, imaginary, out: Option<&str>| {
-        let z = ComplexBigExponentFloat {
-            real: BigExponentFloat::from_str(real).unwrap(),
-            imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out: Option<&str>| {
+        let z = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(f32::convertible_from(&z), out.is_some());
         let x = f32::try_from(&z).ok();
         assert_eq!(x.map(|x| NiceFloat(x).to_string()).as_deref(), out);
         let x = f32::try_from(z).ok();
         assert_eq!(x.map(|x| NiceFloat(x).to_string()).as_deref(), out);
     };
-    test("0.0", "0.0", Some("0.0"));
-    test("1.5", "0.0", Some("1.5"));
-    test("1.5", "1.0", None);
-    test("NaN", "0.0", Some("NaN"));
-    test("Infinity", "0.0", Some("Infinity"));
-    test("1.5", "NaN", None);
-    test("16777217.0", "0.0", None);
+    test("0.0", Some("0.0"));
+    test("1.5", Some("1.5"));
+    test("1.5+1.0i", None);
+    test("NaN", Some("NaN"));
+    test("Infinity", Some("Infinity"));
+    test("1.5+NaN*i", None);
+    test("16777217.0", None);
 }
 
 #[test]
 fn test_try_from_complex_big_exponent_float_f64() {
-    let test = |real, imaginary, out: Option<&str>| {
-        let z = ComplexBigExponentFloat {
-            real: BigExponentFloat::from_str(real).unwrap(),
-            imaginary: BigExponentFloat::from_str(imaginary).unwrap(),
-        };
+    let test = |s, out: Option<&str>| {
+        let z = ComplexBigExponentFloat::from_str(s).unwrap();
         assert_eq!(f64::convertible_from(&z), out.is_some());
         let x = f64::try_from(&z).ok();
         assert_eq!(x.map(|x| NiceFloat(x).to_string()).as_deref(), out);
         let x = f64::try_from(z).ok();
         assert_eq!(x.map(|x| NiceFloat(x).to_string()).as_deref(), out);
     };
-    test("0.0", "0.0", Some("0.0"));
-    test("1.5", "0.0", Some("1.5"));
-    test("1.5", "1.0", None);
-    test("NaN", "0.0", Some("NaN"));
-    test("Infinity", "0.0", Some("Infinity"));
-    test("1.5", "NaN", None);
-    test("16777217.0", "0.0", Some("16777217.0"));
+    test("0.0", Some("0.0"));
+    test("1.5", Some("1.5"));
+    test("1.5+1.0i", None);
+    test("NaN", Some("NaN"));
+    test("Infinity", Some("Infinity"));
+    test("1.5+NaN*i", None);
+    test("16777217.0", Some("16777217.0"));
 }
 
 fn try_from_complex_big_exponent_float_helper<

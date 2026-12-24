@@ -17,21 +17,20 @@ use std::panic::catch_unwind;
 
 #[test]
 fn test_try_from_gaussian_integer() {
-    let test = |s, out: Option<(&str, &str)>| {
+    let test = |s, out: Option<&str>| {
         let x = GaussianInteger::from_str(s).unwrap();
         assert_eq!(ComplexFloat::convertible_from(&x), out.is_some());
         for z in [ComplexFloat::try_from(&x), ComplexFloat::try_from(x)] {
             let z = z.ok();
             assert!(z.as_ref().is_none_or(ComplexFloat::is_valid));
-            let strings = z.map(|z| (z.real.to_string(), z.imaginary.to_string()));
-            assert_eq!(strings.as_ref().map(|(a, b)| (a.as_str(), b.as_str())), out);
+            assert_eq!(z.map(|z| z.to_string()).as_deref(), out);
         }
     };
-    test("0", Some(("0.0", "0.0")));
-    test("i", Some(("0.0", "1.0")));
-    test("-1", Some(("-1.0", "0.0")));
-    test("123-45i", Some(("123.0", "-45.0")));
-    test("-45i", Some(("0.0", "-45.0")));
+    test("0", Some("0.0"));
+    test("i", Some("1.0i"));
+    test("-1", Some("-1.0"));
+    test("123-45i", Some("123.0-45.0i"));
+    test("-45i", Some("-45.0i"));
 }
 
 #[test]

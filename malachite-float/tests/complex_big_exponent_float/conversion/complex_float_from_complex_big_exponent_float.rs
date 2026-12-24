@@ -6,38 +6,32 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use malachite_base::num::conversion::traits::ConvertibleFrom;
+use core::str::FromStr;
+use malachite_base::num::conversion::traits::{ConvertibleFrom, FromStringBase};
 use malachite_base::rounding_modes::RoundingMode::*;
-use malachite_float::test_util::big_exponent_float::parse_big_exponent_float_hex;
 use malachite_float::test_util::generators::big_exponent_float_pair_gen;
-use malachite_float::{
-    BigExponentFloat, ComparableFloatRef, ComplexBigExponentFloat, ComplexFloat, Float,
-};
+use malachite_float::{ComparableFloatRef, ComplexBigExponentFloat, ComplexFloat, Float};
 use std::panic::catch_unwind;
 
 #[test]
 fn test_try_from_complex_big_exponent_float() {
-    let test = |real, imaginary, out: Option<(&str, &str)>| {
-        let x = ComplexBigExponentFloat {
-            real: parse_big_exponent_float_hex(real),
-            imaginary: parse_big_exponent_float_hex(imaginary),
-        };
+    let test = |s, out: Option<&str>| {
+        let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         assert_eq!(ComplexFloat::convertible_from(&x), out.is_some());
         for z in [ComplexFloat::try_from(&x), ComplexFloat::try_from(x)] {
             let z = z.ok();
             assert!(z.as_ref().is_none_or(ComplexFloat::is_valid));
-            let strings = z.map(|z| (z.real.to_string(), z.imaginary.to_string()));
-            assert_eq!(strings.as_ref().map(|(a, b)| (a.as_str(), b.as_str())), out);
+            assert_eq!(z.map(|z| z.to_string()).as_deref(), out);
         }
     };
-    test("0x0.0", "0x0.0", Some(("0.0", "0.0")));
-    test("0x1.8", "-0x0.c", Some(("1.5", "-0.75")));
-    test("NaN", "Infinity", Some(("NaN", "Infinity")));
+    test("0x0.0", Some("0.0"));
+    test("0x1.8-0x0.ci", Some("1.5-0.75i"));
+    test("NaN+Infinity*i", Some("NaN+Infinity*i"));
     // - a part is too large or too small
-    test("0x1.0E+25000000000000000000", "0x0.0", None);
-    test("0x0.0", "-0x1.0E+25000000000000000000", None);
-    test("0x1.0E-25000000000000000000", "0x0.0", None);
-    test("0x0.0", "0x1.0E-25000000000000000000", None);
+    test("0x1.0E+25000000000000000000", None);
+    test("-0x1.0E+25000000000000000000i", None);
+    test("0x1.0E-25000000000000000000", None);
+    test("0x1.0E-25000000000000000000i", None);
 }
 
 #[test]
@@ -122,10 +116,7 @@ fn from_complex_big_exponent_float_prec_round_properties() {
 
 #[test]
 fn from_complex_big_exponent_float_prec_round_fail() {
-    let x = ComplexBigExponentFloat {
-        real: BigExponentFloat::from(1.75),
-        imaginary: BigExponentFloat::from(-1.25),
-    };
+    let x = ComplexBigExponentFloat::from_str("1.75-1.25i").unwrap();
     // - a precision is zero
     assert_panic!(
         ComplexFloat::from_complex_big_exponent_float_prec_round_ref(&x, 0, 10, Floor, Floor)

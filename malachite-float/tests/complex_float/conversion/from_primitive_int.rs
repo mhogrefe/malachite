@@ -14,17 +14,16 @@ use malachite_float::{ComparableFloatRef, ComplexFloat, Float};
 
 #[test]
 fn test_from_primitive_int() {
-    let test = |z: ComplexFloat, real, imaginary| {
+    let test = |z: ComplexFloat, out| {
         assert!(z.is_valid());
-        assert_eq!(z.real.to_string(), real);
-        assert_eq!(z.imaginary.to_string(), imaginary);
+        assert_eq!(z.to_string(), out);
     };
-    test(ComplexFloat::from(0u8), "0.0", "0.0");
-    test(ComplexFloat::from(123u32), "123.0", "0.0");
-    test(ComplexFloat::from(123u64), "123.0", "0.0");
-    test(ComplexFloat::from(0i8), "0.0", "0.0");
-    test(ComplexFloat::from(-123i32), "-123.0", "0.0");
-    test(ComplexFloat::from(-123i64), "-123.0", "0.0");
+    test(ComplexFloat::from(0u8), "0.0");
+    test(ComplexFloat::from(123u32), "123.0");
+    test(ComplexFloat::from(123u64), "123.0");
+    test(ComplexFloat::from(0i8), "0.0");
+    test(ComplexFloat::from(-123i32), "-123.0");
+    test(ComplexFloat::from(-123i64), "-123.0");
 }
 
 fn from_unsigned_helper<T: PrimitiveUnsigned>()

@@ -15,18 +15,17 @@ use malachite_nz::test_util::generators::natural_gen;
 
 #[test]
 fn test_from_natural() {
-    let test = |s, real, imaginary| {
+    let test = |s, out| {
         let x = Natural::from_str(s).unwrap();
         for z in [ComplexBigExponentFloat::from(&x), ComplexBigExponentFloat::from(x)] {
             assert!(z.is_valid());
-            assert_eq!(z.real.to_string(), real);
-            assert_eq!(z.imaginary.to_string(), imaginary);
+            assert_eq!(z.to_string(), out);
         }
     };
-    test("0", "0.0", "0.0");
-    test("1", "1.0", "0.0");
-    test("123", "123.0", "0.0");
-    test("1000000000000", "1.000000000e12", "0.0");
+    test("0", "0.0");
+    test("1", "1.0");
+    test("123", "123.0");
+    test("1000000000000", "1.000000000e12");
 }
 
 #[test]

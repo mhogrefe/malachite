@@ -7,18 +7,11 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use core::str::FromStr;
-use malachite_base::num::basic::traits::{One, Zero};
+use malachite_base::num::basic::traits::One;
 use malachite_float::test_util::generators::float_triple_gen;
 use malachite_float::{
     ComparableComplexFloat, ComparableComplexFloatRef, ComparableFloatRef, ComplexFloat, Float,
 };
-
-fn complex(real: &str, imaginary: &str) -> ComplexFloat {
-    ComplexFloat {
-        real: Float::from_str(real).unwrap(),
-        imaginary: Float::from_str(imaginary).unwrap(),
-    }
-}
 
 // All the `ComplexFloat`s whose parts are among three values.
 fn combinations(a: &Float, b: &Float, c: &Float) -> Vec<ComplexFloat> {
@@ -36,9 +29,9 @@ fn combinations(a: &Float, b: &Float, c: &Float) -> Vec<ComplexFloat> {
 
 #[test]
 fn test_eq() {
-    let test = |a, b, c, d, eq, comparable_eq| {
-        let x = complex(a, b);
-        let y = complex(c, d);
+    let test = |s, t, eq, comparable_eq| {
+        let x = ComplexFloat::from_str(s).unwrap();
+        let y = ComplexFloat::from_str(t).unwrap();
         assert_eq!(x == y, eq);
         assert_eq!(y == x, eq);
         assert_eq!(
@@ -50,27 +43,24 @@ fn test_eq() {
             comparable_eq
         );
     };
-    test("0.0", "0.0", "0.0", "0.0", true, true);
-    test("0.0", "0.0", "-0.0", "0.0", true, false);
-    test("0.0", "0.0", "0.0", "-0.0", true, false);
-    test("1.0", "2.0", "1.0", "2.0", true, true);
-    test("1.0", "2.0", "2.0", "1.0", false, false);
-    test("1.0", "2.0", "1.0", "-2.0", false, false);
-    test("NaN", "0.0", "NaN", "0.0", false, true);
-    test("0.0", "NaN", "0.0", "NaN", false, true);
-    test("NaN", "NaN", "NaN", "NaN", false, true);
-    test("NaN", "0.0", "0.0", "NaN", false, false);
-    test("Infinity", "1.0", "Infinity", "1.0", true, true);
-    test("Infinity", "1.0", "-Infinity", "1.0", false, false);
+    test("0.0", "0.0", true, true);
+    test("0.0", "-0.0", true, false);
+    test("0.0", "-0.0i", true, false);
+    test("1.0+2.0i", "1.0+2.0i", true, true);
+    test("1.0+2.0i", "2.0+1.0i", false, false);
+    test("1.0+2.0i", "1.0-2.0i", false, false);
+    test("NaN", "NaN", false, true);
+    test("NaN*i", "NaN*i", false, true);
+    test("NaN+NaN*i", "NaN+NaN*i", false, true);
+    test("NaN", "NaN*i", false, false);
+    test("Infinity+1.0i", "Infinity+1.0i", true, true);
+    test("Infinity+1.0i", "-Infinity+1.0i", false, false);
 
     // - parts with the same value but different precisions
     let x = ComplexFloat::ONE;
-    let y = ComplexFloat {
-        real: Float::one_prec(100),
-        imaginary: Float::ZERO,
-    };
-    assert!(x == y);
-    assert!(ComparableComplexFloatRef(&x) != ComparableComplexFloatRef(&y));
+    let y = ComplexFloat::from_str("1.0#100").unwrap();
+    assert_eq!(x, y);
+    assert_ne!(ComparableComplexFloatRef(&x), ComparableComplexFloatRef(&y));
 }
 
 #[test]

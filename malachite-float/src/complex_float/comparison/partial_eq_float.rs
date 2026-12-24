@@ -25,11 +25,11 @@ impl PartialEq<Float> for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::{ComplexFloat, Float};
     ///
-    /// assert!(ComplexFloat::ONE == Float::ONE);
-    /// assert!(ComplexFloat::I != Float::ONE);
+    /// assert!(ComplexFloat::from_str("1.5").unwrap() == Float::from_str("1.5").unwrap());
+    /// assert!(ComplexFloat::from_str("1.5+1.0i").unwrap() != Float::from_str("1.5").unwrap());
     /// ```
     #[inline]
     fn eq(&self, other: &Float) -> bool {
@@ -54,11 +54,11 @@ impl PartialEq<ComplexFloat> for Float {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, One};
+    /// use core::str::FromStr;
     /// use malachite_float::{ComplexFloat, Float};
     ///
-    /// assert!(Float::ONE == ComplexFloat::ONE);
-    /// assert!(Float::ONE != ComplexFloat::I);
+    /// assert!(Float::from_str("1.5").unwrap() == ComplexFloat::from_str("1.5").unwrap());
+    /// assert!(Float::from_str("1.5").unwrap() != ComplexFloat::from_str("1.5+1.0i").unwrap());
     /// ```
     #[inline]
     fn eq(&self, other: &ComplexFloat) -> bool {

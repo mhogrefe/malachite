@@ -35,8 +35,7 @@ impl TryFrom<ComplexBigExponentFloat> for ComplexFloat {
     /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     ///
     /// let z = ComplexFloat::try_from(ComplexBigExponentFloat::I).unwrap();
-    /// assert_eq!(z.real.to_string(), "0.0");
-    /// assert_eq!(z.imaginary.to_string(), "1.0");
+    /// assert_eq!(z.to_string(), "1.0i");
     /// ```
     #[inline]
     fn try_from(x: ComplexBigExponentFloat) -> Result<Self, Self::Error> {
@@ -70,8 +69,7 @@ impl TryFrom<&ComplexBigExponentFloat> for ComplexFloat {
     /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     ///
     /// let z = ComplexFloat::try_from(&ComplexBigExponentFloat::I).unwrap();
-    /// assert_eq!(z.real.to_string(), "0.0");
-    /// assert_eq!(z.imaginary.to_string(), "1.0");
+    /// assert_eq!(z.to_string(), "1.0i");
     /// ```
     #[inline]
     fn try_from(x: &ComplexBigExponentFloat) -> Result<Self, Self::Error> {
@@ -130,18 +128,15 @@ impl ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::rounding_modes::RoundingMode::*;
-    /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat, ComplexFloat};
+    /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     /// use std::cmp::Ordering::*;
     ///
-    /// let x = ComplexBigExponentFloat {
-    ///     real: BigExponentFloat::from(1.75),
-    ///     imaginary: BigExponentFloat::from(-1.25),
-    /// };
+    /// let x = ComplexBigExponentFloat::from_str("1.75-1.25i").unwrap();
     /// let (z, o_re, o_im) =
     ///     ComplexFloat::from_complex_big_exponent_float_prec_round(x, 2, 1, Floor, Ceiling);
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "-1.0");
+    /// assert_eq!(z.to_string(), "1.5-1.0i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -181,18 +176,15 @@ impl ComplexFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::rounding_modes::RoundingMode::*;
-    /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat, ComplexFloat};
+    /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     /// use std::cmp::Ordering::*;
     ///
-    /// let x = ComplexBigExponentFloat {
-    ///     real: BigExponentFloat::from(1.75),
-    ///     imaginary: BigExponentFloat::from(-1.25),
-    /// };
+    /// let x = ComplexBigExponentFloat::from_str("1.75-1.25i").unwrap();
     /// let (z, o_re, o_im) =
     ///     ComplexFloat::from_complex_big_exponent_float_prec_round_ref(&x, 2, 1, Floor, Ceiling);
-    /// assert_eq!(z.real.to_string(), "1.5");
-    /// assert_eq!(z.imaginary.to_string(), "-1.0");
+    /// assert_eq!(z.to_string(), "1.5-1.0i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -231,16 +223,13 @@ impl ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat, ComplexFloat};
+    /// use core::str::FromStr;
+    /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     /// use std::cmp::Ordering::*;
     ///
-    /// let x = ComplexBigExponentFloat {
-    ///     real: BigExponentFloat::from(1.75),
-    ///     imaginary: BigExponentFloat::from(-1.25),
-    /// };
+    /// let x = ComplexBigExponentFloat::from_str("1.75-1.25i").unwrap();
     /// let (z, o_re, o_im) = ComplexFloat::from_complex_big_exponent_float_prec(x, 2, 1);
-    /// assert_eq!(z.real.to_string(), "2.0");
-    /// assert_eq!(z.imaginary.to_string(), "-1.0");
+    /// assert_eq!(z.to_string(), "2.0-1.0i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
     /// ```
@@ -276,16 +265,13 @@ impl ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat, ComplexFloat};
+    /// use core::str::FromStr;
+    /// use malachite_float::{ComplexBigExponentFloat, ComplexFloat};
     /// use std::cmp::Ordering::*;
     ///
-    /// let x = ComplexBigExponentFloat {
-    ///     real: BigExponentFloat::from(1.75),
-    ///     imaginary: BigExponentFloat::from(-1.25),
-    /// };
+    /// let x = ComplexBigExponentFloat::from_str("1.75-1.25i").unwrap();
     /// let (z, o_re, o_im) = ComplexFloat::from_complex_big_exponent_float_prec_ref(&x, 2, 1);
-    /// assert_eq!(z.real.to_string(), "2.0");
-    /// assert_eq!(z.imaginary.to_string(), "-1.0");
+    /// assert_eq!(z.to_string(), "2.0-1.0i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
     /// ```

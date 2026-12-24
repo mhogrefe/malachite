@@ -29,11 +29,12 @@ impl TryFrom<ComplexFloat> for Integer {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// let z = ComplexFloat::from(-123);
+    /// let z = ComplexFloat::from_str("-123.0").unwrap();
     /// assert_eq!(Integer::try_from(z).unwrap().to_string(), "-123");
     ///
     /// assert!(Integer::try_from(ComplexFloat::I).is_err());
@@ -63,11 +64,12 @@ impl TryFrom<&ComplexFloat> for Integer {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// let z = ComplexFloat::from(-123);
+    /// let z = ComplexFloat::from_str("-123.0").unwrap();
     /// assert_eq!(Integer::try_from(&z).unwrap().to_string(), "-123");
     ///
     /// assert!(Integer::try_from(&ComplexFloat::I).is_err());
@@ -95,12 +97,16 @@ impl ConvertibleFrom<&ComplexFloat> for Integer {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::integer::Integer;
     ///
-    /// assert_eq!(Integer::convertible_from(&ComplexFloat::from(-123)), true);
+    /// assert_eq!(
+    ///     Integer::convertible_from(&ComplexFloat::from_str("-123.0").unwrap()),
+    ///     true
+    /// );
     /// assert_eq!(Integer::convertible_from(&ComplexFloat::I), false);
     /// ```
     #[inline]

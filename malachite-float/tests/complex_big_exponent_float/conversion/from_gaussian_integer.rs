@@ -17,19 +17,18 @@ use std::panic::catch_unwind;
 
 #[test]
 fn test_from_gaussian_integer() {
-    let test = |s, real, imaginary| {
+    let test = |s, out| {
         let x = GaussianInteger::from_str(s).unwrap();
         for z in [ComplexBigExponentFloat::from(&x), ComplexBigExponentFloat::from(x)] {
             assert!(z.is_valid());
-            assert_eq!(z.real.to_string(), real);
-            assert_eq!(z.imaginary.to_string(), imaginary);
+            assert_eq!(z.to_string(), out);
         }
     };
-    test("0", "0.0", "0.0");
-    test("i", "0.0", "1.0");
-    test("-1", "-1.0", "0.0");
-    test("123-45i", "123.0", "-45.0");
-    test("-45i", "0.0", "-45.0");
+    test("0", "0.0");
+    test("i", "1.0i");
+    test("-1", "-1.0");
+    test("123-45i", "123.0-45.0i");
+    test("-45i", "-45.0i");
 }
 
 #[test]

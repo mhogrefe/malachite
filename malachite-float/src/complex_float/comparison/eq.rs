@@ -29,25 +29,17 @@ impl PartialEq for ComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN, NegativeZero, One, Zero};
-    /// use malachite_float::{ComplexFloat, Float};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::{I, NaN, One, Zero};
+    /// use malachite_float::ComplexFloat;
     ///
-    /// assert!(ComplexFloat::I == ComplexFloat::I);
-    /// assert!(ComplexFloat::I != ComplexFloat::ONE);
-    /// assert!(ComplexFloat::NAN != ComplexFloat::NAN);
-    /// assert!(
-    ///     ComplexFloat::ZERO
-    ///         == ComplexFloat {
-    ///             real: Float::NEGATIVE_ZERO,
-    ///             imaginary: Float::ZERO
-    ///         }
-    /// );
-    /// assert!(
-    ///     ComplexFloat::ONE
-    ///         == ComplexFloat {
-    ///             real: Float::one_prec(100),
-    ///             imaginary: Float::ZERO
-    ///         }
+    /// assert_eq!(ComplexFloat::I, ComplexFloat::I);
+    /// assert_ne!(ComplexFloat::I, ComplexFloat::ONE);
+    /// assert_ne!(ComplexFloat::NAN, ComplexFloat::NAN);
+    /// assert_eq!(ComplexFloat::ZERO, ComplexFloat::from_str("-0.0").unwrap());
+    /// assert_eq!(
+    ///     ComplexFloat::ONE,
+    ///     ComplexFloat::from_str("1.0#100").unwrap()
     /// );
     /// ```
     #[inline]
@@ -72,22 +64,25 @@ impl PartialEq for ComparableComplexFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::{I, NaN, One, Zero};
-    /// use malachite_float::{ComparableComplexFloat, ComplexFloat, Float};
+    /// use core::str::FromStr;
+    /// use malachite_base::num::basic::traits::{I, NaN, One};
+    /// use malachite_float::{ComparableComplexFloat, ComplexFloat};
     ///
-    /// assert!(ComparableComplexFloat(ComplexFloat::I) == ComparableComplexFloat(ComplexFloat::I));
-    /// assert!(
-    ///     ComparableComplexFloat(ComplexFloat::I) != ComparableComplexFloat(ComplexFloat::ONE)
+    /// assert_eq!(
+    ///     ComparableComplexFloat(ComplexFloat::I),
+    ///     ComparableComplexFloat(ComplexFloat::I)
     /// );
-    /// assert!(
-    ///     ComparableComplexFloat(ComplexFloat::NAN) == ComparableComplexFloat(ComplexFloat::NAN)
-    /// );
-    /// assert!(
+    /// assert_ne!(
+    ///     ComparableComplexFloat(ComplexFloat::I),
     ///     ComparableComplexFloat(ComplexFloat::ONE)
-    ///         != ComparableComplexFloat(ComplexFloat {
-    ///             real: Float::one_prec(100),
-    ///             imaginary: Float::ZERO
-    ///         })
+    /// );
+    /// assert_eq!(
+    ///     ComparableComplexFloat(ComplexFloat::NAN),
+    ///     ComparableComplexFloat(ComplexFloat::NAN)
+    /// );
+    /// assert_ne!(
+    ///     ComparableComplexFloat(ComplexFloat::ONE),
+    ///     ComparableComplexFloat(ComplexFloat::from_str("1.0#100").unwrap())
     /// );
     /// ```
     #[inline]
@@ -120,9 +115,15 @@ impl<'a> PartialEq<ComparableComplexFloatRef<'a>> for ComparableComplexFloatRef<
     /// let i = ComplexFloat::I;
     /// let one = ComplexFloat::ONE;
     /// let nan = ComplexFloat::NAN;
-    /// assert!(ComparableComplexFloatRef(&i) == ComparableComplexFloatRef(&i));
-    /// assert!(ComparableComplexFloatRef(&i) != ComparableComplexFloatRef(&one));
-    /// assert!(ComparableComplexFloatRef(&nan) == ComparableComplexFloatRef(&nan));
+    /// assert_eq!(ComparableComplexFloatRef(&i), ComparableComplexFloatRef(&i));
+    /// assert_ne!(
+    ///     ComparableComplexFloatRef(&i),
+    ///     ComparableComplexFloatRef(&one)
+    /// );
+    /// assert_eq!(
+    ///     ComparableComplexFloatRef(&nan),
+    ///     ComparableComplexFloatRef(&nan)
+    /// );
     /// ```
     #[inline]
     fn eq(&self, other: &ComparableComplexFloatRef<'a>) -> bool {

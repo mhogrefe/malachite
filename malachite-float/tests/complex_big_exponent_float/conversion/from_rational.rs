@@ -16,21 +16,20 @@ use malachite_q::test_util::generators::rational_gen;
 
 #[test]
 fn test_try_from_rational() {
-    let test = |s, out: Option<(&str, &str)>| {
+    let test = |s, out: Option<&str>| {
         let x = Rational::from_str(s).unwrap();
         assert_eq!(ComplexBigExponentFloat::convertible_from(&x), out.is_some());
         for z in [ComplexBigExponentFloat::try_from(&x), ComplexBigExponentFloat::try_from(x)] {
             let z = z.ok();
             assert!(z.as_ref().is_none_or(ComplexBigExponentFloat::is_valid));
-            let strings = z.map(|z| (z.real.to_string(), z.imaginary.to_string()));
-            assert_eq!(strings.as_ref().map(|(a, b)| (a.as_str(), b.as_str())), out);
+            assert_eq!(z.map(|z| z.to_string()).as_deref(), out);
         }
     };
-    test("0", Some(("0.0", "0.0")));
-    test("1", Some(("1.0", "0.0")));
-    test("-123", Some(("-123.0", "0.0")));
-    test("1/2", Some(("0.50", "0.0")));
-    test("-3/4", Some(("-0.75", "0.0")));
+    test("0", Some("0.0"));
+    test("1", Some("1.0"));
+    test("-123", Some("-123.0"));
+    test("1/2", Some("0.50"));
+    test("-3/4", Some("-0.75"));
     test("1/3", None);
     test("22/7", None);
 }

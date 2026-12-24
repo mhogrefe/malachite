@@ -21,15 +21,12 @@ impl Clone for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
-    /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
+    /// use core::str::FromStr;
+    /// use malachite_float::ComplexBigExponentFloat;
     ///
-    /// let x = ComplexBigExponentFloat {
-    ///     real: BigExponentFloat::from(1.5),
-    ///     imaginary: BigExponentFloat::from(-0.25),
-    /// };
+    /// let x = ComplexBigExponentFloat::from_str("1.5-0.25i").unwrap();
     /// let y = x.clone();
-    /// assert_eq!(y.real.to_string(), "1.5");
-    /// assert_eq!(y.imaginary.to_string(), "-0.25");
+    /// assert_eq!(y.to_string(), "1.5-0.25i");
     /// ```
     #[inline]
     fn clone(&self) -> Self {
@@ -54,16 +51,13 @@ impl Clone for ComplexBigExponentFloat {
     ///
     /// # Examples
     /// ```
+    /// use core::str::FromStr;
     /// use malachite_base::num::basic::traits::I;
-    /// use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
+    /// use malachite_float::ComplexBigExponentFloat;
     ///
-    /// let mut x = ComplexBigExponentFloat {
-    ///     real: BigExponentFloat::from(1.5),
-    ///     imaginary: BigExponentFloat::from(-0.25),
-    /// };
+    /// let mut x = ComplexBigExponentFloat::from_str("1.5-0.25i").unwrap();
     /// x.clone_from(&ComplexBigExponentFloat::I);
-    /// assert_eq!(x.real.to_string(), "0.0");
-    /// assert_eq!(x.imaginary.to_string(), "1.0");
+    /// assert_eq!(x.to_string(), "1.0i");
     /// ```
     #[inline]
     fn clone_from(&mut self, source: &Self) {

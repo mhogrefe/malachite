@@ -30,14 +30,14 @@ impl TryFrom<ComplexFloat> for GaussianInteger {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::I;
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::gaussian_integer::GaussianInteger;
     ///
-    /// let z = ComplexFloat::I;
-    /// assert_eq!(GaussianInteger::try_from(z).unwrap().to_string(), "i");
+    /// let z = ComplexFloat::from_str("2.0-3.0i").unwrap();
+    /// assert_eq!(GaussianInteger::try_from(z).unwrap().to_string(), "2-3i");
     ///
-    /// assert!(GaussianInteger::try_from(ComplexFloat::from(1.5)).is_err());
+    /// assert!(GaussianInteger::try_from(ComplexFloat::from_str("1.5").unwrap()).is_err());
     /// ```
     fn try_from(x: ComplexFloat) -> Result<Self, Self::Error> {
         let real = Integer::try_from(x.real).map_err(|_| GaussianIntegerFromComplexFloatError)?;
@@ -63,14 +63,14 @@ impl TryFrom<&ComplexFloat> for GaussianInteger {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::I;
+    /// use core::str::FromStr;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::gaussian_integer::GaussianInteger;
     ///
-    /// let z = ComplexFloat::I;
-    /// assert_eq!(GaussianInteger::try_from(&z).unwrap().to_string(), "i");
+    /// let z = ComplexFloat::from_str("2.0-3.0i").unwrap();
+    /// assert_eq!(GaussianInteger::try_from(&z).unwrap().to_string(), "2-3i");
     ///
-    /// assert!(GaussianInteger::try_from(&ComplexFloat::from(1.5)).is_err());
+    /// assert!(GaussianInteger::try_from(&ComplexFloat::from_str("1.5").unwrap()).is_err());
     /// ```
     fn try_from(x: &ComplexFloat) -> Result<Self, Self::Error> {
         let real = Integer::try_from(&x.real).map_err(|_| GaussianIntegerFromComplexFloatError)?;
@@ -94,14 +94,17 @@ impl ConvertibleFrom<&ComplexFloat> for GaussianInteger {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::num::basic::traits::I;
+    /// use core::str::FromStr;
     /// use malachite_base::num::conversion::traits::ConvertibleFrom;
     /// use malachite_float::ComplexFloat;
     /// use malachite_nz::gaussian_integer::GaussianInteger;
     ///
-    /// assert_eq!(GaussianInteger::convertible_from(&ComplexFloat::I), true);
     /// assert_eq!(
-    ///     GaussianInteger::convertible_from(&ComplexFloat::from(1.5)),
+    ///     GaussianInteger::convertible_from(&ComplexFloat::from_str("2.0-3.0i").unwrap()),
+    ///     true
+    /// );
+    /// assert_eq!(
+    ///     GaussianInteger::convertible_from(&ComplexFloat::from_str("1.5").unwrap()),
     ///     false
     /// );
     /// ```
