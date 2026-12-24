@@ -436,6 +436,11 @@ documented by git history.
   with each other and with every real and complex numeric type, and the wrappers
   `ComparableComplexFloat` and `ComparableComplexBigExponentFloat`, with their `Ref` versions,
   provide `Eq`, `Hash`, and a lexicographic `Ord`.
+  They can be converted exactly to and from the same types, with `From` or `TryFrom`; a conversion
+  to a real type fails unless the imaginary part is zero. `ImaginaryFrom` makes a purely imaginary
+  value from a real one, and `from_gaussian_integer_prec_round`,
+  `from_gaussian_rational_prec_round`, `ComplexFloat::from_complex_big_exponent_float_prec_round`,
+  and their variants round each part to its own precision with its own rounding mode.
 - The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and
   `hypot_rational_prec` compute $\sqrt{x^2+y^2}$ for two `Rational`s, and
   `Float::hypot_float_rational_prec_round`, `hypot_float_rational_prec`, and

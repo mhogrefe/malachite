@@ -358,7 +358,31 @@ pub mod complex_big_exponent_float {
         pub mod partial_eq_rational;
     }
     pub mod conversion {
+        pub mod big_exponent_float_from_complex_big_exponent_float;
         pub mod clone;
+        pub mod complex_big_exponent_float_from_complex_float;
+        pub mod complex_float_from_complex_big_exponent_float;
+        pub mod float_from_complex_big_exponent_float;
+        pub mod from_big_exponent_float;
+        pub mod from_float;
+        pub mod from_gaussian_integer;
+        pub mod from_gaussian_rational;
+        pub mod from_integer;
+        pub mod from_natural;
+        pub mod from_primitive_float;
+        pub mod from_primitive_int;
+        pub mod from_rational;
+        pub mod gaussian_integer_from_complex_big_exponent_float;
+        pub mod gaussian_rational_from_complex_big_exponent_float;
+        pub mod imaginary_from;
+        pub mod integer_from_complex_big_exponent_float;
+        pub mod is_gaussian_integer;
+        pub mod is_integer;
+        pub mod is_real;
+        pub mod natural_from_complex_big_exponent_float;
+        pub mod primitive_float_from_complex_big_exponent_float;
+        pub mod primitive_int_from_complex_big_exponent_float;
+        pub mod rational_from_complex_big_exponent_float;
     }
 }
 pub mod complex_float {
@@ -382,7 +406,29 @@ pub mod complex_float {
         pub mod partial_eq_rational;
     }
     pub mod conversion {
+        pub mod big_exponent_float_from_complex_float;
         pub mod clone;
+        pub mod float_from_complex_float;
+        pub mod from_big_exponent_float;
+        pub mod from_float;
+        pub mod from_gaussian_integer;
+        pub mod from_gaussian_rational;
+        pub mod from_integer;
+        pub mod from_natural;
+        pub mod from_primitive_float;
+        pub mod from_primitive_int;
+        pub mod from_rational;
+        pub mod gaussian_integer_from_complex_float;
+        pub mod gaussian_rational_from_complex_float;
+        pub mod imaginary_from;
+        pub mod integer_from_complex_float;
+        pub mod is_gaussian_integer;
+        pub mod is_integer;
+        pub mod is_real;
+        pub mod natural_from_complex_float;
+        pub mod primitive_float_from_complex_float;
+        pub mod primitive_int_from_complex_float;
+        pub mod rational_from_complex_float;
     }
 }
 pub mod float {
