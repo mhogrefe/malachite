@@ -346,7 +346,10 @@ pub mod complex_big_exponent_float {
         pub mod canonicalize_gaussian_unit;
         pub mod canonicalize_unit;
         pub mod conjugate;
+        pub mod div;
+        pub mod div_gaussian_rational;
         pub mod div_i;
+        pub mod gaussian_rational_div;
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
@@ -354,6 +357,7 @@ pub mod complex_big_exponent_float {
         pub mod mul_i;
         pub mod mul_i_pow;
         pub mod neg;
+        pub mod reciprocal;
         pub mod shl;
         pub mod shr;
         pub mod square;
@@ -465,7 +469,10 @@ pub mod complex_float {
         pub mod canonicalize_gaussian_unit;
         pub mod canonicalize_unit;
         pub mod conjugate;
+        pub mod div;
+        pub mod div_gaussian_rational;
         pub mod div_i;
+        pub mod gaussian_rational_div;
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
@@ -473,6 +480,7 @@ pub mod complex_float {
         pub mod mul_i;
         pub mod mul_i_pow;
         pub mod neg;
+        pub mod reciprocal;
         pub mod shl;
         pub mod shl_round;
         pub mod shr;

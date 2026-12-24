@@ -183,7 +183,7 @@ pub(crate) fn mul_helper(
 
 // The precision of both parts of the product of two `ComplexFloat`s when none is specified. Each
 // part of the product depends on all of the parts of the factors.
-fn product_prec(x: &ComplexFloat, y: &ComplexFloat) -> u64 {
+pub(crate) fn product_prec(x: &ComplexFloat, y: &ComplexFloat) -> u64 {
     max!(
         x.real.significant_bits(),
         x.imaginary.significant_bits(),

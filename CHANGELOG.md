@@ -501,6 +501,13 @@ documented by git history.
   members of those families. `ComplexFloat` also implements `Abs`, `AbsAssign`, `AbsSquared`, and
   `AbsSquaredAssign`, and `ComplexBigExponentFloat`, whose squared absolute values are exact,
   implements the last two.
+- Reciprocals and division of `ComplexFloat`s and `ComplexBigExponentFloat`s, including division by
+  and of `GaussianRational`s: `reciprocal_prec_round`, `div_prec_round`,
+  `div_gaussian_rational_prec_round`, `gaussian_rational_div_prec_round`, and the other members of
+  those families. Each part of the result is rounded only once. `ComplexFloat` also has the operators,
+  `Reciprocal`, and `ReciprocalAssign`. Infinities and division by zero are handled as in Annex G of
+  the C99 standard, except that dividing a `ComplexBigExponentFloat` by zero gives NaN, as it does for
+  `BigExponentFloat`s.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

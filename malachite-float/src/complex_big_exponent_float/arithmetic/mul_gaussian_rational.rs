@@ -21,7 +21,7 @@ use malachite_nz::natural::Natural;
 use malachite_q::gaussian_rational::GaussianRational;
 
 // (x + y) / w, or (x - y) / w if `neg` is true, rounded once.
-fn add_div(
+pub(crate) fn add_div(
     x: BigExponentFloat,
     y: BigExponentFloat,
     w: &Natural,

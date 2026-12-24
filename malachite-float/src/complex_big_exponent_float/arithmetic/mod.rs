@@ -39,10 +39,21 @@ pub mod canonicalize_unit;
 /// [`ConjugateAssign`](malachite_base::num::arithmetic::traits::ConjugateAssign), traits for
 /// computing the complex conjugate of a number: the sign of the imaginary part is flipped.
 pub mod conjugate;
+/// Division of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with each part rounded
+/// once.
+pub mod div;
+/// Division of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s by
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
+/// once. The Gaussian rationals are not rounded first.
+pub mod div_gaussian_rational;
 /// Implementations of [`DivI`](malachite_base::num::arithmetic::traits::DivI) and
 /// [`DivIAssign`](malachite_base::num::arithmetic::traits::DivIAssign), traits for dividing a
 /// number by $i$: a clockwise quarter turn.
 pub mod div_i;
+/// Division of [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s by
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with each part rounded once. The
+/// Gaussian rationals are not rounded first.
+pub mod gaussian_rational_div;
 /// An implementation of [`IsPowerOf2`](malachite_base::num::arithmetic::traits::IsPowerOf2), a
 /// trait for determining whether a number is an integer power of 2.
 pub mod is_power_of_2;
@@ -68,6 +79,9 @@ pub mod mul_i_pow;
 /// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign), for negating a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
 pub mod neg;
+/// The reciprocal of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
+/// rounded once.
+pub mod reciprocal;
 /// Left-shifting a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) (multiplying it by a
 /// power of 2). A negative shift amount shifts in the opposite direction.
 ///

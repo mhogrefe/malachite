@@ -30,3 +30,12 @@ inexact flag of the real part is correct.
 
 Only correct the sign of a part when the corresponding product was exact, that is, when its inexact
 flag is 0.
+
+## The same problem in `mpc_div`
+
+`mpc_div_real` and `mpc_div_imag`, in `src/div.c`, correct the signs of zeros in the same way after
+dividing by a value with a zero part, with the same problem. This was reproduced by running MPC 1.4.1
+(built by gmp-mpfr-sys 1.7.1), with emin = -1073741823 and `MPC_RNDNN`: for
+x = (-6 * 2^-536870990, -2^-536870975) and y = (3 * 2^536870908, +0), the imaginary part of x / y is a
+negative number that underflows. The result has imaginary part +0, with a positive inexact flag; -0 is
+expected.

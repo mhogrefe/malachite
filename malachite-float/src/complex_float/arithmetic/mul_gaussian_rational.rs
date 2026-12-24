@@ -28,7 +28,7 @@ use malachite_q::gaussian_rational::GaussianRational;
 
 // A stand-in for an `Integer` in the rules for signs of zeros, infinities, and NaNs. A zero counts
 // as positive.
-fn sign_float(x: &Integer) -> Float {
+pub(crate) fn sign_float(x: &Integer) -> Float {
     match x.sign() {
         Less => Float::NEGATIVE_ONE,
         Equal => Float::ZERO,
@@ -37,7 +37,7 @@ fn sign_float(x: &Integer) -> Float {
 }
 
 // (au + bv) / w, or (au - bv) / w if `neg` is true. All but the last step are exact.
-fn mul_add_mul_div(
+pub(crate) fn mul_add_mul_div(
     (a, u): (&Float, &Integer),
     (b, v): (&Float, &Integer),
     w: &Natural,
