@@ -9,6 +9,8 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    abs::register(runner);
+    abs_squared::register(runner);
     add::register(runner);
     add_gaussian_rational::register(runner);
     canonical_unit_i_pow::register(runner);
@@ -32,6 +34,8 @@ pub(crate) fn register(runner: &mut Runner) {
     sub_gaussian_rational::register(runner);
 }
 
+mod abs;
+mod abs_squared;
 mod add;
 mod add_gaussian_rational;
 mod canonical_unit_i_pow;

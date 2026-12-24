@@ -496,6 +496,11 @@ documented by git history.
   `mul_prec_round` and `square_prec`. Each part of the result is rounded only once. When no precision
   is given, both parts of a `ComplexFloat` product have the maximum precision of all of the parts of
   the `ComplexFloat` inputs. Infinities are handled as in Annex G of the C99 standard.
+- The absolute value and squared absolute value of `ComplexFloat`s and `ComplexBigExponentFloat`s,
+  each a real number rounded only once: `abs_prec_round`, `abs_squared_prec_round`, and the other
+  members of those families. `ComplexFloat` also implements `Abs`, `AbsAssign`, `AbsSquared`, and
+  `AbsSquaredAssign`, and `ComplexBigExponentFloat`, whose squared absolute values are exact,
+  implements the last two.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

@@ -21,17 +21,27 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 // The threshold, in bits, for computing the real part from the same squares as the imaginary part.
 pub(crate) const THREE_SQUARES_THRESHOLD_BITS: u64 = 20 * 64;
 
-// a^2 - b^2
-fn difference_of_squares(a: &Float, b: &Float, prec: u64, rm: RoundingMode) -> (Float, Ordering) {
+// a^2 + b^2, or a^2 - b^2 if `subtract` is true
+pub(crate) fn add_or_subtract_squares(
+    a: &Float,
+    b: &Float,
+    subtract: bool,
+    prec: u64,
+    rm: RoundingMode,
+) -> (Float, Ordering) {
     if let (Some(a_prec), Some(b_prec)) = (a.get_prec(), b.get_prec()) {
         // The squares are exact unless they overflow or underflow.
         let (a_squared, a_o) = a.square_prec_ref(a_prec << 1);
         let (b_squared, b_o) = b.square_prec_ref(b_prec << 1);
         if a_o == Equal && b_o == Equal {
-            return a_squared.sub_prec_round(b_squared, prec, rm);
+            return if subtract {
+                a_squared.sub_prec_round(b_squared, prec, rm)
+            } else {
+                a_squared.add_prec_round(b_squared, prec, rm)
+            };
         }
     }
-    mul_add_mul_helper(a, a, b, b, true, prec, rm)
+    mul_add_mul_helper(a, a, b, b, subtract, prec, rm)
 }
 
 // 2ab
@@ -57,7 +67,7 @@ pub(crate) fn square_helper(
         return round_scaled_gaussian_integer(x.square(), e << 1, precs, rms);
     }
     let (a, b) = (&x.real, &x.imaginary);
-    let (real, o_re) = difference_of_squares(a, b, precs.0, rms.0);
+    let (real, o_re) = add_or_subtract_squares(a, b, true, precs.0, rms.0);
     let (imaginary, o_im) = twice_product(a, b, precs.1, rms.1);
     if real.is_nan() && imaginary.is_nan() && abs_is_infinite(a, b) {
         let (real, imaginary) = recover_infinite_product((a, b), (a, b));

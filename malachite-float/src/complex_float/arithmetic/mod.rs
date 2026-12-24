@@ -6,6 +6,13 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Implementations of [`Abs`](malachite_base::num::arithmetic::traits::Abs) and related functions,
+/// for computing the absolute value of a [`ComplexFloat`](crate::ComplexFloat).
+pub mod abs;
+/// Implementations of [`AbsSquared`](malachite_base::num::arithmetic::traits::AbsSquared) and
+/// related functions, for computing the squared absolute value of a
+/// [`ComplexFloat`](crate::ComplexFloat).
+pub mod abs_squared;
 /// Addition of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.
 pub mod add;
 /// Addition of [`ComplexFloat`](crate::ComplexFloat)s and

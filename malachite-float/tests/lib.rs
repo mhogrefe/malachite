@@ -338,6 +338,8 @@ pub mod big_exponent_float {
 }
 pub mod complex_big_exponent_float {
     pub mod arithmetic {
+        pub mod abs;
+        pub mod abs_squared;
         pub mod add;
         pub mod add_gaussian_rational;
         pub mod canonical_unit_i_pow;
@@ -455,6 +457,8 @@ pub mod complex_big_exponent_float {
 }
 pub mod complex_float {
     pub mod arithmetic {
+        pub mod abs;
+        pub mod abs_squared;
         pub mod add;
         pub mod add_gaussian_rational;
         pub mod canonical_unit_i_pow;
