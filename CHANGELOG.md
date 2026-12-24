@@ -432,7 +432,10 @@ documented by git history.
 ### malachite-float
 
 - Complex floating-point numbers: `ComplexFloat`, whose real and imaginary parts are `Float`s, and
-  `ComplexBigExponentFloat`, whose parts are `BigExponentFloat`s.
+  `ComplexBigExponentFloat`, whose parts are `BigExponentFloat`s. They can be tested for equality
+  with each other and with every real and complex numeric type, and the wrappers
+  `ComparableComplexFloat` and `ComparableComplexBigExponentFloat`, with their `Ref` versions,
+  provide `Eq`, `Hash`, and a lexicographic `Ord`.
 - The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and
   `hypot_rational_prec` compute $\sqrt{x^2+y^2}$ for two `Rational`s, and
   `Float::hypot_float_rational_prec_round`, `hypot_float_rational_prec`, and

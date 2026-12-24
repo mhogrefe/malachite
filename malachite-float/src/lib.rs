@@ -501,7 +501,7 @@ pub use complex_big_exponent_float::ComplexBigExponentFloat;
 
 /// [`ComplexFloat`], a complex number whose parts are [`Float`]s, and everything defined on it.
 pub mod complex_float;
-pub use complex_float::ComplexFloat;
+pub use complex_float::{ComparableComplexFloat, ComparableComplexFloatRef, ComplexFloat};
 
 #[cfg(feature = "test_build")]
 pub mod test_util;

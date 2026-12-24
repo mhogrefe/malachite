@@ -342,6 +342,21 @@ pub mod complex_big_exponent_float {
         pub mod named;
         pub mod size;
     }
+    pub mod comparison {
+        pub mod cmp;
+        pub mod eq;
+        pub mod hash;
+        pub mod partial_eq_big_exponent_float;
+        pub mod partial_eq_complex_float;
+        pub mod partial_eq_float;
+        pub mod partial_eq_gaussian_integer;
+        pub mod partial_eq_gaussian_rational;
+        pub mod partial_eq_integer;
+        pub mod partial_eq_natural;
+        pub mod partial_eq_primitive_float;
+        pub mod partial_eq_primitive_int;
+        pub mod partial_eq_rational;
+    }
     pub mod conversion {
         pub mod clone;
     }
@@ -351,6 +366,20 @@ pub mod complex_float {
         pub mod constants;
         pub mod named;
         pub mod size;
+    }
+    pub mod comparison {
+        pub mod cmp;
+        pub mod eq;
+        pub mod hash;
+        pub mod partial_eq_big_exponent_float;
+        pub mod partial_eq_float;
+        pub mod partial_eq_gaussian_integer;
+        pub mod partial_eq_gaussian_rational;
+        pub mod partial_eq_integer;
+        pub mod partial_eq_natural;
+        pub mod partial_eq_primitive_float;
+        pub mod partial_eq_primitive_int;
+        pub mod partial_eq_rational;
     }
     pub mod conversion {
         pub mod clone;

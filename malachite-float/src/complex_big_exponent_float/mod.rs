@@ -7,6 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::BigExponentFloat;
+use core::ops::Deref;
 
 /// A complex floating-point number with arbitrarily large exponents: a complex number whose real
 /// and imaginary parts are both [`BigExponentFloat`]s.
@@ -36,7 +37,98 @@ impl ComplexBigExponentFloat {
     }
 }
 
+/// `ComparableComplexBigExponentFloat` is a wrapper around a [`ComplexBigExponentFloat`], taking
+/// the [`ComplexBigExponentFloat`] by value.
+///
+/// A NaN part makes an unwrapped [`ComplexBigExponentFloat`] unequal to everything, including
+/// itself. When [`ComplexBigExponentFloat`]s are wrapped in `ComparableComplexBigExponentFloat`s,
+/// their parts are compared like
+/// [`ComparableBigExponentFloat`](crate::big_exponent_float::ComparableBigExponentFloat)s instead:
+/// - Two values are equal exactly when they are identical. A NaN part is equal to a NaN part.
+/// - The hashing function is compatible with equality.
+/// - Ordering is total and lexicographic: values are compared first by real part and then by
+///   imaginary part. The complex numbers have no total order that is compatible with their
+///   arithmetic, so [`ComplexBigExponentFloat`] itself has no ordering. This one is intended for
+///   sorting and for ordered collections.
+///
+/// `ComparableComplexBigExponentFloat` owns its value. This is useful in many cases, for example if
+/// you want to use [`ComplexBigExponentFloat`]s as keys in a hash map. In other situations, it is
+/// better to use [`ComparableComplexBigExponentFloatRef`], which only has a reference to its value.
+#[derive(Clone)]
+pub struct ComparableComplexBigExponentFloat(pub ComplexBigExponentFloat);
+
+/// `ComparableComplexBigExponentFloatRef` is a wrapper around a [`ComplexBigExponentFloat`], taking
+/// the [`ComplexBigExponentFloat`] by reference.
+///
+/// See the [`ComparableComplexBigExponentFloat`] documentation for details.
+#[derive(Clone)]
+pub struct ComparableComplexBigExponentFloatRef<'a>(pub &'a ComplexBigExponentFloat);
+
+impl ComparableComplexBigExponentFloat {
+    /// Returns a [`ComparableComplexBigExponentFloatRef`] referring to the wrapped value.
+    ///
+    /// # Worst-case complexity
+    /// Constant time and additional memory.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::ComplexBigExponentFloat;
+    /// use malachite_float::complex_big_exponent_float::{
+    ///     ComparableComplexBigExponentFloat, ComparableComplexBigExponentFloatRef,
+    /// };
+    ///
+    /// let x = ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I);
+    /// assert!(x.as_ref() == ComparableComplexBigExponentFloatRef(&ComplexBigExponentFloat::I));
+    /// ```
+    pub const fn as_ref(&self) -> ComparableComplexBigExponentFloatRef<'_> {
+        ComparableComplexBigExponentFloatRef(&self.0)
+    }
+}
+
+impl Deref for ComparableComplexBigExponentFloat {
+    type Target = ComplexBigExponentFloat;
+
+    /// Allows a [`ComparableComplexBigExponentFloat`] to dereference to a
+    /// [`ComplexBigExponentFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::ComplexBigExponentFloat;
+    /// use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloat;
+    ///
+    /// let x = ComparableComplexBigExponentFloat(ComplexBigExponentFloat::I);
+    /// assert!(*x == ComplexBigExponentFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexBigExponentFloat {
+        &self.0
+    }
+}
+
+impl Deref for ComparableComplexBigExponentFloatRef<'_> {
+    type Target = ComplexBigExponentFloat;
+
+    /// Allows a [`ComparableComplexBigExponentFloatRef`] to dereference to a
+    /// [`ComplexBigExponentFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::ComplexBigExponentFloat;
+    /// use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
+    ///
+    /// let x = ComplexBigExponentFloat::I;
+    /// let y = ComparableComplexBigExponentFloatRef(&x);
+    /// assert!(*y == ComplexBigExponentFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexBigExponentFloat {
+        self.0
+    }
+}
+
 /// Basic constants of [`ComplexBigExponentFloat`]s.
 pub mod basic;
+/// Traits for comparing [`ComplexBigExponentFloat`]s for equality, with each other and with other
+/// numeric types, and for hashing and ordering them.
+pub mod comparison;
 /// Functions for converting [`ComplexBigExponentFloat`]s to and from other types.
 pub mod conversion;

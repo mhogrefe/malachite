@@ -7,6 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::Float;
+use core::ops::Deref;
 
 /// A complex floating-point number: a complex number whose real and imaginary parts are both
 /// [`Float`]s.
@@ -36,7 +37,93 @@ impl ComplexFloat {
     }
 }
 
+/// `ComparableComplexFloat` is a wrapper around a [`ComplexFloat`], taking the [`ComplexFloat`] by
+/// value.
+///
+/// The parts of unwrapped [`ComplexFloat`]s are compared like [`Float`]s: the two zeros are equal,
+/// precision is ignored, and a value with a NaN part is unequal to everything, including itself.
+/// When [`ComplexFloat`]s are wrapped in `ComparableComplexFloat`s, their parts are compared like
+/// [`ComparableFloat`](crate::ComparableFloat)s instead:
+/// - Two values are equal exactly when they are identical: when their real parts are identical and
+///   their imaginary parts are identical, including the signs of zeros and the precisions. A NaN
+///   part is equal to a NaN part.
+/// - The hashing function is compatible with equality.
+/// - Ordering is total and lexicographic: values are compared first by real part and then by
+///   imaginary part. The complex numbers have no total order that is compatible with their
+///   arithmetic, so [`ComplexFloat`] itself has no ordering. This one is intended for sorting and
+///   for ordered collections.
+///
+/// `ComparableComplexFloat` owns its value. This is useful in many cases, for example if you want
+/// to use [`ComplexFloat`]s as keys in a hash map. In other situations, it is better to use
+/// [`ComparableComplexFloatRef`], which only has a reference to its value.
+#[derive(Clone)]
+pub struct ComparableComplexFloat(pub ComplexFloat);
+
+/// `ComparableComplexFloatRef` is a wrapper around a [`ComplexFloat`], taking the [`ComplexFloat`]
+/// by reference.
+///
+/// See the [`ComparableComplexFloat`] documentation for details.
+#[derive(Clone)]
+pub struct ComparableComplexFloatRef<'a>(pub &'a ComplexFloat);
+
+impl ComparableComplexFloat {
+    /// Returns a [`ComparableComplexFloatRef`] referring to the wrapped value.
+    ///
+    /// # Worst-case complexity
+    /// Constant time and additional memory.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::{ComparableComplexFloat, ComparableComplexFloatRef, ComplexFloat};
+    ///
+    /// let x = ComparableComplexFloat(ComplexFloat::I);
+    /// assert!(x.as_ref() == ComparableComplexFloatRef(&ComplexFloat::I));
+    /// ```
+    pub const fn as_ref(&self) -> ComparableComplexFloatRef<'_> {
+        ComparableComplexFloatRef(&self.0)
+    }
+}
+
+impl Deref for ComparableComplexFloat {
+    type Target = ComplexFloat;
+
+    /// Allows a [`ComparableComplexFloat`] to dereference to a [`ComplexFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::{ComparableComplexFloat, ComplexFloat};
+    ///
+    /// let x = ComparableComplexFloat(ComplexFloat::I);
+    /// assert!(*x == ComplexFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexFloat {
+        &self.0
+    }
+}
+
+impl Deref for ComparableComplexFloatRef<'_> {
+    type Target = ComplexFloat;
+
+    /// Allows a [`ComparableComplexFloatRef`] to dereference to a [`ComplexFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::{ComparableComplexFloatRef, ComplexFloat};
+    ///
+    /// let x = ComplexFloat::I;
+    /// let y = ComparableComplexFloatRef(&x);
+    /// assert!(*y == ComplexFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexFloat {
+        self.0
+    }
+}
+
 /// Basic constants of [`ComplexFloat`]s.
 pub mod basic;
+/// Traits for comparing [`ComplexFloat`]s for equality, with each other and with other numeric
+/// types, and for hashing and ordering them.
+pub mod comparison;
 /// Functions for converting [`ComplexFloat`]s to and from other types.
 pub mod conversion;
