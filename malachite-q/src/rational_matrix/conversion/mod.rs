@@ -141,8 +141,8 @@ pub mod to_numerators_and_column_denominators;
 /// Functions for clearing the denominators of a [`RationalMatrix`](super::RationalMatrix), giving a
 /// matrix of numerators and a single denominator.
 pub mod to_numerators_and_denominator;
-/// Functions for splitting a [`RationalMatrix`](super::RationalMatrix) into a matrix of
-/// numerators and a matrix of denominators, one for each element.
+/// Functions for splitting a [`RationalMatrix`](super::RationalMatrix) into a matrix of numerators
+/// and a matrix of denominators, one for each element.
 pub mod to_numerators_and_denominators;
 /// Functions for clearing the denominators of each row of a
 /// [`RationalMatrix`](super::RationalMatrix), giving a matrix of numerators and one denominator for

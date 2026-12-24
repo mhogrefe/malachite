@@ -30,6 +30,7 @@ pub(crate) fn register(runner: &mut Runner) {
     partial_eq_primitive_float::register(runner);
     partial_eq_primitive_int::register(runner);
     partial_eq_rational::register(runner);
+    polar_cmp::register(runner);
 }
 
 mod cmp;
@@ -53,3 +54,4 @@ mod partial_eq_natural;
 mod partial_eq_primitive_float;
 mod partial_eq_primitive_int;
 mod partial_eq_rational;
+mod polar_cmp;

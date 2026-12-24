@@ -196,3 +196,6 @@ pub mod partial_eq_primitive_int;
 /// Equality of [`GaussianRational`](crate::gaussian_rational::GaussianRational)s and
 /// [`Rational`](crate::Rational)s.
 pub mod partial_eq_rational;
+/// Polar comparison of [`GaussianRational`](crate::gaussian_rational::GaussianRational)s: by
+/// absolute value and then by argument.
+pub mod polar_cmp;

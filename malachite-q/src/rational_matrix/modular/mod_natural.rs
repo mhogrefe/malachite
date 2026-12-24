@@ -19,8 +19,8 @@ impl RationalMatrix {
     /// [`NaturalMatrix`] of residues, or `None` if some element's denominator is not invertible
     /// modulo $m$.
     ///
-    /// An element $n/d$ in lowest terms becomes the residue $r$ in $[0, m)$ with $n \equiv rd
-    /// \pmod m$, which exists exactly when $d$ and $m$ are coprime. The result has the shape of the
+    /// An element $n/d$ in lowest terms becomes the residue $r$ in $[0, m)$ with $n \equiv rd \pmod
+    /// m$, which exists exactly when $d$ and $m$ are coprime. The result has the shape of the
     /// input. Modulo 1, every residue is 0. This is FLINT's `fmpq_mat_get_fmpz_mat_mod_fmpz`,
     /// except that FLINT does not report a denominator that is not invertible and leaves the
     /// corresponding entry undefined.

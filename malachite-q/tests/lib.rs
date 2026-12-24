@@ -122,6 +122,7 @@ pub mod gaussian_rational {
         pub mod partial_eq_primitive_float;
         pub mod partial_eq_primitive_int;
         pub mod partial_eq_rational;
+        pub mod polar_cmp;
     }
     pub mod conversion {
         pub mod clone;

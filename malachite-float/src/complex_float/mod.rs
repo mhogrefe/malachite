@@ -124,6 +124,85 @@ impl Deref for ComparableComplexFloatRef<'_> {
     }
 }
 
+/// `PolarComparableComplexFloat` is a wrapper around a [`ComplexFloat`], taking the
+/// [`ComplexFloat`] by value, that orders values by absolute value and then by argument.
+///
+/// Like [`ComparableComplexFloat`], it provides an equality, a compatible hash, and a total order,
+/// for sorting and for collections. The equality is that of [`ComparableComplexFloat`], and the
+/// order is the polar one, described in the documentation of the [`Ord`] implementation. The
+/// absolute values and arguments are compared exactly, without computing them.
+///
+/// `PolarComparableComplexFloat` owns its value. In other situations, it is better to use
+/// [`PolarComparableComplexFloatRef`], which only has a reference to its value.
+// Serialized as its inner `ComplexFloat`, since the wrapper adds no data of its own.
+#[derive(Clone)]
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[cfg_attr(feature = "serde", serde(transparent))]
+pub struct PolarComparableComplexFloat(pub ComplexFloat);
+
+/// `PolarComparableComplexFloatRef` is a wrapper around a [`ComplexFloat`], taking the
+/// [`ComplexFloat`] by reference, that orders values by absolute value and then by argument.
+///
+/// See the [`PolarComparableComplexFloat`] documentation for details.
+#[derive(Clone)]
+pub struct PolarComparableComplexFloatRef<'a>(pub &'a ComplexFloat);
+
+impl PolarComparableComplexFloat {
+    /// Borrows a [`PolarComparableComplexFloat`] as a [`PolarComparableComplexFloatRef`].
+    ///
+    /// # Worst-case complexity
+    /// Constant time and additional memory.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::{
+    ///     ComplexFloat, PolarComparableComplexFloat, PolarComparableComplexFloatRef,
+    /// };
+    ///
+    /// let x = PolarComparableComplexFloat(ComplexFloat::I);
+    /// assert_eq!(x.as_ref(), PolarComparableComplexFloatRef(&ComplexFloat::I));
+    /// ```
+    pub const fn as_ref(&self) -> PolarComparableComplexFloatRef<'_> {
+        PolarComparableComplexFloatRef(&self.0)
+    }
+}
+
+impl Deref for PolarComparableComplexFloat {
+    type Target = ComplexFloat;
+
+    /// Allows a [`PolarComparableComplexFloat`] to dereference to a [`ComplexFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::{ComplexFloat, PolarComparableComplexFloat};
+    ///
+    /// let x = PolarComparableComplexFloat(ComplexFloat::I);
+    /// assert_eq!(*x, ComplexFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexFloat {
+        &self.0
+    }
+}
+
+impl Deref for PolarComparableComplexFloatRef<'_> {
+    type Target = ComplexFloat;
+
+    /// Allows a [`PolarComparableComplexFloatRef`] to dereference to a [`ComplexFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::{ComplexFloat, PolarComparableComplexFloatRef};
+    ///
+    /// let x = ComplexFloat::I;
+    /// let y = PolarComparableComplexFloatRef(&x);
+    /// assert_eq!(*y, ComplexFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexFloat {
+        self.0
+    }
+}
+
 /// Basic constants of [`ComplexFloat`]s.
 pub mod basic;
 /// Traits for comparing [`ComplexFloat`]s for equality, with each other and with other numeric

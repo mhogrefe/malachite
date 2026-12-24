@@ -19,7 +19,8 @@ use malachite_nz::natural::Natural;
 
 /// Traits for arithmetic.
 pub mod arithmetic;
-/// Comparison of [`ComparableGaussianRational`]s and [`ComparableGaussianRationalRef`]s.
+/// Comparison of [`ComparableGaussianRational`]s, [`ComparableGaussianRationalRef`]s,
+/// [`PolarComparableGaussianRational`]s, and [`PolarComparableGaussianRationalRef`]s.
 pub mod comparison;
 /// Functions for converting a [`GaussianRational`] to and from other types and strings.
 pub mod conversion;
@@ -260,6 +261,94 @@ pub struct ComparableGaussianRational(pub GaussianRational);
 /// See the [`ComparableGaussianRational`] documentation for details.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub struct ComparableGaussianRationalRef<'a>(pub &'a GaussianRational);
+
+/// `PolarComparableGaussianRational` is a wrapper around a [`GaussianRational`], taking the
+/// [`GaussianRational`] by value, that orders Gaussian rationals by absolute value and then by
+/// argument.
+///
+/// Like [`ComparableGaussianRational`], it provides a total order on Gaussian rationals, whose
+/// equality agrees with [`GaussianRational`] equality, for sorting and for ordered collections.
+/// This order is the polar one: values are compared first by norm (the square of the absolute
+/// value), and values with the same norm by argument, taken in $(-\pi, \pi]$. So 0 comes first, and
+/// among the values with absolute value 1, $-i$, 1, $i$, and $-1$ are in that order. The arguments
+/// are compared exactly, without computing them.
+///
+/// `PolarComparableGaussianRational` owns its value. In other situations, it is better to use
+/// [`PolarComparableGaussianRationalRef`], which only has a reference to its value.
+// Serialized as its inner `GaussianRational`, since the wrapper adds no data of its own.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[cfg_attr(feature = "serde", serde(transparent))]
+pub struct PolarComparableGaussianRational(pub GaussianRational);
+
+/// `PolarComparableGaussianRationalRef` is a wrapper around a [`GaussianRational`], taking the
+/// [`GaussianRational`] by reference, that orders Gaussian rationals by absolute value and then by
+/// argument.
+///
+/// See the [`PolarComparableGaussianRational`] documentation for details.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+pub struct PolarComparableGaussianRationalRef<'a>(pub &'a GaussianRational);
+
+impl PolarComparableGaussianRational {
+    /// Borrows a [`PolarComparableGaussianRational`] as a [`PolarComparableGaussianRationalRef`].
+    ///
+    /// # Worst-case complexity
+    /// Constant time and additional memory.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_q::gaussian_rational::{
+    ///     GaussianRational, PolarComparableGaussianRational, PolarComparableGaussianRationalRef,
+    /// };
+    ///
+    /// let x = PolarComparableGaussianRational(GaussianRational::I);
+    /// assert_eq!(
+    ///     x.as_ref(),
+    ///     PolarComparableGaussianRationalRef(&GaussianRational::I)
+    /// );
+    /// ```
+    pub const fn as_ref(&self) -> PolarComparableGaussianRationalRef<'_> {
+        PolarComparableGaussianRationalRef(&self.0)
+    }
+}
+
+impl Deref for PolarComparableGaussianRational {
+    type Target = GaussianRational;
+
+    /// Allows a [`PolarComparableGaussianRational`] to dereference to a [`GaussianRational`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::One;
+    /// use malachite_q::gaussian_rational::{GaussianRational, PolarComparableGaussianRational};
+    ///
+    /// let x = PolarComparableGaussianRational(GaussianRational::ONE);
+    /// assert_eq!(*x, GaussianRational::ONE);
+    /// ```
+    fn deref(&self) -> &GaussianRational {
+        &self.0
+    }
+}
+
+impl Deref for PolarComparableGaussianRationalRef<'_> {
+    type Target = GaussianRational;
+
+    /// Allows a [`PolarComparableGaussianRationalRef`] to dereference to a [`GaussianRational`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::One;
+    /// use malachite_q::gaussian_rational::{
+    ///     GaussianRational, PolarComparableGaussianRationalRef,
+    /// };
+    ///
+    /// let x = GaussianRational::ONE;
+    /// let y = PolarComparableGaussianRationalRef(&x);
+    /// assert_eq!(*y, GaussianRational::ONE);
+    /// ```
+    fn deref(&self) -> &GaussianRational {
+        self.0
+    }
+}
 
 impl ComparableGaussianRational {
     /// Borrows a [`ComparableGaussianRational`] as a [`ComparableGaussianRationalRef`].

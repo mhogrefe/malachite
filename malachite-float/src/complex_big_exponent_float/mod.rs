@@ -129,6 +129,94 @@ impl Deref for ComparableComplexBigExponentFloatRef<'_> {
     }
 }
 
+/// `PolarComparableComplexBigExponentFloat` is a wrapper around a [`ComplexBigExponentFloat`],
+/// taking the [`ComplexBigExponentFloat`] by value, that orders values by absolute value and then
+/// by argument.
+///
+/// Like [`ComparableComplexBigExponentFloat`], it provides an equality, a compatible hash, and a
+/// total order, for sorting and for collections. The equality is that of
+/// [`ComparableComplexBigExponentFloat`], and the order is the polar one, described in the
+/// documentation of the [`Ord`] implementation. The absolute values and arguments are compared
+/// exactly, without computing them.
+///
+/// `PolarComparableComplexBigExponentFloat` owns its value. In other situations, it is better to
+/// use [`PolarComparableComplexBigExponentFloatRef`], which only has a reference to its value.
+#[derive(Clone)]
+pub struct PolarComparableComplexBigExponentFloat(pub ComplexBigExponentFloat);
+
+/// `PolarComparableComplexBigExponentFloatRef` is a wrapper around a [`ComplexBigExponentFloat`],
+/// taking the [`ComplexBigExponentFloat`] by reference, that orders values by absolute value and
+/// then by argument.
+///
+/// See the [`PolarComparableComplexBigExponentFloat`] documentation for details.
+#[derive(Clone)]
+pub struct PolarComparableComplexBigExponentFloatRef<'a>(pub &'a ComplexBigExponentFloat);
+
+impl PolarComparableComplexBigExponentFloat {
+    /// Borrows a [`PolarComparableComplexBigExponentFloat`] as a
+    /// [`PolarComparableComplexBigExponentFloatRef`].
+    ///
+    /// # Worst-case complexity
+    /// Constant time and additional memory.
+    ///
+    /// # Examples
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::ComplexBigExponentFloat;
+    /// use malachite_float::complex_big_exponent_float::{
+    ///     PolarComparableComplexBigExponentFloat, PolarComparableComplexBigExponentFloatRef,
+    /// };
+    ///
+    /// let x = PolarComparableComplexBigExponentFloat(ComplexBigExponentFloat::I);
+    /// assert_eq!(
+    ///     x.as_ref(),
+    ///     PolarComparableComplexBigExponentFloatRef(&ComplexBigExponentFloat::I)
+    /// );
+    /// ```
+    pub const fn as_ref(&self) -> PolarComparableComplexBigExponentFloatRef<'_> {
+        PolarComparableComplexBigExponentFloatRef(&self.0)
+    }
+}
+
+impl Deref for PolarComparableComplexBigExponentFloat {
+    type Target = ComplexBigExponentFloat;
+
+    /// Allows a [`PolarComparableComplexBigExponentFloat`] to dereference to a
+    /// [`ComplexBigExponentFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::ComplexBigExponentFloat;
+    /// use malachite_float::complex_big_exponent_float::PolarComparableComplexBigExponentFloat;
+    ///
+    /// let x = PolarComparableComplexBigExponentFloat(ComplexBigExponentFloat::I);
+    /// assert_eq!(*x, ComplexBigExponentFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexBigExponentFloat {
+        &self.0
+    }
+}
+
+impl Deref for PolarComparableComplexBigExponentFloatRef<'_> {
+    type Target = ComplexBigExponentFloat;
+
+    /// Allows a [`PolarComparableComplexBigExponentFloatRef`] to dereference to a
+    /// [`ComplexBigExponentFloat`].
+    ///
+    /// ```
+    /// use malachite_base::num::basic::traits::I;
+    /// use malachite_float::ComplexBigExponentFloat;
+    /// use malachite_float::complex_big_exponent_float::PolarComparableComplexBigExponentFloatRef;
+    ///
+    /// let x = ComplexBigExponentFloat::I;
+    /// let y = PolarComparableComplexBigExponentFloatRef(&x);
+    /// assert_eq!(*y, ComplexBigExponentFloat::I);
+    /// ```
+    fn deref(&self) -> &ComplexBigExponentFloat {
+        self.0
+    }
+}
+
 /// Basic constants of [`ComplexBigExponentFloat`]s.
 pub mod basic;
 /// Traits for comparing [`ComplexBigExponentFloat`]s for equality, with each other and with other

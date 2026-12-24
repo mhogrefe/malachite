@@ -428,6 +428,9 @@ documented by git history.
   like FLINT's `fmpq_mat_get_fmpz_mat_entrywise`.
 - `RationalMatrix::mod_natural`, which reduces every element modulo a `Natural`, like FLINT's
   `fmpq_mat_get_fmpz_mat_mod_fmpz`, returning `None` if some denominator is not invertible.
+- `PolarComparableGaussianRational` and `PolarComparableGaussianRationalRef`, wrappers like
+  `ComparableGaussianRational` that order Gaussian rationals by absolute value and then by argument
+  in $(-\pi, \pi]$, as `PolarComparableGaussianInteger` orders Gaussian integers.
 
 ### malachite-float
 
@@ -460,6 +463,13 @@ documented by git history.
   `compound_rational_prec`, and the `BigExponentFloat` functions of the same names, compute
   $(1+x)^n$ for a `Rational` $x$ and an `i64` $n$, correctly rounded, with the special values of
   `compound_prec_round`.
+- `PartialOrdAbs` and `EqAbs` for `ComplexFloat` and `ComplexBigExponentFloat`, against themselves,
+  each other, and every real and complex numeric type, in both directions. The comparisons are
+  exact, and their cost does not depend on the exponents. A value with an infinite part is infinite,
+  even if its other part is NaN. The `Comparable` wrappers also implement `OrdAbs`.
+- `PolarComparableComplexFloat` and `PolarComparableComplexBigExponentFloat`, with their `Ref`
+  versions: wrappers that order complex floats by absolute value and then by argument, computed
+  exactly. The signs of zeros are taken into account, as by the C function `atan2`.
 
 ## 0.15.0 — 2026-11-22
 
