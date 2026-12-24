@@ -511,6 +511,7 @@ pub mod num {
     }
     pub mod linear_algebra {
         pub mod lll_params;
+        pub mod random_lll_params;
     }
     pub mod logic {
         pub mod bit_access {

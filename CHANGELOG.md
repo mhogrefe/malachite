@@ -254,6 +254,7 @@ documented by git history.
   `nmod_mat_ple_nullspace_compact` and `nmod_mat_ple_left_nullspace_compact`.
 - `random_unsigned_matrices_with_rank_profile_mod`, random matrices with a given rank profile
   matrix, like FLINT's `nmod_mat_randrank_profile`.
+- `random_lll_params`, random valid `LllParams`, like FLINT's `fmpz_lll_randtest`.
 
 ### malachite-nz
 

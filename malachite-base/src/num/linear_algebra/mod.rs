@@ -8,6 +8,9 @@
 
 /// The parameters of LLL reduction.
 pub mod lll;
+#[cfg(feature = "random")]
+/// Iterators that generate the parameters of LLL reduction randomly.
+pub mod random;
 /// Various traits for linear algebra: determinants, ranks, nullspaces, solving, decompositions, and
 /// normal forms.
 pub mod traits;
