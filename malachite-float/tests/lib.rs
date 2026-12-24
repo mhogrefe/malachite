@@ -336,6 +336,26 @@ pub mod big_exponent_float {
         pub mod striped_random_positive_finite_big_exponent_floats;
     }
 }
+pub mod complex_big_exponent_float {
+    pub mod basic {
+        pub mod constants;
+        pub mod named;
+        pub mod size;
+    }
+    pub mod conversion {
+        pub mod clone;
+    }
+}
+pub mod complex_float {
+    pub mod basic {
+        pub mod constants;
+        pub mod named;
+        pub mod size;
+    }
+    pub mod conversion {
+        pub mod clone;
+    }
+}
 pub mod float {
     pub mod arithmetic {
         pub mod abs;

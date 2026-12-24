@@ -494,5 +494,14 @@ pub(crate) use float::{
     InnerFloat, TWICE_WIDTH, WIDTH_MINUS_1, floor_and_ceiling, significand_bits,
 };
 
+/// [`ComplexBigExponentFloat`], a complex number whose parts are [`BigExponentFloat`]s, and
+/// everything defined on it.
+pub mod complex_big_exponent_float;
+pub use complex_big_exponent_float::ComplexBigExponentFloat;
+
+/// [`ComplexFloat`], a complex number whose parts are [`Float`]s, and everything defined on it.
+pub mod complex_float;
+pub use complex_float::ComplexFloat;
+
 #[cfg(feature = "test_build")]
 pub mod test_util;
