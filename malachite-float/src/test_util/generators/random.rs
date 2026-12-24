@@ -18345,6 +18345,22 @@ pub fn random_complex_float_unsigned_pair_gen<T: PrimitiveUnsigned>(
     ))
 }
 
+pub fn random_complex_float_unsigned_pair_gen_var_2<T: PrimitiveUnsigned>(
+    config: &GenConfig,
+) -> It<(ComplexFloat, T)> {
+    Box::new(random_pairs(
+        EXAMPLE_SEED,
+        &|seed| random_complex_floats_from_config(seed, config),
+        &|seed| {
+            geometric_random_unsigneds(
+                seed,
+                config.get_or("mean_small_n", 64),
+                config.get_or("mean_small_d", 1),
+            )
+        },
+    ))
+}
+
 pub fn random_complex_float_signed_pair_gen<T: PrimitiveSigned>(
     config: &GenConfig,
 ) -> It<(ComplexFloat, T)> {
@@ -18352,6 +18368,22 @@ pub fn random_complex_float_signed_pair_gen<T: PrimitiveSigned>(
         EXAMPLE_SEED,
         &|seed| random_complex_floats_from_config(seed, config),
         &random_primitive_ints,
+    ))
+}
+
+pub fn random_complex_float_signed_pair_gen_var_1<T: PrimitiveSigned>(
+    config: &GenConfig,
+) -> It<(ComplexFloat, T)> {
+    Box::new(random_pairs(
+        EXAMPLE_SEED,
+        &|seed| random_complex_floats_from_config(seed, config),
+        &|seed| {
+            geometric_random_signeds(
+                seed,
+                config.get_or("mean_small_n", 64),
+                config.get_or("mean_small_d", 1),
+            )
+        },
     ))
 }
 
@@ -18568,6 +18600,22 @@ pub fn random_complex_big_exponent_float_unsigned_pair_gen<T: PrimitiveUnsigned>
     ))
 }
 
+pub fn random_complex_big_exponent_float_unsigned_pair_gen_var_2<T: PrimitiveUnsigned>(
+    config: &GenConfig,
+) -> It<(ComplexBigExponentFloat, T)> {
+    Box::new(random_pairs(
+        EXAMPLE_SEED,
+        &|seed| random_complex_big_exponent_floats_from_config(seed, config),
+        &|seed| {
+            geometric_random_unsigneds(
+                seed,
+                config.get_or("mean_small_n", 64),
+                config.get_or("mean_small_d", 1),
+            )
+        },
+    ))
+}
+
 pub fn random_complex_big_exponent_float_signed_pair_gen<T: PrimitiveSigned>(
     config: &GenConfig,
 ) -> It<(ComplexBigExponentFloat, T)> {
@@ -18575,6 +18623,22 @@ pub fn random_complex_big_exponent_float_signed_pair_gen<T: PrimitiveSigned>(
         EXAMPLE_SEED,
         &|seed| random_complex_big_exponent_floats_from_config(seed, config),
         &random_primitive_ints,
+    ))
+}
+
+pub fn random_complex_big_exponent_float_signed_pair_gen_var_1<T: PrimitiveSigned>(
+    config: &GenConfig,
+) -> It<(ComplexBigExponentFloat, T)> {
+    Box::new(random_pairs(
+        EXAMPLE_SEED,
+        &|seed| random_complex_big_exponent_floats_from_config(seed, config),
+        &|seed| {
+            geometric_random_signeds(
+                seed,
+                config.get_or("mean_small_n", 64),
+                config.get_or("mean_small_d", 1),
+            )
+        },
     ))
 }
 

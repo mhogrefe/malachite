@@ -217,6 +217,8 @@ impl Deref for PolarComparableComplexBigExponentFloatRef<'_> {
     }
 }
 
+/// Traits for arithmetic on [`ComplexBigExponentFloat`]s.
+pub mod arithmetic;
 /// Basic constants of [`ComplexBigExponentFloat`]s.
 pub mod basic;
 /// Traits for comparing [`ComplexBigExponentFloat`]s for equality, with each other and with other

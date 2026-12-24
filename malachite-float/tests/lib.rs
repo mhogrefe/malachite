@@ -337,6 +337,20 @@ pub mod big_exponent_float {
     }
 }
 pub mod complex_big_exponent_float {
+    pub mod arithmetic {
+        pub mod canonical_unit_i_pow;
+        pub mod canonicalize_gaussian_unit;
+        pub mod canonicalize_unit;
+        pub mod conjugate;
+        pub mod div_i;
+        pub mod is_power_of_2;
+        pub mod is_unit;
+        pub mod mul_i;
+        pub mod mul_i_pow;
+        pub mod neg;
+        pub mod shl;
+        pub mod shr;
+    }
     pub mod basic {
         pub mod constants;
         pub mod named;
@@ -433,6 +447,20 @@ pub mod complex_big_exponent_float {
     }
 }
 pub mod complex_float {
+    pub mod arithmetic {
+        pub mod canonical_unit_i_pow;
+        pub mod canonicalize_gaussian_unit;
+        pub mod canonicalize_unit;
+        pub mod conjugate;
+        pub mod div_i;
+        pub mod is_power_of_2;
+        pub mod is_unit;
+        pub mod mul_i;
+        pub mod mul_i_pow;
+        pub mod neg;
+        pub mod shl;
+        pub mod shr;
+    }
     pub mod basic {
         pub mod constants;
         pub mod named;

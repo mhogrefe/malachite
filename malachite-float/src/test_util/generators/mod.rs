@@ -11051,11 +11051,30 @@ pub fn complex_float_unsigned_pair_gen<T: PrimitiveUnsigned>() -> Generator<(Com
     )
 }
 
+// All `(ComplexFloat, T)` where `T` is small and unsigned.
+pub fn complex_float_unsigned_pair_gen_var_2<T: PrimitiveUnsigned>() -> Generator<(ComplexFloat, T)>
+{
+    Generator::new(
+        &exhaustive_complex_float_unsigned_pair_gen_var_2,
+        &random_complex_float_unsigned_pair_gen_var_2,
+        &special_random_complex_float_unsigned_pair_gen_var_2,
+    )
+}
+
 pub fn complex_float_signed_pair_gen<T: PrimitiveSigned>() -> Generator<(ComplexFloat, T)> {
     Generator::new(
         &exhaustive_complex_float_signed_pair_gen::<T>,
         &random_complex_float_signed_pair_gen::<T>,
         &special_random_complex_float_signed_pair_gen::<T>,
+    )
+}
+
+// All `(ComplexFloat, T)` where `T` is small and signed.
+pub fn complex_float_signed_pair_gen_var_1<T: PrimitiveSigned>() -> Generator<(ComplexFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_float_signed_pair_gen_var_1,
+        &random_complex_float_signed_pair_gen_var_1,
+        &special_random_complex_float_signed_pair_gen_var_1,
     )
 }
 
@@ -11224,12 +11243,32 @@ pub fn complex_big_exponent_float_unsigned_pair_gen<T: PrimitiveUnsigned>()
     )
 }
 
+// All `(ComplexBigExponentFloat, T)` where `T` is small and unsigned.
+pub fn complex_big_exponent_float_unsigned_pair_gen_var_2<T: PrimitiveUnsigned>()
+-> Generator<(ComplexBigExponentFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_unsigned_pair_gen_var_2,
+        &random_complex_big_exponent_float_unsigned_pair_gen_var_2,
+        &special_random_complex_big_exponent_float_unsigned_pair_gen_var_2,
+    )
+}
+
 pub fn complex_big_exponent_float_signed_pair_gen<T: PrimitiveSigned>()
 -> Generator<(ComplexBigExponentFloat, T)> {
     Generator::new(
         &exhaustive_complex_big_exponent_float_signed_pair_gen::<T>,
         &random_complex_big_exponent_float_signed_pair_gen::<T>,
         &special_random_complex_big_exponent_float_signed_pair_gen::<T>,
+    )
+}
+
+// All `(ComplexBigExponentFloat, T)` where `T` is small and signed.
+pub fn complex_big_exponent_float_signed_pair_gen_var_1<T: PrimitiveSigned>()
+-> Generator<(ComplexBigExponentFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_signed_pair_gen_var_1,
+        &random_complex_big_exponent_float_signed_pair_gen_var_1,
+        &special_random_complex_big_exponent_float_signed_pair_gen_var_1,
     )
 }
 

@@ -1,0 +1,131 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use malachite_base::num::arithmetic::traits::NegAssign;
+use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
+use malachite_base::test_util::generators::common::{GenConfig, GenMode};
+use malachite_base::test_util::runner::Runner;
+use malachite_float::ComparableComplexFloatRef;
+use malachite_float::test_util::bench::bucketers::complex_float_complexity_bucketer;
+use malachite_float::test_util::generators::complex_float_gen;
+
+pub(crate) fn register(runner: &mut Runner) {
+    register_demo!(runner, demo_complex_float_neg);
+    register_demo!(runner, demo_complex_float_neg_debug);
+    register_demo!(runner, demo_complex_float_neg_ref);
+    register_demo!(runner, demo_complex_float_neg_ref_debug);
+    register_demo!(runner, demo_complex_float_neg_assign);
+    register_demo!(runner, demo_complex_float_neg_assign_debug);
+
+    register_bench!(runner, benchmark_complex_float_neg_evaluation_strategy);
+    register_bench!(runner, benchmark_complex_float_neg_assign);
+}
+
+fn demo_complex_float_neg(gm: GenMode, config: &GenConfig, limit: usize) {
+    for x in complex_float_gen().get(gm, config).take(limit) {
+        let x_old = x.clone();
+        let y = -x;
+        println!("-({x_old}) = {y}");
+    }
+}
+
+fn demo_complex_float_neg_debug(gm: GenMode, config: &GenConfig, limit: usize) {
+    for x in complex_float_gen().get(gm, config).take(limit) {
+        let x_old = x.clone();
+        let y = -x;
+        println!(
+            "-({:#x}) = {:#x}",
+            ComparableComplexFloatRef(&x_old),
+            ComparableComplexFloatRef(&y)
+        );
+    }
+}
+
+fn demo_complex_float_neg_ref(gm: GenMode, config: &GenConfig, limit: usize) {
+    for x in complex_float_gen().get(gm, config).take(limit) {
+        let y = -&x;
+        println!("-(&{x}) = {y}");
+    }
+}
+
+fn demo_complex_float_neg_ref_debug(gm: GenMode, config: &GenConfig, limit: usize) {
+    for x in complex_float_gen().get(gm, config).take(limit) {
+        let y = -&x;
+        println!(
+            "-(&{:#x}) = {:#x}",
+            ComparableComplexFloatRef(&x),
+            ComparableComplexFloatRef(&y)
+        );
+    }
+}
+
+fn demo_complex_float_neg_assign(gm: GenMode, config: &GenConfig, limit: usize) {
+    for mut x in complex_float_gen().get(gm, config).take(limit) {
+        let x_old = x.clone();
+        x.neg_assign();
+        println!("x := {x_old}; x.neg_assign(); x = {x}");
+    }
+}
+
+fn demo_complex_float_neg_assign_debug(gm: GenMode, config: &GenConfig, limit: usize) {
+    for mut x in complex_float_gen().get(gm, config).take(limit) {
+        let x_old = x.clone();
+        x.neg_assign();
+        println!(
+            "x := {:#x}; x.neg_assign(); x = {:#x}",
+            ComparableComplexFloatRef(&x_old),
+            ComparableComplexFloatRef(&x)
+        );
+    }
+}
+
+#[allow(unused_must_use)]
+fn benchmark_complex_float_neg_evaluation_strategy(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "-ComplexFloat",
+        BenchmarkType::EvaluationStrategy,
+        complex_float_gen().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &complex_float_complexity_bucketer("x"),
+        &mut [
+            ("-ComplexFloat", &mut |x| {
+                no_out!(-x);
+            }),
+            ("-&ComplexFloat", &mut |x| {
+                no_out!(-&x);
+            }),
+        ],
+    );
+}
+
+fn benchmark_complex_float_neg_assign(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "ComplexFloat.neg_assign()",
+        BenchmarkType::Single,
+        complex_float_gen().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &complex_float_complexity_bucketer("x"),
+        &mut [("Malachite", &mut |mut x| {
+            no_out!(x.neg_assign());
+        })],
+    );
+}

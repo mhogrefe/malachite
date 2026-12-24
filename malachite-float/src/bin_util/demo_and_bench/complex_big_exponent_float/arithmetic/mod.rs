@@ -1,0 +1,37 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use malachite_base::test_util::runner::Runner;
+
+pub(crate) fn register(runner: &mut Runner) {
+    canonical_unit_i_pow::register(runner);
+    canonicalize_gaussian_unit::register(runner);
+    canonicalize_unit::register(runner);
+    conjugate::register(runner);
+    div_i::register(runner);
+    is_power_of_2::register(runner);
+    is_unit::register(runner);
+    mul_i::register(runner);
+    mul_i_pow::register(runner);
+    neg::register(runner);
+    shl::register(runner);
+    shr::register(runner);
+}
+
+mod canonical_unit_i_pow;
+mod canonicalize_gaussian_unit;
+mod canonicalize_unit;
+mod conjugate;
+mod div_i;
+mod is_power_of_2;
+mod is_unit;
+mod mul_i;
+mod mul_i_pow;
+mod neg;
+mod shl;
+mod shr;

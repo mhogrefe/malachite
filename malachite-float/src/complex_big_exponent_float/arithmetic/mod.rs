@@ -1,0 +1,105 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+/// An implementation of
+/// [`CanonicalUnitIPow`](malachite_base::num::arithmetic::traits::CanonicalUnitIPow), a trait for
+/// finding the power of $i$ that brings a number into canonical Gaussian-unit form.
+pub mod canonical_unit_i_pow;
+/// Implementations of
+/// [`CanonicalizeGaussianUnit`](malachite_base::num::arithmetic::traits::CanonicalizeGaussianUnit)
+/// and [`CanonicalizeGaussianUnitAssign`](
+/// malachite_base::num::arithmetic::traits::CanonicalizeGaussianUnitAssign), traits for bringing a
+/// number into canonical Gaussian-unit form.
+pub mod canonicalize_gaussian_unit;
+/// Implementations of
+/// [`CanonicalizeUnit`](malachite_base::num::arithmetic::traits::CanonicalizeUnit) and
+/// [`CanonicalizeUnitAssign`](malachite_base::num::arithmetic::traits::CanonicalizeUnitAssign),
+/// traits for bringing a number into canonical unit form.
+pub mod canonicalize_unit;
+/// Implementations of [`Conjugate`](malachite_base::num::arithmetic::traits::Conjugate) and
+/// [`ConjugateAssign`](malachite_base::num::arithmetic::traits::ConjugateAssign), traits for
+/// computing the complex conjugate of a number: the sign of the imaginary part is flipped.
+pub mod conjugate;
+/// Implementations of [`DivI`](malachite_base::num::arithmetic::traits::DivI) and
+/// [`DivIAssign`](malachite_base::num::arithmetic::traits::DivIAssign), traits for dividing a
+/// number by $i$: a clockwise quarter turn.
+pub mod div_i;
+/// An implementation of [`IsPowerOf2`](malachite_base::num::arithmetic::traits::IsPowerOf2), a
+/// trait for determining whether a number is an integer power of 2.
+pub mod is_power_of_2;
+/// An implementation of [`IsUnit`](malachite_base::num::arithmetic::traits::IsUnit), a trait for
+/// determining whether a number is a unit of its ring.
+pub mod is_unit;
+/// Implementations of [`MulI`](malachite_base::num::arithmetic::traits::MulI) and
+/// [`MulIAssign`](malachite_base::num::arithmetic::traits::MulIAssign), traits for multiplying a
+/// number by $i$: a counterclockwise quarter turn.
+pub mod mul_i;
+/// Implementations of [`MulIPow`](malachite_base::num::arithmetic::traits::MulIPow) and
+/// [`MulIPowAssign`](malachite_base::num::arithmetic::traits::MulIPowAssign), traits for
+/// multiplying a number by a power of $i$: a multiple of a quarter turn.
+pub mod mul_i_pow;
+/// Implementations of [`Neg`](core::ops::Neg) and
+/// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign), for negating a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
+pub mod neg;
+/// Left-shifting a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) (multiplying it by a
+/// power of 2). A negative shift amount shifts in the opposite direction.
+///
+/// # shl
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexBigExponentFloat;
+///
+/// let x = ComplexBigExponentFloat::from_str("1.5-2.0i").unwrap();
+/// assert_eq!((&x << 2u8).to_string(), "6.0-8.0i");
+/// assert_eq!((&x << -2i64).to_string(), "0.38-0.50i");
+/// assert_eq!((x << 0u32).to_string(), "1.5-2.0i");
+/// let x = ComplexBigExponentFloat::from_str("Infinity+NaN*i").unwrap();
+/// assert_eq!((x << 2u32).to_string(), "Infinity+NaN*i");
+/// ```
+///
+/// # shl_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexBigExponentFloat;
+///
+/// let mut x = ComplexBigExponentFloat::from_str("1.5-2.0i").unwrap();
+/// x <<= 2u8;
+/// assert_eq!(x.to_string(), "6.0-8.0i");
+/// x <<= -4i64;
+/// assert_eq!(x.to_string(), "0.38-0.50i");
+/// ```
+pub mod shl;
+/// Right-shifting a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) (dividing it by a
+/// power of 2). A negative shift amount shifts in the opposite direction.
+///
+/// # shr
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexBigExponentFloat;
+///
+/// let x = ComplexBigExponentFloat::from_str("1.5-2.0i").unwrap();
+/// assert_eq!((&x >> 2u8).to_string(), "0.38-0.50i");
+/// assert_eq!((&x >> -2i64).to_string(), "6.0-8.0i");
+/// assert_eq!((x >> 0u32).to_string(), "1.5-2.0i");
+/// let x = ComplexBigExponentFloat::from_str("Infinity+NaN*i").unwrap();
+/// assert_eq!((x >> 2u32).to_string(), "Infinity+NaN*i");
+/// ```
+///
+/// # shr_assign
+/// ```
+/// use core::str::FromStr;
+/// use malachite_float::ComplexBigExponentFloat;
+///
+/// let mut x = ComplexBigExponentFloat::from_str("1.5-2.0i").unwrap();
+/// x >>= 2u8;
+/// assert_eq!(x.to_string(), "0.38-0.50i");
+/// x >>= -4i64;
+/// assert_eq!(x.to_string(), "6.0-8.0i");
+/// ```
+pub mod shr;

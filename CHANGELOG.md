@@ -470,6 +470,11 @@ documented by git history.
 - `PolarComparableComplexFloat` and `PolarComparableComplexBigExponentFloat`, with their `Ref`
   versions: wrappers that order complex floats by absolute value and then by argument, computed
   exactly. The signs of zeros are taken into account, as by the C function `atan2`.
+- Exact arithmetic for `ComplexFloat` and `ComplexBigExponentFloat`: `Neg`, `Conjugate`, `MulI`,
+  `DivI`, and `MulIPow`, with their in-place forms, and `Shl` and `Shr` by every primitive integer
+  type, which multiply and divide by powers of 2. `CanonicalUnitIPow` and
+  `CanonicalizeGaussianUnit` bring all four rotations of any value, special values and signed zeros
+  included, to the same one. `CanonicalizeUnit`, `IsUnit`, and `IsPowerOf2` are also implemented.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

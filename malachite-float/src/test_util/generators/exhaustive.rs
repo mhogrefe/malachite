@@ -11747,8 +11747,24 @@ pub fn exhaustive_complex_float_unsigned_pair_gen<T: PrimitiveUnsigned>() -> It<
     ))
 }
 
+pub fn exhaustive_complex_float_unsigned_pair_gen_var_2<T: PrimitiveUnsigned>()
+-> It<(ComplexFloat, T)> {
+    Box::new(exhaustive_pairs_big_tiny(
+        exhaustive_complex_floats(),
+        exhaustive_unsigneds(),
+    ))
+}
+
 pub fn exhaustive_complex_float_signed_pair_gen<T: PrimitiveSigned>() -> It<(ComplexFloat, T)> {
     Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_signeds(),
+    ))
+}
+
+pub fn exhaustive_complex_float_signed_pair_gen_var_1<T: PrimitiveSigned>() -> It<(ComplexFloat, T)>
+{
+    Box::new(exhaustive_pairs_big_tiny(
         exhaustive_complex_floats(),
         exhaustive_signeds(),
     ))
@@ -11885,9 +11901,25 @@ pub fn exhaustive_complex_big_exponent_float_unsigned_pair_gen<T: PrimitiveUnsig
     ))
 }
 
+pub fn exhaustive_complex_big_exponent_float_unsigned_pair_gen_var_2<T: PrimitiveUnsigned>()
+-> It<(ComplexBigExponentFloat, T)> {
+    Box::new(exhaustive_pairs_big_tiny(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_unsigneds(),
+    ))
+}
+
 pub fn exhaustive_complex_big_exponent_float_signed_pair_gen<T: PrimitiveSigned>()
 -> It<(ComplexBigExponentFloat, T)> {
     Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_signeds(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_signed_pair_gen_var_1<T: PrimitiveSigned>()
+-> It<(ComplexBigExponentFloat, T)> {
+    Box::new(exhaustive_pairs_big_tiny(
         exhaustive_complex_big_exponent_floats(),
         exhaustive_signeds(),
     ))

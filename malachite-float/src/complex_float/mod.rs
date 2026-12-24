@@ -203,6 +203,8 @@ impl Deref for PolarComparableComplexFloatRef<'_> {
     }
 }
 
+/// Traits for arithmetic on [`ComplexFloat`]s.
+pub mod arithmetic;
 /// Basic constants of [`ComplexFloat`]s.
 pub mod basic;
 /// Traits for comparing [`ComplexFloat`]s for equality, with each other and with other numeric
