@@ -502,7 +502,8 @@ impl ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases, overflow, and underflow are handled as in
@@ -562,7 +563,8 @@ impl ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases, overflow, and underflow are handled as in
@@ -627,7 +629,8 @@ impl ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases, overflow, and underflow are handled as in
@@ -691,7 +694,8 @@ impl ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases, overflow, and underflow are handled as in
@@ -756,7 +760,8 @@ impl ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases, overflow, and underflow are handled as in
@@ -819,7 +824,8 @@ impl ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases, overflow, and underflow are handled as in
@@ -1342,7 +1348,8 @@ impl Add<Self> for ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// Here $p_r$ is the maximum of the precisions of the real parts of the inputs, and $p_i$ the
     /// maximum of the precisions of the imaginary parts.
@@ -1405,7 +1412,8 @@ impl Add<&Self> for ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// Here $p_r$ is the maximum of the precisions of the real parts of the inputs, and $p_i$ the
     /// maximum of the precisions of the imaginary parts.
@@ -1468,7 +1476,8 @@ impl Add<ComplexFloat> for &ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// Here $p_r$ is the maximum of the precisions of the real parts of the inputs, and $p_i$ the
     /// maximum of the precisions of the imaginary parts.
@@ -1531,7 +1540,8 @@ impl Add<&ComplexFloat> for &ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// Here $p_r$ is the maximum of the precisions of the real parts of the inputs, and $p_i$ the
     /// maximum of the precisions of the imaginary parts.
@@ -1592,7 +1602,8 @@ impl AddAssign<Self> for ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// Here $p_r$ is the maximum of the precisions of the real parts of the inputs, and $p_i$ the
     /// maximum of the precisions of the imaginary parts.
@@ -1642,7 +1653,8 @@ impl AddAssign<&Self> for ComplexFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// Here $p_r$ is the maximum of the precisions of the real parts of the inputs, and $p_i$ the
     /// maximum of the precisions of the imaginary parts.

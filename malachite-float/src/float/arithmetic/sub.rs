@@ -4597,7 +4597,7 @@ impl SubAssign<&Rational> for Float {
 
 // Computes q - x as -(x - q), given x - q and whether x is zero. An exact cancellation of a nonzero
 // x gives 0.0, as x - q does, rather than the -0.0 that negating would give.
-fn negate_difference((difference, o): (Float, Ordering), x_is_zero: bool) -> Float {
+pub(crate) fn negate_difference((difference, o): (Float, Ordering), x_is_zero: bool) -> Float {
     if o == Equal && difference == 0u32 && !x_is_zero {
         difference
     } else {

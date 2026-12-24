@@ -8,6 +8,10 @@
 
 /// Addition of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.
 pub mod add;
+/// Addition of [`ComplexFloat`](crate::ComplexFloat)s and
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
+/// separately. The Gaussian rationals are not rounded first, so each part is rounded only once.
+pub mod add_gaussian_rational;
 /// An implementation of
 /// [`CanonicalUnitIPow`](malachite_base::num::arithmetic::traits::CanonicalUnitIPow), a trait for
 /// finding the power of $i$ that brings a number into canonical Gaussian-unit form.
@@ -361,3 +365,7 @@ pub mod shr;
 pub mod shr_round;
 /// Subtraction of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.
 pub mod sub;
+/// Subtraction of [`ComplexFloat`](crate::ComplexFloat)s and
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
+/// separately. The Gaussian rationals are not rounded first, so each part is rounded only once.
+pub mod sub_gaussian_rational;

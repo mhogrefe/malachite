@@ -490,7 +490,8 @@ impl ComplexBigExponentFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases are handled as in
@@ -550,7 +551,8 @@ impl ComplexBigExponentFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases are handled as in
@@ -615,7 +617,8 @@ impl ComplexBigExponentFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases are handled as in
@@ -679,7 +682,8 @@ impl ComplexBigExponentFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases are handled as in
@@ -744,7 +748,8 @@ impl ComplexBigExponentFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases are handled as in
@@ -807,7 +812,8 @@ impl ComplexBigExponentFloat {
     ///   0.
     /// - If $\Re(x+y)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x+y)|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$, $p_i$ in place of $\Re(x+y)$, $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x+y)$ and $p_i$ in place of $\Re(x+y)$ and
+    ///   $p_r$.
     ///
     /// The parts are added separately, so an infinite or NaN part does not affect the other part of
     /// the result. For each part, special cases are handled as in

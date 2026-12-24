@@ -481,6 +481,13 @@ documented by git history.
   precision and a rounding mode for each part and return an `Ordering` for each part.
   (`ComplexBigExponentFloat` has no `add_round` or `sub_round`.) `ComplexFloat` also has
   `shl_round`, `shl_prec_round`, `shl_prec`, and their `shr` and in-place counterparts.
+- Addition and subtraction of a `ComplexFloat` or a `ComplexBigExponentFloat` and a
+  `GaussianRational`, which cannot generally be converted to a complex float exactly. Each part is
+  rounded only once. Both types have `add_gaussian_rational_prec_round`,
+  `add_gaussian_rational_prec`, and their `sub` and in-place counterparts; `ComplexFloat` also has
+  `add_gaussian_rational_round`, `sub_gaussian_rational_round`, and operators with the
+  `GaussianRational` on either side. These give each part of the result the precision of the same
+  part of the `ComplexFloat`, or that of its other part if that part is zero.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

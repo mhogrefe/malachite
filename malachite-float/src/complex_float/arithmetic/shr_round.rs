@@ -335,8 +335,8 @@ impl ComplexFloat {
     ///   be 0.
     /// - If $\Re(x2^{-k})$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x2^{-k})|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x2^{-k})$, $p_i$ in place of $\Re(x2^{-k})$,
-    ///   $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x2^{-k})$ and $p_i$ in place of
+    ///   $\Re(x2^{-k})$ and $p_r$.
     ///
     /// Special cases, overflow, and underflow are handled, for each part, as in
     /// [`Float::shr_prec`](crate::Float::shr_prec).
@@ -382,8 +382,8 @@ impl ComplexFloat {
     ///   be 0.
     /// - If $\Re(x2^{-k})$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x2^{-k})|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x2^{-k})$, $p_i$ in place of $\Re(x2^{-k})$,
-    ///   $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x2^{-k})$ and $p_i$ in place of
+    ///   $\Re(x2^{-k})$ and $p_r$.
     ///
     /// Special cases, overflow, and underflow are handled, for each part, as in
     /// [`Float::shr_prec`](crate::Float::shr_prec).
@@ -428,8 +428,8 @@ impl ComplexFloat {
     ///   be 0.
     /// - If $\Re(x2^{-k})$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
     ///   |\Re(x2^{-k})|\rfloor-p_r}$.
-    /// - The same holds for $\varepsilon_i$, with $\Im(x2^{-k})$, $p_i$ in place of $\Re(x2^{-k})$,
-    ///   $p_r$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(x2^{-k})$ and $p_i$ in place of
+    ///   $\Re(x2^{-k})$ and $p_r$.
     ///
     /// Special cases, overflow, and underflow are handled, for each part, as in
     /// [`Float::shr_prec`](crate::Float::shr_prec).
