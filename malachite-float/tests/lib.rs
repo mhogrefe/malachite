@@ -392,6 +392,22 @@ pub mod complex_big_exponent_float {
             pub mod typst;
         }
     }
+    pub mod exhaustive {
+        pub mod exhaustive_complex_big_exponent_floats;
+        pub mod exhaustive_finite_complex_big_exponent_floats;
+        pub mod exhaustive_imaginary_complex_big_exponent_floats;
+        pub mod exhaustive_real_complex_big_exponent_floats;
+    }
+    pub mod random {
+        pub mod random_complex_big_exponent_floats;
+        pub mod random_finite_complex_big_exponent_floats;
+        pub mod random_imaginary_complex_big_exponent_floats;
+        pub mod random_real_complex_big_exponent_floats;
+        pub mod striped_random_complex_big_exponent_floats;
+        pub mod striped_random_finite_complex_big_exponent_floats;
+        pub mod striped_random_imaginary_complex_big_exponent_floats;
+        pub mod striped_random_real_complex_big_exponent_floats;
+    }
 }
 pub mod complex_float {
     pub mod basic {
@@ -445,6 +461,22 @@ pub mod complex_float {
             pub mod to_string;
             pub mod typst;
         }
+    }
+    pub mod exhaustive {
+        pub mod exhaustive_complex_floats;
+        pub mod exhaustive_finite_complex_floats;
+        pub mod exhaustive_imaginary_complex_floats;
+        pub mod exhaustive_real_complex_floats;
+    }
+    pub mod random {
+        pub mod random_complex_floats;
+        pub mod random_finite_complex_floats;
+        pub mod random_imaginary_complex_floats;
+        pub mod random_real_complex_floats;
+        pub mod striped_random_complex_floats;
+        pub mod striped_random_finite_complex_floats;
+        pub mod striped_random_imaginary_complex_floats;
+        pub mod striped_random_real_complex_floats;
     }
 }
 pub mod float {

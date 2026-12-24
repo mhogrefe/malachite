@@ -6,7 +6,6 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::Float;
 use crate::big_exponent_float::BigExponentFloat;
 use crate::test_util::generators::common::{
     big_exponent_float_big_exponent_float_big_exponent_float_big_exponent_float_unsigned_rounding_mode_sextuple_float,
@@ -39,6 +38,7 @@ use crate::test_util::generators::common::{
 use crate::test_util::generators::exhaustive::*;
 use crate::test_util::generators::random::*;
 use crate::test_util::generators::special_random::*;
+use crate::{ComplexBigExponentFloat, ComplexFloat, Float};
 use malachite_base::num::basic::floats::PrimitiveFloat;
 use malachite_base::num::basic::signeds::PrimitiveSigned;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
@@ -10938,5 +10938,398 @@ pub fn rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
         &exhaustive_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4,
         &random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4,
         &special_random_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4,
+    )
+}
+
+// -- ComplexFloat and ComplexBigExponentFloat --
+
+pub fn complex_float_gen() -> Generator<ComplexFloat> {
+    Generator::new(
+        &exhaustive_complex_float_gen,
+        &random_complex_float_gen,
+        &special_random_complex_float_gen,
+    )
+}
+
+// All `ComplexFloat`s whose imaginary part is positive zero.
+pub fn complex_float_gen_var_1() -> Generator<ComplexFloat> {
+    Generator::new(
+        &exhaustive_complex_float_gen_var_1,
+        &random_complex_float_gen_var_1,
+        &special_random_complex_float_gen_var_1,
+    )
+}
+
+// All `ComplexFloat`s whose real part is positive zero.
+pub fn complex_float_gen_var_2() -> Generator<ComplexFloat> {
+    Generator::new(
+        &exhaustive_complex_float_gen_var_2,
+        &random_complex_float_gen_var_2,
+        &special_random_complex_float_gen_var_2,
+    )
+}
+
+// All `ComplexFloat`s whose parts are both finite.
+pub fn complex_float_gen_var_3() -> Generator<ComplexFloat> {
+    Generator::new(
+        &exhaustive_complex_float_gen_var_3,
+        &random_complex_float_gen_var_3,
+        &special_random_complex_float_gen_var_3,
+    )
+}
+
+pub fn complex_float_pair_gen() -> Generator<(ComplexFloat, ComplexFloat)> {
+    Generator::new(
+        &exhaustive_complex_float_pair_gen,
+        &random_complex_float_pair_gen,
+        &special_random_complex_float_pair_gen,
+    )
+}
+
+pub fn complex_float_triple_gen() -> Generator<(ComplexFloat, ComplexFloat, ComplexFloat)> {
+    Generator::new(
+        &exhaustive_complex_float_triple_gen,
+        &random_complex_float_triple_gen,
+        &special_random_complex_float_triple_gen,
+    )
+}
+
+// All `(ComplexFloat, u8)`s where the `u8` is between 2 and 36, inclusive.
+pub fn complex_float_unsigned_pair_gen_var_1() -> Generator<(ComplexFloat, u8)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_pair_gen_var_1,
+        &random_complex_float_unsigned_pair_gen_var_1,
+        &special_random_complex_float_unsigned_pair_gen_var_1,
+    )
+}
+
+pub fn complex_float_natural_pair_gen() -> Generator<(ComplexFloat, Natural)> {
+    Generator::new(
+        &exhaustive_complex_float_natural_pair_gen,
+        &random_complex_float_natural_pair_gen,
+        &special_random_complex_float_natural_pair_gen,
+    )
+}
+
+pub fn complex_float_integer_pair_gen() -> Generator<(ComplexFloat, Integer)> {
+    Generator::new(
+        &exhaustive_complex_float_integer_pair_gen,
+        &random_complex_float_integer_pair_gen,
+        &special_random_complex_float_integer_pair_gen,
+    )
+}
+
+pub fn complex_float_rational_pair_gen() -> Generator<(ComplexFloat, Rational)> {
+    Generator::new(
+        &exhaustive_complex_float_rational_pair_gen,
+        &random_complex_float_rational_pair_gen,
+        &special_random_complex_float_rational_pair_gen,
+    )
+}
+
+pub fn complex_float_gaussian_integer_pair_gen() -> Generator<(ComplexFloat, GaussianInteger)> {
+    Generator::new(
+        &exhaustive_complex_float_gaussian_integer_pair_gen,
+        &random_complex_float_gaussian_integer_pair_gen,
+        &special_random_complex_float_gaussian_integer_pair_gen,
+    )
+}
+
+pub fn complex_float_gaussian_rational_pair_gen() -> Generator<(ComplexFloat, GaussianRational)> {
+    Generator::new(
+        &exhaustive_complex_float_gaussian_rational_pair_gen,
+        &random_complex_float_gaussian_rational_pair_gen,
+        &special_random_complex_float_gaussian_rational_pair_gen,
+    )
+}
+
+pub fn complex_float_unsigned_pair_gen<T: PrimitiveUnsigned>() -> Generator<(ComplexFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_pair_gen::<T>,
+        &random_complex_float_unsigned_pair_gen::<T>,
+        &special_random_complex_float_unsigned_pair_gen::<T>,
+    )
+}
+
+pub fn complex_float_signed_pair_gen<T: PrimitiveSigned>() -> Generator<(ComplexFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_float_signed_pair_gen::<T>,
+        &random_complex_float_signed_pair_gen::<T>,
+        &special_random_complex_float_signed_pair_gen::<T>,
+    )
+}
+
+pub fn complex_float_primitive_float_pair_gen<T: PrimitiveFloat>() -> Generator<(ComplexFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_float_primitive_float_pair_gen::<T>,
+        &random_complex_float_primitive_float_pair_gen::<T>,
+        &special_random_complex_float_primitive_float_pair_gen::<T>,
+    )
+}
+
+pub fn complex_float_float_pair_gen() -> Generator<(ComplexFloat, Float)> {
+    Generator::new(
+        &exhaustive_complex_float_float_pair_gen,
+        &random_complex_float_float_pair_gen,
+        &special_random_complex_float_float_pair_gen,
+    )
+}
+
+pub fn complex_float_big_exponent_float_pair_gen() -> Generator<(ComplexFloat, BigExponentFloat)> {
+    Generator::new(
+        &exhaustive_complex_float_big_exponent_float_pair_gen,
+        &random_complex_float_big_exponent_float_pair_gen,
+        &special_random_complex_float_big_exponent_float_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_gen() -> Generator<ComplexBigExponentFloat> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gen,
+        &random_complex_big_exponent_float_gen,
+        &special_random_complex_big_exponent_float_gen,
+    )
+}
+
+// All `ComplexBigExponentFloat`s whose imaginary part is zero.
+pub fn complex_big_exponent_float_gen_var_1() -> Generator<ComplexBigExponentFloat> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gen_var_1,
+        &random_complex_big_exponent_float_gen_var_1,
+        &special_random_complex_big_exponent_float_gen_var_1,
+    )
+}
+
+// All `ComplexBigExponentFloat`s whose real part is zero.
+pub fn complex_big_exponent_float_gen_var_2() -> Generator<ComplexBigExponentFloat> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gen_var_2,
+        &random_complex_big_exponent_float_gen_var_2,
+        &special_random_complex_big_exponent_float_gen_var_2,
+    )
+}
+
+// All `ComplexBigExponentFloat`s whose parts are both finite.
+pub fn complex_big_exponent_float_gen_var_3() -> Generator<ComplexBigExponentFloat> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gen_var_3,
+        &random_complex_big_exponent_float_gen_var_3,
+        &special_random_complex_big_exponent_float_gen_var_3,
+    )
+}
+
+// The exponents of the parts are less than 2^16 in absolute value, so exact integer and rational
+// conversions are cheap.
+pub fn complex_big_exponent_float_gen_var_4() -> Generator<ComplexBigExponentFloat> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gen_var_4,
+        &random_complex_big_exponent_float_gen_var_4,
+        &special_random_complex_big_exponent_float_gen_var_4,
+    )
+}
+
+// Like `complex_big_exponent_float_gen_var_4`, but the imaginary part is zero.
+pub fn complex_big_exponent_float_gen_var_5() -> Generator<ComplexBigExponentFloat> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gen_var_5,
+        &random_complex_big_exponent_float_gen_var_5,
+        &special_random_complex_big_exponent_float_gen_var_5,
+    )
+}
+
+pub fn complex_big_exponent_float_pair_gen()
+-> Generator<(ComplexBigExponentFloat, ComplexBigExponentFloat)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_pair_gen,
+        &random_complex_big_exponent_float_pair_gen,
+        &special_random_complex_big_exponent_float_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_triple_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_triple_gen,
+        &random_complex_big_exponent_float_triple_gen,
+        &special_random_complex_big_exponent_float_triple_gen,
+    )
+}
+
+// All `(ComplexBigExponentFloat, u8)`s where the `u8` is between 2 and 36, inclusive.
+pub fn complex_big_exponent_float_unsigned_pair_gen_var_1()
+-> Generator<(ComplexBigExponentFloat, u8)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_unsigned_pair_gen_var_1,
+        &random_complex_big_exponent_float_unsigned_pair_gen_var_1,
+        &special_random_complex_big_exponent_float_unsigned_pair_gen_var_1,
+    )
+}
+
+#[cfg_attr(dylint_lib = "malachite_lints", expect(long_lines))]
+pub fn complex_big_exponent_float_natural_pair_gen() -> Generator<(ComplexBigExponentFloat, Natural)>
+{
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_natural_pair_gen,
+        &random_complex_big_exponent_float_natural_pair_gen,
+        &special_random_complex_big_exponent_float_natural_pair_gen,
+    )
+}
+
+#[cfg_attr(dylint_lib = "malachite_lints", expect(long_lines))]
+pub fn complex_big_exponent_float_integer_pair_gen() -> Generator<(ComplexBigExponentFloat, Integer)>
+{
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_integer_pair_gen,
+        &random_complex_big_exponent_float_integer_pair_gen,
+        &special_random_complex_big_exponent_float_integer_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_rational_pair_gen()
+-> Generator<(ComplexBigExponentFloat, Rational)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_rational_pair_gen,
+        &random_complex_big_exponent_float_rational_pair_gen,
+        &special_random_complex_big_exponent_float_rational_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_gaussian_integer_pair_gen()
+-> Generator<(ComplexBigExponentFloat, GaussianInteger)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gaussian_integer_pair_gen,
+        &random_complex_big_exponent_float_gaussian_integer_pair_gen,
+        &special_random_complex_big_exponent_float_gaussian_integer_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_gaussian_rational_pair_gen()
+-> Generator<(ComplexBigExponentFloat, GaussianRational)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gaussian_rational_pair_gen,
+        &random_complex_big_exponent_float_gaussian_rational_pair_gen,
+        &special_random_complex_big_exponent_float_gaussian_rational_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_unsigned_pair_gen<T: PrimitiveUnsigned>()
+-> Generator<(ComplexBigExponentFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_unsigned_pair_gen::<T>,
+        &random_complex_big_exponent_float_unsigned_pair_gen::<T>,
+        &special_random_complex_big_exponent_float_unsigned_pair_gen::<T>,
+    )
+}
+
+pub fn complex_big_exponent_float_signed_pair_gen<T: PrimitiveSigned>()
+-> Generator<(ComplexBigExponentFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_signed_pair_gen::<T>,
+        &random_complex_big_exponent_float_signed_pair_gen::<T>,
+        &special_random_complex_big_exponent_float_signed_pair_gen::<T>,
+    )
+}
+
+pub fn complex_big_exponent_float_primitive_float_pair_gen<T: PrimitiveFloat>()
+-> Generator<(ComplexBigExponentFloat, T)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_primitive_float_pair_gen::<T>,
+        &random_complex_big_exponent_float_primitive_float_pair_gen::<T>,
+        &special_random_complex_big_exponent_float_primitive_float_pair_gen::<T>,
+    )
+}
+
+pub fn complex_big_exponent_float_float_pair_gen() -> Generator<(ComplexBigExponentFloat, Float)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_float_pair_gen,
+        &random_complex_big_exponent_float_float_pair_gen,
+        &special_random_complex_big_exponent_float_float_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_big_exponent_float_pair_gen()
+-> Generator<(ComplexBigExponentFloat, BigExponentFloat)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_big_exponent_float_pair_gen,
+        &random_complex_big_exponent_float_big_exponent_float_pair_gen,
+        &special_random_complex_big_exponent_float_big_exponent_float_pair_gen,
+    )
+}
+
+pub fn complex_big_exponent_float_complex_float_pair_gen()
+-> Generator<(ComplexBigExponentFloat, ComplexFloat)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_complex_float_pair_gen,
+        &random_complex_big_exponent_float_complex_float_pair_gen,
+        &special_random_complex_big_exponent_float_complex_float_pair_gen,
+    )
+}
+
+// Both `u64`s are positive.
+pub fn gaussian_integer_part_precs_gen() -> Generator<(GaussianInteger, u64, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_integer_part_precs_gen,
+        &random_gaussian_integer_part_precs_gen,
+        &special_random_gaussian_integer_part_precs_gen,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if rounding the corresponding part
+// to the corresponding precision is exact.
+pub fn gaussian_integer_part_precs_and_rms_gen()
+-> Generator<(GaussianInteger, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_integer_part_precs_and_rms_gen,
+        &random_gaussian_integer_part_precs_and_rms_gen,
+        &special_random_gaussian_integer_part_precs_and_rms_gen,
+    )
+}
+
+// Both `u64`s are positive.
+pub fn gaussian_rational_part_precs_gen() -> Generator<(GaussianRational, u64, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_part_precs_gen,
+        &random_gaussian_rational_part_precs_gen,
+        &special_random_gaussian_rational_part_precs_gen,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if rounding the corresponding part
+// to the corresponding precision is exact.
+pub fn gaussian_rational_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_part_precs_and_rms_gen,
+        &random_gaussian_rational_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_part_precs_and_rms_gen,
+    )
+}
+
+// Both `u64`s are positive.
+pub fn complex_big_exponent_float_part_precs_gen() -> Generator<(ComplexBigExponentFloat, u64, u64)>
+{
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_part_precs_gen,
+        &random_complex_big_exponent_float_part_precs_gen,
+        &special_random_complex_big_exponent_float_part_precs_gen,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if rounding the corresponding part
+// to the corresponding precision is exact.
+pub fn complex_big_exponent_float_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_part_precs_and_rms_gen,
     )
 }

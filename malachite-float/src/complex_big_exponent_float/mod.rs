@@ -136,3 +136,8 @@ pub mod basic;
 pub mod comparison;
 /// Functions for converting [`ComplexBigExponentFloat`]s to and from other types.
 pub mod conversion;
+/// Iterators that generate [`ComplexBigExponentFloat`]s without repetition.
+pub mod exhaustive;
+#[cfg(feature = "random")]
+/// Iterators that generate [`ComplexBigExponentFloat`]s randomly.
+pub mod random;

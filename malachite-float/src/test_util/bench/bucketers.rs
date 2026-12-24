@@ -6,8 +6,8 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::Float;
 use crate::big_exponent_float::BigExponentFloat;
+use crate::{ComplexBigExponentFloat, ComplexFloat, Float};
 use malachite_base::num::basic::floats::PrimitiveFloat;
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::signeds::PrimitiveSigned;
@@ -1608,5 +1608,178 @@ pub fn pair_2_sextuple_1_2_3_4_5_big_exponent_float_big_exponent_float_big_expon
             "max({x_name}.complexity(), {y_name}.complexity(), {z_name}.complexity(), \
             {w_name}.significant_bits(), {p_name})"
         ),
+    }
+}
+
+fn complex_float_complexity(z: &ComplexFloat) -> usize {
+    usize::exact_from(max(z.real.complexity(), z.imaginary.complexity()))
+}
+
+pub fn complex_float_complexity_bucketer(var_name: &str) -> Bucketer<'_, ComplexFloat> {
+    Bucketer {
+        bucketing_function: &complex_float_complexity,
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn pair_1_complex_float_complexity_bucketer<T>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexFloat, T)> {
+    Bucketer {
+        bucketing_function: &|(z, _)| complex_float_complexity(z),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn pair_complex_float_max_complexity_bucketer<'a>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (ComplexFloat, ComplexFloat)> {
+    Bucketer {
+        bucketing_function: &|(x, y)| max(complex_float_complexity(x), complex_float_complexity(y)),
+        bucketing_label: format!("max complexity of the parts of {x_name} and {y_name}"),
+    }
+}
+
+fn complex_big_exponent_float_complexity(z: &ComplexBigExponentFloat) -> usize {
+    usize::exact_from(max(z.real.complexity(), z.imaginary.complexity()))
+}
+
+pub fn complex_big_exponent_float_complexity_bucketer(
+    var_name: &str,
+) -> Bucketer<'_, ComplexBigExponentFloat> {
+    Bucketer {
+        bucketing_function: &complex_big_exponent_float_complexity,
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn pair_1_complex_big_exponent_float_complexity_bucketer<T>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexBigExponentFloat, T)> {
+    Bucketer {
+        bucketing_function: &|(z, _)| complex_big_exponent_float_complexity(z),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn pair_complex_big_exponent_float_max_complexity_bucketer<'a>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (ComplexBigExponentFloat, ComplexBigExponentFloat)> {
+    Bucketer {
+        bucketing_function: &|(x, y)| {
+            max(
+                complex_big_exponent_float_complexity(x),
+                complex_big_exponent_float_complexity(y),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name} and {y_name}"),
+    }
+}
+
+pub fn triple_gaussian_integer_prec_prec_max_bucketer<'a>(
+    x_name: &'a str,
+) -> Bucketer<'a, (GaussianInteger, u64, u64)> {
+    Bucketer {
+        bucketing_function: &|(x, prec_re, prec_im)| {
+            usize::exact_from(
+                max(x.real.significant_bits(), x.imaginary.significant_bits())
+                    .max(*prec_re)
+                    .max(*prec_im),
+            )
+        },
+        bucketing_label: format!("max(size of {x_name}, prec_re, prec_im)"),
+    }
+}
+
+pub fn quintuple_gaussian_integer_prec_prec_max_bucketer<'a, T, U>(
+    x_name: &'a str,
+) -> Bucketer<'a, (GaussianInteger, u64, u64, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, prec_re, prec_im, _, _)| {
+            usize::exact_from(
+                max(x.real.significant_bits(), x.imaginary.significant_bits())
+                    .max(*prec_re)
+                    .max(*prec_im),
+            )
+        },
+        bucketing_label: format!("max(size of {x_name}, prec_re, prec_im)"),
+    }
+}
+
+pub fn triple_gaussian_rational_prec_prec_max_bucketer<'a>(
+    x_name: &'a str,
+) -> Bucketer<'a, (GaussianRational, u64, u64)> {
+    Bucketer {
+        bucketing_function: &|(x, prec_re, prec_im)| {
+            usize::exact_from(
+                x.numerator_ref()
+                    .real
+                    .significant_bits()
+                    .max(x.numerator_ref().imaginary.significant_bits())
+                    .max(x.denominator_ref().significant_bits())
+                    .max(*prec_re)
+                    .max(*prec_im),
+            )
+        },
+        bucketing_label: format!("max(size of {x_name}, prec_re, prec_im)"),
+    }
+}
+
+pub fn quintuple_gaussian_rational_prec_prec_max_bucketer<'a, T, U>(
+    x_name: &'a str,
+) -> Bucketer<'a, (GaussianRational, u64, u64, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, prec_re, prec_im, _, _)| {
+            usize::exact_from(
+                x.numerator_ref()
+                    .real
+                    .significant_bits()
+                    .max(x.numerator_ref().imaginary.significant_bits())
+                    .max(x.denominator_ref().significant_bits())
+                    .max(*prec_re)
+                    .max(*prec_im),
+            )
+        },
+        bucketing_label: format!("max(size of {x_name}, prec_re, prec_im)"),
+    }
+}
+
+pub fn triple_complex_big_exponent_float_prec_prec_max_bucketer<'a>(
+    x_name: &'a str,
+) -> Bucketer<'a, (ComplexBigExponentFloat, u64, u64)> {
+    Bucketer {
+        bucketing_function: &|(x, prec_re, prec_im)| {
+            usize::exact_from(
+                max(x.real.complexity(), x.imaginary.complexity())
+                    .max(*prec_re)
+                    .max(*prec_im),
+            )
+        },
+        bucketing_label: format!("max(size of {x_name}, prec_re, prec_im)"),
+    }
+}
+
+pub fn quintuple_complex_big_exponent_float_prec_prec_max_bucketer<'a, T, U>(
+    x_name: &'a str,
+) -> Bucketer<'a, (ComplexBigExponentFloat, u64, u64, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, prec_re, prec_im, _, _)| {
+            usize::exact_from(
+                max(x.real.complexity(), x.imaginary.complexity())
+                    .max(*prec_re)
+                    .max(*prec_im),
+            )
+        },
+        bucketing_label: format!("max(size of {x_name}, prec_re, prec_im)"),
     }
 }

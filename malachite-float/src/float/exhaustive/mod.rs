@@ -769,7 +769,7 @@ pub fn exhaustive_non_positive_finite_floats() -> ExhaustiveNonPositiveFiniteFlo
     once(Float::NEGATIVE_ZERO).chain(exhaustive_negative_finite_floats())
 }
 
-type ExhaustiveFloats = Chain<IntoIter<Float>, ExhaustiveNonzeroFiniteFloats>;
+pub(crate) type ExhaustiveFloats = Chain<IntoIter<Float>, ExhaustiveNonzeroFiniteFloats>;
 
 /// Generates all finite [`Float`]s.
 ///

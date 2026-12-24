@@ -31,6 +31,8 @@ use crate::big_exponent_float::arithmetic::square::square_prec_round_generic;
 use crate::big_exponent_float::arithmetic::sub_rational::sub_rational_prec_round_generic;
 use crate::big_exponent_float::conversion::string::to_sci::to_sci_valid as big_exponent_float_to_sci_valid;
 use crate::big_exponent_float::exhaustive::exhaustive_big_exponent_floats;
+use crate::complex_big_exponent_float::exhaustive::exhaustive_complex_big_exponent_floats;
+use crate::complex_float::exhaustive::exhaustive_complex_floats;
 use crate::float::conversion::string::to_sci::to_sci_valid;
 use crate::float::exhaustive::{
     ExhaustivePositiveFiniteFloatsGenerator, ExhaustivePositiveFloatsWithSciExponent,
@@ -62,7 +64,7 @@ use crate::test_util::generators::common::{
     strtofr_string_from_parts, valid_float_from_sci_string_triple, valid_float_get_str_quadruple,
     valid_strtofr_quadruple,
 };
-use crate::{Float, significand_bits};
+use crate::{ComplexBigExponentFloat, ComplexFloat, Float, significand_bits};
 use alloc::vec::IntoIter;
 use core::cmp::Ordering::*;
 use core::iter::once;
@@ -77,10 +79,13 @@ use malachite_base::num::basic::traits::{
 };
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
 use malachite_base::num::comparison::traits::PartialOrdAbs;
-use malachite_base::num::conversion::string::options::FromSciStringOptions;
 use malachite_base::num::conversion::string::options::exhaustive::exhaustive_to_sci_options;
-use malachite_base::num::conversion::string::options::{SciSizeOptions, ToSciOptions};
-use malachite_base::num::conversion::traits::{ConvertibleFrom, ExactFrom, SaturatingFrom};
+use malachite_base::num::conversion::string::options::{
+    FromSciStringOptions, SciSizeOptions, ToSciOptions,
+};
+use malachite_base::num::conversion::traits::{
+    ConvertibleFrom, ExactFrom, ImaginaryFrom, SaturatingFrom,
+};
 use malachite_base::num::exhaustive::{
     exhaustive_nonzero_signeds, exhaustive_positive_primitive_ints, exhaustive_primitive_floats,
     exhaustive_signeds, exhaustive_unsigneds, primitive_int_increasing_inclusive_range,
@@ -11664,4 +11669,368 @@ pub fn exhaustive_rational_signed_unsigned_rounding_mode_quadruple_gen_var_4()
             big_exponent_float_compound_rational_prec_round_valid(x, n, prec, rm)
         }),
     ))
+}
+
+// -- ComplexFloat and ComplexBigExponentFloat --
+
+pub fn exhaustive_complex_float_gen() -> It<ComplexFloat> {
+    Box::new(exhaustive_complex_floats())
+}
+
+pub fn exhaustive_complex_float_gen_var_1() -> It<ComplexFloat> {
+    Box::new(exhaustive_floats().map(ComplexFloat::from))
+}
+
+pub fn exhaustive_complex_float_gen_var_2() -> It<ComplexFloat> {
+    Box::new(exhaustive_floats().map(ComplexFloat::imaginary_from))
+}
+
+pub fn exhaustive_complex_float_gen_var_3() -> It<ComplexFloat> {
+    Box::new(exhaustive_complex_floats().filter(|z| z.real.is_finite() && z.imaginary.is_finite()))
+}
+
+pub fn exhaustive_complex_float_pair_gen() -> It<(ComplexFloat, ComplexFloat)> {
+    Box::new(exhaustive_pairs_from_single(exhaustive_complex_floats()))
+}
+
+pub fn exhaustive_complex_float_triple_gen() -> It<(ComplexFloat, ComplexFloat, ComplexFloat)> {
+    Box::new(exhaustive_triples_from_single(exhaustive_complex_floats()))
+}
+
+pub fn exhaustive_complex_float_unsigned_pair_gen_var_1() -> It<(ComplexFloat, u8)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        primitive_int_increasing_inclusive_range(2, 36),
+    ))
+}
+
+pub fn exhaustive_complex_float_natural_pair_gen() -> It<(ComplexFloat, Natural)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_naturals(),
+    ))
+}
+
+pub fn exhaustive_complex_float_integer_pair_gen() -> It<(ComplexFloat, Integer)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_integers(),
+    ))
+}
+
+pub fn exhaustive_complex_float_rational_pair_gen() -> It<(ComplexFloat, Rational)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_rationals(),
+    ))
+}
+
+pub fn exhaustive_complex_float_gaussian_integer_pair_gen() -> It<(ComplexFloat, GaussianInteger)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_gaussian_integers(),
+    ))
+}
+
+pub fn exhaustive_complex_float_gaussian_rational_pair_gen() -> It<(ComplexFloat, GaussianRational)>
+{
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_gaussian_rationals(),
+    ))
+}
+
+pub fn exhaustive_complex_float_unsigned_pair_gen<T: PrimitiveUnsigned>() -> It<(ComplexFloat, T)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_unsigneds(),
+    ))
+}
+
+pub fn exhaustive_complex_float_signed_pair_gen<T: PrimitiveSigned>() -> It<(ComplexFloat, T)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_signeds(),
+    ))
+}
+
+pub fn exhaustive_complex_float_primitive_float_pair_gen<T: PrimitiveFloat>()
+-> It<(ComplexFloat, T)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_primitive_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_float_float_pair_gen() -> It<(ComplexFloat, Float)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_floats(),
+    ))
+}
+
+#[cfg_attr(dylint_lib = "malachite_lints", expect(long_lines))]
+pub fn exhaustive_complex_float_big_exponent_float_pair_gen() -> It<(ComplexFloat, BigExponentFloat)>
+{
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_floats(),
+        exhaustive_big_exponent_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_gen() -> It<ComplexBigExponentFloat> {
+    Box::new(exhaustive_complex_big_exponent_floats())
+}
+
+pub fn exhaustive_complex_big_exponent_float_gen_var_1() -> It<ComplexBigExponentFloat> {
+    Box::new(exhaustive_big_exponent_floats().map(ComplexBigExponentFloat::from))
+}
+
+pub fn exhaustive_complex_big_exponent_float_gen_var_2() -> It<ComplexBigExponentFloat> {
+    Box::new(exhaustive_big_exponent_floats().map(ComplexBigExponentFloat::imaginary_from))
+}
+
+pub fn exhaustive_complex_big_exponent_float_gen_var_3() -> It<ComplexBigExponentFloat> {
+    Box::new(
+        exhaustive_complex_big_exponent_floats()
+            .filter(|z| z.real.is_finite() && z.imaginary.is_finite()),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_gen_var_4() -> It<ComplexBigExponentFloat> {
+    Box::new(exhaustive_complex_big_exponent_floats().filter(|z| {
+        big_exponent_float_exponent_is_small(&z.real)
+            && big_exponent_float_exponent_is_small(&z.imaginary)
+    }))
+}
+
+pub fn exhaustive_complex_big_exponent_float_gen_var_5() -> It<ComplexBigExponentFloat> {
+    Box::new(
+        exhaustive_big_exponent_floats()
+            .filter(big_exponent_float_exponent_is_small)
+            .map(ComplexBigExponentFloat::from),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_pair_gen()
+-> It<(ComplexBigExponentFloat, ComplexBigExponentFloat)> {
+    Box::new(exhaustive_pairs_from_single(
+        exhaustive_complex_big_exponent_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_triple_gen() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+)> {
+    Box::new(exhaustive_triples_from_single(
+        exhaustive_complex_big_exponent_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_unsigned_pair_gen_var_1()
+-> It<(ComplexBigExponentFloat, u8)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        primitive_int_increasing_inclusive_range(2, 36),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_natural_pair_gen()
+-> It<(ComplexBigExponentFloat, Natural)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_naturals(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_integer_pair_gen()
+-> It<(ComplexBigExponentFloat, Integer)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_integers(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_rational_pair_gen()
+-> It<(ComplexBigExponentFloat, Rational)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_rationals(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_gaussian_integer_pair_gen()
+-> It<(ComplexBigExponentFloat, GaussianInteger)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_gaussian_integers(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_gaussian_rational_pair_gen()
+-> It<(ComplexBigExponentFloat, GaussianRational)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_gaussian_rationals(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_unsigned_pair_gen<T: PrimitiveUnsigned>()
+-> It<(ComplexBigExponentFloat, T)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_unsigneds(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_signed_pair_gen<T: PrimitiveSigned>()
+-> It<(ComplexBigExponentFloat, T)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_signeds(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_primitive_float_pair_gen<T: PrimitiveFloat>()
+-> It<(ComplexBigExponentFloat, T)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_primitive_floats(),
+    ))
+}
+
+#[cfg_attr(dylint_lib = "malachite_lints", expect(long_lines))]
+pub fn exhaustive_complex_big_exponent_float_float_pair_gen() -> It<(ComplexBigExponentFloat, Float)>
+{
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_big_exponent_float_pair_gen()
+-> It<(ComplexBigExponentFloat, BigExponentFloat)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_big_exponent_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_complex_float_pair_gen()
+-> It<(ComplexBigExponentFloat, ComplexFloat)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_complex_big_exponent_floats(),
+        exhaustive_complex_floats(),
+    ))
+}
+
+pub fn exhaustive_gaussian_integer_part_precs_gen() -> It<(GaussianInteger, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_integers(),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|(x, (prec_re, prec_im))| (x, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn gaussian_integer_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(GaussianInteger, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    (*rm_re != Exact || Float::from_integer_prec_ref(&x.real, *prec_re).1 == Equal)
+        && (*rm_im != Exact || Float::from_integer_prec_ref(&x.imaginary, *prec_im).1 == Equal)
+}
+
+pub fn exhaustive_gaussian_integer_part_precs_and_rms_gen()
+-> It<(GaussianInteger, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_gaussian_integers(),
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+            ),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, (prec_re, prec_im)), (rm_re, rm_im))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(gaussian_integer_prec_round_valid),
+    )
+}
+
+pub fn exhaustive_gaussian_rational_part_precs_gen() -> It<(GaussianRational, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|(x, (prec_re, prec_im))| (x, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn gaussian_rational_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    (*rm_re != Exact || Float::from_rational_prec(x.real(), *prec_re).1 == Equal)
+        && (*rm_im != Exact || Float::from_rational_prec(x.imaginary(), *prec_im).1 == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_part_precs_and_rms_gen()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_gaussian_rationals(),
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+            ),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, (prec_re, prec_im)), (rm_re, rm_im))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(gaussian_rational_prec_round_valid),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_part_precs_gen()
+-> It<(ComplexBigExponentFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|(x, (prec_re, prec_im))| (x, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    (*rm_re != Exact || Float::from_big_exponent_float_prec_ref(&x.real, *prec_re).1 == Equal)
+        && (*rm_im != Exact
+            || Float::from_big_exponent_float_prec_ref(&x.imaginary, *prec_im).1 == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_part_precs_and_rms_gen() -> It<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_complex_big_exponent_floats(),
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+            ),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, (prec_re, prec_im)), (rm_re, rm_im))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_big_exponent_float_prec_round_valid),
+    )
 }

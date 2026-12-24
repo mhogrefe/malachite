@@ -444,6 +444,9 @@ documented by git history.
   They are written like `1.5-2.0i`, leaving out a part that is a positive zero, and read back with
   `FromStr` and `FromStringBase`; `ToStringBase`, the binary, octal, and hexadecimal formats,
   `ToLatex`, `ToTypst`, and serde are also supported.
+  Exhaustive, random, and striped random generators are in the `exhaustive` and `random` submodules
+  of `complex_float` and `complex_big_exponent_float`: all values, finite values, and values whose
+  imaginary or real part is zero.
 - The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and
   `hypot_rational_prec` compute $\sqrt{x^2+y^2}$ for two `Rational`s, and
   `Float::hypot_float_rational_prec_round`, `hypot_float_rational_prec`, and

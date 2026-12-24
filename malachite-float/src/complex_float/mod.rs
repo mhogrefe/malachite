@@ -131,3 +131,8 @@ pub mod basic;
 pub mod comparison;
 /// Functions for converting [`ComplexFloat`]s to and from other types.
 pub mod conversion;
+/// Iterators that generate [`ComplexFloat`]s without repetition.
+pub mod exhaustive;
+#[cfg(feature = "random")]
+/// Iterators that generate [`ComplexFloat`]s randomly.
+pub mod random;
