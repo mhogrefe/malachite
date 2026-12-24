@@ -243,8 +243,8 @@ impl_named!(GaussianRational);
 /// and equality under it agrees with [`GaussianRational`] equality; it just isn't arithmetically
 /// meaningful.
 ///
-/// The analogous wrapper for [`GaussianInteger`](malachite_nz::gaussian_integer::GaussianInteger)s
-/// is [`ComparableGaussianInteger`](malachite_nz::gaussian_integer::ComparableGaussianInteger).
+/// The analogous wrapper for [`GaussianInteger`]s is
+/// [`ComparableGaussianInteger`](malachite_nz::gaussian_integer::ComparableGaussianInteger).
 ///
 /// `ComparableGaussianRational` owns its value. This is useful in many cases, for example if you
 /// want to use [`GaussianRational`]s as keys in a map. In other situations, it is better to use

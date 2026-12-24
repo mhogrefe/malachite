@@ -9,7 +9,7 @@
 use malachite_base::num::arithmetic::traits::{AbsSquared, Conjugate};
 use malachite_base::num::basic::traits::{Infinity, NaN, NegativeInfinity, Zero};
 use malachite_base::num::comparison::traits::{EqAbs, PartialOrdAbs};
-use malachite_base::num::conversion::traits::ExactFrom;
+use malachite_base::num::conversion::traits::{ExactFrom, FromStringBase};
 use malachite_float::Float;
 use malachite_float::test_util::generators::{
     float_gaussian_integer_pair_gen, float_integer_pair_gen,
@@ -48,6 +48,23 @@ fn test_partial_cmp_abs_gaussian_integer() {
     test("NaN", "3+4i", None);
     test("Infinity", "3+4i", Some(Greater));
     test("-Infinity", "0", Some(Greater));
+    // - the exponent of the float exceeds that of the larger part by 0, 1, and 2
+    test("7.5", "7+7i", Some(Less));
+    test("9.5", "7+7i", Some(Less));
+    test("10.0", "7+7i", Some(Greater));
+    test("15.5", "7+7i", Some(Greater));
+    test("16.0", "7+7i", Some(Greater));
+    test("-16.0", "7-7i", Some(Greater));
+
+    // - exponents so large that the exact square would take hundreds of megabytes
+    for s in ["0x1.0E+200000000", "-0x1.0E+200000000"] {
+        let x = Float::from_string_base(16, s).unwrap();
+        let y = GaussianInteger::from_str("3+4i").unwrap();
+        assert_eq!(x.partial_cmp_abs(&y), Some(Greater));
+        assert_eq!(y.partial_cmp_abs(&x), Some(Less));
+        assert!(x.ne_abs(&y));
+        assert!(y.ne_abs(&x));
+    }
 }
 
 #[test]

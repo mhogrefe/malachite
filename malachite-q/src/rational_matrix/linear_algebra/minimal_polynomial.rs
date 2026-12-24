@@ -62,8 +62,7 @@ impl MinimalPolynomial for RationalMatrix {
     /// The matrix is written as $N/d$, where $N$ is an integer matrix and $d$ the least common
     /// multiple of the denominators of its elements; if the minimal polynomial of $N$ is
     /// $\sum_{k=0}^m c_k x^k$, that of $A$ is $\sum_{k=0}^m c_k d^{k-m} x^k$. The minimal
-    /// polynomial of $N$ is computed as for an
-    /// [`IntegerMatrix`](malachite_nz::integer_matrix::IntegerMatrix).
+    /// polynomial of $N$ is computed as for an [`IntegerMatrix`].
     ///
     /// # Worst-case complexity
     /// $T(n, b) = O(n^7 b^2 + n^7 b \log (nb) \log\log (nb))$
@@ -120,8 +119,7 @@ impl MinimalPolynomial for &RationalMatrix {
     /// The matrix is written as $N/d$, where $N$ is an integer matrix and $d$ the least common
     /// multiple of the denominators of its elements; if the minimal polynomial of $N$ is
     /// $\sum_{k=0}^m c_k x^k$, that of $A$ is $\sum_{k=0}^m c_k d^{k-m} x^k$. The minimal
-    /// polynomial of $N$ is computed as for an
-    /// [`IntegerMatrix`](malachite_nz::integer_matrix::IntegerMatrix).
+    /// polynomial of $N$ is computed as for an [`IntegerMatrix`].
     ///
     /// # Worst-case complexity
     /// $T(n, b) = O(n^7 b^2 + n^7 b \log (nb) \log\log (nb))$

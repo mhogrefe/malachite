@@ -7,20 +7,17 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::Float;
-use malachite_base::num::arithmetic::traits::AbsSquared;
+use core::cmp::Ordering::*;
 use malachite_base::num::comparison::traits::{EqAbs, PartialOrdAbs};
-use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_nz::gaussian_integer::GaussianInteger;
-use malachite_q::Rational;
 
 impl EqAbs<GaussianInteger> for Float {
     /// Determines whether the absolute values of a [`Float`] and a [`GaussianInteger`] are equal.
     ///
     /// The absolute value of a complex number is its distance from the origin, so two values are
-    /// equal in absolute value exactly when their squared absolute values are equal. Equality is
-    /// impossible unless the float exceeds both components in absolute value, so the squared
-    /// absolute values are only computed in that case. $\infty$, $-\infty$, and NaN are not equal
-    /// in absolute value to any [`GaussianInteger`].
+    /// equal in absolute value exactly when their squared absolute values are equal. The squared
+    /// absolute values are only computed when the two are close. $\infty$, $-\infty$, and NaN are
+    /// not equal in absolute value to any [`GaussianInteger`].
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n \log n \log\log n)$
@@ -42,18 +39,9 @@ impl EqAbs<GaussianInteger> for Float {
     /// assert!(Float::from(-5).eq_abs(&y));
     /// assert_eq!(Float::from(4).eq_abs(&y), false);
     /// ```
+    #[inline]
     fn eq_abs(&self, other: &GaussianInteger) -> bool {
-        if other.imaginary == 0u32 {
-            self.eq_abs(&other.real)
-        } else if other.real == 0u32 {
-            self.eq_abs(&other.imaginary)
-        } else if self.is_finite() {
-            self.gt_abs(&other.real)
-                && self.gt_abs(&other.imaginary)
-                && Rational::exact_from(self).abs_squared() == other.abs_squared()
-        } else {
-            false
-        }
+        self.partial_cmp_abs(other) == Some(Equal)
     }
 }
 

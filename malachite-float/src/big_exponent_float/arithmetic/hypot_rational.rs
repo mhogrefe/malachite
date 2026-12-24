@@ -121,7 +121,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you know you'll be using `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec`] instead.
@@ -206,7 +206,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you know you'll be using `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec_val_ref`] instead.
@@ -291,7 +291,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you know you'll be using `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec_ref_val`] instead.
@@ -376,7 +376,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you know you'll be using `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec_ref_ref`] instead.
@@ -460,7 +460,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you want to use a rounding mode other than `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec_round`] instead.
@@ -527,7 +527,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you want to use a rounding mode other than `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec_round_val_ref`] instead.
@@ -594,7 +594,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you want to use a rounding mode other than `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec_round_ref_val`] instead.
@@ -661,7 +661,7 @@ impl BigExponentFloat {
     /// Special cases:
     /// - $f(0,0,p,m)=0.0$
     ///
-    /// Unlike its [`Float`] counterpart, this function never overflows or underflows.
+    /// Unlike its [`Float`](crate::Float) counterpart, this function never overflows or underflows.
     ///
     /// If you want to use a rounding mode other than `Nearest`, consider using
     /// [`BigExponentFloat::hypot_rational_prec_round_ref_ref`] instead.

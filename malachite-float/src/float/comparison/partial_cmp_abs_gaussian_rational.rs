@@ -7,7 +7,8 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::Float;
-use core::cmp::Ordering::{self, Greater, Less};
+use core::cmp::Ordering::{self, *};
+use core::cmp::max;
 use malachite_base::num::arithmetic::traits::AbsSquared;
 use malachite_base::num::comparison::traits::PartialOrdAbs;
 use malachite_base::num::conversion::traits::ExactFrom;
@@ -19,9 +20,10 @@ impl PartialOrdAbs<GaussianRational> for Float {
     ///
     /// The absolute value of a complex number is its distance from the origin, so this is
     /// equivalent to comparing squared absolute values. The [`Float`] is smaller in absolute value
-    /// unless it exceeds both components in absolute value, so the squared absolute values are only
-    /// computed in that case. NaN is not comparable to any [`GaussianRational`]; $\infty$ and
-    /// $-\infty$ are greater in absolute value than any [`GaussianRational`].
+    /// unless it exceeds both components in absolute value, and it is greater if its exponent is
+    /// large enough, so the squared absolute values are only computed when the two are close. NaN
+    /// is not comparable to any [`GaussianRational`]; $\infty$ and $-\infty$ are greater in
+    /// absolute value than any [`GaussianRational`].
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n \log n \log\log n)$
@@ -57,11 +59,23 @@ impl PartialOrdAbs<GaussianRational> for Float {
         } else if !self.gt_abs(&other.real()) || !self.gt_abs(&other.imaginary()) {
             Some(Less)
         } else {
-            Some(
-                Rational::exact_from(self)
-                    .abs_squared()
-                    .cmp(&other.abs_squared()),
-            )
+            // Now `self` is finite and larger than both parts in absolute value. With |re|, |im| <
+            // 2^b, the modulus is less than 2^(b + 1); if `self` has an exponent above b + 1, it is
+            // at least 2^(b + 1) and wins. Otherwise its exponent is close to those of the parts,
+            // and the squares, whose size is then bounded, are compared exactly.
+            let b = max(
+                other.real().floor_log_base_2_abs(),
+                other.imaginary().floor_log_base_2_abs(),
+            ) + 1;
+            if i64::from(self.get_exponent().unwrap()) > b + 1 {
+                Some(Greater)
+            } else {
+                Some(
+                    Rational::exact_from(self)
+                        .abs_squared()
+                        .cmp(&other.abs_squared()),
+                )
+            }
         }
     }
 }
