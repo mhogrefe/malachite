@@ -1881,3 +1881,47 @@ pub fn sextuple_1_complex_big_exponent_float_complexity_bucketer<T, U, V, W, X>(
         ),
     }
 }
+
+pub fn triple_1_complex_float_complexity_bucketer<T, U>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexFloat, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _)| complex_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn quintuple_1_complex_float_complexity_bucketer<T, U, V, W>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexFloat, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _)| complex_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn triple_1_complex_big_exponent_float_complexity_bucketer<T, U>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexBigExponentFloat, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _)| complex_big_exponent_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn quintuple_1_complex_big_exponent_float_complexity_bucketer<T, U, V, W>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexBigExponentFloat, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _)| complex_big_exponent_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}

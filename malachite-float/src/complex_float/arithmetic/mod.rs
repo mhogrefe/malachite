@@ -41,6 +41,12 @@ pub mod is_power_of_2;
 /// An implementation of [`IsUnit`](malachite_base::num::arithmetic::traits::IsUnit), a trait for
 /// determining whether a number is a unit of its ring.
 pub mod is_unit;
+/// Multiplication of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded once.
+pub mod mul;
+/// Multiplication of [`ComplexFloat`](crate::ComplexFloat)s and
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
+/// once. The Gaussian rationals are not rounded first.
+pub mod mul_gaussian_rational;
 /// Implementations of [`MulI`](malachite_base::num::arithmetic::traits::MulI) and
 /// [`MulIAssign`](malachite_base::num::arithmetic::traits::MulIAssign), traits for multiplying a
 /// number by $i$: a counterclockwise quarter turn.
@@ -363,6 +369,8 @@ pub mod shr;
 /// assert_eq!(x.to_string(), "2.6666679-22.0i");
 /// ```
 pub mod shr_round;
+/// Squaring of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded once.
+pub mod square;
 /// Subtraction of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.
 pub mod sub;
 /// Subtraction of [`ComplexFloat`](crate::ComplexFloat)s and

@@ -18,11 +18,14 @@ pub(crate) fn register(runner: &mut Runner) {
     div_i::register(runner);
     is_power_of_2::register(runner);
     is_unit::register(runner);
+    mul::register(runner);
+    mul_gaussian_rational::register(runner);
     mul_i::register(runner);
     mul_i_pow::register(runner);
     neg::register(runner);
     shl::register(runner);
     shr::register(runner);
+    square::register(runner);
     sub::register(runner);
     sub_gaussian_rational::register(runner);
 }
@@ -36,10 +39,13 @@ mod conjugate;
 mod div_i;
 mod is_power_of_2;
 mod is_unit;
+mod mul;
+mod mul_gaussian_rational;
 mod mul_i;
 mod mul_i_pow;
 mod neg;
 mod shl;
 mod shr;
+mod square;
 mod sub;
 mod sub_gaussian_rational;

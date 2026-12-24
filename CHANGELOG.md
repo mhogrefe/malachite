@@ -416,6 +416,9 @@ documented by git history.
   FLINT's `fmpz_mod_mat_submul`.
 - `ModSolveLowerTriangularRight` and `ModSolveUpperTriangularRight` for `NaturalMatrix`.
 - `ModPleDecomposition`, `ModNullspaceCompact`, and `ModLeftNullspaceCompact` for `NaturalMatrix`.
+- Fixed the product of two `GaussianInteger`s, and the square of one, when every part involved is
+  $-2^{63}$: the imaginary part was $-2^{127}$ rather than $2^{127}$, or, with overflow checks, the
+  operation panicked.
 
 ### malachite-q
 
@@ -488,6 +491,11 @@ documented by git history.
   `add_gaussian_rational_round`, `sub_gaussian_rational_round`, and operators with the
   `GaussianRational` on either side. These give each part of the result the precision of the same
   part of the `ComplexFloat`, or that of its other part if that part is zero.
+- Multiplication and squaring of `ComplexFloat`s and `ComplexBigExponentFloat`s, and multiplication
+  by `GaussianRational`s, with operators and the same families of functions as addition, such as
+  `mul_prec_round` and `square_prec`. Each part of the result is rounded only once. When no precision
+  is given, both parts of a `ComplexFloat` product have the maximum precision of all of the parts of
+  the `ComplexFloat` inputs. Infinities are handled as in Annex G of the C99 standard.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

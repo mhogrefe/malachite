@@ -113,14 +113,20 @@ use crate::test_util::generators::exhaustive::{
     complex_big_exponent_float_add_prec_round_valid,
     complex_big_exponent_float_gaussian_rational_add_prec_round_valid,
     complex_big_exponent_float_gaussian_rational_sub_prec_round_valid,
-    complex_big_exponent_float_prec_round_valid, complex_big_exponent_float_sub_prec_round_valid,
-    complex_float_add_prec_round_valid, complex_float_add_round_valid,
-    complex_float_gaussian_rational_add_prec_round_valid,
+    complex_big_exponent_float_mul_gaussian_rational_prec_round_valid,
+    complex_big_exponent_float_mul_prec_round_valid, complex_big_exponent_float_prec_round_valid,
+    complex_big_exponent_float_square_prec_round_valid,
+    complex_big_exponent_float_sub_prec_round_valid, complex_float_add_prec_round_valid,
+    complex_float_add_round_valid, complex_float_gaussian_rational_add_prec_round_valid,
     complex_float_gaussian_rational_add_round_valid,
     complex_float_gaussian_rational_sub_prec_round_valid,
-    complex_float_gaussian_rational_sub_round_valid, complex_float_shl_prec_round_valid,
+    complex_float_gaussian_rational_sub_round_valid,
+    complex_float_mul_gaussian_rational_prec_round_valid,
+    complex_float_mul_gaussian_rational_round_valid, complex_float_mul_prec_round_valid,
+    complex_float_mul_round_valid, complex_float_shl_prec_round_valid,
     complex_float_shl_round_valid, complex_float_shr_prec_round_valid,
-    complex_float_shr_round_valid, complex_float_sub_prec_round_valid,
+    complex_float_shr_round_valid, complex_float_square_prec_round_valid,
+    complex_float_square_round_valid, complex_float_sub_prec_round_valid,
     complex_float_sub_round_valid, compound_prec_round_valid, compound_rational_prec_round_valid,
     cos_with_period_prec_round_valid, cos_with_period_rational_prec_round_valid,
     cos_with_period_round_valid, div_prec_round_valid, div_rational_prec_round_valid,
@@ -19728,5 +19734,302 @@ pub fn random_complex_big_exponent_float_gaussian_rational_part_precs_and_rms_ge
             (x, y, prec_re, prec_im, rm_re, rm_im)
         })
         .filter(complex_big_exponent_float_gaussian_rational_sub_prec_round_valid),
+    )
+}
+
+pub fn random_complex_float_part_precs_gen(config: &GenConfig) -> It<(ComplexFloat, u64, u64)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| random_complex_floats_from_config(seed, config),
+            &|seed| {
+                random_pairs_from_single(geometric_random_positive_unsigneds(
+                    seed,
+                    config.get_or("mean_small_n", 64),
+                    config.get_or("mean_small_d", 1),
+                ))
+            },
+        )
+        .map(|(x, (prec_re, prec_im))| (x, prec_re, prec_im)),
+    )
+}
+
+pub fn random_complex_float_part_precs_and_rms_gen_var_1(
+    config: &GenConfig,
+) -> It<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| random_complex_floats_from_config(seed, config),
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| {
+                        random_pairs_from_single(geometric_random_positive_unsigneds(
+                            seed,
+                            config.get_or("mean_small_n", 64),
+                            config.get_or("mean_small_d", 1),
+                        ))
+                    },
+                    &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+                )
+            },
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_float_square_prec_round_valid),
+    )
+}
+
+pub fn random_complex_float_rms_gen_var_1(
+    config: &GenConfig,
+) -> It<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| random_complex_floats_from_config(seed, config),
+            &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+        )
+        .map(|(x, (rm_re, rm_im))| (x, rm_re, rm_im))
+        .filter(complex_float_square_round_valid),
+    )
+}
+
+pub fn random_complex_float_pair_part_precs_and_rms_gen_var_3(
+    config: &GenConfig,
+) -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| random_pairs_from_single(random_complex_floats_from_config(seed, config)),
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| {
+                        random_pairs_from_single(geometric_random_positive_unsigneds(
+                            seed,
+                            config.get_or("mean_small_n", 64),
+                            config.get_or("mean_small_d", 1),
+                        ))
+                    },
+                    &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+                )
+            },
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_mul_prec_round_valid),
+    )
+}
+
+pub fn random_complex_float_pair_rms_gen_var_3(
+    config: &GenConfig,
+) -> It<(ComplexFloat, ComplexFloat, RoundingMode, RoundingMode)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| random_pairs_from_single(random_complex_floats_from_config(seed, config)),
+            &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+        )
+        .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+        .filter(complex_float_mul_round_valid),
+    )
+}
+
+pub fn random_complex_float_gaussian_rational_part_precs_and_rms_gen_var_3(
+    config: &GenConfig,
+) -> It<(
+    ComplexFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| random_complex_floats_from_config(seed, config),
+                    &|seed| {
+                        random_gaussian_rationals(
+                            seed,
+                            config.get_or("mean_bits_n", 64),
+                            config.get_or("mean_bits_d", 1),
+                        )
+                    },
+                )
+            },
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| {
+                        random_pairs_from_single(geometric_random_positive_unsigneds(
+                            seed,
+                            config.get_or("mean_small_n", 64),
+                            config.get_or("mean_small_d", 1),
+                        ))
+                    },
+                    &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+                )
+            },
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_mul_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub fn random_complex_float_gaussian_rational_rms_gen_var_3(
+    config: &GenConfig,
+) -> It<(ComplexFloat, GaussianRational, RoundingMode, RoundingMode)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| random_complex_floats_from_config(seed, config),
+                    &|seed| {
+                        random_gaussian_rationals(
+                            seed,
+                            config.get_or("mean_bits_n", 64),
+                            config.get_or("mean_bits_d", 1),
+                        )
+                    },
+                )
+            },
+            &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+        )
+        .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+        .filter(complex_float_mul_gaussian_rational_round_valid),
+    )
+}
+
+pub fn random_complex_big_exponent_float_part_precs_and_rms_gen_var_1(
+    config: &GenConfig,
+) -> It<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| random_complex_big_exponent_floats_from_config(seed, config),
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| {
+                        random_pairs_from_single(geometric_random_positive_unsigneds(
+                            seed,
+                            config.get_or("mean_small_n", 64),
+                            config.get_or("mean_small_d", 1),
+                        ))
+                    },
+                    &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+                )
+            },
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_big_exponent_float_square_prec_round_valid),
+    )
+}
+
+pub fn random_complex_big_exponent_float_pair_part_precs_and_rms_gen_var_3(
+    config: &GenConfig,
+) -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| {
+                random_pairs_from_single(random_complex_big_exponent_floats_from_config(
+                    seed, config,
+                ))
+            },
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| {
+                        random_pairs_from_single(geometric_random_positive_unsigneds(
+                            seed,
+                            config.get_or("mean_small_n", 64),
+                            config.get_or("mean_small_d", 1),
+                        ))
+                    },
+                    &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+                )
+            },
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_mul_prec_round_valid),
+    )
+}
+
+pub fn random_complex_big_exponent_float_gaussian_rational_part_precs_and_rms_gen_var_3(
+    config: &GenConfig,
+) -> It<(
+    ComplexBigExponentFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        random_pairs(
+            EXAMPLE_SEED,
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| random_complex_big_exponent_floats_from_config(seed, config),
+                    &|seed| {
+                        random_gaussian_rationals(
+                            seed,
+                            config.get_or("mean_bits_n", 64),
+                            config.get_or("mean_bits_d", 1),
+                        )
+                    },
+                )
+            },
+            &|seed| {
+                random_pairs(
+                    seed,
+                    &|seed| {
+                        random_pairs_from_single(geometric_random_positive_unsigneds(
+                            seed,
+                            config.get_or("mean_small_n", 64),
+                            config.get_or("mean_small_d", 1),
+                        ))
+                    },
+                    &|seed| random_pairs_from_single(random_rounding_modes(seed)),
+                )
+            },
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_mul_gaussian_rational_prec_round_valid),
     )
 }

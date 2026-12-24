@@ -16,7 +16,7 @@ use core::iter::Product;
 use core::mem::take;
 use core::ops::{Mul, MulAssign};
 use malachite_base::iterators::balanced_fold;
-use malachite_base::num::arithmetic::traits::{MulAddMul, MulSubMul, Square};
+use malachite_base::num::arithmetic::traits::{MulAddMul, MulSubMul, PowerOf2, Square};
 use malachite_base::num::basic::traits::One;
 use malachite_base::num::logic::traits::SignificantBits;
 
@@ -65,12 +65,19 @@ fn choose_algorithm(x: &GaussianInteger, y: &GaussianInteger) -> MulAlgorithm {
     MulAlgorithm::Fused
 }
 
-// The products of two `i64`s and their sums and differences cannot overflow an `i128`.
+// The sum of two products of two `i64`s each. It fits in an `i128` unless all four `i64`s are
+// -2^63, when it is 2^127.
+pub(super) fn add_double_words(x: i128, y: i128) -> Integer {
+    x.checked_add(y)
+        .map_or_else(|| Integer::power_of_2(127), Integer::from)
+}
+
+// The products of two `i64`s and their differences cannot overflow an `i128`, but their sums can.
 fn mul_double_word(a: i64, b: i64, c: i64, d: i64) -> GaussianInteger {
     let (a, b, c, d) = (i128::from(a), i128::from(b), i128::from(c), i128::from(d));
     GaussianInteger {
         real: Integer::from(a * c - b * d),
-        imaginary: Integer::from(a * d + b * c),
+        imaginary: add_double_words(a * d, b * c),
     }
 }
 

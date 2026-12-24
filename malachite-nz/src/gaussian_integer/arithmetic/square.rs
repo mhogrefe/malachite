@@ -18,6 +18,7 @@ use malachite_base::num::basic::traits::Zero;
 use malachite_base::num::logic::traits::SignificantBits;
 
 use crate::gaussian_integer::arithmetic::SIZE_BALANCE_BITS;
+use crate::gaussian_integer::arithmetic::mul::add_double_words;
 
 // This threshold is from `fmpzi_sqr` in FLINT 3.6.0, where it is a limb count (16 limbs, with
 // 64-bit limbs); it is expressed here in bits so that it does not shift when Malachite is built
@@ -59,12 +60,13 @@ fn choose_algorithm(x: &GaussianInteger) -> SquareAlgorithm {
     SquareAlgorithm::General
 }
 
-// The squares of two `i64`s and their sums and differences cannot overflow an `i128`.
+// The products of two `i64`s and their differences cannot overflow an `i128`, but their sums can.
 fn square_double_word(a: i64, b: i64) -> GaussianInteger {
     let (a, b) = (i128::from(a), i128::from(b));
+    let ab = a * b;
     GaussianInteger {
         real: Integer::from(a * a - b * b),
-        imaginary: Integer::from((a * b) << 1u64),
+        imaginary: add_double_words(ab, ab),
     }
 }
 

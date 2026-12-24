@@ -347,11 +347,14 @@ pub mod complex_big_exponent_float {
         pub mod div_i;
         pub mod is_power_of_2;
         pub mod is_unit;
+        pub mod mul;
+        pub mod mul_gaussian_rational;
         pub mod mul_i;
         pub mod mul_i_pow;
         pub mod neg;
         pub mod shl;
         pub mod shr;
+        pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
     }
@@ -461,6 +464,8 @@ pub mod complex_float {
         pub mod div_i;
         pub mod is_power_of_2;
         pub mod is_unit;
+        pub mod mul;
+        pub mod mul_gaussian_rational;
         pub mod mul_i;
         pub mod mul_i_pow;
         pub mod neg;
@@ -468,6 +473,7 @@ pub mod complex_float {
         pub mod shl_round;
         pub mod shr;
         pub mod shr_round;
+        pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
     }
