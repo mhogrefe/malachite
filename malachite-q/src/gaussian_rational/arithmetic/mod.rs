@@ -12,6 +12,10 @@
 pub mod abs_squared;
 /// Addition of [`GaussianRational`](crate::gaussian_rational::GaussianRational)s.
 pub mod add;
+/// Implementations of [`AddMul`](malachite_base::num::arithmetic::traits::AddMul) and
+/// [`AddMulAssign`](malachite_base::num::arithmetic::traits::AddMulAssign), traits for adding a
+/// number and the product of two other numbers.
+pub mod add_mul;
 /// Implementations of [`CanonicalPrimitivePart`](
 /// malachite_base::num::arithmetic::traits::CanonicalPrimitivePart) and
 /// [`ContentAndCanonicalPrimitivePart`](
@@ -62,6 +66,10 @@ pub mod is_power_of_2;
 pub mod is_unit;
 /// Multiplication of [`GaussianRational`](crate::gaussian_rational::GaussianRational)s.
 pub mod mul;
+/// Implementations of [`MulAddMul`](malachite_base::num::arithmetic::traits::MulAddMul) and
+/// [`MulAddMulAssign`](malachite_base::num::arithmetic::traits::MulAddMulAssign), traits for adding
+/// the products of two pairs of numbers.
+pub mod mul_add_mul;
 /// Implementations of [`MulI`](malachite_base::num::arithmetic::traits::MulI) and
 /// [`MulIAssign`](malachite_base::num::arithmetic::traits::MulIAssign), traits for multiplying a
 /// number by $i$: a counterclockwise quarter turn.
@@ -70,6 +78,10 @@ pub mod mul_i;
 /// [`MulIPowAssign`](malachite_base::num::arithmetic::traits::MulIPowAssign), traits for
 /// multiplying a number by a power of $i$: a multiple of a quarter turn.
 pub mod mul_i_pow;
+/// Implementations of [`MulSubMul`](malachite_base::num::arithmetic::traits::MulSubMul) and
+/// [`MulSubMulAssign`](malachite_base::num::arithmetic::traits::MulSubMulAssign), traits for
+/// subtracting the product of one pair of numbers from the product of another.
+pub mod mul_sub_mul;
 /// Implementations of [`Neg`](core::ops::Neg) and
 /// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign) for
 /// [`GaussianRational`](crate::gaussian_rational::GaussianRational), negating both the real and
@@ -149,12 +161,16 @@ pub mod shl;
 /// assert_eq!(x.to_string(), "32+32i");
 /// ```
 pub mod shr;
+/// Implementations of [`CheckedSqrt`](malachite_base::num::arithmetic::traits::CheckedSqrt), a
+/// trait for taking the square root of a number when it is a perfect square.
+pub mod sqrt;
 /// Implementations of [`Square`](malachite_base::num::arithmetic::traits::Square) and
 /// [`SquareAssign`](malachite_base::num::arithmetic::traits::SquareAssign), traits for squaring a
-/// number. Implementations of
-/// [`CheckedSqrt`](malachite_base::num::arithmetic::traits::CheckedSqrt), a trait for taking the
-/// square root of a number when it is a perfect square.
-pub mod sqrt;
+/// number.
 pub mod square;
 /// Subtraction of [`GaussianRational`](crate::gaussian_rational::GaussianRational)s.
 pub mod sub;
+/// Implementations of [`SubMul`](malachite_base::num::arithmetic::traits::SubMul) and
+/// [`SubMulAssign`](malachite_base::num::arithmetic::traits::SubMulAssign), traits for subtracting
+/// the product of two numbers from a number.
+pub mod sub_mul;

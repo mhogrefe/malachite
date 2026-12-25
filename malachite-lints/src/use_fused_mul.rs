@@ -92,13 +92,7 @@ pub(crate) fn trait_path(name: &str) -> String {
 // exact, so its fused operations compute the same value, but they form the product in full and
 // then add it, saving nothing.
 fn operator_form_is_worthwhile<'tcx>(cx: &LateContext<'tcx>, ty: Ty<'tcx>) -> bool {
-    crate::bignum_name(cx, ty).is_some_and(|name| {
-        // The Gaussian types have no fused operations yet.
-        !matches!(
-            name,
-            "Float" | "BigExponentFloat" | "GaussianInteger" | "GaussianRational"
-        )
-    })
+    crate::bignum_name(cx, ty).is_some_and(|name| !matches!(name, "Float" | "BigExponentFloat"))
 }
 
 // Whether any impl of the trait named by `path` has `ty` as its self type, ignoring references and

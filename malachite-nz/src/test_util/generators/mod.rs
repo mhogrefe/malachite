@@ -1255,6 +1255,19 @@ pub fn gaussian_integer_triple_gen()
     )
 }
 
+pub fn gaussian_integer_quadruple_gen() -> Generator<(
+    GaussianInteger,
+    GaussianInteger,
+    GaussianInteger,
+    GaussianInteger,
+)> {
+    Generator::new(
+        &exhaustive_gaussian_integer_quadruple_gen,
+        &random_gaussian_integer_quadruple_gen,
+        &special_random_gaussian_integer_quadruple_gen,
+    )
+}
+
 // -- (GaussianInteger, Integer) --
 
 pub fn gaussian_integer_integer_pair_gen() -> Generator<(GaussianInteger, Integer)> {

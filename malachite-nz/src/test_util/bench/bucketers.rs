@@ -1232,6 +1232,55 @@ pub fn pair_gaussian_integer_max_bit_bucketer<'a>(
     }
 }
 
+pub fn triple_gaussian_integer_max_bit_bucketer<'a>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+) -> Bucketer<'a, (GaussianInteger, GaussianInteger, GaussianInteger)> {
+    fn bits(x: &GaussianInteger) -> u64 {
+        x.real
+            .significant_bits()
+            .max(x.imaginary.significant_bits())
+    }
+    Bucketer {
+        bucketing_function: &|(x, y, z)| usize::exact_from(max!(bits(x), bits(y), bits(z))),
+        bucketing_label: format!(
+            "max({x_name}.significant_bits(), {y_name}.significant_bits(), \
+            {z_name}.significant_bits())"
+        ),
+    }
+}
+
+pub fn quadruple_gaussian_integer_max_bit_bucketer<'a>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+    w_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        GaussianInteger,
+        GaussianInteger,
+        GaussianInteger,
+        GaussianInteger,
+    ),
+> {
+    fn bits(x: &GaussianInteger) -> u64 {
+        x.real
+            .significant_bits()
+            .max(x.imaginary.significant_bits())
+    }
+    Bucketer {
+        bucketing_function: &|(x, y, z, w)| {
+            usize::exact_from(max!(bits(x), bits(y), bits(z), bits(w)))
+        },
+        bucketing_label: format!(
+            "max({x_name}.significant_bits(), {y_name}.significant_bits(), \
+            {z_name}.significant_bits(), {w_name}.significant_bits())"
+        ),
+    }
+}
+
 pub fn pair_integer_max_bit_bucketer<'a>(
     x_name: &'a str,
     y_name: &'a str,

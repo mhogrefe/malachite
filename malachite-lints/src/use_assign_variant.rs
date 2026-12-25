@@ -170,7 +170,10 @@ impl<'tcx> LateLintPass<'tcx> for UseAssignVariant {
         if bound_mut == Mutability::Mut
             && let Res::Local(id) = path.res
             && let Node::Pat(pat) = cx.tcx.hir_node(id)
-            && matches!(pat.kind, PatKind::Binding(BindingMode(_, Mutability::Not), ..))
+            && matches!(
+                pat.kind,
+                PatKind::Binding(BindingMode(_, Mutability::Not), ..)
+            )
         {
             return;
         }

@@ -311,6 +311,18 @@ are flagged too: `x.mul_prec_ref_ref(&x, prec)` is `x.square_prec_ref(prec)`, an
 `mul_prec_round*`, `mul_round*`, and `*_assign` families. Those function forms are not flagged
 inside a function with `square` in its name, which may be defining or checking squaring.
 
+### `use_fused_mul`
+
+Flags a product formed as a separate step from the addition or subtraction that consumes it, where a
+fused operation exists: `x + y * z` and `x - y * z` (and the `+=`/`-=` forms) are `add_mul` and
+`sub_mul`, and `x * y + z * w` and `x * y - z * w` are `mul_add_mul` and `mul_sub_mul`. When the
+addend is also a factor, as in `x * y + x`, the advice is to factor it out instead. Covers the exact
+bignums, including `GaussianInteger` and `GaussianRational`, and the `wrapping_*` compositions on
+primitive integers. `Float` is excluded because its fused operations round once rather than twice, so
+the choice is semantic; `BigExponentFloat` and the primitive floats because fusing saves nothing;
+and the plain operators on primitive integers because the fused operations wrap where `+` panics.
+Test code, const contexts, and the operations' own definitions are exempt.
+
 ### `use_fused_mul_shl`
 
 Flags a product shifted left as a separate step from the addition or subtraction that consumes it,

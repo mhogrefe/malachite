@@ -136,6 +136,19 @@ pub fn gaussian_rational_triple_gen()
     )
 }
 
+pub fn gaussian_rational_quadruple_gen() -> Generator<(
+    GaussianRational,
+    GaussianRational,
+    GaussianRational,
+    GaussianRational,
+)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_quadruple_gen,
+        &random_gaussian_rational_quadruple_gen,
+        &special_random_gaussian_rational_quadruple_gen,
+    )
+}
+
 // -- (GaussianRational, GaussianInteger) --
 
 pub fn gaussian_rational_gaussian_integer_pair_gen()

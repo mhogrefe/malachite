@@ -2915,6 +2915,21 @@ pub fn random_gaussian_integer_triple_gen(
     )))
 }
 
+pub fn random_gaussian_integer_quadruple_gen(
+    config: &GenConfig,
+) -> It<(
+    GaussianInteger,
+    GaussianInteger,
+    GaussianInteger,
+    GaussianInteger,
+)> {
+    Box::new(random_quadruples_from_single(random_gaussian_integers(
+        EXAMPLE_SEED,
+        config.get_or("mean_bits_n", 64),
+        config.get_or("mean_bits_d", 1),
+    )))
+}
+
 // Purely real `GaussianInteger`s.
 pub fn random_gaussian_integer_gen_var_1(config: &GenConfig) -> It<GaussianInteger> {
     Box::new(random_real_gaussian_integers(

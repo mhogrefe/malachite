@@ -17,7 +17,7 @@ use crate::gaussian_integer::arithmetic::div_exact::{
 use crate::gaussian_integer::arithmetic::mul::mul_val_ref;
 use core::mem::take;
 use malachite_base::num::arithmetic::traits::{
-    AbsSquared, Conjugate, DivAssignRem, DivRem, DivRound,
+    AbsSquared, Conjugate, DivAssignRem, DivRem, DivRound, SubMul,
 };
 use malachite_base::num::basic::traits::Zero;
 use malachite_base::rounding_modes::RoundingMode::Floor;
@@ -70,7 +70,7 @@ pub(super) fn div_rem_approx(
         (GaussianInteger::ZERO, x.clone())
     } else if x_bits < y_bits + DOUBLE_QUOTIENT_BITS {
         let q = nearest_quotient_double(x, y, x_bits);
-        let r = x - &q * y;
+        let r = x.sub_mul(&q, y);
         (q, r)
     } else {
         div_rem_ref_ref(x, y)
@@ -83,7 +83,7 @@ pub(super) fn div_rem_val_ref(
 ) -> (GaussianInteger, GaussianInteger) {
     match quotient_or_zero(&x, y) {
         Some(q) => {
-            let r = x - &q * y;
+            let r = x.sub_mul(&q, y);
             (q, r)
         }
         None => (GaussianInteger::ZERO, x),
@@ -96,7 +96,7 @@ pub(super) fn div_rem_ref_ref(
 ) -> (GaussianInteger, GaussianInteger) {
     match quotient_or_zero(x, y) {
         Some(q) => {
-            let r = x - &q * y;
+            let r = x.sub_mul(&q, y);
             (q, r)
         }
         None => (GaussianInteger::ZERO, x.clone()),

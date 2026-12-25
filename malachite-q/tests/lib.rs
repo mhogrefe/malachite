@@ -69,6 +69,7 @@ pub mod gaussian_rational {
     pub mod arithmetic {
         pub mod abs_squared;
         pub mod add;
+        pub mod add_mul;
         pub mod canonical_primitive_part;
         pub mod canonical_unit_i_pow;
         pub mod canonicalize_gaussian_unit;
@@ -81,8 +82,10 @@ pub mod gaussian_rational {
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
+        pub mod mul_add_mul;
         pub mod mul_i;
         pub mod mul_i_pow;
+        pub mod mul_sub_mul;
         pub mod neg;
         pub mod pow;
         pub mod power_of_2;
@@ -93,6 +96,7 @@ pub mod gaussian_rational {
         pub mod sqrt;
         pub mod square;
         pub mod sub;
+        pub mod sub_mul;
     }
     pub mod basic {
         pub mod constants;

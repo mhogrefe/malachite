@@ -1386,6 +1386,17 @@ pub fn exhaustive_gaussian_integer_triple_gen()
     ))
 }
 
+pub fn exhaustive_gaussian_integer_quadruple_gen() -> It<(
+    GaussianInteger,
+    GaussianInteger,
+    GaussianInteger,
+    GaussianInteger,
+)> {
+    Box::new(exhaustive_quadruples_from_single(
+        exhaustive_gaussian_integers(),
+    ))
+}
+
 // All purely real `GaussianInteger`s.
 pub fn exhaustive_gaussian_integer_gen_var_1() -> It<GaussianInteger> {
     Box::new(exhaustive_real_gaussian_integers())

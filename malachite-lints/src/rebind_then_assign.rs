@@ -193,12 +193,8 @@ fn by_value_variant_exists<'tcx>(
     .any(|module| {
         let path = format!("malachite_base::num::{module}::traits::{trait_name}");
         if bignum.is_some() {
-            !clippy_utils::paths::lookup_path_str(
-                cx.tcx,
-                clippy_utils::paths::PathNS::Type,
-                &path,
-            )
-            .is_empty()
+            !clippy_utils::paths::lookup_path_str(cx.tcx, clippy_utils::paths::PathNS::Type, &path)
+                .is_empty()
         } else {
             crate::implements_trait_by_path(cx, ty, &path)
         }

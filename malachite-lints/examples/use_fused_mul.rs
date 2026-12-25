@@ -3,6 +3,7 @@ use malachite_float::Float;
 use malachite_nz::gaussian_integer::GaussianInteger;
 use malachite_nz::natural::Natural;
 use malachite_q::Rational;
+use malachite_q::gaussian_rational::GaussianRational;
 
 const X: Natural = Natural::const_from(5);
 const Y: Natural = Natural::const_from(3);
@@ -98,11 +99,21 @@ fn main() {
     let _ = &F - &G * &H;
 
     println!("{a} {b} {j}");
-    // The Gaussian types have no fused operations: not flagged.
+    // The Gaussian types are exact and have the fused operations: flagged.
     let g = GaussianInteger::from(3u32);
     let g2 = GaussianInteger::from(4u32);
     let g3 = GaussianInteger::from(5u32);
     let _ = &g + &g2 * &g3;
+    let _ = &g - &g2 * &g3;
+    let _ = &g * &g2 + &g2 * &g3;
+    let _ = &g * &g2 - &g2 * &g3;
+    let mut g4 = g.clone();
+    g4 -= &g2 * &g3;
+    let h = GaussianRational::from(3u32);
+    let h2 = GaussianRational::from(4u32);
+    let h3 = GaussianRational::from(5u32);
+    let _ = &h - &h2 * &h3;
+    println!("{g4}");
 }
 
 // Inside a const fn the fused operations, which are trait methods, cannot be called: not flagged.

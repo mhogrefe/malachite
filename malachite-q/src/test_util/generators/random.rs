@@ -160,6 +160,21 @@ pub fn random_gaussian_rational_triple_gen(
     )))
 }
 
+pub fn random_gaussian_rational_quadruple_gen(
+    config: &GenConfig,
+) -> It<(
+    GaussianRational,
+    GaussianRational,
+    GaussianRational,
+    GaussianRational,
+)> {
+    Box::new(random_quadruples_from_single(random_gaussian_rationals(
+        EXAMPLE_SEED,
+        config.get_or("mean_bits_n", 64),
+        config.get_or("mean_bits_d", 1),
+    )))
+}
+
 // Purely real `GaussianRational`s.
 pub fn random_gaussian_rational_gen_var_1(config: &GenConfig) -> It<GaussianRational> {
     Box::new(random_real_gaussian_rationals(

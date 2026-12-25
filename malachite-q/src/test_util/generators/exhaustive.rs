@@ -136,6 +136,17 @@ pub fn exhaustive_gaussian_rational_triple_gen()
     ))
 }
 
+pub fn exhaustive_gaussian_rational_quadruple_gen() -> It<(
+    GaussianRational,
+    GaussianRational,
+    GaussianRational,
+    GaussianRational,
+)> {
+    Box::new(exhaustive_quadruples_from_single(
+        exhaustive_gaussian_rationals(),
+    ))
+}
+
 // All purely real `GaussianRational`s.
 pub fn exhaustive_gaussian_rational_gen_var_1() -> It<GaussianRational> {
     Box::new(exhaustive_real_gaussian_rationals())

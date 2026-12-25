@@ -322,6 +322,7 @@ documented by git history.
   `get_random_probable_prime_with_bits`, which generate a single prime from a source of random
   limbs. FLINT 3.7's `fmpz_randprime` returns the next prime after a random number instead, which
   favors primes that follow long gaps; these choose uniformly among the primes of a given size.
+- `AddMul`, `SubMul`, `MulAddMul`, `MulSubMul`, and their `Assign` versions for `GaussianInteger`.
 - `PolarComparableGaussianInteger` and `PolarComparableGaussianIntegerRef`, wrappers like
   `ComparableGaussianInteger` and `ComparableGaussianIntegerRef` that order Gaussian integers by
   norm and then by argument in $(-\pi, \pi]$, comparing arguments exactly without computing them.
@@ -438,6 +439,7 @@ documented by git history.
   like FLINT's `fmpq_mat_get_fmpz_mat_entrywise`.
 - `RationalMatrix::mod_natural`, which reduces every element modulo a `Natural`, like FLINT's
   `fmpq_mat_get_fmpz_mat_mod_fmpz`, returning `None` if some denominator is not invertible.
+- `AddMul`, `SubMul`, `MulAddMul`, `MulSubMul`, and their `Assign` versions for `GaussianRational`.
 - `PolarComparableGaussianRational` and `PolarComparableGaussianRationalRef`, wrappers like
   `ComparableGaussianRational` that order Gaussian rationals by absolute value and then by argument
   in $(-\pi, \pi]$, as `PolarComparableGaussianInteger` orders Gaussian integers.

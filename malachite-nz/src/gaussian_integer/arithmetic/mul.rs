@@ -27,7 +27,7 @@ use crate::gaussian_integer::arithmetic::SIZE_BALANCE_BITS;
 // with 32-bit limbs.
 const KARATSUBA_THRESHOLD_BITS: u64 = 13 * 64;
 
-enum MulAlgorithm {
+pub(super) enum MulAlgorithm {
     DoubleWord(i64, i64, i64, i64),
     Karatsuba,
     Fused,
@@ -36,7 +36,7 @@ enum MulAlgorithm {
 // The algorithm selection of fmpzi_mul from fmpzi/mul.c, FLINT 3.6.0, except that the squaring
 // fallback for aliased operands is omitted: Rust's ownership rules make the aliasing detectable at
 // the call site, and a dedicated squaring implementation may be added later.
-fn choose_algorithm(x: &GaussianInteger, y: &GaussianInteger) -> MulAlgorithm {
+pub(super) fn choose_algorithm(x: &GaussianInteger, y: &GaussianInteger) -> MulAlgorithm {
     // If all four parts fit in a signed word, two double-word products per output part suffice.
     if let (Ok(a), Ok(b), Ok(c), Ok(d)) = (
         i64::try_from(&x.real),
@@ -73,7 +73,7 @@ pub(super) fn add_double_words(x: i128, y: i128) -> Integer {
 }
 
 // The products of two `i64`s and their differences cannot overflow an `i128`, but their sums can.
-fn mul_double_word(a: i64, b: i64, c: i64, d: i64) -> GaussianInteger {
+pub(super) fn mul_double_word(a: i64, b: i64, c: i64, d: i64) -> GaussianInteger {
     let (a, b, c, d) = (i128::from(a), i128::from(b), i128::from(c), i128::from(d));
     GaussianInteger {
         real: Integer::from(a * c - b * d),
