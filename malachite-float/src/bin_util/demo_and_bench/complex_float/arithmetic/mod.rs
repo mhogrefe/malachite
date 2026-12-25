@@ -15,6 +15,7 @@ pub(crate) fn register(runner: &mut Runner) {
     add::register(runner);
     add_gaussian_rational::register(runner);
     add_mul::register(runner);
+    add_mul_gaussian_rational::register(runner);
     canonical_unit_i_pow::register(runner);
     canonicalize_gaussian_unit::register(runner);
     canonicalize_unit::register(runner);
@@ -45,6 +46,7 @@ pub(crate) fn register(runner: &mut Runner) {
     sub::register(runner);
     sub_gaussian_rational::register(runner);
     sub_mul::register(runner);
+    sub_mul_gaussian_rational::register(runner);
     sum::register(runner);
 }
 
@@ -54,6 +56,7 @@ mod abs_squared;
 mod add;
 mod add_gaussian_rational;
 mod add_mul;
+mod add_mul_gaussian_rational;
 mod canonical_unit_i_pow;
 mod canonicalize_gaussian_unit;
 mod canonicalize_unit;
@@ -84,4 +87,5 @@ mod square;
 mod sub;
 mod sub_gaussian_rational;
 mod sub_mul;
+mod sub_mul_gaussian_rational;
 mod sum;

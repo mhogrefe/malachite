@@ -32,7 +32,11 @@ use malachite_nz::natural::arithmetic::float::sum::{
 // `Ordering` of the truncation: if the truncation is inexact, its q-th bit is set to 1. Rounding a
 // value to odd at q = p + 2 bits and then to p bits, in any rounding mode, gives the same result,
 // and the same `Ordering`, as rounding the value to p bits directly.
-fn finish_round_to_odd(truncated: BigExponentFloat, o: Ordering, q: u64) -> BigExponentFloat {
+pub(crate) fn finish_round_to_odd(
+    truncated: BigExponentFloat,
+    o: Ordering,
+    q: u64,
+) -> BigExponentFloat {
     if o == Equal {
         return truncated;
     }

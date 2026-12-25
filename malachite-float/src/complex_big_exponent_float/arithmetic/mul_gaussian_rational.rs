@@ -8,15 +8,14 @@
 
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::arithmetic::add::add_helper;
+use crate::big_exponent_float::arithmetic::sum::finish_round_to_odd;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_float::arithmetic::mul::recover_infinite_product;
 use crate::complex_float::comparison::cmp_abs::abs_is_infinite;
 use alloc::borrow::Cow;
 use core::cmp::Ordering::{self, *};
-use malachite_base::num::basic::traits::One;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
-use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 use malachite_q::gaussian_rational::GaussianRational;
 
@@ -30,26 +29,14 @@ pub(crate) fn add_div(
     rm: RoundingMode,
 ) -> (BigExponentFloat, Ordering) {
     assert_ne!(prec, 0);
-    // The exact sum could be huge, if the exponents of x and y are far apart. A multiple of w by a
-    // value with prec + 1 bits, which is what decides the rounding of the quotient, has at most
-    // `sum_prec` bits. So, if the sum has more bits than that, it lies strictly between two
-    // adjacent values with `sum_prec` bits, and any other value between them, such as their mean,
-    // gives the same result.
-    let sum_prec = prec + w.significant_bits() + 1;
-    let (mut sum, o) = add_helper(Cow::Owned(x), Cow::Owned(y), neg, Some((sum_prec, Down)));
-    if o != Equal {
-        let half_ulp = BigExponentFloat::from_parts(
-            true,
-            sum.get_exponent().unwrap() - Integer::from(sum_prec),
-            Natural::ONE,
-        );
-        if sum > 0u32 {
-            sum += half_ulp;
-        } else {
-            sum -= half_ulp;
-        }
-    }
-    sum.div_prec_round(BigExponentFloat::from(w), prec, rm)
+    // The exact sum could be huge, if the exponents of x and y are far apart, so it is rounded to
+    // odd at `q` bits. A multiple of w by a value with prec + 1 bits, which is what decides the
+    // rounding of the quotient, has at most q - 1 bits. So, if the sum is inexact at q - 1 bits, it
+    // lies strictly between two adjacent values with q - 1 bits, as does the sum rounded to odd,
+    // and the two give the same result.
+    let q = prec + w.significant_bits() + 2;
+    let (sum, o) = add_helper(Cow::Owned(x), Cow::Owned(y), neg, Some((q - 1, Down)));
+    finish_round_to_odd(sum, o, q).div_prec_round(BigExponentFloat::from(w), prec, rm)
 }
 
 fn mul_gaussian_rational_helper(

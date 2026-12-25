@@ -27,6 +27,9 @@ pub mod add_gaussian_rational;
 /// [`AddMulAssign`](malachite_base::num::arithmetic::traits::AddMulAssign), traits for adding a
 /// number and the product of two other numbers, and related functions.
 pub mod add_mul;
+/// Functions for adding a number and the product of two other numbers, where the last factor is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational).
+pub mod add_mul_gaussian_rational;
 /// An implementation of
 /// [`CanonicalUnitIPow`](malachite_base::num::arithmetic::traits::CanonicalUnitIPow), a trait for
 /// finding the power of $i$ that brings a number into canonical Gaussian-unit form.
@@ -182,6 +185,9 @@ pub mod sub_gaussian_rational;
 /// [`SubMulAssign`](malachite_base::num::arithmetic::traits::SubMulAssign), traits for subtracting
 /// the product of two numbers from a number, and related functions.
 pub mod sub_mul;
+/// Functions for subtracting the product of two numbers from a number, where the last factor is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational).
+pub mod sub_mul_gaussian_rational;
 /// Sums of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with each part rounded
 /// only once.
 pub mod sum;
