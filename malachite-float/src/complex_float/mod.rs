@@ -217,3 +217,5 @@ pub mod exhaustive;
 #[cfg(feature = "random")]
 /// Iterators that generate [`ComplexFloat`]s randomly.
 pub mod random;
+/// Trigonometric functions of [`ComplexFloat`]s, and functions that give angles.
+pub mod trigonometric;

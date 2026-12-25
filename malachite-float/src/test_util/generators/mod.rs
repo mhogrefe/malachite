@@ -12101,3 +12101,117 @@ pub fn complex_big_exponent_float_gaussian_rational_part_precs_and_rms_gen_var_5
         &special_random_complex_big_exponent_float_gaussian_rational_part_precs_and_rms_gen_var_5,
     )
 }
+
+// The second `u64` is positive.
+pub fn complex_float_unsigned_unsigned_triple_gen_var_1() -> Generator<(ComplexFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_unsigned_triple_gen_var_1,
+        &random_complex_float_unsigned_unsigned_triple_gen_var_1,
+        &special_random_complex_float_unsigned_unsigned_triple_gen_var_1,
+    )
+}
+
+// The second `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexFloat::arg_with_period_prec_round` is exact.
+pub fn complex_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+        &random_complex_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+        &special_random_complex_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+    )
+}
+
+// The `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexFloat::arg_prec_round` is exact.
+pub fn complex_float_unsigned_rounding_mode_triple_gen_var_3()
+-> Generator<(ComplexFloat, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_rounding_mode_triple_gen_var_3,
+        &random_complex_float_unsigned_rounding_mode_triple_gen_var_3,
+        &special_random_complex_float_unsigned_rounding_mode_triple_gen_var_3,
+    )
+}
+
+// The rounding mode is `Exact` only if the result of `ComplexFloat::arg_round` is exact.
+pub fn complex_float_rounding_mode_pair_gen_var_3() -> Generator<(ComplexFloat, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_rounding_mode_pair_gen_var_3,
+        &random_complex_float_rounding_mode_pair_gen_var_3,
+        &special_random_complex_float_rounding_mode_pair_gen_var_3,
+    )
+}
+
+// The `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexFloat::arg_pi_prec_round` is exact.
+pub fn complex_float_unsigned_rounding_mode_triple_gen_var_4()
+-> Generator<(ComplexFloat, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_rounding_mode_triple_gen_var_4,
+        &random_complex_float_unsigned_rounding_mode_triple_gen_var_4,
+        &special_random_complex_float_unsigned_rounding_mode_triple_gen_var_4,
+    )
+}
+
+// The rounding mode is `Exact` only if the result of `ComplexFloat::arg_pi_round` is exact.
+pub fn complex_float_rounding_mode_pair_gen_var_4() -> Generator<(ComplexFloat, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_rounding_mode_pair_gen_var_4,
+        &random_complex_float_rounding_mode_pair_gen_var_4,
+        &special_random_complex_float_rounding_mode_pair_gen_var_4,
+    )
+}
+
+// The rounding mode is `Exact` only if the result of `ComplexFloat::arg_with_period_round` is
+// exact.
+pub fn complex_float_unsigned_rounding_mode_triple_gen_var_5()
+-> Generator<(ComplexFloat, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_unsigned_rounding_mode_triple_gen_var_5,
+        &random_complex_float_unsigned_rounding_mode_triple_gen_var_5,
+        &special_random_complex_float_unsigned_rounding_mode_triple_gen_var_5,
+    )
+}
+
+// The second `u64` is positive.
+pub fn complex_big_exponent_float_unsigned_unsigned_triple_gen_var_1()
+-> Generator<(ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_unsigned_unsigned_triple_gen_var_1,
+        &random_complex_big_exponent_float_unsigned_unsigned_triple_gen_var_1,
+        &special_random_complex_big_exponent_float_unsigned_unsigned_triple_gen_var_1,
+    )
+}
+
+// The second `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexBigExponentFloat::arg_with_period_prec_round` is exact.
+pub fn complex_big_exponent_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1()
+-> Generator<(ComplexBigExponentFloat, u64, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+        &random_complex_big_exponent_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+        &special_random_complex_big_exponent_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+    )
+}
+
+// The `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexBigExponentFloat::arg_prec_round` is exact.
+pub fn complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_3()
+-> Generator<(ComplexBigExponentFloat, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_3,
+        &random_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_3,
+        &special_random_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_3,
+    )
+}
+
+// The `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexBigExponentFloat::arg_pi_prec_round` is exact.
+pub fn complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_4()
+-> Generator<(ComplexBigExponentFloat, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_4,
+        &random_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_4,
+        &special_random_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_4,
+    )
+}

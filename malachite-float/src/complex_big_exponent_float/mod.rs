@@ -231,3 +231,5 @@ pub mod exhaustive;
 #[cfg(feature = "random")]
 /// Iterators that generate [`ComplexBigExponentFloat`]s randomly.
 pub mod random;
+/// Trigonometric functions of [`ComplexBigExponentFloat`]s, and functions that give angles.
+pub mod trigonometric;

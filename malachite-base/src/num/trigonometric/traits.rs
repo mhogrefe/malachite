@@ -111,6 +111,14 @@ pub trait Atan2Assign<RHS = Self> {
     fn atan2_assign(&mut self, other: RHS);
 }
 
+/// Computes $\arg(x)$, the argument of a complex number: the angle, in $[-\pi,\pi]$, of the point
+/// that represents it in the complex plane, measured from the positive real axis.
+pub trait Arg {
+    type Output;
+
+    fn arg(self) -> Self::Output;
+}
+
 /// Computes $\arcsin(x)$, the arcsine of a number.
 pub trait Asin {
     type Output;

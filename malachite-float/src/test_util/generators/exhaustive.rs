@@ -13464,3 +13464,191 @@ pub fn exhaustive_complex_big_exponent_float_gaussian_rational_part_precs_and_rm
         .filter(complex_big_exponent_float_gaussian_rational_div_prec_round_valid),
     )
 }
+
+pub fn exhaustive_complex_float_unsigned_unsigned_triple_gen_var_1() -> It<(ComplexFloat, u64, u64)>
+{
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(exhaustive_unsigneds(), exhaustive_positive_primitive_ints()),
+        )
+        .map(|(x, (u, prec))| (x, u, prec)),
+    )
+}
+
+pub(crate) fn complex_float_arg_with_period_prec_round_valid(
+    (x, u, prec, rm): &(ComplexFloat, u64, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.arg_with_period_prec_ref(*u, *prec).1 == Equal
+}
+
+pub fn exhaustive_complex_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1()
+-> It<(ComplexFloat, u64, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs(exhaustive_unsigneds(), exhaustive_positive_primitive_ints()),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, ((u, prec), rm))| (x, u, prec, rm))
+        .filter(complex_float_arg_with_period_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_arg_prec_round_valid(
+    (x, prec, rm): &(ComplexFloat, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.arg_prec_ref(*prec).1 == Equal
+}
+
+pub fn exhaustive_complex_float_unsigned_rounding_mode_triple_gen_var_3()
+-> It<(ComplexFloat, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(complex_float_arg_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_arg_round_valid((x, rm): &(ComplexFloat, RoundingMode)) -> bool {
+    *rm != Exact || x.arg_round_ref(Nearest).1 == Equal
+}
+
+pub fn exhaustive_complex_float_rounding_mode_pair_gen_var_3() -> It<(ComplexFloat, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(exhaustive_complex_floats(), exhaustive_rounding_modes())
+            .filter(complex_float_arg_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_arg_pi_prec_round_valid(
+    (x, prec, rm): &(ComplexFloat, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.arg_pi_prec_ref(*prec).1 == Equal
+}
+
+pub fn exhaustive_complex_float_unsigned_rounding_mode_triple_gen_var_4()
+-> It<(ComplexFloat, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(complex_float_arg_pi_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_arg_pi_round_valid((x, rm): &(ComplexFloat, RoundingMode)) -> bool {
+    *rm != Exact || x.arg_pi_round_ref(Nearest).1 == Equal
+}
+
+pub fn exhaustive_complex_float_rounding_mode_pair_gen_var_4() -> It<(ComplexFloat, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(exhaustive_complex_floats(), exhaustive_rounding_modes())
+            .filter(complex_float_arg_pi_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_arg_with_period_round_valid(
+    (x, u, rm): &(ComplexFloat, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.arg_with_period_round_ref(*u, Nearest).1 == Equal
+}
+
+pub fn exhaustive_complex_float_unsigned_rounding_mode_triple_gen_var_5()
+-> It<(ComplexFloat, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(exhaustive_unsigneds(), exhaustive_rounding_modes()),
+        )
+        .map(|(x, (u, rm))| (x, u, rm))
+        .filter(complex_float_arg_with_period_round_valid),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_unsigned_unsigned_triple_gen_var_1()
+-> It<(ComplexBigExponentFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(exhaustive_unsigneds(), exhaustive_positive_primitive_ints()),
+        )
+        .map(|(x, (u, prec))| (x, u, prec)),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_arg_with_period_prec_round_valid(
+    (x, u, prec, rm): &(ComplexBigExponentFloat, u64, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.arg_with_period_prec_ref(*u, *prec).1 == Equal
+}
+
+pub fn exhaustive_complex_big_exponent_float_unsigned_unsigned_rounding_mode_quadruple_gen_var_1()
+-> It<(ComplexBigExponentFloat, u64, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs(exhaustive_unsigneds(), exhaustive_positive_primitive_ints()),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, ((u, prec), rm))| (x, u, prec, rm))
+        .filter(complex_big_exponent_float_arg_with_period_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_arg_prec_round_valid(
+    (x, prec, rm): &(ComplexBigExponentFloat, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.arg_prec_ref(*prec).1 == Equal
+}
+
+pub fn exhaustive_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_3()
+-> It<(ComplexBigExponentFloat, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(complex_big_exponent_float_arg_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_arg_pi_prec_round_valid(
+    (x, prec, rm): &(ComplexBigExponentFloat, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.arg_pi_prec_ref(*prec).1 == Equal
+}
+
+pub fn exhaustive_complex_big_exponent_float_unsigned_rounding_mode_triple_gen_var_4()
+-> It<(ComplexBigExponentFloat, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(complex_big_exponent_float_arg_pi_prec_round_valid),
+    )
+}

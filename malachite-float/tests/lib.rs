@@ -458,6 +458,9 @@ pub mod complex_big_exponent_float {
         pub mod striped_random_imaginary_complex_big_exponent_floats;
         pub mod striped_random_real_complex_big_exponent_floats;
     }
+    pub mod trigonometric {
+        pub mod arg;
+    }
 }
 pub mod complex_float {
     pub mod arithmetic {
@@ -577,6 +580,9 @@ pub mod complex_float {
         pub mod striped_random_finite_complex_floats;
         pub mod striped_random_imaginary_complex_floats;
         pub mod striped_random_real_complex_floats;
+    }
+    pub mod trigonometric {
+        pub mod arg;
     }
 }
 pub mod float {

@@ -255,6 +255,7 @@ documented by git history.
 - `random_unsigned_matrices_with_rank_profile_mod`, random matrices with a given rank profile
   matrix, like FLINT's `nmod_mat_randrank_profile`.
 - `random_lll_params`, random valid `LllParams`, like FLINT's `fmpz_lll_randtest`.
+- The trait `Arg`, in `num::trigonometric::traits`, for the argument of a complex number.
 
 ### malachite-nz
 
@@ -508,6 +509,9 @@ documented by git history.
   `Reciprocal`, and `ReciprocalAssign`. Infinities and division by zero are handled as in Annex G of
   the C99 standard, except that dividing a `ComplexBigExponentFloat` by zero gives NaN, as it does for
   `BigExponentFloat`s.
+- The argument of `ComplexFloat`s and `ComplexBigExponentFloat`s, in radians (`arg_prec_round`), in
+  $u$ths of a turn (`arg_with_period_prec_round`), or in half-turns (`arg_pi_prec_round`), and the
+  other members of those families. `ComplexFloat` also implements `Arg`.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.
