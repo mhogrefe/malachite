@@ -342,6 +342,7 @@ pub mod complex_big_exponent_float {
         pub mod abs_squared;
         pub mod add;
         pub mod add_gaussian_rational;
+        pub mod add_mul;
         pub mod canonical_unit_i_pow;
         pub mod canonicalize_gaussian_unit;
         pub mod canonicalize_unit;
@@ -349,6 +350,7 @@ pub mod complex_big_exponent_float {
         pub mod div;
         pub mod div_gaussian_rational;
         pub mod div_i;
+        pub mod dot;
         pub mod gaussian_rational_div;
         pub mod is_power_of_2;
         pub mod is_unit;
@@ -357,15 +359,18 @@ pub mod complex_big_exponent_float {
         pub mod mul_i;
         pub mod mul_i_pow;
         pub mod neg;
+        pub mod project_to_riemann_sphere;
         pub mod reciprocal;
         pub mod shl;
         pub mod shr;
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
+        pub mod sum;
     }
     pub mod basic {
         pub mod constants;
+        pub mod get_and_set;
         pub mod named;
         pub mod size;
     }
@@ -470,6 +475,7 @@ pub mod complex_float {
         pub mod abs_squared;
         pub mod add;
         pub mod add_gaussian_rational;
+        pub mod add_mul;
         pub mod canonical_unit_i_pow;
         pub mod canonicalize_gaussian_unit;
         pub mod canonicalize_unit;
@@ -477,6 +483,7 @@ pub mod complex_float {
         pub mod div;
         pub mod div_gaussian_rational;
         pub mod div_i;
+        pub mod dot;
         pub mod gaussian_rational_div;
         pub mod is_power_of_2;
         pub mod is_unit;
@@ -485,6 +492,7 @@ pub mod complex_float {
         pub mod mul_i;
         pub mod mul_i_pow;
         pub mod neg;
+        pub mod project_to_riemann_sphere;
         pub mod reciprocal;
         pub mod shl;
         pub mod shl_round;
@@ -493,9 +501,11 @@ pub mod complex_float {
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
+        pub mod sum;
     }
     pub mod basic {
         pub mod constants;
+        pub mod get_and_set;
         pub mod named;
         pub mod size;
     }

@@ -2017,3 +2017,357 @@ pub fn septuple_1_2_big_exponent_float_max_complexity_bucketer<'a, T, U, V, W, X
         bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
     }
 }
+
+pub fn vec_complex_float_sum_complexity_bucketer<'a>(
+    xs_name: &'a str,
+) -> Bucketer<'a, Vec<ComplexFloat>> {
+    Bucketer {
+        bucketing_function: &|xs| {
+            xs.iter()
+                .map(complex_float_complexity)
+                .fold(0, usize::saturating_add)
+        },
+        bucketing_label: format!("total of the greater complexities of the parts of {xs_name}"),
+    }
+}
+
+pub fn triple_1_vec_complex_float_sum_complexity_bucketer<'a, T, U>(
+    xs_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexFloat>, T, U)> {
+    Bucketer {
+        bucketing_function: &|(xs, _, _)| {
+            xs.iter()
+                .map(complex_float_complexity)
+                .fold(0, usize::saturating_add)
+        },
+        bucketing_label: format!("total of the greater complexities of the parts of {xs_name}"),
+    }
+}
+
+pub fn quintuple_1_vec_complex_float_sum_complexity_bucketer<'a, T, U, V, W>(
+    xs_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexFloat>, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(xs, _, _, _, _)| {
+            xs.iter()
+                .map(complex_float_complexity)
+                .fold(0, usize::saturating_add)
+        },
+        bucketing_label: format!("total of the greater complexities of the parts of {xs_name}"),
+    }
+}
+
+pub fn pair_1_2_vec_complex_float_sum_complexity_bucketer<'a>(
+    xs_name: &'a str,
+    ys_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexFloat>, Vec<ComplexFloat>)> {
+    Bucketer {
+        bucketing_function: &|(xs, ys)| {
+            xs.iter()
+                .map(complex_float_complexity)
+                .fold(0, usize::saturating_add)
+                .saturating_add(
+                    ys.iter()
+                        .map(complex_float_complexity)
+                        .fold(0, usize::saturating_add),
+                )
+        },
+        bucketing_label: format!(
+            "total of the greater complexities of the parts of {xs_name} and {ys_name}"
+        ),
+    }
+}
+
+pub fn quadruple_1_2_vec_complex_float_sum_complexity_bucketer<'a, T, U>(
+    xs_name: &'a str,
+    ys_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexFloat>, Vec<ComplexFloat>, T, U)> {
+    Bucketer {
+        bucketing_function: &|(xs, ys, _, _)| {
+            xs.iter()
+                .map(complex_float_complexity)
+                .fold(0, usize::saturating_add)
+                .saturating_add(
+                    ys.iter()
+                        .map(complex_float_complexity)
+                        .fold(0, usize::saturating_add),
+                )
+        },
+        bucketing_label: format!(
+            "total of the greater complexities of the parts of {xs_name} and {ys_name}"
+        ),
+    }
+}
+
+pub fn sextuple_1_2_vec_complex_float_sum_complexity_bucketer<'a, T, U, V, W>(
+    xs_name: &'a str,
+    ys_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexFloat>, Vec<ComplexFloat>, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(xs, ys, _, _, _, _)| {
+            xs.iter()
+                .map(complex_float_complexity)
+                .fold(0, usize::saturating_add)
+                .saturating_add(
+                    ys.iter()
+                        .map(complex_float_complexity)
+                        .fold(0, usize::saturating_add),
+                )
+        },
+        bucketing_label: format!(
+            "total of the greater complexities of the parts of {xs_name} and {ys_name}"
+        ),
+    }
+}
+
+pub fn triple_1_2_3_complex_float_max_complexity_bucketer<'a>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+) -> Bucketer<'a, (ComplexFloat, ComplexFloat, ComplexFloat)> {
+    Bucketer {
+        bucketing_function: &|(x, y, z)| {
+            max(
+                complex_float_complexity(x),
+                max(complex_float_complexity(y), complex_float_complexity(z)),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
+    }
+}
+
+pub fn quintuple_1_2_3_complex_float_max_complexity_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+) -> Bucketer<'a, (ComplexFloat, ComplexFloat, ComplexFloat, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, _, _)| {
+            max(
+                complex_float_complexity(x),
+                max(complex_float_complexity(y), complex_float_complexity(z)),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
+    }
+}
+
+pub fn septuple_1_2_3_complex_float_max_complexity_bucketer<'a, T, U, V, W>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+) -> Bucketer<'a, (ComplexFloat, ComplexFloat, ComplexFloat, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, _, _, _, _)| {
+            max(
+                complex_float_complexity(x),
+                max(complex_float_complexity(y), complex_float_complexity(z)),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
+    }
+}
+
+pub fn vec_complex_big_exponent_float_sum_complexity_bucketer<'a>(
+    xs_name: &'a str,
+) -> Bucketer<'a, Vec<ComplexBigExponentFloat>> {
+    Bucketer {
+        bucketing_function: &|xs| {
+            xs.iter()
+                .map(complex_big_exponent_float_complexity)
+                .fold(0, usize::saturating_add)
+        },
+        bucketing_label: format!("total of the greater complexities of the parts of {xs_name}"),
+    }
+}
+
+pub fn triple_1_vec_complex_big_exponent_float_sum_complexity_bucketer<'a, T, U>(
+    xs_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexBigExponentFloat>, T, U)> {
+    Bucketer {
+        bucketing_function: &|(xs, _, _)| {
+            xs.iter()
+                .map(complex_big_exponent_float_complexity)
+                .fold(0, usize::saturating_add)
+        },
+        bucketing_label: format!("total of the greater complexities of the parts of {xs_name}"),
+    }
+}
+
+pub fn quintuple_1_vec_complex_big_exponent_float_sum_complexity_bucketer<'a, T, U, V, W>(
+    xs_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexBigExponentFloat>, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(xs, _, _, _, _)| {
+            xs.iter()
+                .map(complex_big_exponent_float_complexity)
+                .fold(0, usize::saturating_add)
+        },
+        bucketing_label: format!("total of the greater complexities of the parts of {xs_name}"),
+    }
+}
+
+pub fn pair_1_2_vec_complex_big_exponent_float_sum_complexity_bucketer<'a>(
+    xs_name: &'a str,
+    ys_name: &'a str,
+) -> Bucketer<'a, (Vec<ComplexBigExponentFloat>, Vec<ComplexBigExponentFloat>)> {
+    Bucketer {
+        bucketing_function: &|(xs, ys)| {
+            xs.iter()
+                .map(complex_big_exponent_float_complexity)
+                .fold(0, usize::saturating_add)
+                .saturating_add(
+                    ys.iter()
+                        .map(complex_big_exponent_float_complexity)
+                        .fold(0, usize::saturating_add),
+                )
+        },
+        bucketing_label: format!(
+            "total of the greater complexities of the parts of {xs_name} and {ys_name}"
+        ),
+    }
+}
+
+pub fn quadruple_1_2_vec_complex_big_exponent_float_sum_complexity_bucketer<'a, T, U>(
+    xs_name: &'a str,
+    ys_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        Vec<ComplexBigExponentFloat>,
+        Vec<ComplexBigExponentFloat>,
+        T,
+        U,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(xs, ys, _, _)| {
+            xs.iter()
+                .map(complex_big_exponent_float_complexity)
+                .fold(0, usize::saturating_add)
+                .saturating_add(
+                    ys.iter()
+                        .map(complex_big_exponent_float_complexity)
+                        .fold(0, usize::saturating_add),
+                )
+        },
+        bucketing_label: format!(
+            "total of the greater complexities of the parts of {xs_name} and {ys_name}"
+        ),
+    }
+}
+
+pub fn sextuple_1_2_vec_complex_big_exponent_float_sum_complexity_bucketer<'a, T, U, V, W>(
+    xs_name: &'a str,
+    ys_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        Vec<ComplexBigExponentFloat>,
+        Vec<ComplexBigExponentFloat>,
+        T,
+        U,
+        V,
+        W,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(xs, ys, _, _, _, _)| {
+            xs.iter()
+                .map(complex_big_exponent_float_complexity)
+                .fold(0, usize::saturating_add)
+                .saturating_add(
+                    ys.iter()
+                        .map(complex_big_exponent_float_complexity)
+                        .fold(0, usize::saturating_add),
+                )
+        },
+        bucketing_label: format!(
+            "total of the greater complexities of the parts of {xs_name} and {ys_name}"
+        ),
+    }
+}
+
+pub fn triple_1_2_3_complex_big_exponent_float_max_complexity_bucketer<'a>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(x, y, z)| {
+            max(
+                complex_big_exponent_float_complexity(x),
+                max(
+                    complex_big_exponent_float_complexity(y),
+                    complex_big_exponent_float_complexity(z),
+                ),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
+    }
+}
+
+pub fn quintuple_1_2_3_complex_big_exponent_float_max_complexity_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        T,
+        U,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, _, _)| {
+            max(
+                complex_big_exponent_float_complexity(x),
+                max(
+                    complex_big_exponent_float_complexity(y),
+                    complex_big_exponent_float_complexity(z),
+                ),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
+    }
+}
+
+pub fn septuple_1_2_3_complex_big_exponent_float_max_complexity_bucketer<'a, T, U, V, W>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        T,
+        U,
+        V,
+        W,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, _, _, _, _)| {
+            max(
+                complex_big_exponent_float_complexity(x),
+                max(
+                    complex_big_exponent_float_complexity(y),
+                    complex_big_exponent_float_complexity(z),
+                ),
+            )
+        },
+        bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
+    }
+}

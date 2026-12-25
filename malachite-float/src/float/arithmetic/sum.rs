@@ -44,7 +44,11 @@ pub(crate) fn update_zero_sign(sign_zero: &mut i8, s: i8, rm: RoundingMode) {
 // This is mpfr_sum from sum.c, MPFR 4.2.2, split into the singular scan below and the
 // significand-level sum_aux in malachite-nz. The `Exact` rounding mode is handled by computing with
 // `Nearest` and panicking if the result is inexact.
-fn sum_prec_round_helper(xs: &[&Float], prec: u64, rm: RoundingMode) -> (Float, Ordering) {
+pub(crate) fn sum_prec_round_helper(
+    xs: &[&Float],
+    prec: u64,
+    rm: RoundingMode,
+) -> (Float, Ordering) {
     assert_ne!(prec, 0);
     let n = xs.len();
     if n == 0 {

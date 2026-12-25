@@ -258,6 +258,8 @@ documented by git history.
 - The trait `Arg`, in `num::trigonometric::traits`, for the argument of a complex number.
 - The trait `PolarForm`, in `num::trigonometric::traits`, for the absolute value and the argument of a
   complex number together.
+- The traits `ProjectToRiemannSphere` and `ProjectToRiemannSphereAssign`, in
+  `num::arithmetic::traits`, which replace every infinite complex number with the same one.
 - The trait `FromPolarForm`, in `num::trigonometric::traits`, for the complex number with a given
   absolute value and argument.
 
@@ -526,6 +528,15 @@ documented by git history.
   those families. Each part of the result is rounded only once. `ComplexFloat` also implements
   `FromPolarForm`. The special cases are those of the exponential function in Annex G of the C99
   standard.
+- Sums (`sum_prec_round`), dot products (`dot_prec_round`), and fused multiply-adds
+  (`add_mul_prec_round`) of `ComplexFloat`s and `ComplexBigExponentFloat`s, and the other members of
+  those families, including `Sum`, `AddMul`, and `AddMulAssign`. Each part of the result is rounded only
+  once.
+- `ProjectToRiemannSphere` and `ProjectToRiemannSphereAssign` for `ComplexFloat` and
+  `ComplexBigExponentFloat`.
+- Functions that round the parts of a complex float to other precisions: `ComplexFloat::set_prec_round`,
+  `set_prec`, and the `from_complex_float_prec_round` and `from_complex_float_prec` families, and the
+  `ComplexBigExponentFloat::round_to_prec_round` and `round_to_prec` families.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

@@ -8,3 +8,5 @@
 
 /// Constants associated with [`ComplexFloat`](crate::ComplexFloat)s, such as 1 and $i$.
 pub mod constants;
+/// Functions for changing the precisions of the parts of a [`ComplexFloat`](crate::ComplexFloat).
+pub mod get_and_set;

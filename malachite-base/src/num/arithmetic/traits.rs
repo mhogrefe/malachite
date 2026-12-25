@@ -61,6 +61,25 @@ pub trait ConjugateAssign {
     fn conjugate_assign(&mut self);
 }
 
+/// Projects a complex number onto the Riemann sphere, which has only one point at infinity.
+///
+/// Every infinite value becomes the same one, except possibly for the sign of a zero, and every
+/// other value is unchanged.
+pub trait ProjectToRiemannSphere {
+    type Output;
+
+    fn project_to_riemann_sphere(self) -> Self::Output;
+}
+
+/// Replaces a complex number with its projection onto the Riemann sphere, which has only one point
+/// at infinity.
+///
+/// Every infinite value becomes the same one, except possibly for the sign of a zero, and every
+/// other value is unchanged.
+pub trait ProjectToRiemannSphereAssign {
+    fn project_to_riemann_sphere_assign(&mut self);
+}
+
 /// Multiplies a number by $i$, the imaginary unit.
 ///
 /// For a complex number $a + bi$ this is $-b + ai$, a counterclockwise quarter turn. No type in

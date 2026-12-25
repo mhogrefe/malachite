@@ -90,6 +90,141 @@ fn parts(f: &Float) -> (bool, i32, u64, &Natural) {
     (*sign, *exponent, *precision, significand)
 }
 
+// The sum of the products of the pairs of `Float`s in `terms`, rounded to `prec` bits with `rm`.
+//
+// The dot product is correctly rounded: the products are never rounded, and only a single rounding
+// is performed, at the end. Unlike MPFR's experimental `mpfr_dot`, intermediate overflow and
+// underflow cannot occur: each product is computed exactly at the significand level, with its
+// exponent tracked in an `i64` (twice the `Float` exponent range fits comfortably), and only the
+// final sum is subject to the exponent range check.
+//
+// The `Exact` rounding mode is handled by computing with `Nearest` and panicking if the result is
+// inexact.
+pub(crate) fn dot_prec_round_helper(
+    terms: &[(&Float, &Float)],
+    prec: u64,
+    rm: RoundingMode,
+) -> (Float, Ordering) {
+    assert_ne!(prec, 0);
+    match terms {
+        [] => return (float_zero!(), Equal),
+        [(x, y)] => return x.mul_prec_round_ref_ref(y, prec, rm),
+        _ => {}
+    }
+    // Classify each term x * y according to the multiplication rules, then combine the terms
+    // according to the addition rules, determining the sign of an infinite result, the sign of an
+    // all-zero result, and the regular terms.
+    let mut sign_inf = 0i8;
+    let mut sign_zero = 0i8;
+    let mut regulars: Vec<(&Float, &Float)> = Vec::new();
+    for &(x, y) in terms {
+        if x.is_nan() || y.is_nan() {
+            return (float_nan!(), Equal);
+        }
+        let term_sign = if x.is_sign_negative() == y.is_sign_negative() {
+            1
+        } else {
+            -1
+        };
+        if x.is_infinite() || y.is_infinite() {
+            if *x == 0u32 || *y == 0u32 {
+                // A zero times an infinity is NaN.
+                return (float_nan!(), Equal);
+            }
+            if sign_inf == 0 {
+                sign_inf = term_sign;
+            } else if sign_inf != term_sign {
+                // Infinite terms of opposite signs add to NaN.
+                return (float_nan!(), Equal);
+            }
+        } else if *x == 0u32 || *y == 0u32 {
+            if regulars.is_empty() {
+                // This choice is sticky when new zeros are considered.
+                update_zero_sign(&mut sign_zero, term_sign, rm);
+            }
+        } else {
+            regulars.push((x, y));
+        }
+    }
+    // At this point the result cannot be NaN.
+    if sign_inf != 0 {
+        return if sign_inf > 0 {
+            (float_infinity!(), Equal)
+        } else {
+            (float_negative_infinity!(), Equal)
+        };
+    }
+    // At this point every term is finite.
+    if regulars.is_empty() {
+        // All the terms were zeros (and there is at least one). The dot product is zero with sign
+        // sign_zero.
+        assert_ne!(sign_zero, 0);
+        return if sign_zero > 0 {
+            (float_zero!(), Equal)
+        } else {
+            (float_negative_zero!(), Equal)
+        };
+    }
+    // Optimize the case where there are only one or two regular terms, delegating to the
+    // correctly-rounded multiplication and fused multiply-add-multiply.
+    if regulars.len() == 1 {
+        return regulars[0]
+            .0
+            .mul_prec_round_ref_ref(regulars[0].1, prec, rm);
+    } else if regulars.len() == 2 {
+        return regulars[0].0.mul_add_mul_prec_round_ref_ref_ref_ref(
+            regulars[0].1,
+            regulars[1].0,
+            regulars[1].1,
+            prec,
+            rm,
+        );
+    }
+    let (kernel_rm, exact) = if rm == Exact {
+        (Nearest, true)
+    } else {
+        (rm, false)
+    };
+    // Compute each product exactly at the significand level. A Float's significand is stored
+    // limb-aligned with its top bit set, and its value is significand * 2^(exponent - 64 * len);
+    // the product of two such significands has its top bit either exactly at the combined width (in
+    // which case the product is already aligned) or one position below it (in which case a shift by
+    // 1 restores the alignment and the exponent decreases by 1).
+    let terms: Vec<(bool, i64, u64, Natural)> = regulars
+        .iter()
+        .map(|&(x, y)| {
+            let (sx, ex, px, sig_x) = parts(x);
+            let (sy, ey, py, sig_y) = parts(y);
+            let mut s = sig_x * sig_y;
+            let mut exp = i64::from(ex) + i64::from(ey);
+            let full = sig_x.significant_bits() + sig_y.significant_bits();
+            let mut term_prec = px + py;
+            if s.significant_bits() < full {
+                s <<= 1u32;
+                exp -= 1;
+                term_prec -= 1;
+            }
+            (sx == sy, exp, term_prec, s)
+        })
+        .collect();
+    let inputs: Vec<FloatSumInput> = terms
+        .iter()
+        .map(|(sign, exp, term_prec, s)| FloatSumInput {
+            sign: *sign,
+            exp: *exp,
+            prec: *term_prec,
+            significand: s,
+        })
+        .collect();
+    complete_sum_result(
+        sum_float_significands(&inputs, prec, kernel_rm),
+        prec,
+        rm,
+        exact,
+        "Inexact Float dot product",
+    )
+}
+
 impl Float {
     /// Computes the dot product of two equal-length slices of [`Float`]s, rounding the result to
     /// the specified precision and with the specified rounding mode. An [`Ordering`] is also
@@ -209,138 +344,13 @@ impl Float {
         prec: u64,
         rm: RoundingMode,
     ) -> (Self, Ordering) {
-        // The dot product is correctly rounded: the products are never rounded, and only a single
-        // rounding is performed, at the end. Unlike MPFR's experimental `mpfr_dot`, intermediate
-        // overflow and underflow cannot occur: each product is computed exactly at the significand
-        // level, with its exponent tracked in an `i64` (twice the `Float` exponent range fits
-        // comfortably), and only the final sum is subject to the exponent range check.
-        //
-        // The `Exact` rounding mode is handled by computing with `Nearest` and panicking if the
-        // result is inexact.
-        assert_ne!(prec, 0);
         assert_eq!(
             xs.len(),
             ys.len(),
             "dot product requires slices of equal length"
         );
-        let n = xs.len();
-        if n == 0 {
-            return (float_zero!(), Equal);
-        } else if n == 1 {
-            return xs[0].mul_prec_round_ref_ref(&ys[0], prec, rm);
-        }
-        // Classify each term x * y according to the multiplication rules, then combine the terms
-        // according to the addition rules, determining the sign of an infinite result, the sign of
-        // an all-zero result, and the regular terms.
-        let mut sign_inf = 0i8;
-        let mut sign_zero = 0i8;
-        let mut regulars: Vec<(&Self, &Self)> = Vec::new();
-        for (x, y) in xs.iter().zip(ys.iter()) {
-            if x.is_nan() || y.is_nan() {
-                return (float_nan!(), Equal);
-            }
-            let term_sign = if x.is_sign_negative() == y.is_sign_negative() {
-                1
-            } else {
-                -1
-            };
-            if x.is_infinite() || y.is_infinite() {
-                if *x == 0u32 || *y == 0u32 {
-                    // A zero times an infinity is NaN.
-                    return (float_nan!(), Equal);
-                }
-                if sign_inf == 0 {
-                    sign_inf = term_sign;
-                } else if sign_inf != term_sign {
-                    // Infinite terms of opposite signs add to NaN.
-                    return (float_nan!(), Equal);
-                }
-            } else if *x == 0u32 || *y == 0u32 {
-                if regulars.is_empty() {
-                    // This choice is sticky when new zeros are considered.
-                    update_zero_sign(&mut sign_zero, term_sign, rm);
-                }
-            } else {
-                regulars.push((x, y));
-            }
-        }
-        // At this point the result cannot be NaN.
-        if sign_inf != 0 {
-            return if sign_inf > 0 {
-                (float_infinity!(), Equal)
-            } else {
-                (float_negative_infinity!(), Equal)
-            };
-        }
-        // At this point every term is finite.
-        if regulars.is_empty() {
-            // All the terms were zeros (and there is at least one). The dot product is zero with
-            // sign sign_zero.
-            assert_ne!(sign_zero, 0);
-            return if sign_zero > 0 {
-                (float_zero!(), Equal)
-            } else {
-                (float_negative_zero!(), Equal)
-            };
-        }
-        // Optimize the case where there are only one or two regular terms, delegating to the
-        // correctly-rounded multiplication and fused multiply-add-multiply.
-        if regulars.len() == 1 {
-            return regulars[0]
-                .0
-                .mul_prec_round_ref_ref(regulars[0].1, prec, rm);
-        } else if regulars.len() == 2 {
-            return regulars[0].0.mul_add_mul_prec_round_ref_ref_ref_ref(
-                regulars[0].1,
-                regulars[1].0,
-                regulars[1].1,
-                prec,
-                rm,
-            );
-        }
-        let (kernel_rm, exact) = if rm == Exact {
-            (Nearest, true)
-        } else {
-            (rm, false)
-        };
-        // Compute each product exactly at the significand level. A Float's significand is stored
-        // limb-aligned with its top bit set, and its value is significand * 2^(exponent - 64 *
-        // len); the product of two such significands has its top bit either exactly at the combined
-        // width (in which case the product is already aligned) or one position below it (in which
-        // case a shift by 1 restores the alignment and the exponent decreases by 1).
-        let terms: Vec<(bool, i64, u64, Natural)> = regulars
-            .iter()
-            .map(|&(x, y)| {
-                let (sx, ex, px, sig_x) = parts(x);
-                let (sy, ey, py, sig_y) = parts(y);
-                let mut s = sig_x * sig_y;
-                let mut exp = i64::from(ex) + i64::from(ey);
-                let full = sig_x.significant_bits() + sig_y.significant_bits();
-                let mut term_prec = px + py;
-                if s.significant_bits() < full {
-                    s <<= 1u32;
-                    exp -= 1;
-                    term_prec -= 1;
-                }
-                (sx == sy, exp, term_prec, s)
-            })
-            .collect();
-        let inputs: Vec<FloatSumInput> = terms
-            .iter()
-            .map(|(sign, exp, term_prec, s)| FloatSumInput {
-                sign: *sign,
-                exp: *exp,
-                prec: *term_prec,
-                significand: s,
-            })
-            .collect();
-        complete_sum_result(
-            sum_float_significands(&inputs, prec, kernel_rm),
-            prec,
-            rm,
-            exact,
-            "Inexact Float dot product",
-        )
+        let terms: Vec<(&Self, &Self)> = xs.iter().zip(ys).collect();
+        dot_prec_round_helper(&terms, prec, rm)
     }
 
     /// Computes the dot product of two equal-length slices of [`Float`]s, rounding the result to

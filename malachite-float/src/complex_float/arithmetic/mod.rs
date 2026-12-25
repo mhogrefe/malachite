@@ -19,6 +19,10 @@ pub mod add;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
 /// separately. The Gaussian rationals are not rounded first, so each part is rounded only once.
 pub mod add_gaussian_rational;
+/// Implementations of [`AddMul`](malachite_base::num::arithmetic::traits::AddMul) and
+/// [`AddMulAssign`](malachite_base::num::arithmetic::traits::AddMulAssign), traits for adding a
+/// number and the product of two other numbers, and related functions.
+pub mod add_mul;
 /// An implementation of
 /// [`CanonicalUnitIPow`](malachite_base::num::arithmetic::traits::CanonicalUnitIPow), a trait for
 /// finding the power of $i$ that brings a number into canonical Gaussian-unit form.
@@ -48,6 +52,9 @@ pub mod div_gaussian_rational;
 /// [`DivIAssign`](malachite_base::num::arithmetic::traits::DivIAssign), traits for dividing a
 /// number by $i$: a clockwise quarter turn.
 pub mod div_i;
+/// Dot products of slices of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded only
+/// once.
+pub mod dot;
 /// Division of [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s by
 /// [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded once. The Gaussian rationals are
 /// not rounded first.
@@ -76,6 +83,11 @@ pub mod mul_i_pow;
 /// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign), for negating a
 /// [`ComplexFloat`](crate::ComplexFloat).
 pub mod neg;
+/// Implementations of
+/// [`ProjectToRiemannSphere`](malachite_base::num::arithmetic::traits::ProjectToRiemannSphere), a
+/// trait for projecting a complex number onto the Riemann sphere, and its [in-place
+/// version](malachite_base::num::arithmetic::traits::ProjectToRiemannSphereAssign).
+pub mod project_to_riemann_sphere;
 /// The reciprocal of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded once.
 pub mod reciprocal;
 /// Left-shifting a [`ComplexFloat`](crate::ComplexFloat) (multiplying it by a power of 2). A
@@ -396,3 +408,5 @@ pub mod sub;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
 /// separately. The Gaussian rationals are not rounded first, so each part is rounded only once.
 pub mod sub_gaussian_rational;
+/// Sums of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded only once.
+pub mod sum;

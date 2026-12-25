@@ -9,3 +9,6 @@
 /// Constants associated with [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, such as
 /// 1 and $i$.
 pub mod constants;
+/// Functions for changing the precisions of the parts of a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
+pub mod get_and_set;
