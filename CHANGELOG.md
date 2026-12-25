@@ -256,6 +256,8 @@ documented by git history.
   matrix, like FLINT's `nmod_mat_randrank_profile`.
 - `random_lll_params`, random valid `LllParams`, like FLINT's `fmpz_lll_randtest`.
 - The trait `Arg`, in `num::trigonometric::traits`, for the argument of a complex number.
+- The trait `PolarForm`, in `num::trigonometric::traits`, for the absolute value and the argument of a
+  complex number together.
 
 ### malachite-nz
 
@@ -512,6 +514,10 @@ documented by git history.
 - The argument of `ComplexFloat`s and `ComplexBigExponentFloat`s, in radians (`arg_prec_round`), in
   $u$ths of a turn (`arg_with_period_prec_round`), or in half-turns (`arg_pi_prec_round`), and the
   other members of those families. `ComplexFloat` also implements `Arg`.
+- The polar form of `ComplexFloat`s and `ComplexBigExponentFloat`s, the absolute value and the argument
+  together, each with its own precision and rounding mode: `polar_form_prec_round`,
+  `polar_form_with_period_prec_round`, `polar_form_pi_prec_round`, and the other members of those
+  families. `ComplexFloat` also implements `PolarForm`.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

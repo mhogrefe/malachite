@@ -119,6 +119,14 @@ pub trait Arg {
     fn arg(self) -> Self::Output;
 }
 
+/// Computes the polar form of a complex number: its absolute value, $|x|$, and its argument,
+/// $\arg(x)$, together.
+pub trait PolarForm {
+    type Output;
+
+    fn polar_form(self) -> (Self::Output, Self::Output);
+}
+
 /// Computes $\arcsin(x)$, the arcsine of a number.
 pub trait Asin {
     type Output;

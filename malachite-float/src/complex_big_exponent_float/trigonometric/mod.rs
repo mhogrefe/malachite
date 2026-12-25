@@ -10,3 +10,7 @@
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), in radians or in fractions of a
 /// turn.
 pub mod arg;
+/// Functions for computing the absolute value and the argument of a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) together, with the argument in
+/// radians or in fractions of a turn.
+pub mod polar_form;

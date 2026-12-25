@@ -10,3 +10,7 @@
 /// computing the argument of a [`ComplexFloat`](crate::ComplexFloat), and related functions, which
 /// can also give the argument in fractions of a turn.
 pub mod arg;
+/// Implementations of [`PolarForm`](malachite_base::num::trigonometric::traits::PolarForm), a trait
+/// for computing the absolute value and the argument of a [`ComplexFloat`](crate::ComplexFloat)
+/// together, and related functions, which can also give the argument in fractions of a turn.
+pub mod polar_form;
