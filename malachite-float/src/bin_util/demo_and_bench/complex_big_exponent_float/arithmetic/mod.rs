@@ -34,6 +34,7 @@ pub(crate) fn register(runner: &mut Runner) {
     reciprocal::register(runner);
     shl::register(runner);
     shr::register(runner);
+    sqrt::register(runner);
     square::register(runner);
     sub::register(runner);
     sub_gaussian_rational::register(runner);
@@ -65,6 +66,7 @@ mod project_to_riemann_sphere;
 mod reciprocal;
 mod shl;
 mod shr;
+mod sqrt;
 mod square;
 mod sub;
 mod sub_gaussian_rational;

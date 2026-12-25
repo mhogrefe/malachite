@@ -363,6 +363,7 @@ pub mod complex_big_exponent_float {
         pub mod reciprocal;
         pub mod shl;
         pub mod shr;
+        pub mod sqrt;
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
@@ -498,6 +499,7 @@ pub mod complex_float {
         pub mod shl_round;
         pub mod shr;
         pub mod shr_round;
+        pub mod sqrt;
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;

@@ -5053,7 +5053,7 @@ pub fn float_integer_pair_gen() -> Generator<(Float, Integer)> {
 }
 
 // All `(Float, String)` where the `String` is a valid single-conversion `%R` printf format string
-// (as accepted by `Float::gmp_format_str`).
+// (as accepted by `gmp_format` with a `Float`).
 pub fn float_string_pair_gen_var_1() -> Generator<(Float, String)> {
     Generator::new(
         &exhaustive_float_string_pair_gen_var_1,
@@ -12816,5 +12816,42 @@ pub fn complex_big_exponent_float_triple_part_precs_and_rms_gen_var_1() -> Gener
         &exhaustive_complex_big_exponent_float_triple_part_precs_and_rms_gen_var_1,
         &random_complex_big_exponent_float_triple_part_precs_and_rms_gen_var_1,
         &special_random_complex_big_exponent_float_triple_part_precs_and_rms_gen_var_1,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::sqrt_prec_round` is exact.
+pub fn complex_float_part_precs_and_rms_gen_var_6()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_part_precs_and_rms_gen_var_6,
+        &random_complex_float_part_precs_and_rms_gen_var_6,
+        &special_random_complex_float_part_precs_and_rms_gen_var_6,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::sqrt_round` is exact.
+pub fn complex_float_rms_gen_var_5() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_rms_gen_var_5,
+        &random_complex_float_rms_gen_var_5,
+        &special_random_complex_float_rms_gen_var_5,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::sqrt_prec_round` is exact.
+pub fn complex_big_exponent_float_part_precs_and_rms_gen_var_6() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_part_precs_and_rms_gen_var_6,
+        &random_complex_big_exponent_float_part_precs_and_rms_gen_var_6,
+        &special_random_complex_big_exponent_float_part_precs_and_rms_gen_var_6,
     )
 }

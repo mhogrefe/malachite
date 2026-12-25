@@ -272,9 +272,9 @@ fn test_gmp_format_multiple() {
 }
 
 #[test]
-fn test_gmp_format_str() {
+fn test_gmp_format_single_value() {
     fn test(x: &dyn GmpFormatArg, fmt: &str, out: Option<&str>) {
-        assert_eq!(x.gmp_format_str(fmt).as_deref(), out, "{fmt}");
+        assert_eq!(gmp_format(fmt, &[x]).as_deref(), out, "{fmt}");
     }
     test(&255u32, "%d", Some("255"));
     test(&255u32, "%#x", Some("0xff"));
@@ -290,16 +290,17 @@ fn test_gmp_format_str() {
     test(&255u32, "%d%%", Some("255%"));
     test(&'é', "«%c»", Some("«é»"));
 
-    // exactly one conversion is required
-    test(&255u32, "", None);
-    test(&255u32, "255", None);
-    test(&255u32, "100%%", None);
+    // an unused value is permitted, as in C
+    test(&255u32, "", Some(""));
+    test(&255u32, "255", Some("255"));
+    test(&255u32, "100%%", Some("100%"));
+    // too few values
     test(&255u32, "%d %d", None);
     // the conversion must apply to the value's type
     test(&255u32, "%s", None);
     test(&255u32, "%Zd", None);
     test(&'x', "%d", None);
-    // there is no second value for a `*` to draw from
+    // a `*` consumes the only value, leaving none for the conversion
     test(&255u32, "%*d", None);
     test(&255u32, "%.*d", None);
     // malformed specifications
@@ -307,30 +308,33 @@ fn test_gmp_format_str() {
     test(&255u32, "%5", None);
 }
 
-fn gmp_format_str_matches_gmp_format(x: &dyn GmpFormatArg, fmt: &str) {
-    let out = x.gmp_format_str(fmt);
-    assert_eq!(out, gmp_format(fmt, &[x]), "{fmt}");
+fn gmp_format_single_value_properties_helper(x: &dyn GmpFormatArg, fmt: &str) {
+    let out = gmp_format(fmt, &[x]);
+    // the result is the value's own formatting of the parsed specification
+    let (spec, rest) = parse_gmp_conversion_spec(&fmt.as_bytes()[1..], &mut || None).unwrap();
+    assert!(rest.is_empty());
+    assert_eq!(out, x.gmp_format(&spec), "{fmt}");
     // surrounding literal text is copied, and makes no other difference
     assert_eq!(
-        x.gmp_format_str(&format!("<{fmt}>")),
+        gmp_format(&format!("<{fmt}>"), &[x]),
         out.map(|s| format!("<{s}>"))
     );
-    // a second conversion is never accepted
-    assert_eq!(x.gmp_format_str(&format!("{fmt}{fmt}")), None);
+    // a second conversion has no value to consume
+    assert_eq!(gmp_format(&format!("{fmt}{fmt}"), &[x]), None);
 }
 
 #[test]
-fn gmp_format_str_properties() {
+fn gmp_format_single_value_properties() {
     unsigned_string_pair_gen_var_4::<u64>().test_properties(|(x, fmt)| {
-        gmp_format_str_matches_gmp_format(&x, &fmt);
+        gmp_format_single_value_properties_helper(&x, &fmt);
     });
     unsigned_string_pair_gen_var_4::<u8>().test_properties(|(x, fmt)| {
-        gmp_format_str_matches_gmp_format(&x, &fmt);
+        gmp_format_single_value_properties_helper(&x, &fmt);
     });
     signed_string_pair_gen_var_1::<i64>().test_properties(|(x, fmt)| {
-        gmp_format_str_matches_gmp_format(&x, &fmt);
+        gmp_format_single_value_properties_helper(&x, &fmt);
     });
     signed_string_pair_gen_var_1::<i8>().test_properties(|(x, fmt)| {
-        gmp_format_str_matches_gmp_format(&x, &fmt);
+        gmp_format_single_value_properties_helper(&x, &fmt);
     });
 }

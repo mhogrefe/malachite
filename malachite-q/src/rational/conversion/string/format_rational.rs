@@ -14,9 +14,9 @@ use malachite_nz::natural::conversion::string::format_natural::format_gmp_intege
 impl GmpFormatArg for Rational {
     /// Formats a [`Rational`] according to a single parsed conversion specification, which must be
     /// a `%Q` conversion, for strict compatibility with GMP's `gmp_printf` family. This is what
-    /// [`gmp_format_str`](GmpFormatArg::gmp_format_str) and
-    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) call for each conversion
-    /// that a [`Rational`] fills.
+    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) and
+    /// [`gmp_format!`](malachite_base::gmp_format) call for each conversion that a [`Rational`]
+    /// fills.
     ///
     /// A conversion of a [`Rational`] is written `%[flags][width][.precision]Q[conv]`. The value is
     /// written as the numerator's digits, and, unless the denominator is 1, a slash and the
@@ -46,7 +46,8 @@ impl GmpFormatArg for Rational {
     /// default precision.
     ///
     /// Returns [`None`] when the specification is not a `%Q` conversion. For the format strings
-    /// that [`gmp_format_str`](GmpFormatArg::gmp_format_str) accepts, see its documentation.
+    /// that [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) accepts, see its
+    /// documentation.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n (\log n)^2 \log\log n)$
@@ -58,30 +59,30 @@ impl GmpFormatArg for Rational {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::strings::gmp_format::GmpFormatArg;
+    /// use malachite_base::gmp_format;
     /// use malachite_q::Rational;
     ///
     /// let x = Rational::from_signeds(255, 16);
-    /// assert_eq!(x.gmp_format_str("%Qd"), Some("255/16".to_string()));
-    /// assert_eq!(x.gmp_format_str("%#Qx"), Some("0xff/0x10".to_string()));
-    /// assert_eq!(x.gmp_format_str("%10Qd"), Some("    255/16".to_string()));
-    /// assert_eq!((-&x).gmp_format_str("%Qd"), Some("-255/16".to_string()));
+    /// assert_eq!(gmp_format!("%Qd", x), Some("255/16".to_string()));
+    /// assert_eq!(gmp_format!("%#Qx", x), Some("0xff/0x10".to_string()));
+    /// assert_eq!(gmp_format!("%10Qd", x), Some("    255/16".to_string()));
+    /// assert_eq!(gmp_format!("%Qd", -&x), Some("-255/16".to_string()));
     ///
     /// // a denominator of 1 is omitted, as with `mpq_get_str`
     /// assert_eq!(
-    ///     Rational::from(255).gmp_format_str("%Qd"),
+    ///     gmp_format!("%Qd", Rational::from(255)),
     ///     Some("255".to_string())
     /// );
     ///
-    /// // invalid or unsupported format strings
+    /// // a conversion of another type, and too few values
     /// let x = Rational::from_signeds(255, 16);
-    /// assert_eq!(x.gmp_format_str("%Zd"), None);
-    /// assert_eq!(x.gmp_format_str("%*Qd"), None);
-    /// assert_eq!(x.gmp_format_str("%Qd %Qd"), None);
+    /// assert_eq!(gmp_format!("%Zd", x), None);
+    /// assert_eq!(gmp_format!("%*Qd", x), None);
+    /// assert_eq!(gmp_format!("%Qd %Qd", x), None);
     ///
     /// // as one of several values
     /// assert_eq!(
-    ///     malachite_base::gmp_format!("%Qd of them", Rational::from_signeds(255, 16)),
+    ///     gmp_format!("%Qd of them", Rational::from_signeds(255, 16)),
     ///     Some("255/16 of them".to_string())
     /// );
     /// ```

@@ -2340,7 +2340,7 @@ pub fn integer_rounding_mode_pair_gen_var_2() -> Generator<(Integer, RoundingMod
 // -- (Integer, String) --
 
 // All `(Integer, String)` where the `String` is a valid single-conversion `%Z` printf format
-// string, for `Integer::gmp_format_str`.
+// string, for `gmp_format` with an `Integer`.
 pub fn integer_string_pair_gen_var_1() -> Generator<(Integer, String)> {
     Generator::new(
         &exhaustive_integer_string_pair_gen_var_1,
@@ -4003,7 +4003,7 @@ pub fn natural_rounding_mode_pair_gen_var_2() -> Generator<(Natural, RoundingMod
 // -- (Natural, String) --
 
 // All `(Natural, String)` where the `String` is a valid single-conversion `%Z` printf format
-// string, for `Natural::gmp_format_str`.
+// string, for `gmp_format` with a `Natural`.
 pub fn natural_string_pair_gen_var_1() -> Generator<(Natural, String)> {
     Generator::new(
         &exhaustive_natural_string_pair_gen_var_1,

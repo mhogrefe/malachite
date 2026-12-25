@@ -14,9 +14,9 @@ use malachite_base::strings::gmp_format::{GmpConversionSpec, GmpFormatArg};
 impl GmpFormatArg for Integer {
     /// Formats an [`Integer`] according to a single parsed conversion specification, which must be
     /// a `%Z` conversion, for strict compatibility with GMP's `gmp_printf` family. This is what
-    /// [`gmp_format_str`](GmpFormatArg::gmp_format_str) and
-    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) call for each conversion
-    /// that an [`Integer`] fills.
+    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) and
+    /// [`gmp_format!`](malachite_base::gmp_format) call for each conversion that an [`Integer`]
+    /// fills.
     ///
     /// A conversion of an [`Integer`] is written `%[flags][width][.precision]Z[conv]`. The pieces
     /// are:
@@ -53,7 +53,8 @@ impl GmpFormatArg for Integer {
     /// (The examples above format 255 unless stated otherwise.)
     ///
     /// Returns [`None`] when the specification is not a `%Z` conversion. For the format strings
-    /// that [`gmp_format_str`](GmpFormatArg::gmp_format_str) accepts, see its documentation.
+    /// that [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) accepts, see its
+    /// documentation.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n (\log n)^2 \log\log n)$
@@ -65,31 +66,31 @@ impl GmpFormatArg for Integer {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::strings::gmp_format::GmpFormatArg;
+    /// use malachite_base::gmp_format;
     /// use malachite_nz::integer::Integer;
     ///
     /// let x = Integer::from(-255);
-    /// assert_eq!(x.gmp_format_str("%Zd"), Some("-255".to_string()));
-    /// assert_eq!(x.gmp_format_str("%#Zx"), Some("-0xff".to_string()));
-    /// assert_eq!(x.gmp_format_str("%#ZX"), Some("-0XFF".to_string()));
-    /// assert_eq!(x.gmp_format_str("%#Zo"), Some("-0377".to_string()));
-    /// assert_eq!(x.gmp_format_str("%8Zd"), Some("    -255".to_string()));
-    /// assert_eq!(x.gmp_format_str("%08Zd"), Some("-0000255".to_string()));
-    /// assert_eq!(x.gmp_format_str("%.6Zd"), Some("-000255".to_string()));
+    /// assert_eq!(gmp_format!("%Zd", x), Some("-255".to_string()));
+    /// assert_eq!(gmp_format!("%#Zx", x), Some("-0xff".to_string()));
+    /// assert_eq!(gmp_format!("%#ZX", x), Some("-0XFF".to_string()));
+    /// assert_eq!(gmp_format!("%#Zo", x), Some("-0377".to_string()));
+    /// assert_eq!(gmp_format!("%8Zd", x), Some("    -255".to_string()));
+    /// assert_eq!(gmp_format!("%08Zd", x), Some("-0000255".to_string()));
+    /// assert_eq!(gmp_format!("%.6Zd", x), Some("-000255".to_string()));
     ///
     /// let x = Integer::from(255);
-    /// assert_eq!(x.gmp_format_str("%+Zd"), Some("+255".to_string()));
-    /// assert_eq!(x.gmp_format_str("% Zd"), Some(" 255".to_string()));
-    /// assert_eq!(x.gmp_format_str("x = %Zd!"), Some("x = 255!".to_string()));
+    /// assert_eq!(gmp_format!("%+Zd", x), Some("+255".to_string()));
+    /// assert_eq!(gmp_format!("% Zd", x), Some(" 255".to_string()));
+    /// assert_eq!(gmp_format!("x = %Zd!", x), Some("x = 255!".to_string()));
     ///
-    /// // invalid or unsupported format strings
-    /// assert_eq!(x.gmp_format_str("%d"), None);
-    /// assert_eq!(x.gmp_format_str("%*Zd"), None);
-    /// assert_eq!(x.gmp_format_str("%Zd %Zd"), None);
+    /// // a conversion of another type, and too few values
+    /// assert_eq!(gmp_format!("%d", x), None);
+    /// assert_eq!(gmp_format!("%*Zd", x), None);
+    /// assert_eq!(gmp_format!("%Zd %Zd", x), None);
     ///
     /// // as one of several values
     /// assert_eq!(
-    ///     malachite_base::gmp_format!("%+Zd and %#Zx", Integer::from(255), Integer::from(-255)),
+    ///     gmp_format!("%+Zd and %#Zx", Integer::from(255), Integer::from(-255)),
     ///     Some("+255 and -0xff".to_string())
     /// );
     /// ```

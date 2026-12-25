@@ -36,6 +36,7 @@ pub(crate) fn register(runner: &mut Runner) {
     shl_round::register(runner);
     shr::register(runner);
     shr_round::register(runner);
+    sqrt::register(runner);
     square::register(runner);
     sub::register(runner);
     sub_gaussian_rational::register(runner);
@@ -69,6 +70,7 @@ mod shl;
 mod shl_round;
 mod shr;
 mod shr_round;
+mod sqrt;
 mod square;
 mod sub;
 mod sub_gaussian_rational;

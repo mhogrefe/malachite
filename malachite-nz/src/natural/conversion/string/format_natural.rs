@@ -161,9 +161,9 @@ pub fn format_gmp_integer_spec(
 impl GmpFormatArg for Natural {
     /// Formats a [`Natural`] according to a single parsed conversion specification, which must be a
     /// `%Z` conversion, for strict compatibility with GMP's `gmp_printf` family. This is what
-    /// [`gmp_format_str`](GmpFormatArg::gmp_format_str) and
-    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) call for each conversion
-    /// that a [`Natural`] fills.
+    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) and
+    /// [`gmp_format!`](malachite_base::gmp_format) call for each conversion that a [`Natural`]
+    /// fills.
     ///
     /// A conversion of a [`Natural`] is written `%[flags][width][.precision]Z[conv]`. The pieces
     /// are:
@@ -196,7 +196,8 @@ impl GmpFormatArg for Natural {
     /// (The examples above format 255 unless stated otherwise.)
     ///
     /// Returns [`None`] when the specification is not a `%Z` conversion. For the format strings
-    /// that [`gmp_format_str`](GmpFormatArg::gmp_format_str) accepts, see its documentation.
+    /// that [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) accepts, see its
+    /// documentation.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n (\log n)^2 \log\log n)$
@@ -208,40 +209,40 @@ impl GmpFormatArg for Natural {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::strings::gmp_format::GmpFormatArg;
+    /// use malachite_base::gmp_format;
     /// use malachite_nz::natural::Natural;
     ///
     /// let x = Natural::from(255u32);
-    /// assert_eq!(x.gmp_format_str("%Zd"), Some("255".to_string()));
-    /// assert_eq!(x.gmp_format_str("%#Zx"), Some("0xff".to_string()));
-    /// assert_eq!(x.gmp_format_str("%#ZX"), Some("0XFF".to_string()));
-    /// assert_eq!(x.gmp_format_str("%#Zo"), Some("0377".to_string()));
-    /// assert_eq!(x.gmp_format_str("%8Zd"), Some("     255".to_string()));
-    /// assert_eq!(x.gmp_format_str("%-8Zd|"), Some("255     |".to_string()));
-    /// assert_eq!(x.gmp_format_str("%08Zd"), Some("00000255".to_string()));
-    /// assert_eq!(x.gmp_format_str("%.6Zd"), Some("000255".to_string()));
-    /// assert_eq!(x.gmp_format_str("%+Zd"), Some("+255".to_string()));
-    /// assert_eq!(x.gmp_format_str("x = %Zd!"), Some("x = 255!".to_string()));
+    /// assert_eq!(gmp_format!("%Zd", x), Some("255".to_string()));
+    /// assert_eq!(gmp_format!("%#Zx", x), Some("0xff".to_string()));
+    /// assert_eq!(gmp_format!("%#ZX", x), Some("0XFF".to_string()));
+    /// assert_eq!(gmp_format!("%#Zo", x), Some("0377".to_string()));
+    /// assert_eq!(gmp_format!("%8Zd", x), Some("     255".to_string()));
+    /// assert_eq!(gmp_format!("%-8Zd|", x), Some("255     |".to_string()));
+    /// assert_eq!(gmp_format!("%08Zd", x), Some("00000255".to_string()));
+    /// assert_eq!(gmp_format!("%.6Zd", x), Some("000255".to_string()));
+    /// assert_eq!(gmp_format!("%+Zd", x), Some("+255".to_string()));
+    /// assert_eq!(gmp_format!("x = %Zd!", x), Some("x = 255!".to_string()));
     /// assert_eq!(
-    ///     x.gmp_format_str("100%% of %Zd"),
+    ///     gmp_format!("100%% of %Zd", x),
     ///     Some("100% of 255".to_string())
     /// );
     ///
     /// // a zero value with an explicit precision of 0 produces no digits
     /// assert_eq!(
-    ///     Natural::from(0u32).gmp_format_str("%.0Zd"),
+    ///     gmp_format!("%.0Zd", Natural::from(0u32)),
     ///     Some("".to_string())
     /// );
     ///
-    /// // invalid or unsupported format strings
-    /// assert_eq!(x.gmp_format_str("%d"), None);
-    /// assert_eq!(x.gmp_format_str("%*Zd"), None);
-    /// assert_eq!(x.gmp_format_str("%Zd %Zd"), None);
+    /// // a conversion of another type, and too few values
+    /// assert_eq!(gmp_format!("%d", x), None);
+    /// assert_eq!(gmp_format!("%*Zd", x), None);
+    /// assert_eq!(gmp_format!("%Zd %Zd", x), None);
     ///
     /// // as one of several values
     /// assert_eq!(
-    ///     malachite_base::gmp_format!("%Zd pieces", Natural::from(255u32)),
-    ///     Some("255 pieces".to_string())
+    ///     gmp_format!("%Zd and %d", x, 5u32),
+    ///     Some("255 and 5".to_string())
     /// );
     /// ```
     ///

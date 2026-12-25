@@ -1200,7 +1200,7 @@ where
 // -- (Rational, String) --
 
 // All `(Rational, String)` where the `String` is a valid single-conversion `%Q` printf format
-// string, for `Rational::gmp_format_str`.
+// string, for `gmp_format` with a `Rational`.
 pub fn rational_string_pair_gen_var_1() -> Generator<(Rational, String)> {
     Generator::new(
         &exhaustive_rational_string_pair_gen_var_1,

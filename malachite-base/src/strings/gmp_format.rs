@@ -242,81 +242,6 @@ pub trait GmpFormatArg {
     fn printf_int(&self) -> Option<i64> {
         None
     }
-
-    /// Formats this value according to a GMP-style `printf` format string containing exactly one
-    /// conversion specification, which this value fills.
-    ///
-    /// Literal text around the conversion is copied, and `%%` is a literal `%`. The conversions
-    /// this value accepts depend on its type, as for [`gmp_format`]: `%Z` integer conversions for
-    /// `Natural` and `Integer`, `%Q` for `Rational`, `%R` float conversions for `Float`, the plain
-    /// C integer conversions (and `%c`) for primitive integers, `%c` for [`char`], and `%s` for
-    /// strings. Each type's [`gmp_format`](GmpFormatArg::gmp_format) documents its conversions.
-    ///
-    /// Returns [`None`] if the format string contains no conversion or more than one, if the
-    /// conversion does not apply to this value's type, if it uses `*` for the field width or
-    /// precision (which would need a second value), or if it requests a width or precision beyond
-    /// `i32::MAX` (the range of the C `int` GMP itself stores them in).
-    ///
-    /// # Worst-case complexity
-    /// Same as the time and additional memory complexity of this type's
-    /// [`gmp_format`](GmpFormatArg::gmp_format) for the conversion, plus time and additional memory
-    /// linear in `fmt.len()`.
-    ///
-    /// # Examples
-    /// ```
-    /// use malachite_base::strings::gmp_format::GmpFormatArg;
-    ///
-    /// assert_eq!(255u32.gmp_format_str("%#x"), Some("0xff".to_string()));
-    /// assert_eq!(
-    ///     255u32.gmp_format_str("[%8d]"),
-    ///     Some("[     255]".to_string())
-    /// );
-    /// assert_eq!(300u32.gmp_format_str("%hhd"), Some("44".to_string()));
-    /// assert_eq!('x'.gmp_format_str("100%% %c"), Some("100% x".to_string()));
-    /// assert_eq!("hi".gmp_format_str("%-4s|"), Some("hi  |".to_string()));
-    ///
-    /// // no conversion, two conversions, a conversion of another type, and a `*` width
-    /// assert_eq!(255u32.gmp_format_str("255"), None);
-    /// assert_eq!(255u32.gmp_format_str("%d %d"), None);
-    /// assert_eq!(255u32.gmp_format_str("%s"), None);
-    /// assert_eq!(255u32.gmp_format_str("%*d"), None);
-    /// ```
-    ///
-    /// This is `gmp_snprintf` from `printf/snprintf.c`, GMP 6.3.0, or `mpfr_snprintf` from
-    /// `vasprintf.c`, MPFR 4.2.2, where the format string contains a single conversion and the
-    /// buffer is always large enough.
-    fn gmp_format_str(&self, fmt: &str) -> Option<String> {
-        let bytes = fmt.as_bytes();
-        let mut out = Vec::new();
-        let mut i = 0;
-        let mut converted = false;
-        while i < bytes.len() {
-            if bytes[i] == b'%' {
-                if bytes.get(i + 1) == Some(&b'%') {
-                    out.push(b'%');
-                    i += 2;
-                    continue;
-                }
-                // with a single value there is nothing for a `*` to draw from
-                let (spec, rest) = parse_gmp_conversion_spec(&bytes[i + 1..], &mut || None)?;
-                if converted {
-                    return None;
-                }
-                converted = true;
-                out.extend_from_slice(self.gmp_format(&spec)?.as_bytes());
-                i = bytes.len() - rest.len();
-            } else {
-                out.push(bytes[i]);
-                i += 1;
-            }
-        }
-        if !converted {
-            return None;
-        }
-        // Literal text is copied byte-for-byte from the input `&str` and the conversion's output is
-        // a `String`, so the output is valid UTF-8.
-        String::from_utf8(out).ok()
-    }
 }
 
 // Appends `n` copies of `fill` to `out`.
@@ -703,6 +628,8 @@ impl GmpFormatArg for String {
 ///     gmp_format("%0*x", &[&8i32, &255u32]),
 ///     Some("000000ff".to_string())
 /// );
+/// // a primitive integer is converted to the C type the length modifier names
+/// assert_eq!(gmp_format("%hhd", &[&300u32]), Some("44".to_string()));
 /// // 100% literal
 /// assert_eq!(gmp_format("100%%", &[]), Some("100%".to_string()));
 ///

@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::gmp_format;
-use malachite_base::strings::gmp_format::GmpFormatArg;
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 use malachite_nz::test_util::generators::natural_string_pair_gen_var_1;
@@ -47,10 +46,10 @@ pub fn gmp_format(x: &rug::Integer, fmt: &str) -> Option<String> {
 }
 
 #[test]
-fn test_natural_gmp_format_str() {
+fn test_gmp_format_natural() {
     fn test(s: &str, fmt: &str, out: Option<&str>) {
         let x = Natural::from_str(s).unwrap();
-        assert_eq!(x.gmp_format_str(fmt).as_deref(), out, "{s} {fmt}");
+        assert_eq!(gmp_format!(fmt, x).as_deref(), out, "{s} {fmt}");
         if out.is_some() {
             // every valid case must agree with GMP itself
             assert_eq!(gmp_format(&rug::Integer::from(&x), fmt).as_deref(), out);
@@ -143,9 +142,11 @@ fn test_natural_gmp_format_str() {
     test("255", "100%% of %Zd", Some("100% of 255"));
     test("255", "%%%Zd%%", Some("%255%"));
 
-    // invalid or unsupported format strings
-    test("255", "", None);
-    test("255", "abc", None);
+    // an unused value is permitted, as in C
+    test("255", "", Some(""));
+    test("255", "abc", Some("abc"));
+
+    // invalid or unsupported format strings, and too few values
     test("255", "%", None);
     test("255", "%Z", None);
     test("255", "%d", None);
@@ -167,16 +168,16 @@ fn test_natural_gmp_format_str() {
 }
 
 #[test]
-fn natural_gmp_format_str_properties() {
+fn gmp_format_natural_properties() {
     natural_string_pair_gen_var_1().test_properties(|(x, fmt)| {
         let rx = rug::Integer::from(&x);
-        let s = x.gmp_format_str(&fmt).unwrap();
+        let s = gmp_format!(&fmt, x).unwrap();
         // The primary oracle: we must produce exactly what GMP's own `gmp_snprintf` produces.
         assert_eq!(gmp_format(&rx, &fmt).unwrap(), s, "{x} {fmt}");
         assert!(s.is_ascii());
         // Surrounding literal text and `%%` escapes pass through unchanged.
         let wrapped = format!("a %% {fmt} b");
-        let sw = x.gmp_format_str(&wrapped).unwrap();
+        let sw = gmp_format!(&wrapped, x).unwrap();
         assert_eq!(gmp_format(&rx, &wrapped).unwrap(), sw);
         assert_eq!(sw, format!("a % {s} b"));
     });
@@ -297,10 +298,8 @@ fn test_gmp_format_multi() {
 fn gmp_format_multi_properties() {
     natural_string_pair_gen_var_1().test_properties(|(x, fmt)| {
         let rx = rug::Integer::from(&x);
-        // The single-value entry and the multi-argument walker agree on %Z templates.
-        let s = x.gmp_format_str(&fmt).unwrap();
+        let s = gmp_format!(&fmt, x).unwrap();
         assert_eq!(gmp_format(&rx, &fmt).unwrap(), s, "{x} {fmt}");
-        assert_eq!(gmp_format!(&*fmt, x).unwrap(), s);
         // Appending a C conversion consumes a second argument, matching gmp_snprintf.
         let fmt2 = format!("{fmt} % 5d");
         let sw = gmp_format!(&*fmt2, x, 42i32).unwrap();

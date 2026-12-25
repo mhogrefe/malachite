@@ -18,7 +18,7 @@
 // rendered as a `&[u8]` slice that the parser functions advance by returning the unconsumed tail.
 //
 // The public MPFR-compatible entry point is `Float`'s `GmpFormatArg` implementation (below), which
-// malachite-base's `gmp_format_str` and `gmp_format` call for each `%R` conversion. Everything else
+// malachite-base's `gmp_format` calls for each `%R` conversion. Everything else
 // is internal: `format_mpfr_str` / `PrintfArg` are a multi-conversion engine kept for the tests,
 // and `format_mpfr_float` / `float_conversion_spec` / `PrintfSpec` are the spec-based core; all are
 // exposed only under `test_build`, for tests/conversion/string/format_float.rs.
@@ -33,7 +33,7 @@
 //   `regular_ab` (hex/binary), `partition_number` (dispatcher), `sprnt_fp` (emitter),
 //   `format_mpfr_float` (a per-conversion entry point), `format` (a format-string frontend over a
 //   `&[PrintfArg]` slice), and the `GmpFormatArg` implementation (the public entry point, through
-//   `gmp_format_str` and `gmp_format`).
+//   `gmp_format`).
 // - REMAINING: the multi-argument `format` frontend is not yet public (its `PrintfArg` model would
 //   need finalizing); `Display` is a separate `get_str`-based implementation (to_sci.rs), not built
 //   on this. Note the `'` flag divergence below for any future full-string FFI oracle.
@@ -1386,9 +1386,9 @@ crate_test_fn! {format_mpfr_str(fmt: &[u8], args: &[PrintfArg]) -> Option<Vec<u8
 impl GmpFormatArg for Float {
     /// Formats a [`Float`] according to a single parsed conversion specification, which must be a
     /// `%R` conversion, for strict compatibility with MPFR's `mpfr_printf` family. This is what
-    /// [`gmp_format_str`](GmpFormatArg::gmp_format_str) and
-    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) call for each conversion
-    /// that a [`Float`] fills.
+    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) and
+    /// [`gmp_format!`](malachite_base::gmp_format) call for each conversion that a [`Float`]
+    /// fills.
     ///
     /// A conversion of a [`Float`] is written `%[flags][width][.precision]R[rounding]conv`. The
     /// pieces are:
@@ -1408,8 +1408,9 @@ impl GmpFormatArg for Float {
     ///   significand with a binary exponent).
     ///
     /// Returns [`None`] when the specification is not a `%R` conversion, or when the result would
-    /// be over-long. For the format strings that [`gmp_format_str`](GmpFormatArg::gmp_format_str)
-    /// accepts, see its documentation.
+    /// be over-long. For the format strings that
+    /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) accepts, see its
+    /// documentation.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n (\log n)^2 \log\log n)$
@@ -1421,39 +1422,39 @@ impl GmpFormatArg for Float {
     ///
     /// # Examples
     /// ```
-    /// use malachite_base::strings::gmp_format::GmpFormatArg;
+    /// use malachite_base::gmp_format;
     /// use malachite_float::Float;
     ///
     /// // fixed-point, scientific, and hexadecimal conversions
     /// assert_eq!(
-    ///     Float::from(1.5).gmp_format_str("%.3Rf"),
+    ///     gmp_format!("%.3Rf", Float::from(1.5)),
     ///     Some("1.500".to_string())
     /// );
     /// assert_eq!(
-    ///     Float::from(1.5).gmp_format_str("%.5Re"),
+    ///     gmp_format!("%.5Re", Float::from(1.5)),
     ///     Some("1.50000e+00".to_string())
     /// );
     /// assert_eq!(
-    ///     Float::from(255.0).gmp_format_str("%Ra"),
+    ///     gmp_format!("%Ra", Float::from(255.0)),
     ///     Some("0xf.fp+4".to_string())
     /// );
     ///
     /// // surrounding literal text is copied; a rounding character overrides the default of nearest
     /// assert_eq!(
-    ///     Float::from(1.5).gmp_format_str("x = %Rg!"),
+    ///     gmp_format!("x = %Rg!", Float::from(1.5)),
     ///     Some("x = 1.5!".to_string())
     /// );
     /// assert_eq!(
-    ///     Float::from(1.5).gmp_format_str("%.0RUf"),
+    ///     gmp_format!("%.0RUf", Float::from(1.5)),
     ///     Some("2".to_string())
     /// );
     ///
-    /// // `*` needs an integer argument that this single-value entry point does not provide
-    /// assert_eq!(Float::from(1.5).gmp_format_str("%*Rf"), None);
+    /// // a `*` needs an integer value before the `Float`
+    /// assert_eq!(gmp_format!("%*Rf", Float::from(1.5)), None);
     ///
     /// // as one of several values
     /// assert_eq!(
-    ///     malachite_base::gmp_format!("%.3Rf and %.2RUe", Float::from(1.5), Float::from(1.5)),
+    ///     gmp_format!("%.3Rf and %.2RUe", Float::from(1.5), Float::from(1.5)),
     ///     Some("1.500 and 1.50e+00".to_string())
     /// );
     /// ```

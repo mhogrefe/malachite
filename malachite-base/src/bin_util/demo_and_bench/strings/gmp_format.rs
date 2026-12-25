@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::conversion::traits::WrappingFrom;
-use malachite_base::strings::gmp_format::{GmpFormatArg, gmp_format, parse_gmp_conversion_spec};
+use malachite_base::strings::gmp_format::{gmp_format, parse_gmp_conversion_spec};
 use malachite_base::test_util::bench::bucketers::pair_max_bit_bucketer;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
@@ -25,8 +25,6 @@ pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_gmp_format_str);
     register_demo!(runner, demo_gmp_format_star);
     register_demo!(runner, demo_gmp_format_multiple);
-    register_demo!(runner, demo_unsigned_gmp_format_str);
-    register_demo!(runner, demo_signed_gmp_format_str);
     register_bench!(runner, benchmark_gmp_format);
 }
 
@@ -60,27 +58,6 @@ fn demo_gmp_format_signed(gm: GenMode, config: &GenConfig, limit: usize) {
         .take(limit)
     {
         println!("gmp_format({fmt:?}, [{x}]) = {:?}", gmp_format(&fmt, &[&x]));
-    }
-}
-
-fn demo_unsigned_gmp_format_str(gm: GenMode, config: &GenConfig, limit: usize) {
-    for (x, fmt) in unsigned_string_pair_gen_var_4::<u64>()
-        .get(gm, config)
-        .take(limit)
-    {
-        println!("{x}.gmp_format_str({fmt:?}) = {:?}", x.gmp_format_str(&fmt));
-    }
-}
-
-fn demo_signed_gmp_format_str(gm: GenMode, config: &GenConfig, limit: usize) {
-    for (x, fmt) in signed_string_pair_gen_var_1::<i64>()
-        .get(gm, config)
-        .take(limit)
-    {
-        println!(
-            "({x}).gmp_format_str({fmt:?}) = {:?}",
-            x.gmp_format_str(&fmt)
-        );
     }
 }
 

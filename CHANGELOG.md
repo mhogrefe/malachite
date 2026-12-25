@@ -532,6 +532,9 @@ documented by git history.
   (`add_mul_prec_round`) of `ComplexFloat`s and `ComplexBigExponentFloat`s, and the other members of
   those families, including `Sum`, `AddMul`, and `AddMulAssign`. Each part of the result is rounded only
   once.
+- The square root of `ComplexFloat`s and `ComplexBigExponentFloat`s: `sqrt_prec_round` and the other
+  members of its family. Each part of the result is rounded only once. `ComplexFloat` also implements
+  `Sqrt` and `SqrtAssign`. The special cases are those of the C99 standard.
 - `ProjectToRiemannSphere` and `ProjectToRiemannSphereAssign` for `ComplexFloat` and
   `ComplexBigExponentFloat`.
 - Functions that round the parts of a complex float to other precisions: `ComplexFloat::set_prec_round`,

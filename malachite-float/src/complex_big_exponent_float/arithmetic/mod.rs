@@ -150,6 +150,9 @@ pub mod shl;
 /// assert_eq!(x.to_string(), "6.0-8.0i");
 /// ```
 pub mod shr;
+/// The square root of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
+/// rounded only once.
+pub mod sqrt;
 /// Squaring of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, exact or with each
 /// part rounded once.
 pub mod square;

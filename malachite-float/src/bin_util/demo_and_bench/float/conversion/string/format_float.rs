@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::gmp_format;
-use malachite_base::strings::gmp_format::GmpFormatArg;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
 use malachite_base::test_util::runner::Runner;
@@ -17,33 +16,23 @@ use malachite_float::test_util::generators::float_string_pair_gen_var_1;
 
 pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_gmp_format_float);
-    register_demo!(runner, demo_float_gmp_format_str);
-    register_demo!(runner, demo_float_gmp_format_str_debug);
-    register_bench!(runner, benchmark_float_gmp_format_str);
+    register_demo!(runner, demo_gmp_format_float_debug);
+    register_bench!(runner, benchmark_gmp_format_float);
 }
 
-fn demo_float_gmp_format_str(gm: GenMode, config: &GenConfig, limit: usize) {
-    for (x, s) in float_string_pair_gen_var_1().get(gm, config).take(limit) {
-        match x.gmp_format_str(&s) {
-            Some(t) => println!("({x}).gmp_format_str({s:?}) = {t:?}"),
-            None => println!("({x}).gmp_format_str({s:?}) = None"),
-        }
-    }
-}
-
-fn demo_float_gmp_format_str_debug(gm: GenMode, config: &GenConfig, limit: usize) {
+fn demo_gmp_format_float_debug(gm: GenMode, config: &GenConfig, limit: usize) {
     for (x, s) in float_string_pair_gen_var_1().get(gm, config).take(limit) {
         let cx = ComparableFloatRef(&x);
-        match x.gmp_format_str(&s) {
-            Some(t) => println!("({cx:#x}).gmp_format_str({s:?}) = {t:?}"),
-            None => println!("({cx:#x}).gmp_format_str({s:?}) = None"),
+        match gmp_format!(&s, x) {
+            Some(t) => println!("gmp_format!({s:?}, {cx:#x}) = {t:?}"),
+            None => println!("gmp_format!({s:?}, {cx:#x}) = None"),
         }
     }
 }
 
-fn benchmark_float_gmp_format_str(gm: GenMode, config: &GenConfig, limit: usize, file_name: &str) {
+fn benchmark_gmp_format_float(gm: GenMode, config: &GenConfig, limit: usize, file_name: &str) {
     run_benchmark(
-        "Float.gmp_format_str(&str)",
+        "gmp_format!(&str, Float)",
         BenchmarkType::Single,
         float_string_pair_gen_var_1().get(gm, config),
         gm.name(),
@@ -51,7 +40,7 @@ fn benchmark_float_gmp_format_str(gm: GenMode, config: &GenConfig, limit: usize,
         file_name,
         &pair_1_float_complexity_bucketer("x"),
         &mut [("Malachite", &mut |(x, s)| {
-            no_out!(x.gmp_format_str(&s));
+            no_out!(gmp_format!(&s, x));
         })],
     );
 }

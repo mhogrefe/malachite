@@ -400,6 +400,8 @@ pub mod shr;
 /// assert_eq!(x.to_string(), "2.6666679-22.0i");
 /// ```
 pub mod shr_round;
+/// The square root of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
+pub mod sqrt;
 /// Squaring of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded once.
 pub mod square;
 /// Subtraction of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.

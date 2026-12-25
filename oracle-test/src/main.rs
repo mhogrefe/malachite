@@ -2107,7 +2107,7 @@ const AZURITE_NATURAL_STAGES: &[(&str, &str)] = &[
         "demo_primitive_float_eq_abs_natural_f64",
         "az_nat_eq_abs_float_f64_rev",
     ),
-    ("demo_natural_gmp_format_str", "az_nat_format_natural"),
+    ("demo_gmp_format_natural", "az_nat_format_natural"),
     ("demo_natural_to_string_with_width", "az_nat_format"),
     ("demo_natural_to_binary_string_with_width", "az_nat_format"),
     (
