@@ -10,8 +10,10 @@ use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
     arg::register(runner);
+    from_polar_form::register(runner);
     polar_form::register(runner);
 }
 
 mod arg;
+mod from_polar_form;
 mod polar_form;

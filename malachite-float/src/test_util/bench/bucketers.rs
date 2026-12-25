@@ -1925,3 +1925,95 @@ pub fn quintuple_1_complex_big_exponent_float_complexity_bucketer<T, U, V, W>(
         ),
     }
 }
+
+pub fn quadruple_1_2_float_max_complexity_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Float, Float, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _)| usize::exact_from(max(x.complexity(), y.complexity())),
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}
+
+pub fn quintuple_1_2_float_max_complexity_bucketer<'a, T, U, V>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Float, Float, T, U, V)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _)| {
+            usize::exact_from(max(x.complexity(), y.complexity()))
+        },
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}
+
+pub fn sextuple_1_2_float_max_complexity_bucketer<'a, T, U, V, W>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Float, Float, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _)| {
+            usize::exact_from(max(x.complexity(), y.complexity()))
+        },
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}
+
+pub fn septuple_1_2_float_max_complexity_bucketer<'a, T, U, V, W, X>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Float, Float, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _, _)| {
+            usize::exact_from(max(x.complexity(), y.complexity()))
+        },
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}
+
+pub fn quadruple_1_2_big_exponent_float_max_complexity_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (BigExponentFloat, BigExponentFloat, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _)| usize::exact_from(max(x.complexity(), y.complexity())),
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}
+
+pub fn quintuple_1_2_big_exponent_float_max_complexity_bucketer<'a, T, U, V>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (BigExponentFloat, BigExponentFloat, T, U, V)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _)| {
+            usize::exact_from(max(x.complexity(), y.complexity()))
+        },
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}
+
+pub fn sextuple_1_2_big_exponent_float_max_complexity_bucketer<'a, T, U, V, W>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (BigExponentFloat, BigExponentFloat, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _)| {
+            usize::exact_from(max(x.complexity(), y.complexity()))
+        },
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}
+
+pub fn septuple_1_2_big_exponent_float_max_complexity_bucketer<'a, T, U, V, W, X>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (BigExponentFloat, BigExponentFloat, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _, _)| {
+            usize::exact_from(max(x.complexity(), y.complexity()))
+        },
+        bucketing_label: format!("max({x_name}.complexity(), {y_name}.complexity())"),
+    }
+}

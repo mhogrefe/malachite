@@ -258,6 +258,8 @@ documented by git history.
 - The trait `Arg`, in `num::trigonometric::traits`, for the argument of a complex number.
 - The trait `PolarForm`, in `num::trigonometric::traits`, for the absolute value and the argument of a
   complex number together.
+- The trait `FromPolarForm`, in `num::trigonometric::traits`, for the complex number with a given
+  absolute value and argument.
 
 ### malachite-nz
 
@@ -518,6 +520,12 @@ documented by git history.
   together, each with its own precision and rounding mode: `polar_form_prec_round`,
   `polar_form_with_period_prec_round`, `polar_form_pi_prec_round`, and the other members of those
   families. `ComplexFloat` also implements `PolarForm`.
+- `ComplexFloat`s and `ComplexBigExponentFloat`s from their polar form, with the argument in radians, in
+  $u$ths of a turn, or in half-turns: `from_polar_form_prec_round`,
+  `from_polar_form_with_period_prec_round`, `from_polar_form_pi_prec_round`, and the other members of
+  those families. Each part of the result is rounded only once. `ComplexFloat` also implements
+  `FromPolarForm`. The special cases are those of the exponential function in Annex G of the C99
+  standard.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.

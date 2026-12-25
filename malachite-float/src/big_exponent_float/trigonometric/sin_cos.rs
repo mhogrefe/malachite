@@ -257,7 +257,7 @@ fn pole_to_nan((y, o): (Float, Ordering)) -> (Float, Ordering) {
 
 // Whether the exponent of the finite nonzero x is within `Float`'s exponent range, and if so, the
 // exponent as an `i32`.
-fn float_exponent(x: &BigExponentFloat) -> Option<i32> {
+pub(crate) fn float_exponent(x: &BigExponentFloat) -> Option<i32> {
     let e = i32::try_from(x.get_exponent().unwrap()).ok()?;
     (Float::MIN_EXPONENT..=Float::MAX_EXPONENT)
         .contains(&e)

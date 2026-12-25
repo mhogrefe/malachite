@@ -127,6 +127,11 @@ pub trait PolarForm {
     fn polar_form(self) -> (Self::Output, Self::Output);
 }
 
+/// Computes the complex number with absolute value $r$ and argument $\theta$, $re^{i\theta}$.
+pub trait FromPolarForm<T>: Sized {
+    fn from_polar_form(r: T, theta: T) -> Self;
+}
+
 /// Computes $\arcsin(x)$, the arcsine of a number.
 pub trait Asin {
     type Output;

@@ -460,6 +460,7 @@ pub mod complex_big_exponent_float {
     }
     pub mod trigonometric {
         pub mod arg;
+        pub mod from_polar_form;
         pub mod polar_form;
     }
 }
@@ -584,6 +585,7 @@ pub mod complex_float {
     }
     pub mod trigonometric {
         pub mod arg;
+        pub mod from_polar_form;
         pub mod polar_form;
     }
 }

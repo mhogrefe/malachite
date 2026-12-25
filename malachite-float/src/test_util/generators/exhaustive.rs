@@ -13920,3 +13920,370 @@ pub fn exhaustive_complex_big_exponent_float_period_part_precs_and_rms_gen() -> 
         .filter(complex_big_exponent_float_polar_form_with_period_prec_round_valid),
     )
 }
+
+pub fn exhaustive_float_pair_part_precs_gen() -> It<(Float, Float, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_floats()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((r, theta), (prec_re, prec_im))| (r, theta, prec_re, prec_im)),
+    )
+}
+
+pub fn exhaustive_float_pair_period_part_precs_gen() -> It<(Float, Float, u64, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_floats()),
+                exhaustive_unsigneds(),
+            ),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|(((r, theta), u), (prec_re, prec_im))| (r, theta, u, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn float_from_polar_form_prec_round_valid(
+    (r, theta, prec_re, prec_im, rm_re, rm_im): &(
+        Float,
+        Float,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = ComplexFloat::from_polar_form_prec_ref(r, theta, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_float_pair_part_precs_and_rms_gen_var_1()
+-> It<(Float, Float, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((r, theta), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (r, theta, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(float_from_polar_form_prec_round_valid),
+    )
+}
+
+pub(crate) fn float_from_polar_form_pi_prec_round_valid(
+    (r, theta, prec_re, prec_im, rm_re, rm_im): &(
+        Float,
+        Float,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = ComplexFloat::from_polar_form_pi_prec_ref(r, theta, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_float_pair_part_precs_and_rms_gen_var_2()
+-> It<(Float, Float, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((r, theta), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (r, theta, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(float_from_polar_form_pi_prec_round_valid),
+    )
+}
+
+pub(crate) fn float_from_polar_form_with_period_prec_round_valid(
+    (r, theta, u, prec_re, prec_im, rm_re, rm_im): &(
+        Float,
+        Float,
+        u64,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexFloat::from_polar_form_with_period_prec_ref(r, theta, *u, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_float_pair_period_part_precs_and_rms_gen()
+-> It<(Float, Float, u64, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_floats()),
+                exhaustive_unsigneds(),
+            ),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(((r, theta), u), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (r, theta, u, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(float_from_polar_form_with_period_prec_round_valid),
+    )
+}
+
+pub(crate) fn float_from_polar_form_round_valid(
+    (r, theta, rm_re, rm_im): &(Float, Float, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = ComplexFloat::from_polar_form_round_ref(r, theta, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_float_pair_rms_gen_var_1() -> It<(Float, Float, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_floats()),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((r, theta), (rm_re, rm_im))| (r, theta, rm_re, rm_im))
+        .filter(float_from_polar_form_round_valid),
+    )
+}
+
+pub(crate) fn float_from_polar_form_pi_round_valid(
+    (r, theta, rm_re, rm_im): &(Float, Float, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = ComplexFloat::from_polar_form_pi_round_ref(r, theta, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_float_pair_rms_gen_var_2() -> It<(Float, Float, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_floats()),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((r, theta), (rm_re, rm_im))| (r, theta, rm_re, rm_im))
+        .filter(float_from_polar_form_pi_round_valid),
+    )
+}
+
+pub(crate) fn float_from_polar_form_with_period_round_valid(
+    (r, theta, u, rm_re, rm_im): &(Float, Float, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexFloat::from_polar_form_with_period_round_ref(r, theta, *u, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_float_pair_period_rms_gen() -> It<(Float, Float, u64, RoundingMode, RoundingMode)>
+{
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_floats()),
+                exhaustive_unsigneds(),
+            ),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|(((r, theta), u), (rm_re, rm_im))| (r, theta, u, rm_re, rm_im))
+        .filter(float_from_polar_form_with_period_round_valid),
+    )
+}
+
+pub fn exhaustive_big_exponent_float_pair_part_precs_gen()
+-> It<(BigExponentFloat, BigExponentFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_big_exponent_floats()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((r, theta), (prec_re, prec_im))| (r, theta, prec_re, prec_im)),
+    )
+}
+
+pub fn exhaustive_big_exponent_float_pair_part_precs_gen_var_1()
+-> It<(BigExponentFloat, BigExponentFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_big_exponent_floats()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((r, theta), (prec_re, prec_im))| (r, theta, prec_re, prec_im))
+        .filter(|(_, theta, _, _)| big_exponent_float_trig_argument_is_small(theta)),
+    )
+}
+
+pub fn exhaustive_big_exponent_float_pair_period_part_precs_gen()
+-> It<(BigExponentFloat, BigExponentFloat, u64, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_big_exponent_floats()),
+                exhaustive_unsigneds(),
+            ),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|(((r, theta), u), (prec_re, prec_im))| (r, theta, u, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn big_exponent_float_from_polar_form_prec_round_valid(
+    (r, theta, prec_re, prec_im, rm_re, rm_im): &(
+        BigExponentFloat,
+        BigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if !big_exponent_float_trig_argument_is_small(theta) {
+        return false;
+    }
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexBigExponentFloat::from_polar_form_prec_ref(r, theta, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_big_exponent_float_pair_part_precs_and_rms_gen_var_1() -> It<(
+    BigExponentFloat,
+    BigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_big_exponent_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((r, theta), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (r, theta, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(big_exponent_float_from_polar_form_prec_round_valid),
+    )
+}
+
+pub(crate) fn big_exponent_float_from_polar_form_pi_prec_round_valid(
+    (r, theta, prec_re, prec_im, rm_re, rm_im): &(
+        BigExponentFloat,
+        BigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexBigExponentFloat::from_polar_form_pi_prec_ref(r, theta, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_big_exponent_float_pair_part_precs_and_rms_gen_var_2() -> It<(
+    BigExponentFloat,
+    BigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_big_exponent_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((r, theta), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (r, theta, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(big_exponent_float_from_polar_form_pi_prec_round_valid),
+    )
+}
+
+pub(crate) fn big_exponent_float_from_polar_form_with_period_prec_round_valid(
+    (r, theta, u, prec_re, prec_im, rm_re, rm_im): &(
+        BigExponentFloat,
+        BigExponentFloat,
+        u64,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = ComplexBigExponentFloat::from_polar_form_with_period_prec_ref(
+        r, theta, *u, *prec_re, *prec_im,
+    );
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_big_exponent_float_pair_period_part_precs_and_rms_gen() -> It<(
+    BigExponentFloat,
+    BigExponentFloat,
+    u64,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_big_exponent_floats()),
+                exhaustive_unsigneds(),
+            ),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(((r, theta), u), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (r, theta, u, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(big_exponent_float_from_polar_form_with_period_prec_round_valid),
+    )
+}
