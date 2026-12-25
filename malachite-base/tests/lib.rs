@@ -389,6 +389,7 @@ pub mod num {
             pub mod vec_from_other_type_slice;
         }
         pub mod string {
+            pub mod fmt_exp;
             pub mod from_sci_string;
             pub mod from_string;
             pub mod latex;

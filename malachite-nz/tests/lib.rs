@@ -257,6 +257,7 @@ pub mod integer {
         #[cfg(feature = "serde")]
         pub mod serde;
         pub mod string {
+            pub mod fmt_exp;
             pub mod format_integer;
             pub mod from_sci_string;
             pub mod from_string;

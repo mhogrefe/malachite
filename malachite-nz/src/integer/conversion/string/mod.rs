@@ -6,6 +6,9 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Implementations of [`LowerExp`](core::fmt::LowerExp) and [`UpperExp`](core::fmt::UpperExp), for
+/// writing an [`Integer`](crate::integer::Integer) in scientific notation.
+pub mod fmt_exp;
 /// An implementation of [`GmpFormatArg`](malachite_base::strings::gmp_format::GmpFormatArg), a
 /// trait for formatting values according to GMP-style `printf` format strings.
 pub mod format_integer;

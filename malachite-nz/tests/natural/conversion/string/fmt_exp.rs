@@ -7,9 +7,12 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use malachite_base::num::arithmetic::traits::{DivRound, Pow};
+use malachite_base::num::conversion::string::to_string::BaseFmtWrapper as PrimitiveBaseFmtWrapper;
 use malachite_base::rounding_modes::RoundingMode::*;
 use malachite_base::strings::{ToLowerExpString, ToUpperExpString};
-use malachite_base::test_util::generators::{unsigned_gen, unsigned_pair_gen_var_2};
+use malachite_base::test_util::generators::{
+    unsigned_gen, unsigned_pair_gen_var_2, unsigned_pair_gen_var_8,
+};
 use malachite_nz::natural::Natural;
 use malachite_nz::natural::conversion::string::to_string::BaseFmtWrapper;
 use malachite_nz::test_util::generators::{
@@ -275,6 +278,25 @@ fn base_fmt_wrapper_exp_properties() {
     natural_gen().test_properties(|x| {
         for base in 37..=62 {
             base_exp_properties_helper(&x, base);
+        }
+    });
+
+    // a wrapped Natural is written as the same value as a wrapped `u128` would be
+    unsigned_pair_gen_var_8::<u128, u8>().test_properties(|(u, base)| {
+        let x = Natural::from(u);
+        let wrapper = BaseFmtWrapper::new(&x, base);
+        let u_wrapper = PrimitiveBaseFmtWrapper::new(u, base);
+        assert_eq!(format!("{wrapper:e}"), format!("{u_wrapper:e}"));
+        assert_eq!(format!("{wrapper:#E}"), format!("{u_wrapper:#E}"));
+        assert_eq!(format!("{wrapper:+030.3e}"), format!("{u_wrapper:+030.3e}"));
+    });
+    unsigned_gen::<u128>().test_properties(|u| {
+        let x = Natural::from(u);
+        for base in 37..=62 {
+            let wrapper = BaseFmtWrapper::new(&x, base);
+            let u_wrapper = PrimitiveBaseFmtWrapper::new(u, base);
+            assert_eq!(format!("{wrapper:e}"), format!("{u_wrapper:e}"));
+            assert_eq!(format!("{wrapper:.2E}"), format!("{u_wrapper:.2E}"));
         }
     });
 }

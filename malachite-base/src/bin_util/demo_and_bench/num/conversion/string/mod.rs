@@ -9,6 +9,7 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    fmt_exp::register(runner);
     from_sci_string::register(runner);
     from_string::register(runner);
     latex::register(runner);
@@ -18,6 +19,7 @@ pub(crate) fn register(runner: &mut Runner) {
     typst::register(runner);
 }
 
+mod fmt_exp;
 mod from_sci_string;
 mod from_string;
 mod latex;

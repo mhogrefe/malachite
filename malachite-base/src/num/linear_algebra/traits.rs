@@ -388,9 +388,9 @@ pub trait LllReduceWithRemovalAndTransform<B> {
 }
 
 /// Determines whether the first $d'$ rows of a matrix, after any leading zero rows, form a
-/// $(\delta, \eta)$-LLL-reduced basis, the remaining rows have squared Gram–Schmidt lengths greater
-/// than a bound, and $d'$ is as small as possible: either it is 0, or row $d' - 1$ has a squared
-/// Gram–Schmidt length at most the bound. See [`LllParams`].
+/// $(\delta, \eta)$-LLL-reduced basis, the remaining rows have squared Gram–Schmidt lengths
+/// greater than a bound, and $d'$ is as small as possible: either it is 0, or row $d' - 1$ has a
+/// squared Gram–Schmidt length at most the bound. See [`LllParams`].
 pub trait IsLllReducedWithRemoval<B> {
     fn is_lll_reduced_with_removal(&self, params: LllParams, bound: B, newd: u64) -> bool;
 }

@@ -262,6 +262,10 @@ documented by git history.
   `num::arithmetic::traits`, which replace every infinite complex number with the same one.
 - The trait `FromPolarForm`, in `num::trigonometric::traits`, for the complex number with a given
   absolute value and argument.
+- `LowerExp` and `UpperExp` for `BaseFmtWrapper` over the primitive integer types, so that
+  `format!("{:e}", BaseFmtWrapper::new(x, base))` writes `x` in scientific notation in any base
+  from 2 to 62, as `BaseFmtWrapper<&Natural>` already did: precision rounds to nearest with ties to
+  even, `#` selects uppercase digits, and in bases 15 and up the exponent always has a `+`.
 
 ### malachite-nz
 
@@ -427,6 +431,9 @@ documented by git history.
 - Fixed the product of two `GaussianInteger`s, and the square of one, when every part involved is
   $-2^{63}$: the imaginary part was $-2^{127}$ rather than $2^{127}$, or, with overflow checks, the
   operation panicked.
+- `LowerExp` and `UpperExp` for `Integer`, which previously had neither, so `{:e}` and `{:E}` now
+  work on an `Integer` as they do on the primitive signed types, and for `BaseFmtWrapper<&Integer>`,
+  for scientific notation in bases 2 through 62.
 
 ### malachite-q
 
@@ -545,9 +552,14 @@ documented by git history.
 - The exponential of `ComplexFloat`s and `ComplexBigExponentFloat`s: `exp_prec_round` and the other
   members of its family. Each part of the result is rounded only once. `ComplexFloat` also implements
   `Exp` and `ExpAssign`. The special cases are those of the C99 standard.
+- `exp_x_minus_1_prec_round` and the other members of its family for `ComplexFloat`s and
+  `ComplexBigExponentFloat`s. Each part of the result is rounded only once, and the real part is
+  accurate even where it is close to 0. `ComplexFloat` also implements `ExpXMinus1` and
+  `ExpXMinus1Assign`.
 - Functions of `ComplexFloat` and `ComplexBigExponentFloat` that take a `GaussianRational` without
   rounding it first, in cases where the result generally can't be represented exactly:
   `sqrt_gaussian_rational_prec_round`, `exp_gaussian_rational_prec_round`,
+  `exp_x_minus_1_gaussian_rational_prec_round`,
   `abs_gaussian_rational_prec_round`, `arg_gaussian_rational_prec_round`,
   `polar_form_gaussian_rational_prec_round`, and their variants. Similarly,
   `from_polar_form_rational_prec_round` and its variants take `Rational`s. The functions involving

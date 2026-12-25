@@ -6,6 +6,49 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Implementations of [`LowerExp`](core::fmt::LowerExp) and [`UpperExp`](core::fmt::UpperExp) for
+/// [`BaseFmtWrapper`](to_string::BaseFmtWrapper), used for writing numbers in scientific notation
+/// in a specified base.
+///
+/// # LowerExp::fmt for BaseFmtWrapper
+/// ```
+/// use malachite_base::num::conversion::string::to_string::BaseFmtWrapper;
+///
+/// let x = 1000000000u32;
+/// assert_eq!(format!("{:e}", BaseFmtWrapper::new(x, 10)), "1e9");
+/// assert_eq!(format!("{:e}", BaseFmtWrapper::new(x, 16)), "3.b9acae+7");
+/// assert_eq!(format!("{:#.2e}", BaseFmtWrapper::new(x, 16)), "3.BAe+7");
+/// assert_eq!(format!("{:.3e}", BaseFmtWrapper::new(x, 2)), "1.111e29");
+/// assert_eq!(format!("{:e}", BaseFmtWrapper::new(x, 36)), "g.jdgxse+5");
+/// assert_eq!(
+///     format!("{:>12.1e}", BaseFmtWrapper::new(x, 36)),
+///     "      g.je+5"
+/// );
+/// // rounding can carry into a new digit
+/// assert_eq!(format!("{:.0e}", BaseFmtWrapper::new(255u8, 16)), "1e+2");
+///
+/// let x = -1000000000i32;
+/// assert_eq!(format!("{:e}", BaseFmtWrapper::new(x, 16)), "-3.b9acae+7");
+/// assert_eq!(
+///     format!("{:012.1e}", BaseFmtWrapper::new(x, 36)),
+///     "-00000g.je+5"
+/// );
+/// assert_eq!(format!("{:+e}", BaseFmtWrapper::new(-x, 36)), "+g.jdgxse+5");
+/// ```
+///
+/// # UpperExp::fmt for BaseFmtWrapper
+/// ```
+/// use malachite_base::num::conversion::string::to_string::BaseFmtWrapper;
+///
+/// let x = 1000000000u32;
+/// assert_eq!(format!("{:E}", BaseFmtWrapper::new(x, 10)), "1E9");
+/// assert_eq!(format!("{:E}", BaseFmtWrapper::new(x, 16)), "3.b9acaE+7");
+/// assert_eq!(format!("{:#E}", BaseFmtWrapper::new(x, 16)), "3.B9ACAE+7");
+///
+/// let x = -1000000000i32;
+/// assert_eq!(format!("{:#.2E}", BaseFmtWrapper::new(x, 16)), "-3.BAE+7");
+/// ```
+pub mod fmt_exp;
 /// [`FromSciString`](super::traits::FromSciString), a trait for converting strings, possibly using
 /// scientific notation, to numbers.
 ///

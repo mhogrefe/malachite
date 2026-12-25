@@ -19,13 +19,13 @@ use malachite_base::num::conversion::string::to_string::{
 use malachite_base::num::conversion::traits::{Digits, ExactFrom};
 use malachite_base::rounding_modes::RoundingMode::*;
 
-// Writes a `Natural` with more than one limb in scientific notation, as Rust's primitive integers'
-// `LowerExp` and `UpperExp` implementations do: the decimal digits with trailing zeros removed, a
-// point after the first digit (when there is more than one), then `e` (or `E`) and the exponent. A
-// precision sets the number of digits after the point: extra digits are rounded away, to nearest
-// with ties to even, and missing ones are filled with zeros. The result is padded as an integer's
-// would be, so the `+` and `0` flags, width, fill, and alignment all apply.
-fn fmt_natural_exp(x: &Natural, f: &mut Formatter, upper: bool) -> Result {
+// Writes `x`, or its negative if `nonneg` is false, in scientific notation, as Rust's primitive
+// integers' `LowerExp` and `UpperExp` implementations do: the decimal digits with trailing zeros
+// removed, a point after the first digit (when there is more than one), then `e` (or `E`) and the
+// exponent. A precision sets the number of digits after the point: extra digits are rounded away,
+// to nearest with ties to even, and missing ones are filled with zeros. The result is padded as an
+// integer's would be, so the `+` and `0` flags, width, fill, and alignment all apply.
+pub(crate) fn fmt_natural_exp(x: &Natural, nonneg: bool, f: &mut Formatter, upper: bool) -> Result {
     let mut digits = x.to_string().into_bytes();
     let mut exponent = digits.len() - 1;
     while digits.len() > 1 && digits.last() == Some(&b'0') {
@@ -70,7 +70,7 @@ fn fmt_natural_exp(x: &Natural, f: &mut Formatter, upper: bool) -> Result {
     }
     s.push(if upper { 'E' } else { 'e' });
     write!(s, "{exponent}")?;
-    f.pad_integral(true, "", &s)
+    f.pad_integral(nonneg, "", &s)
 }
 
 impl LowerExp for Natural {
@@ -110,7 +110,7 @@ impl LowerExp for Natural {
     fn fmt(&self, f: &mut Formatter) -> Result {
         match self {
             Self(Small(x)) => LowerExp::fmt(x, f),
-            Self(Large(_)) => fmt_natural_exp(self, f, false),
+            Self(Large(_)) => fmt_natural_exp(self, true, f, false),
         }
     }
 }
@@ -147,18 +147,24 @@ impl UpperExp for Natural {
     fn fmt(&self, f: &mut Formatter) -> Result {
         match self {
             Self(Small(x)) => UpperExp::fmt(x, f),
-            Self(Large(_)) => fmt_natural_exp(self, f, true),
+            Self(Large(_)) => fmt_natural_exp(self, true, f, true),
         }
     }
 }
 
-// Writes a `Natural` in scientific notation in base `base`, as `fmt_natural_exp` does in base 10:
-// the digits with trailing zeros removed, a point after the first digit (when there is more than
-// one), then `e` (or `E`) and the exponent, written in decimal. A precision sets the number of
-// digits after the point, rounding to nearest with ties to even. Digits above 9 are letters, as for
-// `BaseFmtWrapper`'s `Display`. In bases 15 and up, where `e` (or, above 36, `E`) can be a digit,
-// the exponent always has a `+`, as with `ToSci`.
-fn fmt_natural_base_exp(x: &Natural, base: u8, f: &mut Formatter, upper: bool) -> Result {
+// Writes `x`, or its negative if `nonneg` is false, in scientific notation in base `base`, as
+// `fmt_natural_exp` does in base 10: the digits with trailing zeros removed, a point after the
+// first digit (when there is more than one), then `e` (or `E`) and the exponent, written in
+// decimal. A precision sets the number of digits after the point, rounding to nearest with ties to
+// even. Digits above 9 are letters, as for `BaseFmtWrapper`'s `Display`. In bases 15 and up, where
+// `e` (or, above 36, `E`) can be a digit, the exponent always has a `+`, as with `ToSci`.
+pub(crate) fn fmt_natural_base_exp(
+    x: &Natural,
+    base: u8,
+    nonneg: bool,
+    f: &mut Formatter,
+    upper: bool,
+) -> Result {
     assert!((2..=62).contains(&base), "base out of range");
     let mut digits: Vec<u8> = if *x == 0u32 {
         vec![0]
@@ -207,7 +213,7 @@ fn fmt_natural_base_exp(x: &Natural, base: u8, f: &mut Formatter, upper: bool) -
         s.push('+');
     }
     write!(s, "{exponent}")?;
-    f.pad_integral(true, "", &s)
+    f.pad_integral(nonneg, "", &s)
 }
 
 impl LowerExp for BaseFmtWrapper<&Natural> {
@@ -254,7 +260,7 @@ impl LowerExp for BaseFmtWrapper<&Natural> {
     /// ```
     #[inline]
     fn fmt(&self, f: &mut Formatter) -> Result {
-        fmt_natural_base_exp(self.x, self.base, f, false)
+        fmt_natural_base_exp(self.x, self.base, true, f, false)
     }
 }
 
@@ -296,6 +302,6 @@ impl UpperExp for BaseFmtWrapper<&Natural> {
     /// ```
     #[inline]
     fn fmt(&self, f: &mut Formatter) -> Result {
-        fmt_natural_base_exp(self.x, self.base, f, true)
+        fmt_natural_base_exp(self.x, self.base, true, f, true)
     }
 }
