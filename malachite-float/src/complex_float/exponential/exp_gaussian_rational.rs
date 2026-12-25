@@ -6,7 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::complex_big_exponent_float::exponential::exp::unrounded_exp;
+use crate::complex_big_exponent_float::exponential::exp_gaussian_rational::unrounded_exp_rational;
 use crate::complex_float::exponential::exp::EXP_LIMIT;
 use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
@@ -33,7 +33,7 @@ fn exp_gaussian_rational_helper(
         a = if a > 0u32 { limit } else { -limit };
     }
     ComplexFloat::from_complex_big_exponent_float_prec_round(
-        unrounded_exp(&a, &b, (prec_re, prec_im)),
+        unrounded_exp_rational(&a, &b, (prec_re, prec_im)),
         prec_re,
         prec_im,
         rm_re,

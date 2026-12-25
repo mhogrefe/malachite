@@ -8,6 +8,7 @@
 
 use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::arithmetic::sqrt::unrounded_sqrt;
+use crate::complex_big_exponent_float::rounding::round_with_signed_zeros;
 use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
@@ -23,7 +24,7 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 fn sqrt_helper(
     x: &ComplexFloat,
     (prec_re, prec_im): (u64, u64),
-    (rm_re, rm_im): (RoundingMode, RoundingMode),
+    rms: (RoundingMode, RoundingMode),
 ) -> (ComplexFloat, Ordering, Ordering) {
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
@@ -65,16 +66,11 @@ fn sqrt_helper(
         if negative {
             z.imaginary.neg_assign();
         }
-        let part = |z: BigExponentFloat, zero: Float, prec: u64, rm: RoundingMode| {
-            if z == 0u32 {
-                (zero, Equal)
-            } else {
-                Float::from_big_exponent_float_prec_round(z, prec, rm)
-            }
+        let zeros = ComplexFloat {
+            real: Float::ZERO,
+            imaginary: zero(),
         };
-        let (real, o_re) = part(z.real, Float::ZERO, prec_re, rm_re);
-        let (imaginary, o_im) = part(z.imaginary, zero(), prec_im, rm_im);
-        return (ComplexFloat { real, imaginary }, o_re, o_im);
+        return round_with_signed_zeros(z, zeros, (prec_re, prec_im), rms);
     };
     (ComplexFloat { real, imaginary }, Equal, Equal)
 }

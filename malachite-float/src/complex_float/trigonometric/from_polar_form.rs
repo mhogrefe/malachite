@@ -7,6 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::big_exponent_float::BigExponentFloat;
+use crate::complex_big_exponent_float::rounding::round_with_signed_zeros;
 use crate::complex_big_exponent_float::trigonometric::from_polar_form::unrounded_from_polar_form;
 use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
@@ -35,7 +36,7 @@ pub(crate) fn from_polar_form_helper(
     theta: &Float,
     u: Option<u64>,
     (prec_re, prec_im): (u64, u64),
-    (rm_re, rm_im): (RoundingMode, RoundingMode),
+    rms: (RoundingMode, RoundingMode),
 ) -> (ComplexFloat, Ordering, Ordering) {
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
@@ -82,16 +83,11 @@ pub(crate) fn from_polar_form_helper(
     } else {
         (Float::ZERO, Float::ZERO)
     };
-    let part = |z: BigExponentFloat, y: Float, prec: u64, rm: RoundingMode| {
-        if z == 0u32 {
-            (zero_part(r, &y), Equal)
-        } else {
-            Float::from_big_exponent_float_prec_round(z, prec, rm)
-        }
+    let zeros = ComplexFloat {
+        real: zero_part(r, &c),
+        imaginary: zero_part(r, &s),
     };
-    let (real, o_re) = part(z.real, c, prec_re, rm_re);
-    let (imaginary, o_im) = part(z.imaginary, s, prec_im, rm_im);
-    (ComplexFloat { real, imaginary }, o_re, o_im)
+    round_with_signed_zeros(z, zeros, (prec_re, prec_im), rms)
 }
 
 impl ComplexFloat {

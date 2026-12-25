@@ -6,12 +6,111 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::Float;
+use crate::big_exponent_float::BigExponentFloat;
+use crate::big_exponent_float::trigonometric::sin_cos::{
+    TrigFunction, trig_rational_helper, trig_with_period_rational_helper,
+};
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::trigonometric::from_polar_form::unrounded_from_polar_form;
+use crate::complex_big_exponent_float::rounding::{
+    nudged, refine, unrounded_rational, working_prec,
+};
+use crate::complex_big_exponent_float::trigonometric::from_polar_form::{
+    cos_error_exponent, from_float_sin_and_cos,
+};
 use core::cmp::Ordering::{self, *};
-use malachite_base::num::basic::traits::{NaN, Zero};
+use core::cmp::max;
+use malachite_base::num::basic::traits::{NaN, One, Zero};
+use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_nz::integer::Integer;
 use malachite_q::Rational;
+
+// The sine or cosine of an angle, in radians if u is `None` and in uths of a turn otherwise.
+fn trig_rational(
+    f: TrigFunction,
+    theta: &Rational,
+    u: Option<u64>,
+    prec: u64,
+) -> (BigExponentFloat, Ordering) {
+    match u {
+        None => trig_rational_helper(f, theta, prec, Nearest, true),
+        Some(u) => trig_with_period_rational_helper(f, theta, u, prec, Nearest, true),
+    }
+}
+
+// The cosine and sine of a nonzero angle, in that order
+pub(crate) fn cos_and_sin_rational(
+    theta: &Rational,
+    u: Option<u64>,
+    prec: u64,
+) -> [(BigExponentFloat, Ordering); 2] {
+    from_float_sin_and_cos(match u {
+        None => Float::sin_cos_rational_prec_ref(theta, prec),
+        Some(u) => Float::sin_cos_with_period_rational_prec_ref(theta, u, prec),
+    })
+    // A result can only be out of `Float`'s range if the angle has about a billion bits.
+    .unwrap_or_else(|| {
+        [TrigFunction::Cos, TrigFunction::Sin].map(|f| trig_rational(f, theta, u, prec))
+    })
+}
+
+// This is `unrounded_from_polar_form` for `Rational`s. r is nonzero.
+//
+// If the angle is tiny, the loop only takes too long if r, for the real part, or r theta, for the
+// imaginary part, is dyadic. Otherwise the part is close to a number whose distance from the
+// numbers with one more bit than the precision is limited by its denominator.
+pub(crate) fn unrounded_from_polar_form_rational(
+    r: &Rational,
+    theta: &Rational,
+    u: Option<u64>,
+    (prec_re, prec_im): (u64, u64),
+) -> ComplexBigExponentFloat {
+    if *theta == 0u32 {
+        return ComplexBigExponentFloat::from(unrounded_rational(r, prec_re));
+    }
+    let g = cos_error_exponent(Integer::from(theta.floor_log_base_2_abs() + 1), u);
+    let real = if g <= -Integer::from(prec_re) {
+        BigExponentFloat::try_from(r)
+            .ok()
+            .and_then(|r| nudged(r, true, &g, prec_re))
+    } else {
+        None
+    };
+    let g = g - Integer::ONE;
+    let imaginary = if u.is_none() && g <= -Integer::from(prec_im) {
+        BigExponentFloat::try_from(r * theta)
+            .ok()
+            .and_then(|p| nudged(p, true, &g, prec_im))
+    } else {
+        None
+    };
+    let w = working_prec(max(prec_re, prec_im));
+    // Three roundings at most
+    let times_r = |y: BigExponentFloat, w: u64| {
+        y.mul_prec(BigExponentFloat::from_rational_prec_ref(r, w).0, w)
+            .0
+    };
+    let part = |f: TrigFunction, start: Option<(BigExponentFloat, Ordering)>, prec: u64| {
+        let (y, o) = start.unwrap_or_else(|| trig_rational(f, theta, u, w));
+        if o == Equal {
+            return unrounded_rational(&(r * Rational::exact_from(y)), prec);
+        }
+        refine(times_r(y, w), prec, w, |w| {
+            times_r(trig_rational(f, theta, u, w).0, w)
+        })
+    };
+    let (cos, sin) = if real.is_none() && imaginary.is_none() {
+        let [cos, sin] = cos_and_sin_rational(theta, u, w);
+        (Some(cos), Some(sin))
+    } else {
+        (None, None)
+    };
+    ComplexBigExponentFloat {
+        real: real.unwrap_or_else(|| part(TrigFunction::Cos, cos, prec_re)),
+        imaginary: imaginary.unwrap_or_else(|| part(TrigFunction::Sin, sin, prec_im)),
+    }
+}
 
 // The angle is in radians if u is `None` and in uths of a turn otherwise.
 fn from_polar_form_rational_helper(
@@ -28,7 +127,7 @@ fn from_polar_form_rational_helper(
     } else if u == Some(0) {
         return (ComplexBigExponentFloat::NAN, Equal, Equal);
     }
-    unrounded_from_polar_form(r, theta, u, (prec_re, prec_im))
+    unrounded_from_polar_form_rational(r, theta, u, (prec_re, prec_im))
         .round_to_prec_round(prec_re, prec_im, rm_re, rm_im)
 }
 

@@ -8,16 +8,12 @@
 
 use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::real_argument::RealArgument;
-use crate::complex_big_exponent_float::trigonometric::from_polar_form::is_decisive;
-use crate::complex_float::arithmetic::div::working_prec;
+use crate::complex_big_exponent_float::rounding::{beside, is_decisive, working_prec};
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
-use malachite_base::num::arithmetic::traits::{Abs, NegAssign};
-use malachite_base::num::basic::traits::{Infinity, NaN, One, Zero};
+use malachite_base::num::arithmetic::traits::{Abs, NegAssign, Sign, Square};
+use malachite_base::num::basic::traits::{Infinity, NaN, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
-use malachite_nz::integer::Integer;
-use malachite_nz::natural::Natural;
 
 // The absolute values of the parts of the square root of x = a + bi, not yet rounded: rounding
 // either part of the result to the corresponding precision, with any rounding mode, gives the same
@@ -37,37 +33,59 @@ use malachite_nz::natural::Natural;
 //
 // So, unlike in `mpc_sqrt` from `sqrt.c`, MPC 1.4.1, there is no loop, and results that are exact
 // or halfway between two values need no special treatment.
-pub(crate) fn unrounded_sqrt<T: RealArgument>(
-    a: &T,
-    b: &T,
+pub(crate) fn unrounded_sqrt(
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
     (prec_re, prec_im): (u64, u64),
 ) -> ComplexBigExponentFloat {
-    let real_is_larger = a.signum() != Less;
+    let w = working_prec(max(prec_re, prec_im));
+    let abs = a.hypot_prec_ref_ref(b, w).0;
+    sqrt_from_approximations(abs, a, b, (prec_re, prec_im), |t, is_u| {
+        // 4t^4 - 4|a|t^2 - b^2 or 4t^4 + 4|a|t^2 - b^2
+        let two_t_squared = t.square() << 1u32;
+        let mut two_a = a.abs() << 1u32;
+        if is_u {
+            two_a.neg_assign();
+        }
+        BigExponentFloat::dot_prec(
+            &[two_t_squared.clone(), two_t_squared.clone(), b.clone()],
+            &[two_t_squared, two_a, -b],
+            1,
+        )
+        .0
+        .sign()
+    })
+}
+
+// This is `unrounded_sqrt`, given |x|, a, and b rounded to nearest with the working precision, and
+// a function that compares t with u (if its second argument is true) or v.
+pub(crate) fn sqrt_from_approximations<F: Fn(&BigExponentFloat, bool) -> Ordering>(
+    abs: BigExponentFloat,
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
+    (prec_re, prec_im): (u64, u64),
+    cmp: F,
+) -> ComplexBigExponentFloat {
+    let real_is_larger = *a >= 0u32;
     let (prec_u, prec_v) = if real_is_larger {
         (prec_re, prec_im)
     } else {
         (prec_im, prec_re)
     };
     let w = working_prec(max(prec_u, prec_v));
-    let sum = T::hypot(a, b, w).add_prec((&*a.approx(w)).abs(), w).0;
+    let sum = abs.add_prec(a.abs(), w).0;
     let u = (sum >> 1u32).sqrt_prec(w).0;
-    let v = (&*b.approx(w)).abs().div_prec_val_ref(&u, w).0 >> 1u32;
+    let v = b.abs().div_prec_val_ref(&u, w).0 >> 1u32;
     let part = |r: BigExponentFloat, prec: u64, is_u: bool| {
         if r == 0u32 || is_decisive(&r, prec, w - 3) {
             return r;
         }
         let t = r.round_to_prec(prec + 1).0;
-        let o = T::cmp_sqrt_part(a, b, &t, is_u);
+        let o = cmp(&t, is_u);
         if o == Equal {
             return t;
         }
-        // Less than the distance from t to any other value with `prec + 1` bits
-        let offset = BigExponentFloat::from_parts(
-            o == Less,
-            t.get_exponent().unwrap() - Integer::from(prec + 2),
-            Natural::ONE,
-        );
-        t + offset
+        beside(t, o == Less, prec)
     };
     let u = part(u, prec_u, true);
     let v = part(v, prec_v, false);
@@ -116,9 +134,7 @@ fn sqrt_helper(
         if *b < 0u32 {
             z.imaginary.neg_assign();
         }
-        let (real, o_re) = z.real.round_to_prec_round(prec_re, rm_re);
-        let (imaginary, o_im) = z.imaginary.round_to_prec_round(prec_im, rm_im);
-        return (ComplexBigExponentFloat { real, imaginary }, o_re, o_im);
+        return z.round_to_prec_round(prec_re, prec_im, rm_re, rm_im);
     };
     (ComplexBigExponentFloat { real, imaginary }, Equal, Equal)
 }

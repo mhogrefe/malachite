@@ -6,13 +6,40 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::arithmetic::sqrt::unrounded_sqrt;
+use crate::complex_big_exponent_float::arithmetic::sqrt::sqrt_from_approximations;
+use crate::complex_big_exponent_float::rounding::working_prec;
 use core::cmp::Ordering::{self, *};
-use malachite_base::num::arithmetic::traits::NegAssign;
+use core::cmp::max;
+use malachite_base::num::arithmetic::traits::{Abs, NegAssign, Square};
 use malachite_base::num::basic::traits::Zero;
+use malachite_base::num::comparison::traits::OrdProduct;
+use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_q::Rational;
 use malachite_q::gaussian_rational::GaussianRational;
+
+// This is `unrounded_sqrt` for `Rational`s.
+pub(crate) fn unrounded_sqrt_rational(
+    a: &Rational,
+    b: &Rational,
+    (prec_re, prec_im): (u64, u64),
+) -> ComplexBigExponentFloat {
+    let w = working_prec(max(prec_re, prec_im));
+    let abs = BigExponentFloat::hypot_rational_prec_ref_ref(a, b, w).0;
+    let approx_a = BigExponentFloat::from_rational_prec_ref(a, w).0;
+    let approx_b = BigExponentFloat::from_rational_prec_ref(b, w).0;
+    sqrt_from_approximations(abs, &approx_a, &approx_b, (prec_re, prec_im), |t, is_u| {
+        // t^2(t^2 - |a|) is compared with b^2/4, or t^2(t^2 + |a|) is.
+        let t_squared = Rational::exact_from(t).square();
+        let mut abs_a = a.abs();
+        if is_u {
+            abs_a.neg_assign();
+        }
+        Rational::cmp_product(&(&t_squared + abs_a), &t_squared, &(b.square() >> 2u32))
+    })
+}
 
 fn sqrt_gaussian_rational_helper(
     x: &GaussianRational,
@@ -25,7 +52,7 @@ fn sqrt_gaussian_rational_helper(
         return (ComplexBigExponentFloat::ZERO, Equal, Equal);
     }
     let (a, b) = (x.real(), x.imaginary());
-    let mut z = unrounded_sqrt(&a, &b, (prec_re, prec_im));
+    let mut z = unrounded_sqrt_rational(&a, &b, (prec_re, prec_im));
     if b < 0u32 {
         z.imaginary.neg_assign();
     }

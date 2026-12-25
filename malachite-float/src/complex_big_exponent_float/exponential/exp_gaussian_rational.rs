@@ -8,10 +8,84 @@
 
 use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::exponential::exp::unrounded_exp;
+use crate::complex_big_exponent_float::exponential::exp::exp_error_exponent;
+use crate::complex_big_exponent_float::rounding::{nudged, refine, working_prec};
+use crate::complex_big_exponent_float::trigonometric::from_polar_form_rational::*;
 use core::cmp::Ordering::{self, *};
+use core::cmp::max;
+use malachite_base::num::arithmetic::traits::Square;
+use malachite_base::num::basic::traits::One;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_nz::integer::Integer;
+use malachite_q::Rational;
 use malachite_q::gaussian_rational::GaussianRational;
+
+// This is `exceeds_limit` from `exp.rs` for `Rational`s.
+fn exceeds_limit_rational(a: &Rational, b: &Rational, n: u32) -> Option<bool> {
+    let b_squared = b.square();
+    let d = a * Rational::from(n) - &b_squared;
+    if d <= 0u32 {
+        Some(false)
+    } else if d >= b_squared.square() >> 2u32 {
+        Some(true)
+    } else {
+        None
+    }
+}
+
+// This is `unrounded_exp` for `Rational`s. b is nonzero.
+//
+// If a and b are tiny, the loop for the imaginary part only takes too long if b is dyadic.
+// Otherwise the part is close to b, whose distance from the numbers with one more bit than the
+// precision is limited by its denominator.
+pub(crate) fn unrounded_exp_rational(
+    a: &Rational,
+    b: &Rational,
+    (prec_re, prec_im): (u64, u64),
+) -> ComplexBigExponentFloat {
+    let g = exp_error_exponent(
+        (*a != 0u32).then(|| Integer::from(a.floor_log_base_2_abs() + 1)),
+        Integer::from(b.floor_log_base_2_abs() + 1),
+    );
+    let real = if g <= -Integer::from(prec_re) {
+        exceeds_limit_rational(a, b, 2).and_then(|e| nudged(BigExponentFloat::ONE, !e, &g, prec_re))
+    } else {
+        None
+    };
+    let imaginary = if g <= -Integer::from(prec_im) {
+        BigExponentFloat::try_from(b)
+            .ok()
+            .and_then(|v| nudged(v, !exceeds_limit_rational(a, b, 6)?, &g, prec_im))
+    } else {
+        None
+    };
+    let (real, imaginary) = match (real, imaginary) {
+        (Some(real), Some(imaginary)) => return ComplexBigExponentFloat { real, imaginary },
+        parts => parts,
+    };
+    let w = working_prec(max(prec_re, prec_im));
+    let r = BigExponentFloat::exp_rational_prec_ref(a, w).0;
+    let [(cos, _), (sin, _)] = cos_and_sin_rational(b, None, w);
+    // Three roundings give a relative error of slightly over 3 * 2^-w at most.
+    ComplexBigExponentFloat {
+        real: real.unwrap_or_else(|| {
+            refine(cos.mul_prec_val_ref(&r, w).0, prec_re, w, |w| {
+                BigExponentFloat::cos_rational_prec_ref(b, w)
+                    .0
+                    .mul_prec(BigExponentFloat::exp_rational_prec_ref(a, w).0, w)
+                    .0
+            })
+        }),
+        imaginary: imaginary.unwrap_or_else(|| {
+            refine(sin.mul_prec_val_ref(&r, w).0, prec_im, w, |w| {
+                BigExponentFloat::sin_rational_prec_ref(b, w)
+                    .0
+                    .mul_prec(BigExponentFloat::exp_rational_prec_ref(a, w).0, w)
+                    .0
+            })
+        }),
+    }
+}
 
 fn exp_gaussian_rational_helper(
     x: &GaussianRational,
@@ -25,7 +99,8 @@ fn exp_gaussian_rational_helper(
         let (real, o_re) = BigExponentFloat::exp_rational_prec_round(a, prec_re, rm_re);
         return (ComplexBigExponentFloat::from(real), o_re, Equal);
     }
-    unrounded_exp(&a, &b, (prec_re, prec_im)).round_to_prec_round(prec_re, prec_im, rm_re, rm_im)
+    unrounded_exp_rational(&a, &b, (prec_re, prec_im))
+        .round_to_prec_round(prec_re, prec_im, rm_re, rm_im)
 }
 
 impl ComplexBigExponentFloat {

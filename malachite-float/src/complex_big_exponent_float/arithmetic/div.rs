@@ -12,7 +12,7 @@ use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::arithmetic::mul::{
     complex_big_exponent_float_mantissa, round_scaled_gaussian_integer,
 };
-use crate::complex_float::arithmetic::div::working_prec;
+use crate::complex_big_exponent_float::rounding::{beside, is_decisive, working_prec};
 use crate::complex_float::arithmetic::mul::recover_infinite_product;
 use crate::complex_float::comparison::cmp_abs::abs_is_infinite;
 use alloc::borrow::Cow;
@@ -21,7 +21,6 @@ use core::cmp::max;
 use malachite_base::num::arithmetic::traits::{Conjugate, NegAssign, Sign};
 use malachite_base::num::basic::traits::{NaN, One, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
-use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 
 // The sign of (pc + qd) / (n(c^2 + d^2)) - t, where n is positive and c and d are not both zero.
@@ -108,15 +107,11 @@ pub(crate) fn unrounded_quotient(
             return z;
         }
         let (q, q_o) = z.div_prec_val_ref(&denominator, w);
-        if z_o == Equal && o == Equal && q_o == Equal {
+        // The error is less than 2^(e + 3 - w), where e is q's exponent.
+        if z_o == Equal && o == Equal && q_o == Equal || is_decisive(&q, prec, w - 3) {
             return q;
         }
-        let t = q.round_to_prec_ref(prec + 1).0;
-        // |q| < 2^e, so the error is less than 2^(e + 3 - w).
-        let e = q.get_exponent().unwrap() - Integer::from(w - 3);
-        if (&q - &t).get_exponent().is_some_and(|f| *f > e) {
-            return q;
-        }
+        let t = q.round_to_prec(prec + 1).0;
         let (a, b) = x.map_or((BigExponentFloat::ONE, BigExponentFloat::ZERO), |x| {
             (x.real.clone(), x.imaginary.clone())
         });
@@ -129,13 +124,7 @@ pub(crate) fn unrounded_quotient(
         if o == Equal {
             return t;
         }
-        // Less than the distance from t to any other value with `prec + 1` bits
-        let offset = BigExponentFloat::from_parts(
-            o == Greater,
-            t.get_exponent().unwrap() - Integer::from(prec + 2),
-            Natural::ONE,
-        );
-        t + offset
+        beside(t, o == Greater, prec)
     };
     ComplexBigExponentFloat {
         real: part(z.real, o_re, prec_re, w_re, true),
@@ -159,10 +148,8 @@ pub(crate) fn div_helper(
     let x_is_finite = x.is_none_or(|x| x.real.is_finite() && x.imaginary.is_finite());
     let y_is_finite = c.is_finite() && d.is_finite();
     if x_is_finite && y_is_finite && (*c != 0u32 || *d != 0u32) {
-        let q = unrounded_quotient(x, n, y, (prec_re, prec_im));
-        let (real, o_re) = q.real.round_to_prec_round(prec_re, rm_re);
-        let (imaginary, o_im) = q.imaginary.round_to_prec_round(prec_im, rm_im);
-        return (ComplexBigExponentFloat { real, imaginary }, o_re, o_im);
+        return unrounded_quotient(x, n, y, (prec_re, prec_im))
+            .round_to_prec_round(prec_re, prec_im, rm_re, rm_im);
     }
     let z = if x_is_finite && abs_is_infinite(c, d) {
         ComplexBigExponentFloat::ZERO

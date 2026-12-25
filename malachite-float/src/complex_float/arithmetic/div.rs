@@ -9,6 +9,7 @@
 use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::arithmetic::div::{cmp_quotient, unrounded_quotient};
+use crate::complex_big_exponent_float::rounding::{round_with_signed_zeros, working_prec};
 use crate::complex_float::arithmetic::mul::{
     complex_float_mantissa, product_prec, recover_infinite_product, round_scaled_gaussian_integer,
 };
@@ -18,10 +19,7 @@ use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
 use core::ops::{Div, DivAssign};
-use malachite_base::num::arithmetic::traits::{
-    Conjugate, NegAssign, PowerOf2, RoundToMultipleOfPowerOf2,
-};
-use malachite_base::num::basic::integers::PrimitiveInt;
+use malachite_base::num::arithmetic::traits::{Conjugate, NegAssign, PowerOf2};
 use malachite_base::num::basic::traits::{
     Infinity, NaN, NegativeInfinity, NegativeOne, NegativeZero, One, Zero,
 };
@@ -30,14 +28,6 @@ use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::natural::Natural;
 use malachite_nz::natural::arithmetic::float::round::float_can_round;
-use malachite_nz::platform::Limb;
-
-// The precision with which a quotient is first computed, when the final precision is `prec`.
-pub(crate) fn working_prec(prec: u64) -> u64 {
-    (prec + 16)
-        .round_to_multiple_of_power_of_2(Limb::LOG_WIDTH, Ceiling)
-        .0
-}
 
 // The rounding mode for computing a numerator, which is `Floor` or `Nearest`. It affects the sign
 // of an exact zero.
@@ -226,16 +216,7 @@ pub(crate) fn div_helper(
     } else {
         ComplexFloat::ZERO
     };
-    let part = |z: BigExponentFloat, zero: Float, prec: u64, rm: RoundingMode| {
-        if z == 0u32 {
-            (zero, Equal)
-        } else {
-            Float::from_big_exponent_float_prec_round(z, prec, rm)
-        }
-    };
-    let (real, o_re) = part(z.real, zeros.real, prec_re, rm_re);
-    let (imaginary, o_im) = part(z.imaginary, zeros.imaginary, prec_im, rm_im);
-    (ComplexFloat { real, imaginary }, o_re, o_im)
+    round_with_signed_zeros(z, zeros, (prec_re, prec_im), (rm_re, rm_im))
 }
 
 impl ComplexFloat {

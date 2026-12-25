@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::ComplexFloat;
-use crate::complex_big_exponent_float::arithmetic::sqrt::unrounded_sqrt;
+use crate::complex_big_exponent_float::arithmetic::sqrt_gaussian_rational::unrounded_sqrt_rational;
 use core::cmp::Ordering::{self, *};
 use malachite_base::num::arithmetic::traits::NegAssign;
 use malachite_base::num::basic::traits::Zero;
@@ -25,7 +25,7 @@ fn sqrt_gaussian_rational_helper(
         return (ComplexFloat::ZERO, Equal, Equal);
     }
     let (a, b) = (x.real(), x.imaginary());
-    let mut z = unrounded_sqrt(&a, &b, (prec_re, prec_im));
+    let mut z = unrounded_sqrt_rational(&a, &b, (prec_re, prec_im));
     if b < 0u32 {
         z.imaginary.neg_assign();
     }

@@ -7,20 +7,59 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::big_exponent_float::BigExponentFloat;
-use crate::big_exponent_float::trigonometric::sin_cos::TrigFunction;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::real_argument::RealArgument;
+use crate::complex_big_exponent_float::rounding::{nudged, refine, working_prec};
 use crate::complex_big_exponent_float::trigonometric::from_polar_form::{
-    from_polar_form_helper, is_decisive, nudged,
+    cos_and_sin, from_polar_form_helper,
 };
-use crate::complex_float::arithmetic::div::working_prec;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
-use malachite_base::num::basic::integers::PrimitiveInt;
+use malachite_base::num::arithmetic::traits::Square;
 use malachite_base::num::basic::traits::{Infinity, NaN, One, Two, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
-use malachite_nz::platform::Limb;
+
+// Whether e^a cos(b) > 1 (if n is 2), or e^a sin(b) / b > 1 (if n is 6), or `None` if it is too
+// close to call. b is nonzero, and |a| and |b| are at most 1/2.
+//
+// Taking logarithms, a is compared with -ln(cos(b)) = b^2/2 + b^4/12 + b^6/45 + ..., which is
+// greater than b^2/2 and less than b^2/2 + b^4/8, or with -ln(sin(b)/b) = b^2/6 + b^4/180 +
+// b^6/2835 + ..., which is greater than b^2/6 and less than b^2/6 + b^4/24. (All the coefficients
+// of both series are positive, and the bounds hold when |b| = 1/2.) So the answer is no if na - b^2
+// <= 0, and yes if na - b^2 >= b^4/4.
+//
+// If the answer is `None`, then 0 < na - b^2 < b^4/4, and the precision of a or of b is at least
+// about -log_2|b|, since na - b^2 has a nonzero bit that is so much smaller than b^2.
+fn exceeds_limit(a: &BigExponentFloat, b: &BigExponentFloat, n: u32) -> Option<bool> {
+    let d = BigExponentFloat::dot_prec_round(
+        &[a.clone(), b.clone()],
+        &[BigExponentFloat::from(n), -b],
+        10,
+        Floor,
+    )
+    .0;
+    if d <= 0u32 {
+        return Some(false);
+    }
+    let b_squared = b.round_to_prec_round_ref(10, Up).0.square();
+    if d >= b_squared.round_to_prec_round(10, Up).0.square() >> 2u32 {
+        Some(true)
+    } else {
+        None
+    }
+}
+
+// A g such that e^a cos(b) and e^a sin(b) / b differ from 1 by less than 2^g, if g < 1. |a| is less
+// than 2^`a_exponent`, or 0 if that is `None`, and |b| is less than 2^`b_exponent`. See
+// `unrounded_exp`.
+pub(crate) fn exp_error_exponent(a_exponent: Option<Integer>, b_exponent: Integer) -> Integer {
+    let b_squared_exponent = b_exponent << 1u32;
+    let e = match a_exponent {
+        Some(e) => max(e, b_squared_exponent),
+        None => b_squared_exponent,
+    };
+    e + Integer::TWO
+}
 
 // The parts of e^(a + bi) = e^a cos(b) + e^a sin(b) i, not yet rounded: rounding either part of the
 // result to the corresponding precision, with any rounding mode, gives the same value and
@@ -35,54 +74,42 @@ use malachite_nz::platform::Limb;
 // and the imaginary part to b. If |a| < 2^g and b^2 < 2^g, where g < -1, then e^a cos(b) and e^a
 // sin(b) / b differ from 1 by less than 1.3|a| + 1.7b^2/2 < 2^(g + 2), so that the parts can be
 // replaced by numbers that differ slightly from 1 and b in the right direction.
-//
-// If b is a `Rational` that is not dyadic, there is no need for this for the imaginary part: the
-// distance of b from the numbers with one more bit than the precision is limited by its
-// denominator.
-pub(crate) fn unrounded_exp<T: RealArgument>(
-    a: &T,
-    b: &T,
+pub(crate) fn unrounded_exp(
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
     (prec_re, prec_im): (u64, u64),
 ) -> ComplexBigExponentFloat {
-    let b_squared_exponent = b.exponent().unwrap() << 1u32;
-    let g = match a.exponent() {
-        Some(e) => max(e, b_squared_exponent),
-        None => b_squared_exponent,
-    } + Integer::TWO;
-    let near = |v: &dyn Fn() -> Option<BigExponentFloat>, n: u32, prec: u64| {
-        if g > -Integer::from(prec) {
-            return None;
-        }
-        let v = v()?;
-        nudged(v, !T::exceeds_limit(a, b, n)?, &g, prec)
+    let g = exp_error_exponent(a.get_exponent().cloned(), b.get_exponent().unwrap().clone());
+    let real = if g <= -Integer::from(prec_re) {
+        exceeds_limit(a, b, 2).and_then(|e| nudged(BigExponentFloat::ONE, !e, &g, prec_re))
+    } else {
+        None
     };
-    let real = near(&|| Some(BigExponentFloat::ONE), 2, prec_re);
-    let imaginary = near(&|| b.to_dyadic(), 6, prec_im);
+    let imaginary = if g <= -Integer::from(prec_im) {
+        exceeds_limit(a, b, 6).and_then(|e| nudged(b.clone(), !e, &g, prec_im))
+    } else {
+        None
+    };
     let (real, imaginary) = match (real, imaginary) {
-        (Some(real), Some(imaginary)) => (real, imaginary),
-        (real, imaginary) => {
-            let w = working_prec(max(prec_re, prec_im));
-            let r = a.exp(w);
-            let part = |f: TrigFunction, y: BigExponentFloat, prec: u64| {
-                let mut w = w;
-                let mut increment = Limb::WIDTH;
-                let mut q = y.mul_prec_val_ref(&r, w).0;
-                // Three roundings give a relative error of slightly over 3 * 2^-w at most.
-                while !is_decisive(&q, prec, w - 2) {
-                    w += increment;
-                    increment = w >> 1;
-                    q = b.trig(f, None, w).0.mul_prec(a.exp(w), w).0;
-                }
-                q
-            };
-            let [(cos, _), (sin, _)] = b.cos_and_sin(None, w);
-            (
-                real.unwrap_or_else(|| part(TrigFunction::Cos, cos, prec_re)),
-                imaginary.unwrap_or_else(|| part(TrigFunction::Sin, sin, prec_im)),
-            )
-        }
+        (Some(real), Some(imaginary)) => return ComplexBigExponentFloat { real, imaginary },
+        parts => parts,
     };
-    ComplexBigExponentFloat { real, imaginary }
+    let w = working_prec(max(prec_re, prec_im));
+    let r = a.exp_prec_ref(w).0;
+    let [(cos, _), (sin, _)] = cos_and_sin(b, None, w);
+    // Three roundings give a relative error of slightly over 3 * 2^-w at most.
+    ComplexBigExponentFloat {
+        real: real.unwrap_or_else(|| {
+            refine(cos.mul_prec_val_ref(&r, w).0, prec_re, w, |w| {
+                b.cos_prec_ref(w).0.mul_prec(a.exp_prec_ref(w).0, w).0
+            })
+        }),
+        imaginary: imaginary.unwrap_or_else(|| {
+            refine(sin.mul_prec_val_ref(&r, w).0, prec_im, w, |w| {
+                b.sin_prec_ref(w).0.mul_prec(a.exp_prec_ref(w).0, w).0
+            })
+        }),
+    }
 }
 
 fn exp_helper(
@@ -117,10 +144,7 @@ fn exp_helper(
             Equal,
         );
     }
-    let z = unrounded_exp(a, b, (prec_re, prec_im));
-    let (real, o_re) = z.real.round_to_prec_round(prec_re, rm_re);
-    let (imaginary, o_im) = z.imaginary.round_to_prec_round(prec_im, rm_im);
-    (ComplexBigExponentFloat { real, imaginary }, o_re, o_im)
+    unrounded_exp(a, b, (prec_re, prec_im)).round_to_prec_round(prec_re, prec_im, rm_re, rm_im)
 }
 
 impl ComplexBigExponentFloat {

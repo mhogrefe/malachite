@@ -68,9 +68,7 @@ fn exp_helper(
         BigExponentFloat::from(a)
     };
     let z = unrounded_exp(&a, &BigExponentFloat::from(b), (prec_re, prec_im));
-    let (real, o_re) = Float::from_big_exponent_float_prec_round(z.real, prec_re, rm_re);
-    let (imaginary, o_im) = Float::from_big_exponent_float_prec_round(z.imaginary, prec_im, rm_im);
-    (ComplexFloat { real, imaginary }, o_re, o_im)
+    ComplexFloat::from_complex_big_exponent_float_prec_round(z, prec_re, prec_im, rm_re, rm_im)
 }
 
 impl ComplexFloat {

@@ -6,8 +6,8 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::big_exponent_float::BigExponentFloat;
-use crate::complex_big_exponent_float::trigonometric::from_polar_form::unrounded_from_polar_form;
+use crate::complex_big_exponent_float::rounding::round_with_signed_zeros;
+use crate::complex_big_exponent_float::trigonometric::from_polar_form_rational::*;
 use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
 use malachite_base::num::basic::traits::{NaN, NegativeZero, Zero};
@@ -20,7 +20,7 @@ fn from_polar_form_rational_helper(
     theta: &Rational,
     u: Option<u64>,
     (prec_re, prec_im): (u64, u64),
-    (rm_re, rm_im): (RoundingMode, RoundingMode),
+    rms: (RoundingMode, RoundingMode),
 ) -> (ComplexFloat, Ordering, Ordering) {
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
@@ -29,28 +29,22 @@ fn from_polar_form_rational_helper(
     } else if u == Some(0) {
         return (ComplexFloat::NAN, Equal, Equal);
     }
-    let z = unrounded_from_polar_form(r, theta, u, (prec_re, prec_im));
+    let z = unrounded_from_polar_form_rational(r, theta, u, (prec_re, prec_im));
     // A zero part is a product of r and an exact zero: a cosine, which is positive, or a sine,
     // which has the sign of theta.
-    let part = |z: BigExponentFloat, negative: bool, prec: u64, rm: RoundingMode| {
-        if z != 0u32 {
-            Float::from_big_exponent_float_prec_round(z, prec, rm)
-        } else if negative {
-            (Float::NEGATIVE_ZERO, Equal)
+    let zero = |negative: bool| {
+        if negative {
+            Float::NEGATIVE_ZERO
         } else {
-            (Float::ZERO, Equal)
+            Float::ZERO
         }
     };
     let r_is_negative = *r < 0u32;
-    let theta_is_negative = *theta < 0u32;
-    let (real, o_re) = part(z.real, r_is_negative, prec_re, rm_re);
-    let (imaginary, o_im) = part(
-        z.imaginary,
-        *theta != 0u32 && r_is_negative != theta_is_negative,
-        prec_im,
-        rm_im,
-    );
-    (ComplexFloat { real, imaginary }, o_re, o_im)
+    let zeros = ComplexFloat {
+        real: zero(r_is_negative),
+        imaginary: zero(*theta != 0u32 && r_is_negative != (*theta < 0u32)),
+    };
+    round_with_signed_zeros(z, zeros, (prec_re, prec_im), rms)
 }
 
 impl ComplexFloat {
