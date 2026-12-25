@@ -229,6 +229,30 @@ fn test_div_gaussian_rational_prec_round() {
         Equal,
         Equal,
     );
+    // - real.is_nan() && !imaginary.is_nan()
+    test(
+        "Infinity+Infinity*i",
+        "1-i",
+        5,
+        5,
+        Nearest,
+        Nearest,
+        "NaN+Infinity*i",
+        Equal,
+        Equal,
+    );
+    // - real.is_nan() && imaginary.is_nan() && !abs_is_infinite(a, b)
+    test(
+        "NaN+1.0i",
+        "1+i",
+        5,
+        5,
+        Nearest,
+        Nearest,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
 }
 
 #[test]

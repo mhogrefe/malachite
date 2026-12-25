@@ -207,6 +207,30 @@ fn test_gaussian_rational_div_prec_round() {
         Equal,
     );
     test("1/3", "NaN", 1, 1, Exact, Exact, "NaN+NaN*i", Equal, Equal);
+    // - *n != 1u32
+    // - o != Equal: the denominator is inexact before it is multiplied by n
+    test(
+        "1/3+i/7",
+        "1.00000000000000001+3.00000000000000001i",
+        10,
+        20,
+        Floor,
+        Nearest,
+        "0.0762-0.0857143i",
+        Less,
+        Less,
+    );
+    test(
+        "1/3+i/7",
+        "1.00000000000000001+3.00000000000000001i",
+        20,
+        10,
+        Ceiling,
+        Up,
+        "0.076190591-0.085815i",
+        Greater,
+        Less,
+    );
 }
 
 #[test]

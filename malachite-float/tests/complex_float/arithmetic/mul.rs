@@ -217,6 +217,33 @@ fn test_mul_prec_round() {
         Equal,
         Equal,
     );
+    // - a_low.abs_diff(b_low) > MAX_PADDING
+    test(
+        "1.5+3.14159265358979323846264338327950288419716939937510582097494459230781640628\
+    620899862803482534211706798214808651i",
+        "2.0-2.71828182845904523536028747135266249775724709369995957496696762772407663035\
+    354759457138217852516642742746639193i",
+        10,
+        20,
+        Floor,
+        Nearest,
+        "11.531#10+2.2057610#20i",
+        Less,
+        Less,
+    );
+    // - a_low.abs_diff(b_low) > MAX_PADDING, for the first operand only
+    test(
+        "3.141592653589793238462643383279502884197169399375105820974944592307816406286208\
+    99862803482534211706798214808651+1.5i",
+        "3.0-2.0i",
+        20,
+        10,
+        Nearest,
+        Ceiling,
+        "12.424774#20-1.7812#10i",
+        Less,
+        Greater,
+    );
 }
 
 #[test]
@@ -1627,4 +1654,26 @@ fn mul_extreme() {
         Greater,
         Less,
     );
+}
+
+// - core::ptr::eq(x, y)
+#[test]
+fn mul_same_reference() {
+    for s in ["0.33333333-2.7182818i", "1.0+1.0i", "-0.0-0.0i", "NaN+1.0i", "Infinity-Infinity*i"] {
+        let x = ComplexFloat::from_str(s).unwrap();
+        for rm in [Floor, Ceiling, Down, Up, Nearest] {
+            let (z, o_re, o_im) = x.mul_prec_round_ref_ref(&x, 5, 10, rm, rm);
+            assert!(z.is_valid());
+            for (z_alt, o_re_alt, o_im_alt) in [
+                x.mul_prec_round_ref_val(x.clone(), 5, 10, rm, rm),
+                x.square_prec_round_ref(5, 10, rm, rm),
+            ] {
+                assert_eq!(
+                    ComparableComplexFloatRef(&z),
+                    ComparableComplexFloatRef(&z_alt)
+                );
+                assert_eq!((o_re, o_im), (o_re_alt, o_im_alt));
+            }
+        }
+    }
 }

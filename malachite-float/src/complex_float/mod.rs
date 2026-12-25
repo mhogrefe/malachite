@@ -214,6 +214,8 @@ pub mod comparison;
 pub mod conversion;
 /// Iterators that generate [`ComplexFloat`]s without repetition.
 pub mod exhaustive;
+/// Functions related to exponentiation of [`ComplexFloat`]s.
+pub mod exponential;
 #[cfg(feature = "random")]
 /// Iterators that generate [`ComplexFloat`]s randomly.
 pub mod random;

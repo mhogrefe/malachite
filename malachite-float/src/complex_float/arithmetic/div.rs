@@ -97,7 +97,7 @@ fn div_special(
         let [real, imaginary] = [c, d].map(|p| match (p.is_infinite(), p.is_sign_negative()) {
             (true, false) => Float::ONE,
             (true, true) => Float::NEGATIVE_ONE,
-            (false, true) if !p.is_nan() => Float::NEGATIVE_ZERO,
+            (false, true) => Float::NEGATIVE_ZERO,
             _ => Float::ZERO,
         });
         let z = numerator(x, &ComplexFloat { real, imaginary }, (1, 1), rms).0;

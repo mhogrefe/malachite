@@ -14895,3 +14895,467 @@ pub fn exhaustive_complex_big_exponent_float_part_precs_and_rms_gen_var_6() -> I
         .filter(complex_big_exponent_float_sqrt_prec_round_valid),
     )
 }
+
+pub(crate) fn complex_float_exp_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(ComplexFloat, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.exp_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_part_precs_and_rms_gen_var_7()
+-> It<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_float_exp_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_exp_round_valid(
+    (x, rm_re, rm_im): &(ComplexFloat, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.exp_round_ref(Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_rms_gen_var_6() -> It<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|(x, (rm_re, rm_im))| (x, rm_re, rm_im))
+        .filter(complex_float_exp_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_exp_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if !big_exponent_float_exponential_argument_is_small(&x.real)
+        || !big_exponent_float_trig_argument_is_small(&x.imaginary)
+    {
+        return false;
+    }
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.exp_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_part_precs_and_rms_gen_var_7() -> It<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_big_exponent_float_exp_prec_round_valid),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_part_precs_gen_var_1()
+-> It<(ComplexBigExponentFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|(x, (prec_re, prec_im))| (x, prec_re, prec_im))
+        .filter(|(x, _, _)| {
+            big_exponent_float_exponential_argument_is_small(&x.real)
+                && big_exponent_float_trig_argument_is_small(&x.imaginary)
+        }),
+    )
+}
+
+pub fn exhaustive_gaussian_rational_unsigned_pair_gen_var_1() -> It<(GaussianRational, u64)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_gaussian_rationals(),
+        exhaustive_positive_primitive_ints(),
+    ))
+}
+
+pub fn exhaustive_gaussian_rational_unsigned_unsigned_triple_gen_var_1()
+-> It<(GaussianRational, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_unsigneds()),
+            exhaustive_positive_primitive_ints(),
+        )
+        .map(|((x, u), prec)| (x, u, prec)),
+    )
+}
+
+pub fn exhaustive_gaussian_rational_period_part_precs_gen() -> It<(GaussianRational, u64, u64, u64)>
+{
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_unsigneds()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, u), (p, q))| (x, u, p, q)),
+    )
+}
+
+pub fn exhaustive_rational_pair_part_precs_gen() -> It<(Rational, Rational, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_rationals()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((r, theta), (p, q))| (r, theta, p, q)),
+    )
+}
+
+pub fn exhaustive_rational_pair_period_part_precs_gen() -> It<(Rational, Rational, u64, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_rationals()),
+                exhaustive_unsigneds(),
+            ),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|(((r, theta), u), (p, q))| (r, theta, u, p, q)),
+    )
+}
+
+pub(crate) fn abs_gaussian_rational_prec_round_valid(
+    (x, prec, rm): &(GaussianRational, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || ComplexBigExponentFloat::abs_gaussian_rational_prec_ref(x, *prec).1 == Equal
+}
+
+pub fn exhaustive_gaussian_rational_unsigned_rounding_mode_triple_gen_var_1()
+-> It<(GaussianRational, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(abs_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn arg_gaussian_rational_prec_round_valid(
+    (x, prec, rm): &(GaussianRational, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || ComplexBigExponentFloat::arg_gaussian_rational_prec_ref(x, *prec).1 == Equal
+}
+
+pub fn exhaustive_gaussian_rational_unsigned_rounding_mode_triple_gen_var_2()
+-> It<(GaussianRational, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(arg_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn arg_pi_gaussian_rational_prec_round_valid(
+    (x, prec, rm): &(GaussianRational, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || ComplexBigExponentFloat::arg_pi_gaussian_rational_prec_ref(x, *prec).1 == Equal
+}
+
+pub fn exhaustive_gaussian_rational_unsigned_rounding_mode_triple_gen_var_3()
+-> It<(GaussianRational, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(arg_pi_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn arg_with_period_gaussian_rational_prec_round_valid(
+    (x, u, prec, rm): &(GaussianRational, u64, u64, RoundingMode),
+) -> bool {
+    *rm != Exact
+        || ComplexBigExponentFloat::arg_with_period_gaussian_rational_prec_ref(x, *u, *prec).1
+            == Equal
+}
+
+pub fn exhaustive_gaussian_rational_unsigned_unsigned_rounding_mode_quadruple_gen_var_1()
+-> It<(GaussianRational, u64, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_unsigneds()),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|((x, u), (prec, rm))| (x, u, prec, rm))
+        .filter(arg_with_period_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn polar_form_gaussian_rational_prec_round_valid(
+    (x, p, q, rm_1, rm_2): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) = ComplexBigExponentFloat::polar_form_gaussian_rational_prec_ref(x, *p, *q);
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_part_precs_and_rms_gen_var_1()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((p, q), (rm_1, rm_2)))| (x, p, q, rm_1, rm_2))
+        .filter(polar_form_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn polar_form_pi_gaussian_rational_prec_round_valid(
+    (x, p, q, rm_1, rm_2): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) =
+        ComplexBigExponentFloat::polar_form_pi_gaussian_rational_prec_ref(x, *p, *q);
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_part_precs_and_rms_gen_var_2()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((p, q), (rm_1, rm_2)))| (x, p, q, rm_1, rm_2))
+        .filter(polar_form_pi_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn polar_form_with_period_gaussian_rational_prec_round_valid(
+    (x, u, p, q, rm_1, rm_2): &(GaussianRational, u64, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) =
+        ComplexBigExponentFloat::polar_form_with_period_gaussian_rational_prec_ref(x, *u, *p, *q);
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_period_part_precs_and_rms_gen()
+-> It<(GaussianRational, u64, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_unsigneds()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, u), ((p, q), (rm_1, rm_2)))| (x, u, p, q, rm_1, rm_2))
+        .filter(polar_form_with_period_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn sqrt_gaussian_rational_prec_round_valid(
+    (x, p, q, rm_1, rm_2): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) = ComplexBigExponentFloat::sqrt_gaussian_rational_prec_ref(x, *p, *q);
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_part_precs_and_rms_gen_var_3()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((p, q), (rm_1, rm_2)))| (x, p, q, rm_1, rm_2))
+        .filter(sqrt_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn exp_gaussian_rational_prec_round_valid(
+    (x, p, q, rm_1, rm_2): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) = ComplexBigExponentFloat::exp_gaussian_rational_prec_ref(x, *p, *q);
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_part_precs_and_rms_gen_var_4()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((p, q), (rm_1, rm_2)))| (x, p, q, rm_1, rm_2))
+        .filter(exp_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn from_polar_form_rational_prec_round_valid(
+    (r, theta, p, q, rm_1, rm_2): &(Rational, Rational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) =
+        ComplexBigExponentFloat::from_polar_form_rational_prec_ref(r, theta, *p, *q);
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_rational_pair_part_precs_and_rms_gen_var_1()
+-> It<(Rational, Rational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_rationals()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((r, theta), ((p, q), (rm_1, rm_2)))| (r, theta, p, q, rm_1, rm_2))
+        .filter(from_polar_form_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn from_polar_form_pi_rational_prec_round_valid(
+    (r, theta, p, q, rm_1, rm_2): &(Rational, Rational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) =
+        ComplexBigExponentFloat::from_polar_form_pi_rational_prec_ref(r, theta, *p, *q);
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_rational_pair_part_precs_and_rms_gen_var_2()
+-> It<(Rational, Rational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_rationals()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((r, theta), ((p, q), (rm_1, rm_2)))| (r, theta, p, q, rm_1, rm_2))
+        .filter(from_polar_form_pi_rational_prec_round_valid),
+    )
+}
+
+pub(crate) fn from_polar_form_with_period_rational_prec_round_valid(
+    (r, theta, u, p, q, rm_1, rm_2): &(
+        Rational,
+        Rational,
+        u64,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_1 != Exact && *rm_2 != Exact {
+        return true;
+    }
+    let (.., o_1, o_2) = ComplexBigExponentFloat::from_polar_form_with_period_rational_prec_ref(
+        r, theta, *u, *p, *q,
+    );
+    (*rm_1 != Exact || o_1 == Equal) && (*rm_2 != Exact || o_2 == Equal)
+}
+
+pub fn exhaustive_rational_pair_period_part_precs_and_rms_gen() -> It<(
+    Rational,
+    Rational,
+    u64,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_rationals()),
+                exhaustive_unsigneds(),
+            ),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(((r, theta), u), ((p, q), (rm_1, rm_2)))| (r, theta, u, p, q, rm_1, rm_2))
+        .filter(from_polar_form_with_period_rational_prec_round_valid),
+    )
+}

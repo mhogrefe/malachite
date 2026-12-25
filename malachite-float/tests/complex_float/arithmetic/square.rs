@@ -8,7 +8,7 @@
 
 use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{MulI, Square, SquareAssign};
-use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
+use malachite_base::num::conversion::traits::{ExactFrom, FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::test_util::generators::common::GenConfig;
@@ -16,7 +16,7 @@ use malachite_float::test_util::generators::{
     complex_float_gen, complex_float_part_precs_and_rms_gen_var_1, complex_float_part_precs_gen,
     complex_float_rms_gen_var_1,
 };
-use malachite_float::{ComparableComplexFloatRef, ComplexFloat};
+use malachite_float::{ComparableComplexFloatRef, ComplexFloat, Float};
 use malachite_q::gaussian_rational::GaussianRational;
 use std::cmp::Ordering::{self, *};
 use std::cmp::max;
@@ -952,4 +952,33 @@ fn square_extreme() {
         Greater,
         Less,
     );
+}
+
+// - both parts are long: they are squared as a `GaussianInteger`
+// - only the first part is long, and then only the second
+// - both are long, but one is much longer
+#[test]
+fn square_long() {
+    for (prec_a, prec_b) in [(1300, 1300), (1300, 100), (100, 1300), (1300, 1800), (1800, 1300)] {
+        let x = ComplexFloat {
+            real: Float::pi_prec(prec_a).0,
+            imaginary: -Float::ln_2_prec(prec_b).0,
+        };
+        let exact = GaussianRational::exact_from(&x).square();
+        for (prec_re, prec_im) in [(20, 1500), (1500, 20), (4000, 4000)] {
+            for rm in [Floor, Ceiling, Down, Up, Nearest] {
+                let (z, o_re, o_im) = x.square_prec_round_ref(prec_re, prec_im, rm, rm);
+                assert!(z.is_valid());
+                let (z_alt, o_re_alt, o_im_alt) =
+                    ComplexFloat::from_gaussian_rational_prec_round_ref(
+                        &exact, prec_re, prec_im, rm, rm,
+                    );
+                assert_eq!(
+                    ComparableComplexFloatRef(&z),
+                    ComparableComplexFloatRef(&z_alt)
+                );
+                assert_eq!((o_re, o_im), (o_re_alt, o_im_alt));
+            }
+        }
+    }
 }

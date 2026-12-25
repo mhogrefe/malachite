@@ -2371,3 +2371,102 @@ pub fn septuple_1_2_3_complex_big_exponent_float_max_complexity_bucketer<'a, T, 
         bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
     }
 }
+
+fn gaussian_rational_bits(x: &GaussianRational) -> usize {
+    usize::exact_from(max(
+        x.real().significant_bits(),
+        x.imaginary().significant_bits(),
+    ))
+}
+
+pub fn triple_1_gaussian_rational_bit_bucketer<T, U>(
+    var_name: &str,
+) -> Bucketer<'_, (GaussianRational, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _)| gaussian_rational_bits(x),
+        bucketing_label: format!(
+            "max({var_name}.real.significant_bits(), {var_name}.imaginary.significant_bits())"
+        ),
+    }
+}
+
+pub fn quadruple_1_gaussian_rational_bit_bucketer<T, U, V>(
+    var_name: &str,
+) -> Bucketer<'_, (GaussianRational, T, U, V)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _)| gaussian_rational_bits(x),
+        bucketing_label: format!(
+            "max({var_name}.real.significant_bits(), {var_name}.imaginary.significant_bits())"
+        ),
+    }
+}
+
+pub fn quintuple_1_gaussian_rational_bit_bucketer<T, U, V, W>(
+    var_name: &str,
+) -> Bucketer<'_, (GaussianRational, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _)| gaussian_rational_bits(x),
+        bucketing_label: format!(
+            "max({var_name}.real.significant_bits(), {var_name}.imaginary.significant_bits())"
+        ),
+    }
+}
+
+pub fn sextuple_1_gaussian_rational_bit_bucketer<T, U, V, W, X>(
+    var_name: &str,
+) -> Bucketer<'_, (GaussianRational, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _, _)| gaussian_rational_bits(x),
+        bucketing_label: format!(
+            "max({var_name}.real.significant_bits(), {var_name}.imaginary.significant_bits())"
+        ),
+    }
+}
+
+pub fn quadruple_1_2_rational_bit_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Rational, Rational, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _)| {
+            usize::exact_from(max(x.significant_bits(), y.significant_bits()))
+        },
+        bucketing_label: format!("max({x_name}.significant_bits(), {y_name}.significant_bits())"),
+    }
+}
+
+pub fn quintuple_1_2_rational_bit_bucketer<'a, T, U, V>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Rational, Rational, T, U, V)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _)| {
+            usize::exact_from(max(x.significant_bits(), y.significant_bits()))
+        },
+        bucketing_label: format!("max({x_name}.significant_bits(), {y_name}.significant_bits())"),
+    }
+}
+
+pub fn sextuple_1_2_rational_bit_bucketer<'a, T, U, V, W>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Rational, Rational, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _)| {
+            usize::exact_from(max(x.significant_bits(), y.significant_bits()))
+        },
+        bucketing_label: format!("max({x_name}.significant_bits(), {y_name}.significant_bits())"),
+    }
+}
+
+pub fn septuple_1_2_rational_bit_bucketer<'a, T, U, V, W, X>(
+    x_name: &'a str,
+    y_name: &'a str,
+) -> Bucketer<'a, (Rational, Rational, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, y, _, _, _, _, _)| {
+            usize::exact_from(max(x.significant_bits(), y.significant_bits()))
+        },
+        bucketing_label: format!("max({x_name}.significant_bits(), {y_name}.significant_bits())"),
+    }
+}

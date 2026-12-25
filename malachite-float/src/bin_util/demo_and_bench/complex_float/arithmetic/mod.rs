@@ -10,6 +10,7 @@ use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
     abs::register(runner);
+    abs_gaussian_rational::register(runner);
     abs_squared::register(runner);
     add::register(runner);
     add_gaussian_rational::register(runner);
@@ -37,6 +38,7 @@ pub(crate) fn register(runner: &mut Runner) {
     shr::register(runner);
     shr_round::register(runner);
     sqrt::register(runner);
+    sqrt_gaussian_rational::register(runner);
     square::register(runner);
     sub::register(runner);
     sub_gaussian_rational::register(runner);
@@ -44,6 +46,7 @@ pub(crate) fn register(runner: &mut Runner) {
 }
 
 mod abs;
+mod abs_gaussian_rational;
 mod abs_squared;
 mod add;
 mod add_gaussian_rational;
@@ -71,6 +74,7 @@ mod shl_round;
 mod shr;
 mod shr_round;
 mod sqrt;
+mod sqrt_gaussian_rational;
 mod square;
 mod sub;
 mod sub_gaussian_rational;

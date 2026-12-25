@@ -1069,6 +1069,30 @@ fn test_from_polar_form_prec_round() {
         Less,
     );
     test("3.0", "0.0", 2, 1, Exact, Exact, "3.0", Equal, Equal);
+    // - real.is_none() && imaginary.is_some()
+    test(
+        "3.0",
+        "1.0e-20",
+        200,
+        5,
+        Floor,
+        Ceiling,
+        "2.999999999999999999999999999999999999999851418+3.05e-20i",
+        Less,
+        Greater,
+    );
+    // - real.is_some() && imaginary.is_none()
+    test(
+        "3.0",
+        "1.0e-20",
+        5,
+        200,
+        Floor,
+        Ceiling,
+        "2.88+2.9857911390714086952158368148957379162311061025913090990207354e-20i",
+        Less,
+        Greater,
+    );
 }
 
 #[test]

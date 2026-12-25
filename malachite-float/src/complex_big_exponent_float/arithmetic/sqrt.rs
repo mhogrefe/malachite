@@ -8,24 +8,25 @@
 
 use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
+use crate::complex_big_exponent_float::real_argument::RealArgument;
+use crate::complex_big_exponent_float::trigonometric::from_polar_form::is_decisive;
 use crate::complex_float::arithmetic::div::working_prec;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
-use malachite_base::num::arithmetic::traits::{Abs, NegAssign, Sign, Square};
+use malachite_base::num::arithmetic::traits::{Abs, NegAssign};
 use malachite_base::num::basic::traits::{Infinity, NaN, One, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 
-// The absolute values of the parts of the square root of x, not yet rounded: rounding either part
-// of the result to the corresponding precision, with any rounding mode, gives the same value and
-// `Ordering` as rounding that part of the exact square root. The parts of x are finite and not both
-// zero.
+// The absolute values of the parts of the square root of x = a + bi, not yet rounded: rounding
+// either part of the result to the corresponding precision, with any rounding mode, gives the same
+// value and `Ordering` as rounding that part of the exact square root. a and b are not both zero.
 //
-// Let x = a + bi, u = sqrt((|x| + |a|) / 2), and v = |b| / (2u). If a >= 0, the parts of the square
-// root are u and v, in absolute value; otherwise they are v and u. Computing u and v with a working
-// precision of w bits, with each operation rounded to nearest, gives a relative error of less than
-// 2^(2 - w), since there are no cancellations.
+// Let u = sqrt((|x| + |a|) / 2), and v = |b| / (2u). If a >= 0, the parts of the square root are u
+// and v, in absolute value; otherwise they are v and u. Computing u and v with a working precision
+// of w bits, with each operation rounded to nearest, gives a relative error of less than 2^(3 - w),
+// since there are no cancellations.
 //
 // As in the division of `ComplexBigExponentFloat`s, if no value with one more bit than the
 // precision is within the error, then the approximation and the exact part round alike. Otherwise
@@ -36,45 +37,27 @@ use malachite_nz::natural::Natural;
 //
 // So, unlike in `mpc_sqrt` from `sqrt.c`, MPC 1.4.1, there is no loop, and results that are exact
 // or halfway between two values need no special treatment.
-pub(crate) fn unrounded_sqrt(
-    x: &ComplexBigExponentFloat,
+pub(crate) fn unrounded_sqrt<T: RealArgument>(
+    a: &T,
+    b: &T,
     (prec_re, prec_im): (u64, u64),
 ) -> ComplexBigExponentFloat {
-    let a = (&x.real).abs();
-    let b = (&x.imaginary).abs();
-    let real_is_larger = x.real >= 0u32;
+    let real_is_larger = a.signum() != Less;
     let (prec_u, prec_v) = if real_is_larger {
         (prec_re, prec_im)
     } else {
         (prec_im, prec_re)
     };
     let w = working_prec(max(prec_u, prec_v));
-    let sum = a.hypot_prec_ref_ref(&b, w).0.add_prec_val_ref(&a, w).0;
+    let sum = T::hypot(a, b, w).add_prec((&*a.approx(w)).abs(), w).0;
     let u = (sum >> 1u32).sqrt_prec(w).0;
-    let v = b.div_prec_ref_ref(&u, w).0 >> 1u32;
+    let v = (&*b.approx(w)).abs().div_prec_val_ref(&u, w).0 >> 1u32;
     let part = |r: BigExponentFloat, prec: u64, is_u: bool| {
-        if r == 0u32 {
+        if r == 0u32 || is_decisive(&r, prec, w - 3) {
             return r;
         }
-        let t = r.round_to_prec_ref(prec + 1).0;
-        // r < 2^e, so the error is less than 2^(e + 2 - w).
-        let e = r.get_exponent().unwrap() - Integer::from(w - 2);
-        if (&r - &t).get_exponent().is_some_and(|f| *f > e) {
-            return r;
-        }
-        // 4t^4 - 4|a|t^2 - b^2 or 4t^4 + 4|a|t^2 - b^2
-        let two_t_squared = (&t).square() << 1u32;
-        let mut two_a = &a << 1u32;
-        if is_u {
-            two_a.neg_assign();
-        }
-        let o = BigExponentFloat::dot_prec(
-            &[two_t_squared.clone(), two_t_squared.clone(), b.clone()],
-            &[two_t_squared, two_a, -&b],
-            1,
-        )
-        .0
-        .sign();
+        let t = r.round_to_prec(prec + 1).0;
+        let o = T::cmp_sqrt_part(a, b, &t, is_u);
         if o == Equal {
             return t;
         }
@@ -129,7 +112,7 @@ fn sqrt_helper(
     } else if *a == 0u32 && *b == 0u32 {
         (BigExponentFloat::ZERO, BigExponentFloat::ZERO)
     } else {
-        let mut z = unrounded_sqrt(x, (prec_re, prec_im));
+        let mut z = unrounded_sqrt(a, b, (prec_re, prec_im));
         if *b < 0u32 {
             z.imaginary.neg_assign();
         }

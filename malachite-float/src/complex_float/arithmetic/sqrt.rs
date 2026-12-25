@@ -7,7 +7,6 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::big_exponent_float::BigExponentFloat;
-use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::arithmetic::sqrt::unrounded_sqrt;
 use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::{ComplexFloat, Float};
@@ -58,7 +57,11 @@ fn sqrt_helper(
     } else if *a == 0u32 && *b == 0u32 {
         (Float::ZERO, zero())
     } else {
-        let mut z = unrounded_sqrt(&ComplexBigExponentFloat::from(x), (prec_re, prec_im));
+        let mut z = unrounded_sqrt(
+            &BigExponentFloat::from(a),
+            &BigExponentFloat::from(b),
+            (prec_re, prec_im),
+        );
         if negative {
             z.imaginary.neg_assign();
         }

@@ -1743,3 +1743,27 @@ fn div_extreme() {
         Less,
     );
 }
+
+// The exponents are too large for the `Float` path.
+// - z.real == 0u32
+// - z.imaginary == 0u32
+#[test]
+fn div_large_exponent_zero_part() {
+    const SHIFT: u32 = 100000000;
+    for s in ["3.0", "-3.0", "3.0i", "-3.0i", "3.0-0.0i", "-0.0+3.0i"] {
+        for t in ["1.0i", "-1.0i", "1.0", "-7.0-0.0i"] {
+            let x = ComplexFloat::from_str(s).unwrap();
+            let y = ComplexFloat::from_str(t).unwrap();
+            for rm in [Floor, Ceiling, Down, Up, Nearest] {
+                let (z, o_re, o_im) = (&x << SHIFT).div_prec_round_ref_ref(&y, 5, 10, rm, rm);
+                assert!(z.is_valid());
+                let (z_alt, o_re_alt, o_im_alt) = x.div_prec_round_ref_ref(&y, 5, 10, rm, rm);
+                assert_eq!(
+                    ComparableComplexFloatRef(&(z >> SHIFT)),
+                    ComparableComplexFloatRef(&z_alt)
+                );
+                assert_eq!((o_re, o_im), (o_re_alt, o_im_alt));
+            }
+        }
+    }
+}

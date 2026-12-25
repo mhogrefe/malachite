@@ -12855,3 +12855,239 @@ pub fn complex_big_exponent_float_part_precs_and_rms_gen_var_6() -> Generator<(
         &special_random_complex_big_exponent_float_part_precs_and_rms_gen_var_6,
     )
 }
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::exp_prec_round` is exact.
+pub fn complex_float_part_precs_and_rms_gen_var_7()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_part_precs_and_rms_gen_var_7,
+        &random_complex_float_part_precs_and_rms_gen_var_7,
+        &special_random_complex_float_part_precs_and_rms_gen_var_7,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::exp_round` is exact.
+pub fn complex_float_rms_gen_var_6() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_rms_gen_var_6,
+        &random_complex_float_rms_gen_var_6,
+        &special_random_complex_float_rms_gen_var_6,
+    )
+}
+
+// Both `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::exp_prec_round` is exact. The parts are small enough for
+// their exponentials, sines, and cosines to be computed.
+pub fn complex_big_exponent_float_part_precs_and_rms_gen_var_7() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_part_precs_and_rms_gen_var_7,
+        &random_complex_big_exponent_float_part_precs_and_rms_gen_var_7,
+        &special_random_complex_big_exponent_float_part_precs_and_rms_gen_var_7,
+    )
+}
+
+// Both `u64`s are positive, and the parts are small enough for their exponentials, sines, and
+// cosines to be computed.
+pub fn complex_big_exponent_float_part_precs_gen_var_1()
+-> Generator<(ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_part_precs_gen_var_1,
+        &random_complex_big_exponent_float_part_precs_gen_var_1,
+        &special_random_complex_big_exponent_float_part_precs_gen_var_1,
+    )
+}
+
+// The `u64` is positive.
+pub fn gaussian_rational_unsigned_pair_gen_var_1() -> Generator<(GaussianRational, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_unsigned_pair_gen_var_1,
+        &random_gaussian_rational_unsigned_pair_gen_var_1,
+        &special_random_gaussian_rational_unsigned_pair_gen_var_1,
+    )
+}
+
+// The last `u64` is positive.
+pub fn gaussian_rational_unsigned_unsigned_triple_gen_var_1()
+-> Generator<(GaussianRational, u64, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_unsigned_unsigned_triple_gen_var_1,
+        &random_gaussian_rational_unsigned_unsigned_triple_gen_var_1,
+        &special_random_gaussian_rational_unsigned_unsigned_triple_gen_var_1,
+    )
+}
+
+// The last two `u64`s are positive.
+pub fn gaussian_rational_period_part_precs_gen() -> Generator<(GaussianRational, u64, u64, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_period_part_precs_gen,
+        &random_gaussian_rational_period_part_precs_gen,
+        &special_random_gaussian_rational_period_part_precs_gen,
+    )
+}
+
+// Both `u64`s are positive.
+pub fn rational_pair_part_precs_gen() -> Generator<(Rational, Rational, u64, u64)> {
+    Generator::new(
+        &exhaustive_rational_pair_part_precs_gen,
+        &random_rational_pair_part_precs_gen,
+        &special_random_rational_pair_part_precs_gen,
+    )
+}
+
+// The last two `u64`s are positive.
+pub fn rational_pair_period_part_precs_gen() -> Generator<(Rational, Rational, u64, u64, u64)> {
+    Generator::new(
+        &exhaustive_rational_pair_period_part_precs_gen,
+        &random_rational_pair_period_part_precs_gen,
+        &special_random_rational_pair_period_part_precs_gen,
+    )
+}
+
+// The last `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexBigExponentFloat::abs_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_unsigned_rounding_mode_triple_gen_var_1()
+-> Generator<(GaussianRational, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_unsigned_rounding_mode_triple_gen_var_1,
+        &random_gaussian_rational_unsigned_rounding_mode_triple_gen_var_1,
+        &special_random_gaussian_rational_unsigned_rounding_mode_triple_gen_var_1,
+    )
+}
+
+// The last `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexBigExponentFloat::arg_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_unsigned_rounding_mode_triple_gen_var_2()
+-> Generator<(GaussianRational, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_unsigned_rounding_mode_triple_gen_var_2,
+        &random_gaussian_rational_unsigned_rounding_mode_triple_gen_var_2,
+        &special_random_gaussian_rational_unsigned_rounding_mode_triple_gen_var_2,
+    )
+}
+
+// The last `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexBigExponentFloat::arg_pi_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_unsigned_rounding_mode_triple_gen_var_3()
+-> Generator<(GaussianRational, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_unsigned_rounding_mode_triple_gen_var_3,
+        &random_gaussian_rational_unsigned_rounding_mode_triple_gen_var_3,
+        &special_random_gaussian_rational_unsigned_rounding_mode_triple_gen_var_3,
+    )
+}
+
+// The last `u64` is positive, and the rounding mode is `Exact` only if the result of
+// `ComplexBigExponentFloat::arg_with_period_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_unsigned_unsigned_rounding_mode_quadruple_gen_var_1()
+-> Generator<(GaussianRational, u64, u64, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+        &random_gaussian_rational_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+        &special_random_gaussian_rational_unsigned_unsigned_rounding_mode_quadruple_gen_var_1,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::polar_form_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_part_precs_and_rms_gen_var_1()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_part_precs_and_rms_gen_var_1,
+        &random_gaussian_rational_part_precs_and_rms_gen_var_1,
+        &special_random_gaussian_rational_part_precs_and_rms_gen_var_1,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::polar_form_pi_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_part_precs_and_rms_gen_var_2()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_part_precs_and_rms_gen_var_2,
+        &random_gaussian_rational_part_precs_and_rms_gen_var_2,
+        &special_random_gaussian_rational_part_precs_and_rms_gen_var_2,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::polar_form_with_period_gaussian_rational_prec_round`
+// is exact.
+pub fn gaussian_rational_period_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_period_part_precs_and_rms_gen,
+        &random_gaussian_rational_period_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_period_part_precs_and_rms_gen,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::sqrt_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_part_precs_and_rms_gen_var_3()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_part_precs_and_rms_gen_var_3,
+        &random_gaussian_rational_part_precs_and_rms_gen_var_3,
+        &special_random_gaussian_rational_part_precs_and_rms_gen_var_3,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::exp_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_part_precs_and_rms_gen_var_4()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_part_precs_and_rms_gen_var_4,
+        &random_gaussian_rational_part_precs_and_rms_gen_var_4,
+        &special_random_gaussian_rational_part_precs_and_rms_gen_var_4,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::from_polar_form_rational_prec_round` is exact.
+pub fn rational_pair_part_precs_and_rms_gen_var_1()
+-> Generator<(Rational, Rational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_rational_pair_part_precs_and_rms_gen_var_1,
+        &random_rational_pair_part_precs_and_rms_gen_var_1,
+        &special_random_rational_pair_part_precs_and_rms_gen_var_1,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::from_polar_form_pi_rational_prec_round` is exact.
+pub fn rational_pair_part_precs_and_rms_gen_var_2()
+-> Generator<(Rational, Rational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_rational_pair_part_precs_and_rms_gen_var_2,
+        &random_rational_pair_part_precs_and_rms_gen_var_2,
+        &special_random_rational_pair_part_precs_and_rms_gen_var_2,
+    )
+}
+
+// The last two `u64`s are positive, and a rounding mode is `Exact` only if the corresponding part
+// of the result of `ComplexBigExponentFloat::from_polar_form_with_period_rational_prec_round` is
+// exact.
+pub fn rational_pair_period_part_precs_and_rms_gen() -> Generator<(
+    Rational,
+    Rational,
+    u64,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_rational_pair_period_part_precs_and_rms_gen,
+        &random_rational_pair_period_part_precs_and_rms_gen,
+        &special_random_rational_pair_period_part_precs_and_rms_gen,
+    )
+}

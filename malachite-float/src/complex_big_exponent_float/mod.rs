@@ -228,8 +228,11 @@ pub mod comparison;
 pub mod conversion;
 /// Iterators that generate [`ComplexBigExponentFloat`]s without repetition.
 pub mod exhaustive;
+/// Functions related to exponentiation of [`ComplexBigExponentFloat`]s.
+pub mod exponential;
 #[cfg(feature = "random")]
 /// Iterators that generate [`ComplexBigExponentFloat`]s randomly.
 pub mod random;
+pub(crate) mod real_argument;
 /// Trigonometric functions of [`ComplexBigExponentFloat`]s, and functions that give angles.
 pub mod trigonometric;

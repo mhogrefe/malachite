@@ -9,6 +9,9 @@
 /// Implementations of [`Abs`](malachite_base::num::arithmetic::traits::Abs) and related functions,
 /// for computing the absolute value of a [`ComplexFloat`](crate::ComplexFloat).
 pub mod abs;
+/// The absolute value of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding it first.
+pub mod abs_gaussian_rational;
 /// Implementations of [`AbsSquared`](malachite_base::num::arithmetic::traits::AbsSquared) and
 /// related functions, for computing the squared absolute value of a
 /// [`ComplexFloat`](crate::ComplexFloat).
@@ -402,6 +405,9 @@ pub mod shr;
 pub mod shr_round;
 /// The square root of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
 pub mod sqrt;
+/// The square root of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding it first.
+pub mod sqrt_gaussian_rational;
 /// Squaring of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded once.
 pub mod square;
 /// Subtraction of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded separately.

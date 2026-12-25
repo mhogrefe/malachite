@@ -7,13 +7,10 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::big_exponent_float::BigExponentFloat;
-use crate::big_exponent_float::arithmetic::mul_rational::{finite_to_float, from_float_result};
-use crate::big_exponent_float::trigonometric::sin_cos::{
-    TrigFunction, float_exponent, trig_helper, trig_with_period_helper,
-};
+use crate::big_exponent_float::trigonometric::sin_cos::TrigFunction;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
+use crate::complex_big_exponent_float::real_argument::RealArgument;
 use crate::complex_float::arithmetic::div::working_prec;
-use alloc::borrow::Cow;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
 use malachite_base::num::basic::integers::PrimitiveInt;
@@ -25,60 +22,43 @@ use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 use malachite_nz::platform::Limb;
 
-// The sine or cosine of an angle, in radians if u is `None` and in uths of a turn otherwise.
-fn trig(
-    f: TrigFunction,
-    theta: &BigExponentFloat,
-    u: Option<u64>,
-    prec: u64,
-) -> (BigExponentFloat, Ordering) {
-    match u {
-        None => trig_helper(f, theta, prec, Nearest, true),
-        Some(u) => trig_with_period_helper(f, theta, u, prec, Nearest, true),
-    }
+// Whether q rounds to `prec` bits, with any rounding mode, in the same way as every number whose
+// distance from q is less than 2^(e - `accurate_bits`), where e is q's exponent.
+//
+// That is the case if t, the nearest number to q with `prec` + 1 bits, is farther away than that.
+// All the values with `prec` bits, and the midpoints between them, have at most `prec` + 1 bits.
+pub(crate) fn is_decisive(q: &BigExponentFloat, prec: u64, accurate_bits: u64) -> bool {
+    let e = q.get_exponent().unwrap() - Integer::from(accurate_bits);
+    (q - q.round_to_prec_ref(prec + 1).0)
+        .get_exponent()
+        .is_some_and(|d| *d > e)
 }
 
-// The cosine and sine of a finite nonzero angle, in that order. If the angle is in the range of
-// `Float`s, they are computed together.
-fn cos_and_sin(
-    theta: &BigExponentFloat,
-    u: Option<u64>,
-    prec: u64,
-) -> [(BigExponentFloat, Ordering); 2] {
-    if let Some(e) = float_exponent(theta) {
-        let x = finite_to_float(Cow::Borrowed(theta), e);
-        let (s, c, o_s, o_c) = match u {
-            None => x.sin_cos_prec_ref(prec),
-            Some(u) => x.sin_cos_with_period_prec_ref(u, prec),
-        };
-        if let Some(c) = from_float_result((c, o_c), None)
-            && let Some(s) = from_float_result((s, o_s), None)
-        {
-            return [c, s];
-        }
-    }
-    [TrigFunction::Cos, TrigFunction::Sin].map(|f| trig(f, theta, u, prec))
-}
-
-// If every number whose absolute value is less than |v|, by a relative amount of less than 2^g,
-// rounds to `prec` bits in the same way, returns such a number.
+// If every number that differs from v by a relative amount of less than 2^g, and is closer to zero
+// than v (if `toward_zero`) or farther away (otherwise), rounds to `prec` bits in the same way,
+// returns such a number. v is finite and nonzero.
 //
 // Let b be the greater of `prec` + 1 and the precision of v, and let e be the exponent of v, so
-// that 2^(e - 1) <= |v| < 2^e. Since v has at most b bits, the next number with b bits, toward
-// zero, is at least 2^(e - b - 1) away. The condition g <= -b - 1 ensures that the numbers in
+// that 2^(e - 1) <= |v| < 2^e. Since v has at most b bits, the next number with b bits is at least
+// 2^(e - b - 1) away, in either direction. The condition g <= -b - 1 ensures that the numbers in
 // question are closer to v than that.
-fn nudged_toward_zero(v: BigExponentFloat, g: &Integer, prec: u64) -> Option<BigExponentFloat> {
+pub(crate) fn nudged(
+    v: BigExponentFloat,
+    toward_zero: bool,
+    g: &Integer,
+    prec: u64,
+) -> Option<BigExponentFloat> {
     let b = max(prec + 1, v.get_prec().unwrap());
     if *g > -Integer::from(b + 1) {
         return None;
     }
     // 2^(e - b - 2)
     let offset = BigExponentFloat::from_parts(
-        v > 0u32,
+        (v > 0u32) != toward_zero,
         v.get_exponent().unwrap() - Integer::from(b + 1),
         Natural::ONE,
     );
-    Some(v - offset)
+    Some(v + offset)
 }
 
 // The parts of the number with absolute value r and argument theta, not yet rounded: rounding
@@ -96,28 +76,41 @@ fn nudged_toward_zero(v: BigExponentFloat, g: &Integer, prec: u64) -> Option<Big
 // r sin(theta) is very close to r theta if theta is in radians. If |theta| < 2^e, then 1 -
 // cos(theta) < 2^(2e - 1) and 1 - sin(theta) / theta < 2^(2e - 2), so that such a product can be
 // replaced by a number that is slightly closer to zero than r or r theta.
-pub(crate) fn unrounded_from_polar_form(
-    r: &BigExponentFloat,
-    theta: &BigExponentFloat,
+//
+// If r or r theta is a `Rational` that is not dyadic, there is no need for this: the product is
+// close to a number whose distance from the numbers with `prec` + 1 bits is limited by its
+// denominator.
+pub(crate) fn unrounded_from_polar_form<T: RealArgument>(
+    r: &T,
+    theta: &T,
     u: Option<u64>,
     (prec_re, prec_im): (u64, u64),
 ) -> ComplexBigExponentFloat {
-    let Some(e) = theta.get_exponent() else {
+    let Some(e) = theta.exponent() else {
         return ComplexBigExponentFloat {
-            real: r.clone(),
+            real: r.unrounded(prec_re),
             imaginary: BigExponentFloat::ZERO,
         };
     };
     // The angle in radians is less than 2^e in absolute value. (2π < 2^3)
-    let e = u.map_or_else(
-        || e.clone(),
-        |u| e + Integer::from(3 - i64::exact_from(u.floor_log_base_2())),
-    );
+    let e = match u {
+        None => e,
+        Some(u) => e + Integer::from(3 - i64::exact_from(u.floor_log_base_2())),
+    };
     let g = (e << 1u32) - Integer::ONE;
-    let real = nudged_toward_zero(r.clone(), &g, prec_re);
-    let g = g - Integer::ONE;
-    let imaginary = if u.is_none() && g <= -Integer::from(prec_im) {
-        nudged_toward_zero(r * theta, &g, prec_im)
+    let near = |v: &dyn Fn() -> Option<BigExponentFloat>, g: &Integer, prec: u64| {
+        if *g > -Integer::from(prec) {
+            return None;
+        }
+        nudged(v()?, true, g, prec)
+    };
+    let real = near(&|| r.to_dyadic(), &g, prec_re);
+    let imaginary = if u.is_none() {
+        near(
+            &|| r.product(theta).to_dyadic(),
+            &(g - Integer::ONE),
+            prec_im,
+        )
     } else {
         None
     };
@@ -125,27 +118,23 @@ pub(crate) fn unrounded_from_polar_form(
     let part = |f: TrigFunction, start: Option<(BigExponentFloat, Ordering)>, prec: u64| {
         let mut w = w;
         let mut increment = Limb::WIDTH;
-        let (mut y, mut o) = start.unwrap_or_else(|| trig(f, theta, u, w));
+        let (mut y, mut o) = start.unwrap_or_else(|| theta.trig(f, u, w));
         loop {
             if o == Equal {
-                return y * r;
+                return r.times(&y).unrounded(prec);
             }
-            let q = y.mul_prec_val_ref(r, w).0;
-            let t = q.round_to_prec_ref(prec + 1).0;
-            // Two roundings give a relative error of slightly over 2^(1 - w) at most, and |q| <
-            // 2^e, so the error is less than 2^(e + 2 - w). If t, the nearest number to q with
-            // `prec` + 1 bits, is farther away than that, then q and the exact product round alike.
-            let e = q.get_exponent().unwrap() - Integer::from(w - 2);
-            if (&q - &t).get_exponent().is_some_and(|d| *d > e) {
+            let q = y.mul_prec_val_ref(&r.approx(w), w).0;
+            // Three roundings at most
+            if is_decisive(&q, prec, w - 2) {
                 return q;
             }
             w += increment;
             increment = w >> 1;
-            (y, o) = trig(f, theta, u, w);
+            (y, o) = theta.trig(f, u, w);
         }
     };
     let (cos, sin) = if real.is_none() && imaginary.is_none() {
-        let [cos, sin] = cos_and_sin(theta, u, w);
+        let [cos, sin] = theta.cos_and_sin(u, w);
         (Some(cos), Some(sin))
     } else {
         (None, None)
@@ -156,7 +145,7 @@ pub(crate) fn unrounded_from_polar_form(
     }
 }
 
-fn from_polar_form_helper(
+pub(crate) fn from_polar_form_helper(
     r: &BigExponentFloat,
     theta: &BigExponentFloat,
     u: Option<u64>,
@@ -182,7 +171,7 @@ fn from_polar_form_helper(
     } else {
         // A part is zero if the cosine or sine is, even though r is infinite or NaN.
         let [real, imaginary] = [TrigFunction::Cos, TrigFunction::Sin].map(|f| {
-            let y = trig(f, theta, u, 1).0;
+            let y = theta.trig(f, u, 1).0;
             if y == 0u32 { y } else { y * r }
         });
         (real, imaginary)

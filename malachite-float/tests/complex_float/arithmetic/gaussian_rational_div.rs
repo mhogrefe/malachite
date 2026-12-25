@@ -217,6 +217,30 @@ fn test_gaussian_rational_div_prec_round() {
         Equal,
     );
     test("1/3", "NaN", 1, 1, Exact, Exact, "NaN+NaN*i", Equal, Equal);
+    // - *n != 1u32
+    // - o != Equal: the denominator is inexact before it is multiplied by n
+    test(
+        "1/3+i/7",
+        "1.00000000000000001+3.00000000000000001i",
+        10,
+        20,
+        Floor,
+        Nearest,
+        "0.076172#10-0.085714340#20i",
+        Less,
+        Less,
+    );
+    test(
+        "1/3+i/7",
+        "1.00000000000000001+3.00000000000000001i",
+        20,
+        10,
+        Ceiling,
+        Up,
+        "0.076190591#20-0.085815#10i",
+        Greater,
+        Less,
+    );
 }
 
 #[test]
@@ -915,4 +939,25 @@ fn gaussian_rational_div_properties() {
             assert_eq!(ComparableComplexFloatRef(&w), ComparableComplexFloatRef(&z));
         }
     });
+}
+
+// - n.significant_bits() > 1 << 26
+#[test]
+fn gaussian_rational_div_large_denominator() {
+    const SHIFT: u64 = (1 << 26) + 1;
+    let x = GaussianRational::from_str("3+5i").unwrap();
+    let y = ComplexFloat::from_str("1.0-7.0i").unwrap();
+    let shifted_x = &x >> SHIFT;
+    for rm in [Floor, Nearest] {
+        let (z, o_re, o_im) =
+            ComplexFloat::gaussian_rational_div_prec_round_ref_ref(&shifted_x, &y, 5, 10, rm, rm);
+        assert!(z.is_valid());
+        let (z_alt, o_re_alt, o_im_alt) =
+            ComplexFloat::gaussian_rational_div_prec_round_ref_ref(&x, &y, 5, 10, rm, rm);
+        assert_eq!(
+            ComparableComplexFloatRef(&(z << SHIFT)),
+            ComparableComplexFloatRef(&z_alt)
+        );
+        assert_eq!((o_re, o_im), (o_re_alt, o_im_alt));
+    }
 }

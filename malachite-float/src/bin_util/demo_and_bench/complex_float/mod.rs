@@ -14,6 +14,7 @@ pub(crate) fn register(runner: &mut Runner) {
     comparison::register(runner);
     conversion::register(runner);
     exhaustive::register(runner);
+    exponential::register(runner);
     trigonometric::register(runner);
 }
 
@@ -22,4 +23,5 @@ mod basic;
 mod comparison;
 mod conversion;
 mod exhaustive;
+mod exponential;
 mod trigonometric;

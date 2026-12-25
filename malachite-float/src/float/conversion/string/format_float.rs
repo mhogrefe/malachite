@@ -18,9 +18,9 @@
 // rendered as a `&[u8]` slice that the parser functions advance by returning the unconsumed tail.
 //
 // The public MPFR-compatible entry point is `Float`'s `GmpFormatArg` implementation (below), which
-// malachite-base's `gmp_format` calls for each `%R` conversion. Everything else
-// is internal: `format_mpfr_str` / `PrintfArg` are a multi-conversion engine kept for the tests,
-// and `format_mpfr_float` / `float_conversion_spec` / `PrintfSpec` are the spec-based core; all are
+// malachite-base's `gmp_format` calls for each `%R` conversion. Everything else is internal:
+// `format_mpfr_str` / `PrintfArg` are a multi-conversion engine kept for the tests, and
+// `format_mpfr_float` / `float_conversion_spec` / `PrintfSpec` are the spec-based core; all are
 // exposed only under `test_build`, for tests/conversion/string/format_float.rs.
 //
 // Porting status (2026-07-17):
@@ -1387,8 +1387,7 @@ impl GmpFormatArg for Float {
     /// Formats a [`Float`] according to a single parsed conversion specification, which must be a
     /// `%R` conversion, for strict compatibility with MPFR's `mpfr_printf` family. This is what
     /// [`gmp_format`](malachite_base::strings::gmp_format::gmp_format) and
-    /// [`gmp_format!`](malachite_base::gmp_format) call for each conversion that a [`Float`]
-    /// fills.
+    /// [`gmp_format!`](malachite_base::gmp_format) call for each conversion that a [`Float`] fills.
     ///
     /// A conversion of a [`Float`] is written `%[flags][width][.precision]R[rounding]conv`. The
     /// pieces are:

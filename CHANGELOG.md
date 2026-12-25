@@ -535,6 +535,16 @@ documented by git history.
 - The square root of `ComplexFloat`s and `ComplexBigExponentFloat`s: `sqrt_prec_round` and the other
   members of its family. Each part of the result is rounded only once. `ComplexFloat` also implements
   `Sqrt` and `SqrtAssign`. The special cases are those of the C99 standard.
+- The exponential of `ComplexFloat`s and `ComplexBigExponentFloat`s: `exp_prec_round` and the other
+  members of its family. Each part of the result is rounded only once. `ComplexFloat` also implements
+  `Exp` and `ExpAssign`. The special cases are those of the C99 standard.
+- Functions of `ComplexFloat` and `ComplexBigExponentFloat` that take a `GaussianRational` without
+  rounding it first, in cases where the result generally can't be represented exactly:
+  `sqrt_gaussian_rational_prec_round`, `exp_gaussian_rational_prec_round`,
+  `abs_gaussian_rational_prec_round`, `arg_gaussian_rational_prec_round`,
+  `polar_form_gaussian_rational_prec_round`, and their variants. Similarly,
+  `from_polar_form_rational_prec_round` and its variants take `Rational`s. The functions involving
+  angles also have versions for an arbitrary period and for multiples of π.
 - `ProjectToRiemannSphere` and `ProjectToRiemannSphereAssign` for `ComplexFloat` and
   `ComplexBigExponentFloat`.
 - Functions that round the parts of a complex float to other precisions: `ComplexFloat::set_prec_round`,

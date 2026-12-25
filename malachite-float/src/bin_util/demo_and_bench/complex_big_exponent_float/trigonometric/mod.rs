@@ -10,10 +10,16 @@ use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
     arg::register(runner);
+    arg_gaussian_rational::register(runner);
     from_polar_form::register(runner);
+    from_polar_form_rational::register(runner);
     polar_form::register(runner);
+    polar_form_gaussian_rational::register(runner);
 }
 
 mod arg;
+mod arg_gaussian_rational;
 mod from_polar_form;
+mod from_polar_form_rational;
 mod polar_form;
+mod polar_form_gaussian_rational;

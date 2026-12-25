@@ -339,6 +339,7 @@ pub mod big_exponent_float {
 pub mod complex_big_exponent_float {
     pub mod arithmetic {
         pub mod abs;
+        pub mod abs_gaussian_rational;
         pub mod abs_squared;
         pub mod add;
         pub mod add_gaussian_rational;
@@ -364,6 +365,7 @@ pub mod complex_big_exponent_float {
         pub mod shl;
         pub mod shr;
         pub mod sqrt;
+        pub mod sqrt_gaussian_rational;
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
@@ -464,15 +466,23 @@ pub mod complex_big_exponent_float {
         pub mod striped_random_imaginary_complex_big_exponent_floats;
         pub mod striped_random_real_complex_big_exponent_floats;
     }
+    pub mod exponential {
+        pub mod exp;
+        pub mod exp_gaussian_rational;
+    }
     pub mod trigonometric {
         pub mod arg;
+        pub mod arg_gaussian_rational;
         pub mod from_polar_form;
+        pub mod from_polar_form_rational;
         pub mod polar_form;
+        pub mod polar_form_gaussian_rational;
     }
 }
 pub mod complex_float {
     pub mod arithmetic {
         pub mod abs;
+        pub mod abs_gaussian_rational;
         pub mod abs_squared;
         pub mod add;
         pub mod add_gaussian_rational;
@@ -500,6 +510,7 @@ pub mod complex_float {
         pub mod shr;
         pub mod shr_round;
         pub mod sqrt;
+        pub mod sqrt_gaussian_rational;
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
@@ -595,10 +606,17 @@ pub mod complex_float {
         pub mod striped_random_imaginary_complex_floats;
         pub mod striped_random_real_complex_floats;
     }
+    pub mod exponential {
+        pub mod exp;
+        pub mod exp_gaussian_rational;
+    }
     pub mod trigonometric {
         pub mod arg;
+        pub mod arg_gaussian_rational;
         pub mod from_polar_form;
+        pub mod from_polar_form_rational;
         pub mod polar_form;
+        pub mod polar_form_gaussian_rational;
     }
 }
 pub mod float {

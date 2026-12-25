@@ -1,0 +1,322 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use crate::complex_big_exponent_float::exponential::exp::unrounded_exp;
+use crate::complex_float::exponential::exp::EXP_LIMIT;
+use crate::{ComplexFloat, Float};
+use core::cmp::Ordering::{self, *};
+use malachite_base::num::arithmetic::traits::PowerOf2;
+use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_q::Rational;
+use malachite_q::gaussian_rational::GaussianRational;
+
+fn exp_gaussian_rational_helper(
+    x: &GaussianRational,
+    (prec_re, prec_im): (u64, u64),
+    (rm_re, rm_im): (RoundingMode, RoundingMode),
+) -> (ComplexFloat, Ordering, Ordering) {
+    assert_ne!(prec_re, 0);
+    assert_ne!(prec_im, 0);
+    let (mut a, b) = (x.real(), x.imaginary());
+    if b == 0u32 {
+        let (real, o_re) = Float::exp_rational_prec_round(a, prec_re, rm_re);
+        return (ComplexFloat::from(real), o_re, Equal);
+    }
+    // See `exp_helper`.
+    if a != 0u32 && a.floor_log_base_2_abs() >= EXP_LIMIT {
+        let limit = Rational::power_of_2(EXP_LIMIT);
+        a = if a > 0u32 { limit } else { -limit };
+    }
+    ComplexFloat::from_complex_big_exponent_float_prec_round(
+        unrounded_exp(&a, &b, (prec_re, prec_im)),
+        prec_re,
+        prec_im,
+        rm_re,
+        rm_im,
+    )
+}
+
+impl ComplexFloat {
+    /// Computes the exponential of a [`GaussianRational`], rounding each part of the result: the
+    /// real part to `prec_re` bits with `rm_re`, and the imaginary part to `prec_im` bits with
+    /// `rm_im`, and returning the result as a [`ComplexFloat`]. The [`GaussianRational`] is taken
+    /// by value. Two [`Ordering`]s are also returned, indicating whether the real and imaginary
+    /// parts of the rounded result are less than, equal to, or greater than those of the exact
+    /// result.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(x,p_r,p_i,m_r,m_i) =
+    /// e^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(e^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(e^x)$ is finite and nonzero, and $m_r$ is not `Nearest`, then $|\varepsilon_r| <
+    ///   2^{\lfloor\log_2 |\Re(e^x)|\rfloor-p_r+1}$.
+    /// - If $\Re(e^x)$ is finite and nonzero, and $m_r$ is `Nearest`, then $|\varepsilon_r| \leq
+    ///   2^{\lfloor\log_2 |\Re(e^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(e^x)$, $p_i$, and $m_i$ in place of
+    ///   $\Re(e^x)$, $p_r$, and $m_r$.
+    ///
+    /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
+    /// once. If $x=a+bi$, the exponential is $e^a\cos b+e^a\sin(b)i$. Overflow and underflow are
+    /// handled as in [`ComplexFloat::exp_prec_round`].
+    ///
+    /// If you know you'll be using `Nearest` for both parts, consider using
+    /// [`ComplexFloat::exp_gaussian_rational_prec`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(n^{3/2} \log n \log\log n + m (\log m)^2 \log\log m)$
+    ///
+    /// $M(n, m) = O(n \log n + m \log m)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec_re, prec_im)`, and $m$ is the
+    /// maximum of the numbers of significant bits of the numerators and the denominator of `x`.
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero, or if a rounding mode is `Exact` but the
+    /// corresponding part of the result cannot be represented exactly with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::ComplexFloat;
+    /// use malachite_q::gaussian_rational::GaussianRational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = GaussianRational::from_str("3/5-4i/7").unwrap();
+    ///
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::exp_gaussian_rational_prec_round(x.clone(), 5, 20, Floor, Ceiling);
+    /// assert_eq!(z.to_string(), "1.50-0.98546410i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::exp_gaussian_rational_prec_round(x, 20, 5, Nearest, Nearest);
+    /// assert_eq!(z.to_string(), "1.5326366-1.00i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[allow(clippy::needless_pass_by_value)]
+    #[inline]
+    pub fn exp_gaussian_rational_prec_round(
+        x: GaussianRational,
+        prec_re: u64,
+        prec_im: u64,
+        rm_re: RoundingMode,
+        rm_im: RoundingMode,
+    ) -> (Self, Ordering, Ordering) {
+        exp_gaussian_rational_helper(&x, (prec_re, prec_im), (rm_re, rm_im))
+    }
+
+    /// Computes the exponential of a [`GaussianRational`], rounding each part of the result: the
+    /// real part to `prec_re` bits with `rm_re`, and the imaginary part to `prec_im` bits with
+    /// `rm_im`, and returning the result as a [`ComplexFloat`]. The [`GaussianRational`] is taken
+    /// by reference. Two [`Ordering`]s are also returned, indicating whether the real and imaginary
+    /// parts of the rounded result are less than, equal to, or greater than those of the exact
+    /// result.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(x,p_r,p_i,m_r,m_i) =
+    /// e^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(e^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(e^x)$ is finite and nonzero, and $m_r$ is not `Nearest`, then $|\varepsilon_r| <
+    ///   2^{\lfloor\log_2 |\Re(e^x)|\rfloor-p_r+1}$.
+    /// - If $\Re(e^x)$ is finite and nonzero, and $m_r$ is `Nearest`, then $|\varepsilon_r| \leq
+    ///   2^{\lfloor\log_2 |\Re(e^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(e^x)$, $p_i$, and $m_i$ in place of
+    ///   $\Re(e^x)$, $p_r$, and $m_r$.
+    ///
+    /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
+    /// once. If $x=a+bi$, the exponential is $e^a\cos b+e^a\sin(b)i$. Overflow and underflow are
+    /// handled as in [`ComplexFloat::exp_prec_round`].
+    ///
+    /// If you know you'll be using `Nearest` for both parts, consider using
+    /// [`ComplexFloat::exp_gaussian_rational_prec`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(n^{3/2} \log n \log\log n + m (\log m)^2 \log\log m)$
+    ///
+    /// $M(n, m) = O(n \log n + m \log m)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec_re, prec_im)`, and $m$ is the
+    /// maximum of the numbers of significant bits of the numerators and the denominator of `x`.
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero, or if a rounding mode is `Exact` but the
+    /// corresponding part of the result cannot be represented exactly with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::ComplexFloat;
+    /// use malachite_q::gaussian_rational::GaussianRational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = GaussianRational::from_str("3/5-4i/7").unwrap();
+    ///
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::exp_gaussian_rational_prec_round_ref(&x, 5, 20, Floor, Ceiling);
+    /// assert_eq!(z.to_string(), "1.50-0.98546410i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::exp_gaussian_rational_prec_round_ref(&x, 20, 5, Nearest, Nearest);
+    /// assert_eq!(z.to_string(), "1.5326366-1.00i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[inline]
+    pub fn exp_gaussian_rational_prec_round_ref(
+        x: &GaussianRational,
+        prec_re: u64,
+        prec_im: u64,
+        rm_re: RoundingMode,
+        rm_im: RoundingMode,
+    ) -> (Self, Ordering, Ordering) {
+        exp_gaussian_rational_helper(x, (prec_re, prec_im), (rm_re, rm_im))
+    }
+
+    /// Computes the exponential of a [`GaussianRational`], rounding the real part of the result to
+    /// the nearest value with `prec_re` bits, and the imaginary part to the nearest value with
+    /// `prec_im` bits, and returning the result as a [`ComplexFloat`]. The [`GaussianRational`] is
+    /// taken by value. Two [`Ordering`]s are also returned, indicating whether the real and
+    /// imaginary parts of the rounded result are less than, equal to, or greater than those of the
+    /// exact result.
+    ///
+    /// $$
+    /// f(x,p_r,p_i) =
+    /// e^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(e^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(e^x)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
+    ///   |\Re(e^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(e^x)$ and $p_i$ in place of $\Re(e^x)$ and
+    ///   $p_r$.
+    ///
+    /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
+    /// once. If $x=a+bi$, the exponential is $e^a\cos b+e^a\sin(b)i$. Overflow and underflow are
+    /// handled as in [`ComplexFloat::exp_prec_round`].
+    ///
+    /// If you want to use rounding modes other than `Nearest`, consider using
+    /// [`ComplexFloat::exp_gaussian_rational_prec_round`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(n^{3/2} \log n \log\log n + m (\log m)^2 \log\log m)$
+    ///
+    /// $M(n, m) = O(n \log n + m \log m)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec_re, prec_im)`, and $m$ is the
+    /// maximum of the numbers of significant bits of the numerators and the denominator of `x`.
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_float::ComplexFloat;
+    /// use malachite_q::gaussian_rational::GaussianRational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = GaussianRational::from_str("3/5-4i/7").unwrap();
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::exp_gaussian_rational_prec(x.clone(), 5, 20);
+    /// assert_eq!(z.to_string(), "1.56-0.98546410i");
+    /// assert_eq!(o_re, Greater);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::exp_gaussian_rational_prec(x, 20, 5);
+    /// assert_eq!(z.to_string(), "1.5326366-1.00i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[allow(clippy::needless_pass_by_value)]
+    #[inline]
+    pub fn exp_gaussian_rational_prec(
+        x: GaussianRational,
+        prec_re: u64,
+        prec_im: u64,
+    ) -> (Self, Ordering, Ordering) {
+        exp_gaussian_rational_helper(&x, (prec_re, prec_im), (Nearest, Nearest))
+    }
+
+    /// Computes the exponential of a [`GaussianRational`], rounding the real part of the result to
+    /// the nearest value with `prec_re` bits, and the imaginary part to the nearest value with
+    /// `prec_im` bits, and returning the result as a [`ComplexFloat`]. The [`GaussianRational`] is
+    /// taken by reference. Two [`Ordering`]s are also returned, indicating whether the real and
+    /// imaginary parts of the rounded result are less than, equal to, or greater than those of the
+    /// exact result.
+    ///
+    /// $$
+    /// f(x,p_r,p_i) =
+    /// e^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(e^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(e^x)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
+    ///   |\Re(e^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(e^x)$ and $p_i$ in place of $\Re(e^x)$ and
+    ///   $p_r$.
+    ///
+    /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
+    /// once. If $x=a+bi$, the exponential is $e^a\cos b+e^a\sin(b)i$. Overflow and underflow are
+    /// handled as in [`ComplexFloat::exp_prec_round`].
+    ///
+    /// If you want to use rounding modes other than `Nearest`, consider using
+    /// [`ComplexFloat::exp_gaussian_rational_prec_round`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, m) = O(n^{3/2} \log n \log\log n + m (\log m)^2 \log\log m)$
+    ///
+    /// $M(n, m) = O(n \log n + m \log m)$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is `max(prec_re, prec_im)`, and $m$ is the
+    /// maximum of the numbers of significant bits of the numerators and the denominator of `x`.
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_float::ComplexFloat;
+    /// use malachite_q::gaussian_rational::GaussianRational;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = GaussianRational::from_str("3/5-4i/7").unwrap();
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::exp_gaussian_rational_prec_ref(&x, 5, 20);
+    /// assert_eq!(z.to_string(), "1.56-0.98546410i");
+    /// assert_eq!(o_re, Greater);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::exp_gaussian_rational_prec_ref(&x, 20, 5);
+    /// assert_eq!(z.to_string(), "1.5326366-1.00i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[inline]
+    pub fn exp_gaussian_rational_prec_ref(
+        x: &GaussianRational,
+        prec_re: u64,
+        prec_im: u64,
+    ) -> (Self, Ordering, Ordering) {
+        exp_gaussian_rational_helper(x, (prec_re, prec_im), (Nearest, Nearest))
+    }
+}

@@ -229,6 +229,53 @@ fn test_mul_gaussian_rational_prec_round() {
         Less,
         Equal,
     );
+    // - *v == 0u32 in both parts: the multiplier is real
+    test(
+        "1.0+2.0i",
+        "3",
+        5,
+        5,
+        Exact,
+        Exact,
+        "3.00#5+6.00#5i",
+        Equal,
+        Equal,
+    );
+    test(
+        "1.0+2.0i",
+        "1/3",
+        5,
+        10,
+        Floor,
+        Up,
+        "0.328#5+0.66699#10i",
+        Less,
+        Greater,
+    );
+    // - real.is_nan() && !imaginary.is_nan()
+    test(
+        "Infinity+Infinity*i",
+        "1+i",
+        5,
+        5,
+        Nearest,
+        Nearest,
+        "NaN+Infinity*i",
+        Equal,
+        Equal,
+    );
+    // - real.is_nan() && imaginary.is_nan() && !abs_is_infinite(a, b)
+    test(
+        "NaN+1.0i",
+        "1+i",
+        5,
+        5,
+        Nearest,
+        Nearest,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
 }
 
 #[test]

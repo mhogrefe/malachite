@@ -9,6 +9,9 @@
 /// Functions for computing the absolute value of a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
 pub mod abs;
+/// The absolute value of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding it first.
+pub mod abs_gaussian_rational;
 /// Implementations of [`AbsSquared`](malachite_base::num::arithmetic::traits::AbsSquared) and
 /// related functions, for computing the squared absolute value of a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
@@ -153,6 +156,9 @@ pub mod shr;
 /// The square root of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
 /// rounded only once.
 pub mod sqrt;
+/// The square root of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding it first.
+pub mod sqrt_gaussian_rational;
 /// Squaring of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, exact or with each
 /// part rounded once.
 pub mod square;

@@ -30,7 +30,7 @@ const fn zero_part(r: &Float, y: &Float) -> Float {
 // The special values are those of the exponential function in section G.6.3.1 of the C99 standard,
 // where r is the exponential of the real part and theta is the imaginary part. Where the standard
 // leaves the sign of a zero or an infinity unspecified, it is the sign of r.
-fn from_polar_form_helper(
+pub(crate) fn from_polar_form_helper(
     r: &Float,
     theta: &Float,
     u: Option<u64>,
