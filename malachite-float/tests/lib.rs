@@ -356,9 +356,11 @@ pub mod complex_big_exponent_float {
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
+        pub mod mul_add_mul;
         pub mod mul_gaussian_rational;
         pub mod mul_i;
         pub mod mul_i_pow;
+        pub mod mul_sub_mul;
         pub mod neg;
         pub mod project_to_riemann_sphere;
         pub mod reciprocal;
@@ -369,6 +371,7 @@ pub mod complex_big_exponent_float {
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
+        pub mod sub_mul;
         pub mod sum;
     }
     pub mod basic {
@@ -499,9 +502,11 @@ pub mod complex_float {
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
+        pub mod mul_add_mul;
         pub mod mul_gaussian_rational;
         pub mod mul_i;
         pub mod mul_i_pow;
+        pub mod mul_sub_mul;
         pub mod neg;
         pub mod project_to_riemann_sphere;
         pub mod reciprocal;
@@ -514,6 +519,7 @@ pub mod complex_float {
         pub mod square;
         pub mod sub;
         pub mod sub_gaussian_rational;
+        pub mod sub_mul;
         pub mod sum;
     }
     pub mod basic {

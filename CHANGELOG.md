@@ -530,10 +530,10 @@ documented by git history.
   those families. Each part of the result is rounded only once. `ComplexFloat` also implements
   `FromPolarForm`. The special cases are those of the exponential function in Annex G of the C99
   standard.
-- Sums (`sum_prec_round`), dot products (`dot_prec_round`), and fused multiply-adds
-  (`add_mul_prec_round`) of `ComplexFloat`s and `ComplexBigExponentFloat`s, and the other members of
-  those families, including `Sum`, `AddMul`, and `AddMulAssign`. Each part of the result is rounded only
-  once.
+- Sums (`sum_prec_round`), dot products (`dot_prec_round`), and the fused operations `add_mul`,
+  `sub_mul`, `mul_add_mul`, and `mul_sub_mul` (`add_mul_prec_round` and so on) of `ComplexFloat`s and
+  `ComplexBigExponentFloat`s, and the other members of those families, including `Sum` and the traits
+  of the fused operations. Each part of the result is rounded only once.
 - The square root of `ComplexFloat`s and `ComplexBigExponentFloat`s: `sqrt_prec_round` and the other
   members of its family. Each part of the result is rounded only once. `ComplexFloat` also implements
   `Sqrt` and `SqrtAssign`. The special cases are those of the C99 standard.

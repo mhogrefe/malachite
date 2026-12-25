@@ -70,6 +70,10 @@ pub mod is_power_of_2;
 pub mod is_unit;
 /// Multiplication of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded once.
 pub mod mul;
+/// Implementations of [`MulAddMul`](malachite_base::num::arithmetic::traits::MulAddMul) and
+/// [`MulAddMulAssign`](malachite_base::num::arithmetic::traits::MulAddMulAssign), traits for adding
+/// the products of two pairs of numbers, and related functions.
+pub mod mul_add_mul;
 /// Multiplication of [`ComplexFloat`](crate::ComplexFloat)s and
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
 /// once. The Gaussian rationals are not rounded first.
@@ -82,6 +86,11 @@ pub mod mul_i;
 /// [`MulIPowAssign`](malachite_base::num::arithmetic::traits::MulIPowAssign), traits for
 /// multiplying a number by a power of $i$: a multiple of a quarter turn.
 pub mod mul_i_pow;
+/// Implementations of [`MulSubMul`](malachite_base::num::arithmetic::traits::MulSubMul) and
+/// [`MulSubMulAssign`](malachite_base::num::arithmetic::traits::MulSubMulAssign), traits for
+/// subtracting the product of two numbers from the product of two other numbers, and related
+/// functions.
+pub mod mul_sub_mul;
 /// Implementations of [`Neg`](core::ops::Neg) and
 /// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign), for negating a
 /// [`ComplexFloat`](crate::ComplexFloat).
@@ -416,5 +425,9 @@ pub mod sub;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
 /// separately. The Gaussian rationals are not rounded first, so each part is rounded only once.
 pub mod sub_gaussian_rational;
+/// Implementations of [`SubMul`](malachite_base::num::arithmetic::traits::SubMul) and
+/// [`SubMulAssign`](malachite_base::num::arithmetic::traits::SubMulAssign), traits for subtracting
+/// the product of two numbers from a number, and related functions.
+pub mod sub_mul;
 /// Sums of [`ComplexFloat`](crate::ComplexFloat)s, with each part rounded only once.
 pub mod sum;

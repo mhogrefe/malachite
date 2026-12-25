@@ -32,8 +32,8 @@ fn add_mul_helper(
 }
 
 // The precision of both parts of the result, when it isn't given.
-fn max_part_prec(x: &ComplexFloat, y: &ComplexFloat, z: &ComplexFloat) -> u64 {
-    max_prec([x, y, z].into_iter().flat_map(|w| [&w.real, &w.imaginary]))
+pub(super) fn max_part_prec<const N: usize>(xs: [&ComplexFloat; N]) -> u64 {
+    max_prec(xs.into_iter().flat_map(|x| [&x.real, &x.imaginary]))
 }
 
 impl ComplexFloat {
@@ -2009,7 +2009,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(&self, &y, &z);
+        let prec = max_part_prec([&self, &y, &z]);
         add_mul_helper(&self, &y, &z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2093,7 +2093,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(&self, &y, z);
+        let prec = max_part_prec([&self, &y, z]);
         add_mul_helper(&self, &y, z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2177,7 +2177,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(&self, y, &z);
+        let prec = max_part_prec([&self, y, &z]);
         add_mul_helper(&self, y, &z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2259,7 +2259,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(&self, y, z);
+        let prec = max_part_prec([&self, y, z]);
         add_mul_helper(&self, y, z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2341,7 +2341,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(self, &y, &z);
+        let prec = max_part_prec([self, &y, &z]);
         add_mul_helper(self, &y, &z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2423,7 +2423,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(self, &y, z);
+        let prec = max_part_prec([self, &y, z]);
         add_mul_helper(self, &y, z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2505,7 +2505,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(self, y, &z);
+        let prec = max_part_prec([self, y, &z]);
         add_mul_helper(self, y, &z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2586,7 +2586,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        let prec = max_part_prec(self, y, z);
+        let prec = max_part_prec([self, y, z]);
         add_mul_helper(self, y, z, (prec, prec), (rm_re, rm_im))
     }
 
@@ -2667,7 +2667,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
-        let prec = max_part_prec(self, &y, &z);
+        let prec = max_part_prec([self, &y, &z]);
         let o_re;
         let o_im;
         (*self, o_re, o_im) = add_mul_helper(self, &y, &z, (prec, prec), (rm_re, rm_im));
@@ -2751,7 +2751,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
-        let prec = max_part_prec(self, &y, z);
+        let prec = max_part_prec([self, &y, z]);
         let o_re;
         let o_im;
         (*self, o_re, o_im) = add_mul_helper(self, &y, z, (prec, prec), (rm_re, rm_im));
@@ -2835,7 +2835,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
-        let prec = max_part_prec(self, y, &z);
+        let prec = max_part_prec([self, y, &z]);
         let o_re;
         let o_im;
         (*self, o_re, o_im) = add_mul_helper(self, y, &z, (prec, prec), (rm_re, rm_im));
@@ -2918,7 +2918,7 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
-        let prec = max_part_prec(self, y, z);
+        let prec = max_part_prec([self, y, z]);
         let o_re;
         let o_im;
         (*self, o_re, o_im) = add_mul_helper(self, y, z, (prec, prec), (rm_re, rm_im));

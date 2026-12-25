@@ -15359,3 +15359,436 @@ pub fn exhaustive_rational_pair_period_part_precs_and_rms_gen() -> It<(
         .filter(from_polar_form_with_period_rational_prec_round_valid),
     )
 }
+
+pub(crate) fn complex_float_sub_mul_prec_round_valid(
+    (x, y, z, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.sub_mul_prec_ref_ref_ref(y, z, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_triple_part_precs_and_rms_gen_var_2() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_triples_from_single(exhaustive_complex_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y, z), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, z, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_sub_mul_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_sub_mul_round_valid(
+    (x, y, z, rm_re, rm_im): &(
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.sub_mul_round_ref_ref_ref(y, z, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_triple_rms_gen_var_2() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_triples_from_single(exhaustive_complex_floats()),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, y, z), (rm_re, rm_im))| (x, y, z, rm_re, rm_im))
+        .filter(complex_float_sub_mul_round_valid),
+    )
+}
+
+pub fn exhaustive_complex_float_quadruple_gen()
+-> It<(ComplexFloat, ComplexFloat, ComplexFloat, ComplexFloat)> {
+    Box::new(exhaustive_quadruples_from_single(
+        exhaustive_complex_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_float_quadruple_part_precs_gen() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_floats()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, y, z, w), (prec_re, prec_im))| (x, y, z, w, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn complex_float_mul_add_mul_prec_round_valid(
+    (x, y, z, w, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.mul_add_mul_prec_ref_ref_ref_ref(y, z, w, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_quadruple_part_precs_and_rms_gen_var_1() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y, z, w), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, z, w, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_mul_add_mul_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_mul_add_mul_round_valid(
+    (x, y, z, w, rm_re, rm_im): &(
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.mul_add_mul_round_ref_ref_ref_ref(y, z, w, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_quadruple_rms_gen_var_1() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_floats()),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, y, z, w), (rm_re, rm_im))| (x, y, z, w, rm_re, rm_im))
+        .filter(complex_float_mul_add_mul_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_mul_sub_mul_prec_round_valid(
+    (x, y, z, w, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.mul_sub_mul_prec_ref_ref_ref_ref(y, z, w, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_quadruple_part_precs_and_rms_gen_var_2() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y, z, w), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, z, w, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_mul_sub_mul_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_mul_sub_mul_round_valid(
+    (x, y, z, w, rm_re, rm_im): &(
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.mul_sub_mul_round_ref_ref_ref_ref(y, z, w, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_quadruple_rms_gen_var_2() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    ComplexFloat,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_floats()),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, y, z, w), (rm_re, rm_im))| (x, y, z, w, rm_re, rm_im))
+        .filter(complex_float_mul_sub_mul_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_sub_mul_prec_round_valid(
+    (x, y, z, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.sub_mul_prec_ref_ref_ref(y, z, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_triple_part_precs_and_rms_gen_var_2() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_triples_from_single(exhaustive_complex_big_exponent_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y, z), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, z, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_sub_mul_prec_round_valid),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_quadruple_gen() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+)> {
+    Box::new(exhaustive_quadruples_from_single(
+        exhaustive_complex_big_exponent_floats(),
+    ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_quadruple_gen_var_1() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+)> {
+    Box::new(
+        exhaustive_quadruples_from_single(exhaustive_complex_big_exponent_floats()).filter(
+            |(x, y, z, w)| {
+                [x, y, z, w].into_iter().all(|z| {
+                    big_exponent_float_exponent_is_small(&z.real)
+                        && big_exponent_float_exponent_is_small(&z.imaginary)
+                })
+            },
+        ),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_quadruple_part_precs_gen() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_big_exponent_floats()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, y, z, w), (prec_re, prec_im))| (x, y, z, w, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_mul_add_mul_prec_round_valid(
+    (x, y, z, w, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.mul_add_mul_prec_ref_ref_ref_ref(y, z, w, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_quadruple_part_precs_and_rms_gen_var_1() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_big_exponent_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y, z, w), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, z, w, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_mul_add_mul_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_mul_sub_mul_prec_round_valid(
+    (x, y, z, w, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.mul_sub_mul_prec_ref_ref_ref_ref(y, z, w, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_quadruple_part_precs_and_rms_gen_var_2() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_quadruples_from_single(exhaustive_complex_big_exponent_floats()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y, z, w), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, z, w, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_mul_sub_mul_prec_round_valid),
+    )
+}

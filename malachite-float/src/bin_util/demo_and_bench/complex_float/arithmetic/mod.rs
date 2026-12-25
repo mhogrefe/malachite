@@ -27,9 +27,11 @@ pub(crate) fn register(runner: &mut Runner) {
     is_power_of_2::register(runner);
     is_unit::register(runner);
     mul::register(runner);
+    mul_add_mul::register(runner);
     mul_gaussian_rational::register(runner);
     mul_i::register(runner);
     mul_i_pow::register(runner);
+    mul_sub_mul::register(runner);
     neg::register(runner);
     project_to_riemann_sphere::register(runner);
     reciprocal::register(runner);
@@ -42,6 +44,7 @@ pub(crate) fn register(runner: &mut Runner) {
     square::register(runner);
     sub::register(runner);
     sub_gaussian_rational::register(runner);
+    sub_mul::register(runner);
     sum::register(runner);
 }
 
@@ -63,9 +66,11 @@ mod gaussian_rational_div;
 mod is_power_of_2;
 mod is_unit;
 mod mul;
+mod mul_add_mul;
 mod mul_gaussian_rational;
 mod mul_i;
 mod mul_i_pow;
+mod mul_sub_mul;
 mod neg;
 mod project_to_riemann_sphere;
 mod reciprocal;
@@ -78,4 +83,5 @@ mod sqrt_gaussian_rational;
 mod square;
 mod sub;
 mod sub_gaussian_rational;
+mod sub_mul;
 mod sum;
