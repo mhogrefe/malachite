@@ -115,6 +115,15 @@ pub mod mul_sub_mul_gaussian_rational;
 /// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign), for negating a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
 pub mod neg;
+/// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of an
+/// [`Integer`](malachite_nz::integer::Integer), with each part rounded only once.
+pub mod pow_integer;
+/// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of an
+/// [`i64`], with each part rounded only once.
+pub mod pow_s;
+/// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of a [`u64`],
+/// exactly or with each part rounded only once.
+pub mod pow_u;
 /// Implementations of [`PowerOf2`](malachite_base::num::arithmetic::traits::PowerOf2), a trait for
 /// computing a power of 2.
 pub mod power_of_2;
@@ -195,6 +204,7 @@ pub mod shl;
 /// assert_eq!(x.to_string(), "6.0-8.0i");
 /// ```
 pub mod shr;
+pub(crate) mod sparse;
 /// The square root of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
 /// rounded only once.
 pub mod sqrt;

@@ -7,22 +7,19 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::big_exponent_float::BigExponentFloat;
-use crate::big_exponent_float::arithmetic::sum::sum_helper as part_sum_helper;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::rounding::{beside, is_decisive_absolute, working_prec};
+use crate::complex_big_exponent_float::arithmetic::sparse::*;
+use crate::complex_big_exponent_float::rounding::{is_decisive_absolute, working_prec};
 use alloc::borrow::Cow;
-use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::{self, *};
-use core::cmp::{Reverse, max};
+use core::cmp::max;
 use core::iter::Product;
-use core::slice;
-use malachite_base::num::basic::traits::{NegativeOne, One, Two, Zero};
+use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
 use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::num::exponential::traits::CeilingLogBase2;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
-use malachite_nz::natural::Natural;
 
 // Multiplies the values in a balanced tree, so that the operands of each multiplication have
 // similar sizes. There is at least one value.
@@ -39,120 +36,6 @@ fn product_tree<T, F: Fn(&T, &T) -> T>(mut xs: Vec<T>, mul: F) -> T {
         xs = next;
     }
     xs.pop().unwrap()
-}
-
-// Terms whose bits are separated by more than this number of zeros are kept apart in a
-// `SparseComplex`. The sum of any number of terms that are smaller by this many bits is still
-// smaller.
-const MIN_GAP: u64 = 128;
-
-// A complex number whose parts are given as sums of terms, in order of decreasing absolute value,
-// with gaps of more than `MIN_GAP` zeros between their bits. Adding up the terms may need too much
-// memory. If `error_exponent` is e, each part has an error of less than 2^e; if it is `None`, the
-// parts are exact.
-struct SparseComplex {
-    real: Vec<BigExponentFloat>,
-    imaginary: Vec<BigExponentFloat>,
-    error_exponent: Option<Integer>,
-}
-
-// An e such that x, which is finite and nonzero, is a multiple of 2^e.
-fn lowest_bit(x: &BigExponentFloat) -> Integer {
-    x.get_exponent().unwrap() - Integer::from(x.get_prec().unwrap())
-}
-
-// The terms of a part of a `SparseComplex` with a given sum. If there are more than `max_terms`,
-// the smallest ones are dropped, and an e such that their sum is less than 2^e is also returned.
-fn collect_terms(
-    mut terms: Vec<BigExponentFloat>,
-    max_terms: usize,
-) -> (Vec<BigExponentFloat>, Option<Integer>) {
-    terms.retain(|x| *x != 0u32);
-    terms.sort_by_cached_key(|x| Reverse(x.get_exponent().unwrap().clone()));
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < terms.len() {
-        // The bits of the terms from i to j - 1 are at the position `low` or higher, and overlap or
-        // almost do. So the sum of these terms doesn't have many more bits than they do.
-        let mut low = lowest_bit(&terms[i]);
-        let mut j = i + 1;
-        while j < terms.len() && *terms[j].get_exponent().unwrap() >= &low - Integer::from(MIN_GAP)
-        {
-            low = low.min(lowest_bit(&terms[j]));
-            j += 1;
-        }
-        let sum: BigExponentFloat = terms[i..j].iter().sum();
-        if sum != 0u32 {
-            if out.len() == max_terms {
-                return (out, Some(sum.get_exponent().unwrap() + Integer::ONE));
-            }
-            out.push(sum);
-        }
-        i = j;
-    }
-    (out, None)
-}
-
-impl SparseComplex {
-    // An e such that both parts are less than 2^e in absolute value, including their errors, or
-    // `None` if this is 0.
-    fn exponent(&self) -> Option<Integer> {
-        let first = |xs: &[BigExponentFloat]| xs.first().map(|x| x.get_exponent().unwrap().clone());
-        let e = max(first(&self.real), first(&self.imaginary));
-        max(e, self.error_exponent.clone()).map(|e| e + Integer::ONE)
-    }
-
-    fn mul(&self, other: &Self, max_terms: usize) -> Self {
-        let mut real = Vec::new();
-        let mut imaginary = Vec::new();
-        for c in &other.real {
-            real.extend(self.real.iter().map(|a| a * c));
-            imaginary.extend(self.imaginary.iter().map(|b| b * c));
-        }
-        for d in &other.imaginary {
-            real.extend(self.imaginary.iter().map(|b| -(b * d)));
-            imaginary.extend(self.real.iter().map(|a| a * d));
-        }
-        let (real, e_re) = collect_terms(real, max_terms);
-        let (imaginary, e_im) = collect_terms(imaginary, max_terms);
-        // If the parts of the factors are less than 2^x and 2^y, and their errors are less than 2^d
-        // and 2^e, each part of the product has an error of less than 2(2^(x + e) + 2^(y + d) +
-        // 2^(d + e)) < 2^(max(x + e, y + d) + 3), and also those of the dropped terms.
-        let cross = |x: &Self, y: &Self| Some(x.exponent()? + y.error_exponent.as_ref()?);
-        let e = max(cross(self, other), cross(other, self))
-            .map(|e| e + const { Integer::const_from_unsigned(3) });
-        Self {
-            real,
-            imaginary,
-            error_exponent: max(e, max(e_re, e_im)).map(|e| e + Integer::TWO),
-        }
-    }
-}
-
-// A number that rounds to `prec` bits, with any rounding mode, in the same way as every number
-// whose distance from the sum of the terms is less than 2^`error_exponent`, or `None` if they don't
-// all round in the same way. If `error_exponent` is `None`, only the sum itself is meant.
-fn unrounded_sum(
-    terms: &[BigExponentFloat],
-    error_exponent: Option<&Integer>,
-    prec: u64,
-) -> Option<BigExponentFloat> {
-    let floor = |error: Option<BigExponentFloat>| {
-        part_sum_helper(terms.iter().chain(error.iter()), prec + 1, Floor)
-    };
-    let (t, o) = if let Some(e) = error_exponent {
-        let bound = |sign| BigExponentFloat::from_parts(sign, e.clone(), Natural::ONE);
-        let (low, o_low) = floor(Some(bound(false)));
-        let (high, o_high) = floor(Some(bound(true)));
-        if low != high || o_low == Equal || o_high == Equal {
-            return None;
-        }
-        (low, Less)
-    } else {
-        floor(None)
-    };
-    // No number with `prec` + 1 bits is strictly between t and the numbers in question.
-    Some(if o == Equal { t } else { beside(t, true, prec) })
 }
 
 // The number of bits between the highest and the lowest bit of the parts of x, which is finite and
@@ -212,29 +95,17 @@ pub(crate) fn unrounded_product(
     loop {
         if bits <= u64::exact_from(max_terms * max_terms) << LOG_BITS_PER_TERM_PAIR {
             let z = product_tree(xs.to_vec(), |x, y| Cow::Owned(&**x * &**y));
-            let part = |x: &BigExponentFloat, prec| unrounded_sum(slice::from_ref(x), None, prec);
-            return ComplexBigExponentFloat {
-                real: part(&z.real, prec_re).unwrap(),
-                imaginary: part(&z.imaginary, prec_im).unwrap(),
-            };
+            // The parts are exact.
+            return z.into_owned();
         }
-        let factors = xs
-            .iter()
-            .map(|x| {
-                let terms = |x: &BigExponentFloat| {
-                    if *x == 0u32 { vec![] } else { vec![x.clone()] }
-                };
-                SparseComplex {
-                    real: terms(&x.real),
-                    imaginary: terms(&x.imaginary),
-                    error_exponent: None,
-                }
-            })
-            .collect();
-        let z = product_tree(factors, |x, y| x.mul(y, max_terms));
-        let e = z.error_exponent.as_ref();
-        if let Some(real) = unrounded_sum(&z.real, e, prec_re)
-            && let Some(imaginary) = unrounded_sum(&z.imaginary, e, prec_im)
+        let factors = xs.iter().map(|x| SparseComplex::new(x)).collect();
+        let limits = SparseLimits {
+            terms: max_terms,
+            prec: None,
+        };
+        let z = product_tree(factors, |x, y| x.mul(y, limits));
+        if let Some(real) = z.real.unrounded(prec_re)
+            && let Some(imaginary) = z.imaginary.unrounded(prec_im)
         {
             return ComplexBigExponentFloat { real, imaginary };
         }

@@ -569,6 +569,11 @@ documented by git history.
   x: `ln_prec_round`, `ln_1_plus_x_prec_round`, and the other members of their families. Each part
   of the result is rounded only once. `ComplexFloat` also implements `Ln`, `Ln1PlusX`, and their
   in-place versions. The special cases of the logarithm are those of the C99 standard.
+- Integer powers of `ComplexFloat`s and `ComplexBigExponentFloat`s: `pow_u_prec_round`,
+  `pow_s_prec_round`, and `pow_integer_prec_round`, which take a `u64`, an `i64`, and an `Integer`,
+  and the other members of their families. Each part of the result is rounded only once, even if the
+  parts of the base have very different sizes. `ComplexFloat` also implements `Pow` and `PowAssign`
+  for all three types. For `ComplexBigExponentFloat`, `Pow<u64>` is implemented, and it is exact.
 - The product of any number of `ComplexFloat`s or `ComplexBigExponentFloat`s: `product_prec_round`,
   `product_prec`, and, for `ComplexFloat`, `product_round`. Each part of the result is rounded only
   once. Both types also implement `Product`, which is exact for `ComplexBigExponentFloat`.
