@@ -21,11 +21,26 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 // exponential overflow or underflow.
 pub(crate) const EXP_LIMIT: i64 = 40;
 
+// The real part of a finite number, but clamped to an absolute value of at most 2^`EXP_LIMIT`.
+//
+// If |a| >= 2^EXP_LIMIT, both parts of e^(a + bi) overflow or underflow, whatever a is. (The sine
+// and cosine of b can't be so small that they make up for e^a: their exponents are at least -2^30,
+// for a tiny b, or about minus the number of bits of b.) Then the exponential of a itself would
+// take too long to compute, or not fit in memory.
+pub(crate) fn clamped_real_part(a: &Float) -> BigExponentFloat {
+    if a.get_exponent().is_some_and(|e| i64::from(e) > EXP_LIMIT) {
+        let limit = BigExponentFloat::power_of_2(EXP_LIMIT);
+        if *a > 0u32 { limit } else { -limit }
+    } else {
+        BigExponentFloat::from(a)
+    }
+}
+
 // The special values are those of `cexp` in section G.6.3.1 of the C99 standard. Where the standard
 // leaves the sign of a zero or an infinity unspecified, it is positive.
 //
 // This is equivalent to `mpc_exp` from `exp.c`, MPC 1.4.1.
-fn exp_helper(
+pub(crate) fn exp_helper(
     x: &ComplexFloat,
     (prec_re, prec_im): (u64, u64),
     (rm_re, rm_im): (RoundingMode, RoundingMode),
@@ -57,17 +72,11 @@ fn exp_helper(
             Equal,
         );
     }
-    // If |a| >= 2^EXP_LIMIT, both parts overflow or underflow, whatever a is. (The sine and cosine
-    // of b can't be so small that they make up for e^a: their exponents are at least -2^30, for a
-    // tiny b, or about minus the number of bits of b.) Then the exponential of a itself would take
-    // too long to compute, or not fit in memory.
-    let a = if a.get_exponent().is_some_and(|e| i64::from(e) > EXP_LIMIT) {
-        let limit = BigExponentFloat::power_of_2(EXP_LIMIT);
-        if *a > 0u32 { limit } else { -limit }
-    } else {
-        BigExponentFloat::from(a)
-    };
-    let z = unrounded_exp(&a, &BigExponentFloat::from(b), (prec_re, prec_im));
+    let z = unrounded_exp(
+        &clamped_real_part(a),
+        &BigExponentFloat::from(b),
+        (prec_re, prec_im),
+    );
     ComplexFloat::from_complex_big_exponent_float_prec_round(z, prec_re, prec_im, rm_re, rm_im)
 }
 

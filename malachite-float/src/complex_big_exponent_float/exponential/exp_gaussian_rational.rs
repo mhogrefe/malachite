@@ -33,32 +33,47 @@ fn exceeds_limit_rational(a: &Rational, b: &Rational, n: u32) -> Option<bool> {
     }
 }
 
-// This is `unrounded_exp` for `Rational`s. b is nonzero.
+// This is `nudged_imaginary_part` from `exp.rs` for `Rational`s.
 //
 // If a and b are tiny, the loop for the imaginary part only takes too long if b is dyadic.
 // Otherwise the part is close to b, whose distance from the numbers with one more bit than the
 // precision is limited by its denominator.
+pub(crate) fn nudged_imaginary_part_rational(
+    a: &Rational,
+    b: &Rational,
+    g: &Integer,
+    prec: u64,
+) -> Option<BigExponentFloat> {
+    if *g <= -Integer::from(prec) {
+        BigExponentFloat::try_from(b)
+            .ok()
+            .and_then(|v| nudged(v, !exceeds_limit_rational(a, b, 6)?, g, prec))
+    } else {
+        None
+    }
+}
+
+// This is `exp_error_exponent` from `exp.rs` for `Rational`s.
+pub(crate) fn exp_error_exponent_rational(a: &Rational, b: &Rational) -> Integer {
+    exp_error_exponent(
+        (*a != 0u32).then(|| Integer::from(a.floor_log_base_2_abs() + 1)),
+        Integer::from(b.floor_log_base_2_abs() + 1),
+    )
+}
+
+// This is `unrounded_exp` for `Rational`s. b is nonzero.
 pub(crate) fn unrounded_exp_rational(
     a: &Rational,
     b: &Rational,
     (prec_re, prec_im): (u64, u64),
 ) -> ComplexBigExponentFloat {
-    let g = exp_error_exponent(
-        (*a != 0u32).then(|| Integer::from(a.floor_log_base_2_abs() + 1)),
-        Integer::from(b.floor_log_base_2_abs() + 1),
-    );
+    let g = exp_error_exponent_rational(a, b);
     let real = if g <= -Integer::from(prec_re) {
         exceeds_limit_rational(a, b, 2).and_then(|e| nudged(BigExponentFloat::ONE, !e, &g, prec_re))
     } else {
         None
     };
-    let imaginary = if g <= -Integer::from(prec_im) {
-        BigExponentFloat::try_from(b)
-            .ok()
-            .and_then(|v| nudged(v, !exceeds_limit_rational(a, b, 6)?, &g, prec_im))
-    } else {
-        None
-    };
+    let imaginary = nudged_imaginary_part_rational(a, b, &g, prec_im);
     let (real, imaginary) = match (real, imaginary) {
         (Some(real), Some(imaginary)) => return ComplexBigExponentFloat { real, imaginary },
         parts => parts,

@@ -38,10 +38,23 @@ pub(crate) fn working_prec(prec: u64) -> u64 {
 // That is the case if t, the nearest number to q with `prec` + 1 bits, is farther away than that.
 // All the values with `prec` bits, and the midpoints between them, have at most `prec` + 1 bits.
 pub(crate) fn is_decisive(q: &BigExponentFloat, prec: u64, accurate_bits: u64) -> bool {
-    let e = q.get_exponent().unwrap() - Integer::from(accurate_bits);
+    is_decisive_absolute(
+        q,
+        prec,
+        &(q.get_exponent().unwrap() - Integer::from(accurate_bits)),
+    )
+}
+
+// This is `is_decisive` for numbers whose distance from q is less than 2^`error_exponent`. If q is
+// 0, it is not decisive.
+pub(crate) fn is_decisive_absolute(
+    q: &BigExponentFloat,
+    prec: u64,
+    error_exponent: &Integer,
+) -> bool {
     (q - q.round_to_prec_ref(prec + 1).0)
         .get_exponent()
-        .is_some_and(|d| *d > e)
+        .is_some_and(|d| d > error_exponent)
 }
 
 // A number slightly greater or less than t, which is nonzero and has at most `prec` + 1 bits: if t
@@ -95,6 +108,23 @@ pub(crate) fn refine<F: Fn(u64) -> BigExponentFloat>(
         w += increment;
         increment = w >> 1;
         q = approximate(w);
+    }
+    q
+}
+
+// This is `refine` for approximations that are given along with exponents e, such that their errors
+// are less than 2^e. The approximations may be 0.
+pub(crate) fn refine_absolute<F: Fn(u64) -> (BigExponentFloat, Integer)>(
+    (mut q, mut error_exponent): (BigExponentFloat, Integer),
+    prec: u64,
+    mut w: u64,
+    approximate: F,
+) -> BigExponentFloat {
+    let mut increment = Limb::WIDTH;
+    while !is_decisive_absolute(&q, prec, &error_exponent) {
+        w += increment;
+        increment = w >> 1;
+        (q, error_exponent) = approximate(w);
     }
     q
 }

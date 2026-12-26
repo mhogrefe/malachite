@@ -15,6 +15,16 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_q::Rational;
 use malachite_q::gaussian_rational::GaussianRational;
 
+// This is `clamped_real_part` from `exp.rs` for `Rational`s.
+pub(crate) fn clamped_real_part_rational(a: Rational) -> Rational {
+    if a != 0u32 && a.floor_log_base_2_abs() >= EXP_LIMIT {
+        let limit = Rational::power_of_2(EXP_LIMIT);
+        if a > 0u32 { limit } else { -limit }
+    } else {
+        a
+    }
+}
+
 fn exp_gaussian_rational_helper(
     x: &GaussianRational,
     (prec_re, prec_im): (u64, u64),
@@ -22,18 +32,13 @@ fn exp_gaussian_rational_helper(
 ) -> (ComplexFloat, Ordering, Ordering) {
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
-    let (mut a, b) = (x.real(), x.imaginary());
+    let (a, b) = (x.real(), x.imaginary());
     if b == 0u32 {
         let (real, o_re) = Float::exp_rational_prec_round(a, prec_re, rm_re);
         return (ComplexFloat::from(real), o_re, Equal);
     }
-    // See `exp_helper`.
-    if a != 0u32 && a.floor_log_base_2_abs() >= EXP_LIMIT {
-        let limit = Rational::power_of_2(EXP_LIMIT);
-        a = if a > 0u32 { limit } else { -limit };
-    }
     ComplexFloat::from_complex_big_exponent_float_prec_round(
-        unrounded_exp_rational(&a, &b, (prec_re, prec_im)),
+        unrounded_exp_rational(&clamped_real_part_rational(a), &b, (prec_re, prec_im)),
         prec_re,
         prec_im,
         rm_re,

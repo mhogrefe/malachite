@@ -474,6 +474,8 @@ pub mod complex_big_exponent_float {
     pub mod exponential {
         pub mod exp;
         pub mod exp_gaussian_rational;
+        pub mod exp_x_minus_1;
+        pub mod exp_x_minus_1_gaussian_rational;
     }
     pub mod trigonometric {
         pub mod arg;
@@ -619,6 +621,8 @@ pub mod complex_float {
     pub mod exponential {
         pub mod exp;
         pub mod exp_gaussian_rational;
+        pub mod exp_x_minus_1;
+        pub mod exp_x_minus_1_gaussian_rational;
     }
     pub mod trigonometric {
         pub mod arg;

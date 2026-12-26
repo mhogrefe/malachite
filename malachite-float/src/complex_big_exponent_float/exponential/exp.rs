@@ -61,6 +61,21 @@ pub(crate) fn exp_error_exponent(a_exponent: Option<Integer>, b_exponent: Intege
     e + Integer::TWO
 }
 
+// If a + bi is tiny, returns a number that rounds to `prec` bits, with any rounding mode, in the
+// same way as e^a sin(b). g is as in `unrounded_exp`.
+pub(crate) fn nudged_imaginary_part(
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
+    g: &Integer,
+    prec: u64,
+) -> Option<BigExponentFloat> {
+    if *g <= -Integer::from(prec) {
+        exceeds_limit(a, b, 6).and_then(|e| nudged(b.clone(), !e, g, prec))
+    } else {
+        None
+    }
+}
+
 // The parts of e^(a + bi) = e^a cos(b) + e^a sin(b) i, not yet rounded: rounding either part of the
 // result to the corresponding precision, with any rounding mode, gives the same value and
 // `Ordering` as rounding that part of the exact exponential. a and b are finite, and b is nonzero.
@@ -85,11 +100,7 @@ pub(crate) fn unrounded_exp(
     } else {
         None
     };
-    let imaginary = if g <= -Integer::from(prec_im) {
-        exceeds_limit(a, b, 6).and_then(|e| nudged(b.clone(), !e, &g, prec_im))
-    } else {
-        None
-    };
+    let imaginary = nudged_imaginary_part(a, b, &g, prec_im);
     let (real, imaginary) = match (real, imaginary) {
         (Some(real), Some(imaginary)) => return ComplexBigExponentFloat { real, imaginary },
         parts => parts,
@@ -112,7 +123,7 @@ pub(crate) fn unrounded_exp(
     }
 }
 
-fn exp_helper(
+pub(crate) fn exp_helper(
     x: &ComplexBigExponentFloat,
     (prec_re, prec_im): (u64, u64),
     (rm_re, rm_im): (RoundingMode, RoundingMode),

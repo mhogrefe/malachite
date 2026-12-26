@@ -11,3 +11,8 @@ pub mod exp;
 /// The exponential of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding it first.
 pub mod exp_gaussian_rational;
+/// $e^x-1$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
+pub mod exp_x_minus_1;
+/// $e^x-1$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding $x$ first.
+pub mod exp_x_minus_1_gaussian_rational;
