@@ -30,6 +30,10 @@ pub mod add_mul;
 /// Functions for adding a number and the product of two other numbers, where the last factor is a
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational).
 pub mod add_mul_gaussian_rational;
+/// Implementations of [`Average`](malachite_base::num::arithmetic::traits::Average) and
+/// [`AverageAssign`](malachite_base::num::arithmetic::traits::AverageAssign), traits for computing
+/// the average of two numbers, and related functions.
+pub mod average;
 /// An implementation of
 /// [`CanonicalUnitIPow`](malachite_base::num::arithmetic::traits::CanonicalUnitIPow), a trait for
 /// finding the power of $i$ that brings a number into canonical Gaussian-unit form.
@@ -63,6 +67,9 @@ pub mod div_i;
 /// Dot products of slices of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with
 /// each part rounded only once.
 pub mod dot;
+/// Functions for splitting a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) into a
+/// Gaussian integer and a remainder.
+pub mod fractional_part;
 /// Division of [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s by
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with each part rounded once. The
 /// Gaussian rationals are not rounded first.
@@ -80,6 +87,9 @@ pub mod mul;
 /// [`MulAddMulAssign`](malachite_base::num::arithmetic::traits::MulAddMulAssign), traits for adding
 /// the products of two pairs of numbers, and related functions.
 pub mod mul_add_mul;
+/// Functions for adding the products of two pairs of numbers, where the last factor is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational).
+pub mod mul_add_mul_gaussian_rational;
 /// Multiplication of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s and
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, with each part rounded
 /// once. The Gaussian rationals are not rounded first.
@@ -97,10 +107,17 @@ pub mod mul_i_pow;
 /// subtracting the product of two numbers from the product of two other numbers, and related
 /// functions.
 pub mod mul_sub_mul;
+/// Functions for subtracting the product of two numbers from the product of two other numbers,
+/// where the last factor is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational).
+pub mod mul_sub_mul_gaussian_rational;
 /// Implementations of [`Neg`](core::ops::Neg) and
 /// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign), for negating a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
 pub mod neg;
+/// Implementations of [`PowerOf2`](malachite_base::num::arithmetic::traits::PowerOf2), a trait for
+/// computing a power of 2.
+pub mod power_of_2;
 /// Implementations of
 /// [`ProjectToRiemannSphere`](malachite_base::num::arithmetic::traits::ProjectToRiemannSphere), a
 /// trait for projecting a complex number onto the Riemann sphere, and its [in-place
@@ -109,6 +126,9 @@ pub mod project_to_riemann_sphere;
 /// The reciprocal of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
 /// rounded once.
 pub mod reciprocal;
+/// Functions for rounding the parts of a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to integers.
+pub mod round_to_integer;
 /// Left-shifting a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) (multiplying it by a
 /// power of 2). A negative shift amount shifts in the opposite direction.
 ///

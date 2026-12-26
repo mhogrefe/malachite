@@ -24,10 +24,10 @@ use malachite_q::gaussian_rational::GaussianRational;
 // Converts a part of the result, given its correctly-rounded value `x` and the `Ordering` of that
 // rounding. A `BigExponentFloat` zero has no sign, so the sign of a zero is found from `terms`,
 // whose products have the same signs as the terms of the exact sum.
-fn finish_part(
+pub(super) fn finish_part<const N: usize>(
     x: BigExponentFloat,
     o: Ordering,
-    terms: [(&Float, &Float); 3],
+    terms: [(&Float, &Float); N],
     prec: u64,
     rm: RoundingMode,
 ) -> (Float, Ordering) {

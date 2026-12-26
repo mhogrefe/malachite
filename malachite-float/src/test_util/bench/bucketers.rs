@@ -2759,3 +2759,184 @@ pub fn septuple_1_2_3_complex_big_exponent_float_pair_gaussian_rational_max_comp
         bucketing_label: format!("max complexity of the parts of {x_name}, {y_name}, and {z_name}"),
     }
 }
+
+pub fn quadruple_1_2_3_4_complex_float_gaussian_rational_max_complexity_bucketer<'a>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+    w_name: &'a str,
+) -> Bucketer<'a, (ComplexFloat, ComplexFloat, ComplexFloat, GaussianRational)> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, w)| {
+            max!(
+                complex_float_complexity(x),
+                complex_float_complexity(y),
+                complex_float_complexity(z),
+                gaussian_rational_bits(w)
+            )
+        },
+        bucketing_label: format!(
+            "max complexity of the parts of {x_name}, {y_name}, {z_name}, and {w_name}"
+        ),
+    }
+}
+
+pub fn sextuple_1_2_3_4_complex_float_gaussian_rational_max_complexity_bucketer<'a, T, U>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+    w_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        GaussianRational,
+        T,
+        U,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, w, _, _)| {
+            max!(
+                complex_float_complexity(x),
+                complex_float_complexity(y),
+                complex_float_complexity(z),
+                gaussian_rational_bits(w)
+            )
+        },
+        bucketing_label: format!(
+            "max complexity of the parts of {x_name}, {y_name}, {z_name}, and {w_name}"
+        ),
+    }
+}
+
+pub fn octuple_1_2_3_4_complex_float_gaussian_rational_max_complexity_bucketer<'a, T, U, V, X>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+    w_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        ComplexFloat,
+        ComplexFloat,
+        ComplexFloat,
+        GaussianRational,
+        T,
+        U,
+        V,
+        X,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, w, _, _, _, _)| {
+            max!(
+                complex_float_complexity(x),
+                complex_float_complexity(y),
+                complex_float_complexity(z),
+                gaussian_rational_bits(w)
+            )
+        },
+        bucketing_label: format!(
+            "max complexity of the parts of {x_name}, {y_name}, {z_name}, and {w_name}"
+        ),
+    }
+}
+
+pub fn sextuple_1_2_3_4_complex_big_exponent_float_gaussian_rational_max_complexity_bucketer<
+    'a,
+    T,
+    U,
+>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+    w_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        GaussianRational,
+        T,
+        U,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, w, _, _)| {
+            max!(
+                complex_big_exponent_float_complexity(x),
+                complex_big_exponent_float_complexity(y),
+                complex_big_exponent_float_complexity(z),
+                gaussian_rational_bits(w)
+            )
+        },
+        bucketing_label: format!(
+            "max complexity of the parts of {x_name}, {y_name}, {z_name}, and {w_name}"
+        ),
+    }
+}
+
+pub fn octuple_1_2_3_4_complex_big_exponent_float_gaussian_rational_max_complexity_bucketer<
+    'a,
+    T,
+    U,
+    V,
+    X,
+>(
+    x_name: &'a str,
+    y_name: &'a str,
+    z_name: &'a str,
+    w_name: &'a str,
+) -> Bucketer<
+    'a,
+    (
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        GaussianRational,
+        T,
+        U,
+        V,
+        X,
+    ),
+> {
+    Bucketer {
+        bucketing_function: &|(x, y, z, w, _, _, _, _)| {
+            max!(
+                complex_big_exponent_float_complexity(x),
+                complex_big_exponent_float_complexity(y),
+                complex_big_exponent_float_complexity(z),
+                gaussian_rational_bits(w)
+            )
+        },
+        bucketing_label: format!(
+            "max complexity of the parts of {x_name}, {y_name}, {z_name}, and {w_name}"
+        ),
+    }
+}
+
+pub fn septuple_1_complex_float_complexity_bucketer<T, U, V, W, X, Y>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexFloat, T, U, V, W, X, Y)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _, _, _)| complex_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}
+
+pub fn septuple_1_complex_big_exponent_float_complexity_bucketer<T, U, V, W, X, Y>(
+    var_name: &str,
+) -> Bucketer<'_, (ComplexBigExponentFloat, T, U, V, W, X, Y)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _, _, _)| complex_big_exponent_float_complexity(x),
+        bucketing_label: format!(
+            "max({var_name}.real.complexity(), {var_name}.imaginary.complexity())"
+        ),
+    }
+}

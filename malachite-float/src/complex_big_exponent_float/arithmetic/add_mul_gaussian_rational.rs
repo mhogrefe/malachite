@@ -16,9 +16,9 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::natural::Natural;
 use malachite_q::gaussian_rational::GaussianRational;
 
-// x + (y + z) / w, rounded once.
-fn add_sum_div(
-    x: &BigExponentFloat,
+// The sum of `xs` and (y + z) / w, rounded once.
+pub(super) fn add_sum_div<const N: usize>(
+    xs: [&BigExponentFloat; N],
     y: &BigExponentFloat,
     z: &BigExponentFloat,
     w: &Natural,
@@ -26,14 +26,16 @@ fn add_sum_div(
     rm: RoundingMode,
 ) -> (BigExponentFloat, Ordering) {
     assert_ne!(prec, 0);
-    // This is (xw + y + z) / w. The exact numerator could be huge, if the exponents of its terms
-    // are far apart, so it is rounded to odd at `q` bits. A multiple of w by a value with prec + 1
-    // bits, which is what decides the rounding of the quotient, has at most q - 1 bits. So, if the
-    // numerator is inexact at q - 1 bits, it lies strictly between two adjacent values with q - 1
-    // bits, as does the numerator rounded to odd, and the two give the same result.
+    // This is (xw + y + z) / w, where x is the sum of `xs`. The exact numerator could be huge, if
+    // the exponents of its terms are far apart, so it is rounded to odd at `q` bits. A multiple of
+    // w by a value with prec + 1 bits, which is what decides the rounding of the quotient, has at
+    // most q - 1 bits. So, if the numerator is inexact at q - 1 bits, it lies strictly between two
+    // adjacent values with q - 1 bits, as does the numerator rounded to odd, and the two give the
+    // same result.
     let q = prec + w.significant_bits() + 2;
     let w = BigExponentFloat::from(w);
-    let (sum, o) = sum_helper([&(x * &w), y, z].into_iter(), q - 1, Down);
+    let xs = xs.map(|x| x * &w);
+    let (sum, o) = sum_helper(xs.iter().chain([y, z]), q - 1, Down);
     finish_round_to_odd(sum, o, q).div_prec_round(w, prec, rm)
 }
 
@@ -54,8 +56,8 @@ pub(crate) fn add_mul_gaussian_rational_helper(
     }
     let (c, d) = (&numerator.real, &numerator.imaginary);
     let w = z.denominator_ref();
-    let (real, o_re) = add_sum_div(&x.real, &(a * c), &-(b * d), w, prec_re, rm_re);
-    let (imaginary, o_im) = add_sum_div(&x.imaginary, &(a * d), &(b * c), w, prec_im, rm_im);
+    let (real, o_re) = add_sum_div([&x.real], &(a * c), &-(b * d), w, prec_re, rm_re);
+    let (imaginary, o_im) = add_sum_div([&x.imaginary], &(a * d), &(b * c), w, prec_im, rm_im);
     (ComplexBigExponentFloat { real, imaginary }, o_re, o_im)
 }
 

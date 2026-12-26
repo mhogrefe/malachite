@@ -541,11 +541,17 @@ documented by git history.
   `sub_mul`, `mul_add_mul`, and `mul_sub_mul` (`add_mul_prec_round` and so on) of `ComplexFloat`s and
   `ComplexBigExponentFloat`s, and the other members of those families, including `Sum` and the traits
   of the fused operations. Each part of the result is rounded only once.
-- `add_mul` and `sub_mul` of `ComplexFloat`s and `ComplexBigExponentFloat`s where the last factor is a
-  `GaussianRational`, which is not rounded first: `add_mul_gaussian_rational_prec_round`,
-  `sub_mul_gaussian_rational_prec_round`, and the other members of those families. Each part of the
-  result is rounded only once. For `ComplexFloat`, `AddMul`, `SubMul`, and their in-place versions also
-  accept a `GaussianRational`.
+- `add_mul`, `sub_mul`, `mul_add_mul`, and `mul_sub_mul` of `ComplexFloat`s and
+  `ComplexBigExponentFloat`s where the last factor is a `GaussianRational`, which is not rounded
+  first: `add_mul_gaussian_rational_prec_round` and so on, and the other members of those families.
+  Each part of the result is rounded only once. For `ComplexFloat`, the traits also accept a
+  `GaussianRational`.
+- Averages of `ComplexFloat`s and `ComplexBigExponentFloat`s: `average_prec_round` and the other
+  members of its family, `Average`, and `AverageAssign`.
+- `round_to_integer_prec_round`, `fractional_part_prec_round`,
+  `integer_and_fractional_parts_prec_round`, and the other members of their families, for
+  `ComplexFloat`s and `ComplexBigExponentFloat`s. They act on each part separately.
+- `PowerOf2<u64>` and `PowerOf2<i64>` for `ComplexFloat` and `ComplexBigExponentFloat`.
 - The square root of `ComplexFloat`s and `ComplexBigExponentFloat`s: `sqrt_prec_round` and the other
   members of its family. Each part of the result is rounded only once. `ComplexFloat` also implements
   `Sqrt` and `SqrtAssign`. The special cases are those of the C99 standard.
