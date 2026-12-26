@@ -42,7 +42,7 @@ impl PowerBase {
     }
 
     // B^a, for a finite a.
-    fn power_prec_round(
+    pub(crate) fn power_prec_round(
         self,
         a: &BigExponentFloat,
         prec: u64,
@@ -70,8 +70,37 @@ impl PowerBase {
         }
     }
 
+    // B^a - 1, for a finite a.
+    pub(crate) fn power_x_minus_1_prec_round(
+        self,
+        a: &BigExponentFloat,
+        prec: u64,
+        rm: RoundingMode,
+    ) -> (BigExponentFloat, Ordering) {
+        match self {
+            Self::Two => a.power_of_2_x_minus_1_prec_round_ref(prec, rm),
+            Self::Ten => a.power_of_10_x_minus_1_prec_round_ref(prec, rm),
+        }
+    }
+
+    pub(crate) fn power_x_minus_1_rational_prec_round(
+        self,
+        a: &Rational,
+        prec: u64,
+        rm: RoundingMode,
+    ) -> (BigExponentFloat, Ordering) {
+        match self {
+            Self::Two => {
+                BigExponentFloat::power_of_2_x_minus_1_rational_prec_round_ref(a, prec, rm)
+            }
+            Self::Ten => {
+                BigExponentFloat::power_of_10_x_minus_1_rational_prec_round_ref(a, prec, rm)
+            }
+        }
+    }
+
     // B^n, if it has at most `prec` bits.
-    fn short_power(self, n: &Integer, prec: u64) -> Option<BigExponentFloat> {
+    pub(crate) fn short_power(self, n: &Integer, prec: u64) -> Option<BigExponentFloat> {
         match self {
             Self::Two => Some(shift_finite(BigExponentFloat::ONE, n)),
             // 5^n has more than 2n bits if n > 0, and 10^n isn't dyadic if n < 0.
@@ -128,6 +157,39 @@ fn power_exceeds_1<C: Fn(u64) -> BigExponentFloat, D: Fn(u64) -> BigExponentFloa
     None
 }
 
+// b ln(B). The absolute error is less than 2^(-w - 2), and less than 2^(e - w - 2) if b ln(B) <
+// 2^e. `b` rounds b to the nearest number with a given precision, and |b| < 2^`b_exponent`.
+pub(crate) fn power_angle<F: Fn(u64) -> BigExponentFloat>(
+    base: PowerBase,
+    b: F,
+    b_exponent: &Integer,
+    w: u64,
+) -> BigExponentFloat {
+    let extra_prec = if *b_exponent > 0u32 {
+        u64::exact_from(b_exponent)
+    } else {
+        0
+    } + 6;
+    let prec = w + extra_prec;
+    b(prec).mul_prec(base.ln(prec), prec).0
+}
+
+// An approximation of B^a sin(b ln(B)), and an e such that its error is less than 2^e, given
+// approximations r of B^a, `angle` of b ln(B), and `sin` of the sine of `angle`. The errors of r
+// and the sine are less than 1.01 * 2^-w, relatively, and that of the angle is as in `power_angle`.
+pub(crate) fn power_imaginary_part(
+    r: &BigExponentFloat,
+    angle: &BigExponentFloat,
+    sin: BigExponentFloat,
+    w: u64,
+) -> (BigExponentFloat, Integer) {
+    // The product is rounded too. All the errors are relative to B^a min(1, 2^e), where the angle
+    // is less than 2^e.
+    let e = min(angle.get_exponent().unwrap().clone(), Integer::ZERO);
+    let error_exponent = r.get_exponent().unwrap() + e + Integer::TWO - Integer::from(w);
+    (sin.mul_prec_val_ref(r, w).0, error_exponent)
+}
+
 // The parts of B^(a + bi) = B^a cos(b ln(B)) + B^a sin(b ln(B)) i, not yet rounded: rounding either
 // part of the result to the corresponding precision, with any rounding mode, gives the same value
 // and `Ordering` as rounding that part of the exact power. a and b are rational, and b is nonzero.
@@ -168,33 +230,14 @@ pub(crate) fn unrounded_power<
         let greater = power_exceeds_1(base, c, &b, &b_exponent)?;
         nudged(t, !greater, &g, prec_re)
     });
-    let extra_prec = if b_exponent > 0u32 {
-        u64::exact_from(&b_exponent)
-    } else {
-        0
-    } + 6;
-    // B^a and b ln(B). The absolute error of b ln(B) is less than 2^(-w - 2), and less than 2^(e -
-    // w - 2) if b ln(B) < 2^e.
-    let polar_form = |w: u64| {
-        let angle_prec = w + extra_prec;
-        (
-            power(w),
-            b(angle_prec).mul_prec(base.ln(angle_prec), angle_prec).0,
-        )
-    };
+    // B^a and b ln(B)
+    let polar_form = |w: u64| (power(w), power_angle(base, &b, &b_exponent, w));
     // The errors of the cosine, B^a, and the product are less than 1.01 * 2^-w, and that of the
     // angle is less than 2^(-w - 2), all relative to B^a.
     let real_part = |r: &BigExponentFloat, cos: BigExponentFloat, w: u64| {
         let error_exponent = r.get_exponent().unwrap() + Integer::TWO - Integer::from(w);
         (cos.mul_prec_val_ref(r, w).0, error_exponent)
     };
-    // The same, relative to B^a min(1, 2^e).
-    let imaginary_part =
-        |r: &BigExponentFloat, angle: &BigExponentFloat, sin: BigExponentFloat, w: u64| {
-            let e = min(angle.get_exponent().unwrap().clone(), Integer::ZERO);
-            let error_exponent = r.get_exponent().unwrap() + e + Integer::TWO - Integer::from(w);
-            (sin.mul_prec_val_ref(r, w).0, error_exponent)
-        };
     let w = working_prec(max(prec_re, prec_im));
     let (r, angle) = polar_form(w);
     let [(cos, _), (sin, _)] = cos_and_sin(&angle, None, w);
@@ -205,9 +248,9 @@ pub(crate) fn unrounded_power<
                 real_part(&r, angle.cos_prec(w).0, w)
             })
         }),
-        imaginary: refine_absolute(imaginary_part(&r, &angle, sin, w), prec_im, w, |w| {
+        imaginary: refine_absolute(power_imaginary_part(&r, &angle, sin, w), prec_im, w, |w| {
             let (r, angle) = polar_form(w);
-            imaginary_part(&r, &angle, angle.sin_prec_ref(w).0, w)
+            power_imaginary_part(&r, &angle, angle.sin_prec_ref(w).0, w)
         }),
     }
 }

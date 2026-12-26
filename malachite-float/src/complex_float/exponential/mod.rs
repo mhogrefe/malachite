@@ -91,8 +91,19 @@ pub mod power_of_10;
 /// $10^x$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding $x$ first.
 pub mod power_of_10_gaussian_rational;
+/// $10^x-1$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod power_of_10_x_minus_1;
+/// $10^x-1$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding $x$ first.
+pub mod power_of_10_x_minus_1_gaussian_rational;
 /// $2^x$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding $x$ first.
 pub mod power_of_2_gaussian_rational;
 /// $2^x$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
 pub mod power_of_2_of_complex_float;
+/// $2^x-1$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
+pub mod power_of_2_x_minus_1;
+/// $2^x-1$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding $x$ first.
+pub mod power_of_2_x_minus_1_gaussian_rational;

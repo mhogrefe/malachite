@@ -582,6 +582,13 @@ documented by git history.
   `power_of_2_gaussian_rational_prec_round`, the corresponding functions for 10, and the other
   members of their families. Each part of the result is rounded only once. `ComplexFloat` also
   implements `PowerOf2` and `PowerOf10` for `ComplexFloat` exponents, and their in-place versions.
+- $2^x-1$ and $10^x-1$ for `ComplexFloat`s, `ComplexBigExponentFloat`s, and `GaussianRational`s:
+  `power_of_2_x_minus_1_prec_round`, `power_of_10_x_minus_1_prec_round`,
+  `power_of_2_x_minus_1_gaussian_rational_prec_round`,
+  `power_of_10_x_minus_1_gaussian_rational_prec_round`, and the other members of their families.
+  Each part of the result is rounded only once, and the real part is accurate even if the power is
+  close to 1. `ComplexFloat` also implements `PowerOf2XMinus1`, `PowerOf10XMinus1`, and their
+  in-place versions.
 - Logarithms of `ComplexFloat`s and `ComplexBigExponentFloat`s to other bases: 2, 10, any integer
   greater than 1, and any power of 2, along with the logarithms of 1 + x. These are
   `log_base_2_prec_round`, `log_base_10_prec_round`, `log_base_prec_round`,
