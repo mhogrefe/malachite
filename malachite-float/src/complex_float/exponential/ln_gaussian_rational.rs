@@ -49,10 +49,10 @@ impl ComplexFloat {
     ///   $\Re(\ln x)$, $p_r$, and $m_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
-    /// [`ComplexFloat::ln_prec_round`].
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0. Underflow is handled as in [`ComplexFloat::ln_prec_round`].
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexFloat::ln_gaussian_rational_prec`] instead.
@@ -125,10 +125,10 @@ impl ComplexFloat {
     ///   $\Re(\ln x)$, $p_r$, and $m_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
-    /// [`ComplexFloat::ln_prec_round`].
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0. Underflow is handled as in [`ComplexFloat::ln_prec_round`].
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexFloat::ln_gaussian_rational_prec`] instead.
@@ -196,10 +196,10 @@ impl ComplexFloat {
     ///   and $p_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
-    /// [`ComplexFloat::ln_prec_round`].
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0. Underflow is handled as in [`ComplexFloat::ln_prec_round`].
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexFloat::ln_gaussian_rational_prec_round`] instead.
@@ -262,10 +262,10 @@ impl ComplexFloat {
     ///   and $p_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
-    /// [`ComplexFloat::ln_prec_round`].
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0. Underflow is handled as in [`ComplexFloat::ln_prec_round`].
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexFloat::ln_gaussian_rational_prec_round`] instead.

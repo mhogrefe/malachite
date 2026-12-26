@@ -30,3 +30,59 @@ pub mod ln_1_plus_x_gaussian_rational;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
 /// rounding it first.
 pub mod ln_gaussian_rational;
+/// $\log_b x$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat) and $b$ is an integer greater
+/// than 1, with each part rounded only once.
+pub mod log_base;
+/// $\log_{10} x$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod log_base_10;
+/// $\log_{10}(1+x)$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded
+/// only once.
+pub mod log_base_10_1_plus_x;
+/// $\log_{10}(1+x)$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding $x$ first.
+pub mod log_base_10_1_plus_x_gaussian_rational;
+/// $\log_{10} x$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding $x$ first.
+pub mod log_base_10_gaussian_rational;
+/// $\log_b(1+x)$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat) and $b$ is an integer
+/// greater than 1, with each part rounded only once.
+pub mod log_base_1_plus_x;
+/// $\log_b(1+x)$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $b$ is an integer
+/// greater than 1, computed without rounding $x$ first.
+pub mod log_base_1_plus_x_gaussian_rational;
+/// $\log_2 x$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod log_base_2;
+/// $\log_2(1+x)$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod log_base_2_1_plus_x;
+/// $\log_2(1+x)$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding $x$ first.
+pub mod log_base_2_1_plus_x_gaussian_rational;
+/// $\log_2 x$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding $x$ first.
+pub mod log_base_2_gaussian_rational;
+/// $\log_b x$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $b$ is an integer
+/// greater than 1, computed without rounding $x$ first.
+pub mod log_base_gaussian_rational;
+/// $\log_{2^k} x$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat) and $k$ is a nonzero
+/// integer, with each part rounded only once.
+pub mod log_base_power_of_2;
+/// $\log_{2^k}(1+x)$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat) and $k$ is a nonzero
+/// integer, with each part rounded only once.
+pub mod log_base_power_of_2_1_plus_x;
+/// $\log_{2^k}(1+x)$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $k$ is a nonzero
+/// integer, computed without rounding $x$ first.
+pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
+/// $\log_{2^k} x$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $k$ is a nonzero
+/// integer, computed without rounding $x$ first.
+pub mod log_base_power_of_2_gaussian_rational;

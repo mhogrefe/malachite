@@ -13,6 +13,7 @@ use crate::complex_big_exponent_float::exponential::exp_x_minus_1::series_is_fas
 use crate::complex_big_exponent_float::exponential::ln::{special_real_part, unrounded_ln_abs};
 use crate::complex_big_exponent_float::rounding::{beside, refine, working_prec};
 use alloc::vec;
+use alloc::vec::Vec;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
 use malachite_base::num::arithmetic::traits::{Abs, Square};
@@ -23,13 +24,14 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_nz::platform::Limb;
 
-// A number that rounds to `prec` bits, with any rounding mode, in the same way as ln|1 + a + bi|. a
-// and b are finite.
-pub(crate) fn unrounded_ln_abs_1_plus(
+// The arguments of `unrounded_ln_abs` for w = 1 + a + bi. a and b are finite.
+pub(crate) fn abs_1_plus_squared_terms(
     a: &BigExponentFloat,
     b: &BigExponentFloat,
-    prec: u64,
-) -> BigExponentFloat {
+) -> (
+    Vec<BigExponentFloat>,
+    Vec<(BigExponentFloat, BigExponentFloat)>,
+) {
     // 1 + a + bi may be close to 1, -1, i, or -i.
     let mut offsets = vec![(a.clone(), b.clone())];
     if *a < 0u32 {
@@ -44,11 +46,21 @@ pub(crate) fn unrounded_ln_abs_1_plus(
             }
         }
     }
-    unrounded_ln_abs(
-        &[BigExponentFloat::ONE, a << 1u32, a.square(), b.square()],
-        &offsets,
-        prec,
+    (
+        vec![BigExponentFloat::ONE, a << 1u32, a.square(), b.square()],
+        offsets,
     )
+}
+
+// A number that rounds to `prec` bits, with any rounding mode, in the same way as ln|1 + a + bi|. a
+// and b are finite.
+pub(crate) fn unrounded_ln_abs_1_plus(
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
+    prec: u64,
+) -> BigExponentFloat {
+    let (terms, offsets) = abs_1_plus_squared_terms(a, b);
+    unrounded_ln_abs(&terms, &offsets, prec)
 }
 
 // Whether the argument of 1 + a + bi is greater than t, or `None` if that isn't clear when using

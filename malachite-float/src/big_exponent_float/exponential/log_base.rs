@@ -138,7 +138,7 @@ fn dyadic_log_of_root(s: &Natural, t: &Integer, z: &Integer, h: &Natural) -> Opt
 // log_b(x) for a positive dyadic x and a positive dyadic base b other than 1, if it is rational:
 // with b = (2^z h)^e its primitive root, x must be (2^z h)^m, and log_b(x) = m / e. Only odd parts
 // and exponents are used, so nothing the size of 2^|t| is materialized.
-fn dyadic_exact_log(x: &BigExponentFloat, b: &BigExponentFloat) -> Option<Rational> {
+pub(crate) fn dyadic_exact_log(x: &BigExponentFloat, b: &BigExponentFloat) -> Option<Rational> {
     let (s_b, t_b) = dyadic_parts(b);
     let (z, h, e) = dyadic_primitive_root(&s_b, &t_b);
     let (s, t) = dyadic_parts(x);

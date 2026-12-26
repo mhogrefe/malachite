@@ -64,7 +64,7 @@ impl LogBase {
     }
 
     // y / ln(b), computed with `wp`-bit arithmetic: a relative error of less than 2^(2 - wp).
-    fn divide_by_ln_b(self, y: BigExponentFloat, wp: u64) -> BigExponentFloat {
+    pub(crate) fn divide_by_ln_b(self, y: BigExponentFloat, wp: u64) -> BigExponentFloat {
         let log_2_e = || BigExponentFloat::from(Float::log_2_e_prec(wp).0);
         match self {
             Self::E => y,

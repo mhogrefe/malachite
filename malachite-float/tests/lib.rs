@@ -486,6 +486,22 @@ pub mod complex_big_exponent_float {
         pub mod ln_1_plus_x;
         pub mod ln_1_plus_x_gaussian_rational;
         pub mod ln_gaussian_rational;
+        pub mod log_base;
+        pub mod log_base_10;
+        pub mod log_base_10_1_plus_x;
+        pub mod log_base_10_1_plus_x_gaussian_rational;
+        pub mod log_base_10_gaussian_rational;
+        pub mod log_base_1_plus_x;
+        pub mod log_base_1_plus_x_gaussian_rational;
+        pub mod log_base_2;
+        pub mod log_base_2_1_plus_x;
+        pub mod log_base_2_1_plus_x_gaussian_rational;
+        pub mod log_base_2_gaussian_rational;
+        pub mod log_base_gaussian_rational;
+        pub mod log_base_power_of_2;
+        pub mod log_base_power_of_2_1_plus_x;
+        pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
+        pub mod log_base_power_of_2_gaussian_rational;
     }
     pub mod trigonometric {
         pub mod arg;
@@ -643,6 +659,22 @@ pub mod complex_float {
         pub mod ln_1_plus_x;
         pub mod ln_1_plus_x_gaussian_rational;
         pub mod ln_gaussian_rational;
+        pub mod log_base;
+        pub mod log_base_10;
+        pub mod log_base_10_1_plus_x;
+        pub mod log_base_10_1_plus_x_gaussian_rational;
+        pub mod log_base_10_gaussian_rational;
+        pub mod log_base_1_plus_x;
+        pub mod log_base_1_plus_x_gaussian_rational;
+        pub mod log_base_2;
+        pub mod log_base_2_1_plus_x;
+        pub mod log_base_2_1_plus_x_gaussian_rational;
+        pub mod log_base_2_gaussian_rational;
+        pub mod log_base_gaussian_rational;
+        pub mod log_base_power_of_2;
+        pub mod log_base_power_of_2_1_plus_x;
+        pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
+        pub mod log_base_power_of_2_gaussian_rational;
     }
     pub mod trigonometric {
         pub mod arg;

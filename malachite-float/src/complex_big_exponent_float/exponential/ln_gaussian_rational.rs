@@ -56,9 +56,10 @@ impl ComplexBigExponentFloat {
     ///   $\Re(\ln x)$, $p_r$, and $m_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision.
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0.
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexBigExponentFloat::ln_gaussian_rational_prec`] instead.
@@ -136,9 +137,10 @@ impl ComplexBigExponentFloat {
     ///   $\Re(\ln x)$, $p_r$, and $m_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision.
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0.
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexBigExponentFloat::ln_gaussian_rational_prec`] instead.
@@ -207,9 +209,10 @@ impl ComplexBigExponentFloat {
     ///   and $p_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision.
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0.
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexBigExponentFloat::ln_gaussian_rational_prec_round`] instead.
@@ -272,9 +275,10 @@ impl ComplexBigExponentFloat {
     ///   and $p_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision.
+    /// once. If $x=a+bi$, the result is $\ln|x|+\arg(x)i$, where the argument is in $(-\pi,\pi]$:
+    /// this is the principal logarithm, whose branch cut is the negative real axis. The real part
+    /// is accurate even if $|x|$ is close to 1. If $x$ is zero, the real part is $-\infty$ and the
+    /// imaginary part is 0.
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexBigExponentFloat::ln_gaussian_rational_prec_round`] instead.

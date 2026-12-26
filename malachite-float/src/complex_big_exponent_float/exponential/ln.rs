@@ -13,6 +13,7 @@ use crate::complex_big_exponent_float::exponential::exp_x_minus_1::{
     power_series_terms, real_part_from_series, series_is_fast, subtract_from_series,
 };
 use crate::complex_big_exponent_float::rounding::{refine, working_prec};
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
@@ -110,6 +111,23 @@ fn is_near_1(x: &BigExponentFloat) -> bool {
     x.get_exponent().is_some_and(|e| *e == 0u32 || *e == 1u32)
 }
 
+// The arguments of `unrounded_ln_abs` for w = a + bi. a and b are finite.
+pub(crate) fn abs_squared_terms(
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
+) -> (
+    Vec<BigExponentFloat>,
+    Vec<(BigExponentFloat, BigExponentFloat)>,
+) {
+    let mut offsets = Vec::new();
+    for (x, y) in [(a, b), (b, a)] {
+        if is_near_1(x) {
+            offsets.push((x.abs() - BigExponentFloat::ONE, y.clone()));
+        }
+    }
+    (vec![a.square(), b.square()], offsets)
+}
+
 // A number that rounds to `prec` bits, with any rounding mode, in the same way as ln|a + bi|. a and
 // b are finite.
 pub(crate) fn unrounded_ln_abs_of_parts(
@@ -117,13 +135,8 @@ pub(crate) fn unrounded_ln_abs_of_parts(
     b: &BigExponentFloat,
     prec: u64,
 ) -> BigExponentFloat {
-    let mut offsets = Vec::new();
-    for (x, y) in [(a, b), (b, a)] {
-        if is_near_1(x) {
-            offsets.push((x.abs() - BigExponentFloat::ONE, y.clone()));
-        }
-    }
-    unrounded_ln_abs(&[a.square(), b.square()], &offsets, prec)
+    let (terms, offsets) = abs_squared_terms(a, b);
+    unrounded_ln_abs(&terms, &offsets, prec)
 }
 
 // The real part of the logarithm of a complex number, one of whose parts is infinite or NaN.

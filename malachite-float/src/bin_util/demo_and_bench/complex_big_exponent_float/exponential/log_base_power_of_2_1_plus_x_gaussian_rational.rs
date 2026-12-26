@@ -1,0 +1,314 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
+use malachite_base::test_util::generators::common::{GenConfig, GenMode};
+use malachite_base::test_util::runner::Runner;
+use malachite_float::ComplexBigExponentFloat;
+use malachite_float::test_util::bench::bucketers::{
+    quadruple_1_gaussian_rational_bit_bucketer, sextuple_1_gaussian_rational_bit_bucketer,
+};
+use malachite_float::test_util::generators::{
+    gaussian_rational_pow_part_precs_and_rms_gen_var_2, gaussian_rational_pow_part_precs_gen,
+};
+
+pub(crate) fn register(runner: &mut Runner) {
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round
+    );
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_debug
+    );
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref
+    );
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref_debug
+    );
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec
+    );
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_debug
+    );
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref
+    );
+    register_demo!(
+        runner,
+        demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref_debug
+    );
+
+    register_bench!(
+        runner,
+        benchmark_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_evaluation_strategy
+    );
+    register_bench!(
+        runner,
+        benchmark_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_evaluation_strategy
+    );
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im, rm_re, rm_im) in
+        gaussian_rational_pow_part_precs_and_rms_gen_var_2()
+            .get(gm, config)
+            .take(limit)
+    {
+        let x_old = x.clone();
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(
+                x, pow, prec_re, prec_im, rm_re, rm_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(\
+            {x_old}, {pow}, {prec_re}, {prec_im}, {rm_re}, {rm_im}) = ({z}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im, rm_re, rm_im) in
+        gaussian_rational_pow_part_precs_and_rms_gen_var_2()
+            .get(gm, config)
+            .take(limit)
+    {
+        let x_old = x.clone();
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(
+                x, pow, prec_re, prec_im, rm_re, rm_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(\
+            {x_old}, {pow}, {prec_re}, {prec_im}, {rm_re}, {rm_im}) = ({z:#x}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im, rm_re, rm_im) in
+        gaussian_rational_pow_part_precs_and_rms_gen_var_2()
+            .get(gm, config)
+            .take(limit)
+    {
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref(
+                &x, pow, prec_re, prec_im, rm_re, rm_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref(\
+            &{x}, {pow}, {prec_re}, {prec_im}, {rm_re}, {rm_im}) = ({z}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im, rm_re, rm_im) in
+        gaussian_rational_pow_part_precs_and_rms_gen_var_2()
+            .get(gm, config)
+            .take(limit)
+    {
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref(
+                &x, pow, prec_re, prec_im, rm_re, rm_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref(\
+            &{x}, {pow}, {prec_re}, {prec_im}, {rm_re}, {rm_im}) = ({z:#x}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+#[allow(unused_must_use)]
+fn benchmark_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_evaluation_strategy(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(\
+        GaussianRational, i64, u64, u64, RoundingMode, RoundingMode)",
+        BenchmarkType::EvaluationStrategy,
+        gaussian_rational_pow_part_precs_and_rms_gen_var_2().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &sextuple_1_gaussian_rational_bit_bucketer("x"),
+        &mut [
+            (
+                "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(\
+                GaussianRational, i64, u64, u64, RoundingMode, RoundingMode)",
+                &mut |(x, pow, prec_re, prec_im, rm_re, rm_im)| {
+                    no_out!(
+                        ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round(
+                            x, pow, prec_re, prec_im, rm_re, rm_im
+                        )
+                    );
+                },
+            ),
+            (
+                "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref(\
+                &GaussianRational, i64, u64, u64, RoundingMode, RoundingMode)",
+                &mut |(x, pow, prec_re, prec_im, rm_re, rm_im)| {
+                    no_out!(
+                        ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_round_ref(
+                            &x, pow, prec_re, prec_im, rm_re, rm_im
+                        )
+                    );
+                },
+            ),
+        ],
+    );
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im) in gaussian_rational_pow_part_precs_gen()
+        .get(gm, config)
+        .take(limit)
+    {
+        let x_old = x.clone();
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec(
+                x, pow, prec_re, prec_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec({x_old}, \
+            {pow}, {prec_re}, {prec_im}) = ({z}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im) in gaussian_rational_pow_part_precs_gen()
+        .get(gm, config)
+        .take(limit)
+    {
+        let x_old = x.clone();
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec(
+                x, pow, prec_re, prec_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec({x_old}, \
+            {pow}, {prec_re}, {prec_im}) = ({z:#x}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im) in gaussian_rational_pow_part_precs_gen()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref(
+                &x, pow, prec_re, prec_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref(\
+            &{x}, {pow}, {prec_re}, {prec_im}) = ({z}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+fn demo_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref_debug(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+) {
+    for (x, pow, prec_re, prec_im) in gaussian_rational_pow_part_precs_gen()
+        .get(gm, config)
+        .take(limit)
+    {
+        let (z, o_re, o_im) =
+            ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref(
+                &x, pow, prec_re, prec_im,
+            );
+        println!(
+            "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref(\
+            &{x}, {pow}, {prec_re}, {prec_im}) = ({z:#x}, {o_re:?}, {o_im:?})"
+        );
+    }
+}
+
+#[allow(unused_must_use)]
+fn benchmark_complex_big_exponent_float_log_base_power_of_2_1_plus_x_gaussian_rational_prec_evaluation_strategy(
+    gm: GenMode,
+    config: &GenConfig,
+    limit: usize,
+    file_name: &str,
+) {
+    run_benchmark(
+        "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec(\
+        GaussianRational, i64, u64, u64)",
+        BenchmarkType::EvaluationStrategy,
+        gaussian_rational_pow_part_precs_gen().get(gm, config),
+        gm.name(),
+        limit,
+        file_name,
+        &quadruple_1_gaussian_rational_bit_bucketer("x"),
+        &mut [
+            (
+                "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec(\
+                GaussianRational, i64, u64, u64)",
+                &mut |(x, pow, prec_re, prec_im)| {
+                    no_out!(ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec(
+                        x, pow, prec_re, prec_im
+                    ));
+                },
+            ),
+            (
+                "ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref(\
+                &GaussianRational, i64, u64, u64)",
+                &mut |(x, pow, prec_re, prec_im)| {
+                    no_out!(
+                        ComplexBigExponentFloat::log_base_power_of_2_1_plus_x_gaussian_rational_prec_ref(
+                            &x, pow, prec_re, prec_im
+                        )
+                    );
+                },
+            ),
+        ],
+    );
+}

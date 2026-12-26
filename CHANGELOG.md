@@ -566,11 +566,20 @@ documented by git history.
   x: `ln_prec_round`, `ln_1_plus_x_prec_round`, and the other members of their families. Each part
   of the result is rounded only once. `ComplexFloat` also implements `Ln`, `Ln1PlusX`, and their
   in-place versions. The special cases of the logarithm are those of the C99 standard.
+- Logarithms of `ComplexFloat`s and `ComplexBigExponentFloat`s to other bases: 2, 10, any integer
+  greater than 1, and any power of 2, along with the logarithms of 1 + x. These are
+  `log_base_2_prec_round`, `log_base_10_prec_round`, `log_base_prec_round`,
+  `log_base_power_of_2_prec_round`, `log_base_2_1_plus_x_prec_round`, and so on, and the other
+  members of their families. Each part of the result is rounded only once. `ComplexFloat` also
+  implements `LogBase2`, `LogBase10`, `LogBase`, `LogBasePowerOf2`, `LogBase2Of1PlusX`,
+  `LogBase10Of1PlusX`, `LogBaseOf1PlusX`, `LogBasePowerOf2Of1PlusX`, and their in-place versions.
 - Functions of `ComplexFloat` and `ComplexBigExponentFloat` that take a `GaussianRational` without
   rounding it first, in cases where the result generally can't be represented exactly:
   `sqrt_gaussian_rational_prec_round`, `exp_gaussian_rational_prec_round`,
   `exp_x_minus_1_gaussian_rational_prec_round`, `ln_gaussian_rational_prec_round`,
-  `ln_1_plus_x_gaussian_rational_prec_round`,
+  `ln_1_plus_x_gaussian_rational_prec_round`, `log_base_2_gaussian_rational_prec_round`,
+  `log_base_10_gaussian_rational_prec_round`, `log_base_gaussian_rational_prec_round`,
+  `log_base_power_of_2_gaussian_rational_prec_round`, the corresponding functions for 1 + x,
   `abs_gaussian_rational_prec_round`, `arg_gaussian_rational_prec_round`,
   `polar_form_gaussian_rational_prec_round`, and their variants. Similarly,
   `from_polar_form_rational_prec_round` and its variants take `Rational`s. The functions involving

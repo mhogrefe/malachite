@@ -14,6 +14,10 @@ In a comparison using random inputs, including many near the unit circle, 9,840 
 for 84 more only the ternary value was wrong. In each case, the logarithm of the exact |z|^2, computed with
 MPFR at 4000 bits, was used to decide which result was right.
 
+`mpc_log2` and `mpc_log10` have the same problem. With 12,000 random inputs in each of 13 regions, 6,799 of their real
+parts were wrong, all of them for |z| close to 1, and for 20 more only the ternary value was wrong. The
+logarithms were again checked with MPFR at 4000 bits (2026-12-26).
+
 ## Reproduction
 
 Rounding is `MPC_RNDNN`, and the exponent range is the default one.

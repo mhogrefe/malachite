@@ -44,9 +44,10 @@ impl ComplexFloat {
     ///   $\Re(\ln(1+x))$, $p_r$, and $m_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
+    /// once. If $x=a+bi$, the result is $\ln|1+x|+\arg(1+x)i$, where the argument is in
+    /// $(-\pi,\pi]$: this is the principal logarithm of $1+x$, whose branch cut is the part of the
+    /// real axis to the left of -1. The real part is accurate even if $|1+x|$ is close to 1. If $x$
+    /// is -1, the real part is $-\infty$ and the imaginary part is 0. Underflow is handled as in
     /// [`ComplexFloat::ln_1_plus_x_prec_round`].
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
@@ -125,9 +126,10 @@ impl ComplexFloat {
     ///   $\Re(\ln(1+x))$, $p_r$, and $m_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
+    /// once. If $x=a+bi$, the result is $\ln|1+x|+\arg(1+x)i$, where the argument is in
+    /// $(-\pi,\pi]$: this is the principal logarithm of $1+x$, whose branch cut is the part of the
+    /// real axis to the left of -1. The real part is accurate even if $|1+x|$ is close to 1. If $x$
+    /// is -1, the real part is $-\infty$ and the imaginary part is 0. Underflow is handled as in
     /// [`ComplexFloat::ln_1_plus_x_prec_round`].
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
@@ -196,9 +198,10 @@ impl ComplexFloat {
     ///   $\Re(\ln(1+x))$ and $p_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
+    /// once. If $x=a+bi$, the result is $\ln|1+x|+\arg(1+x)i$, where the argument is in
+    /// $(-\pi,\pi]$: this is the principal logarithm of $1+x$, whose branch cut is the part of the
+    /// real axis to the left of -1. The real part is accurate even if $|1+x|$ is close to 1. If $x$
+    /// is -1, the real part is $-\infty$ and the imaginary part is 0. Underflow is handled as in
     /// [`ComplexFloat::ln_1_plus_x_prec_round`].
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
@@ -262,9 +265,10 @@ impl ComplexFloat {
     ///   $\Re(\ln(1+x))$ and $p_r$.
     ///
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
-    /// once. If $x=a+bi$, the result is $(e^a\cos b-1)+e^a\sin(b)i$. The real part is accurate even
-    /// if $e^a\cos b$ is close to 1, in which case computing the exponential and then subtracting 1
-    /// would lose precision. Overflow and underflow are handled as in
+    /// once. If $x=a+bi$, the result is $\ln|1+x|+\arg(1+x)i$, where the argument is in
+    /// $(-\pi,\pi]$: this is the principal logarithm of $1+x$, whose branch cut is the part of the
+    /// real axis to the left of -1. The real part is accurate even if $|1+x|$ is close to 1. If $x$
+    /// is -1, the real part is $-\infty$ and the imaginary part is 0. Underflow is handled as in
     /// [`ComplexFloat::ln_1_plus_x_prec_round`].
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
