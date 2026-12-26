@@ -24,10 +24,9 @@ use core::iter::once;
 use malachite_base::num::arithmetic::traits::{DivExactAssign, Square};
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
-use malachite_base::num::conversion::traits::{ExactFrom, SaturatingFrom};
+use malachite_base::num::conversion::traits::SaturatingFrom;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
-use malachite_nz::natural::Natural;
 use malachite_nz::platform::Limb;
 
 // Whether the real part of e^z - 1 should be computed using a series, where |z| < 2^g. If so, about
@@ -37,15 +36,19 @@ pub(crate) fn series_is_fast(g: &Integer, prec: u64) -> bool {
 }
 
 // A number that rounds to `prec` bits, with any rounding mode, in the same way as the real part of
-// e^z - 1, where |z| < 2^g and `series_is_fast`.
+// e^z - 1 or ln(1 + z), where |z| < 2^g and `series_is_fast`. The real part must be irrational.
 //
-// `sum_series(n)` is s_n, the exact sum of the real parts of z^k / k! for 1 <= k <= n, in some
-// form, and `subtract(s_n, t, w)` is s_n - t with a relative error of less than 2^(2 - w).
+// `sum_series(n)` is s_n, the exact sum of the real parts of the terms of the series of degrees 1
+// to n, in some form, and `subtract(s_n, t, w)` is s_n - t with a relative error of less than 2^(2
+// - w).
 //
-// The rest of the series is at most 2|z|^(n + 1) / (n + 1)! in absolute value, which is at most
-// 2^(g(n + 1)). Here n + 1 > w / -g + 5, so that this is less than 2^(5g - w). The first few terms
-// may nearly cancel, but usually, as when z = b^2/2 + bi, the result is still not much less than
-// 2^(4g).
+// The rest of the series is at most 2|z|^(n + 1) / (n + 1)! in absolute value for e^z - 1, or
+// 2|z|^(n + 1) / (n + 1) for ln(1 + z). Either is at most 2^(g(n + 1)). At first, n + 1 > w / -g +
+// 5, so that this is less than 2^(5g - w). The first few terms may nearly cancel, but usually, as
+// when z = b^2/2 + bi, the real part of e^z - 1 is still not much less than 2^(4g). More terms are
+// needed when they cancel further: if z = -b^2/2 + bi, the real part of ln(1 + z) is b^4/8 - b^8/64
+// + ..., which can only be told apart from b^4/8 using the terms up to degree 8. So n increases
+// every time, even if g is so low that w / -g doesn't.
 //
 // If z is tiny, s_n is often so close to a number t with few bits that they can't be told apart
 // using a reasonable precision: for example, if z = bi, s_n is -b^2/2 + b^4/24 - .... But s_n - t
@@ -63,8 +66,9 @@ pub(crate) fn real_part_from_series<
 ) -> BigExponentFloat {
     let mut w = working_prec(prec);
     let mut increment = Limb::WIDTH;
+    let mut min_n = 5;
     loop {
-        let n = w / u64::saturating_from(g.unsigned_abs_ref()) + 5;
+        let n = w / u64::saturating_from(g.unsigned_abs_ref()) + min_n;
         // The rest of the series is at most 2^`tail_exponent`.
         let tail_exponent = g * Integer::from(n + 1);
         let sum = sum_series(n);
@@ -93,46 +97,74 @@ pub(crate) fn real_part_from_series<
         }
         w += increment;
         increment = w >> 1;
+        min_n <<= 1;
     }
 }
 
-// n! and the terms of n! times the real part of the sum of (a + bi)^k / k! for 1 <= k <= n. The
-// terms are products of powers of a and b and integers, and they are exact.
+// The terms of the sum of the real parts of c_k (a + bi)^k for 1 <= k <= n, where the c_k are the n
+// `coefficients`. The terms are products of powers of a and b and integers, and they are exact.
+pub(crate) fn power_series_terms(
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
+    coefficients: &[Integer],
+) -> Vec<BigExponentFloat> {
+    let powers = |x: &BigExponentFloat, len: usize| {
+        let mut powers = vec![BigExponentFloat::ONE];
+        for i in 0..len {
+            powers.push(&powers[i] * x);
+        }
+        powers
+    };
+    let a_powers = powers(a, coefficients.len());
+    // The powers of (bi)^2
+    let b_powers = powers(&-b.square(), coefficients.len() >> 1);
+    let mut terms = Vec::new();
+    for (k, coefficient) in (1..).zip(coefficients) {
+        // The coefficients are those of the binomial theorem, times `coefficient`.
+        let mut coefficient = coefficient.clone();
+        for (b_power, j) in b_powers.iter().zip((0..=k).step_by(2)) {
+            let i = k - j;
+            terms.push(BigExponentFloat::from(&coefficient) * &a_powers[i] * b_power);
+            if i > 1 {
+                coefficient *= Integer::from(i) * Integer::from(i - 1);
+                coefficient.div_exact_assign(Integer::from(j + 1) * Integer::from(j + 2));
+            }
+        }
+    }
+    terms
+}
+
+// Subtracts t from the sum of the terms divided by a denominator. The sum is only rounded once, so
+// it doesn't matter how much the terms cancel, or how far apart their exponents are.
+pub(crate) fn subtract_from_series(
+    (denominator, terms): &(BigExponentFloat, Vec<BigExponentFloat>),
+    t: &BigExponentFloat,
+    w: u64,
+) -> BigExponentFloat {
+    sum_helper(terms.iter().chain(once(&-(t * denominator))), w, Nearest)
+        .0
+        .div_prec_val_ref(denominator, w)
+        .0
+}
+
+// n! and the terms of n! times the real part of the sum of (a + bi)^k / k! for 1 <= k <= n.
 fn series_terms(
     a: &BigExponentFloat,
     b: &BigExponentFloat,
     n: u64,
 ) -> (BigExponentFloat, Vec<BigExponentFloat>) {
-    let powers = |x: &BigExponentFloat, len: u64| {
-        let mut powers = vec![BigExponentFloat::ONE];
-        for i in 0..usize::exact_from(len) {
-            powers.push(&powers[i] * x);
-        }
-        powers
-    };
-    let a_powers = powers(a, n);
-    // The powers of (bi)^2
-    let b_powers = powers(&-b.square(), n >> 1);
-    let mut terms = Vec::new();
-    // n! / k!
-    let mut quotient = Natural::ONE;
+    // The coefficients are n! / k!.
+    let mut factorial = Integer::ONE;
+    let mut coefficients = Vec::new();
     for k in (1..=n).rev() {
-        // The real part of (a + bi)^k. The coefficients are those of the binomial theorem, times
-        // `quotient`.
-        let mut coefficient = quotient.clone();
-        for (b_power, j) in b_powers.iter().zip((0..=k).step_by(2)) {
-            let i = k - j;
-            terms.push(
-                BigExponentFloat::from(&coefficient) * &a_powers[usize::exact_from(i)] * b_power,
-            );
-            if i > 1 {
-                coefficient *= Natural::from(i) * Natural::from(i - 1);
-                coefficient.div_exact_assign(Natural::from(j + 1) * Natural::from(j + 2));
-            }
-        }
-        quotient *= Natural::from(k);
+        coefficients.push(factorial.clone());
+        factorial *= Integer::from(k);
     }
-    (BigExponentFloat::from(quotient), terms)
+    coefficients.reverse();
+    (
+        BigExponentFloat::from(factorial),
+        power_series_terms(a, b, &coefficients),
+    )
 }
 
 // An approximation of x - 1, and an e such that the approximation differs from y - 1 by less than
@@ -169,18 +201,11 @@ pub(crate) fn unrounded_exp_x_minus_1(
     // |a + bi| < 2^g
     let g = a_exponent.map_or(b_exponent, |e| max(e, b_exponent)) + Integer::ONE;
     let real = if series_is_fast(&g, prec_re) {
-        // The sum is only rounded once, so it doesn't matter how much the terms cancel, or how far
-        // apart their exponents are.
         Some(real_part_from_series(
             &g,
             prec_re,
             |n| series_terms(a, b, n),
-            |(factorial, terms), t, w| {
-                sum_helper(terms.iter().chain(once(&-(t * factorial))), w, Nearest)
-                    .0
-                    .div_prec_val_ref(factorial, w)
-                    .0
-            },
+            subtract_from_series,
         ))
     } else {
         None
@@ -271,7 +296,7 @@ impl ComplexBigExponentFloat {
     /// would lose precision. Each part is rounded only once.
     ///
     /// Special cases:
-    /// - $f(a)=e^a$, even if $a$ is NaN
+    /// - $f(a)=e^a-1$, even if $a$ is NaN
     /// - $f(-\infty+bi)=-1$, even if $b$ is NaN or infinite
     /// - $f(\infty+bi)=\pm\infty\pm\infty i$ if $b$ is finite and nonzero, with the signs of $\cos
     ///   b$ and $\sin b$, and $\infty+\text{NaN}i$ if $b$ is NaN or infinite
@@ -356,7 +381,7 @@ impl ComplexBigExponentFloat {
     /// would lose precision. Each part is rounded only once.
     ///
     /// Special cases:
-    /// - $f(a)=e^a$, even if $a$ is NaN
+    /// - $f(a)=e^a-1$, even if $a$ is NaN
     /// - $f(-\infty+bi)=-1$, even if $b$ is NaN or infinite
     /// - $f(\infty+bi)=\pm\infty\pm\infty i$ if $b$ is finite and nonzero, with the signs of $\cos
     ///   b$ and $\sin b$, and $\infty+\text{NaN}i$ if $b$ is NaN or infinite

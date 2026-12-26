@@ -13,9 +13,17 @@ pub(crate) fn register(runner: &mut Runner) {
     exp_gaussian_rational::register(runner);
     exp_x_minus_1::register(runner);
     exp_x_minus_1_gaussian_rational::register(runner);
+    ln::register(runner);
+    ln_1_plus_x::register(runner);
+    ln_1_plus_x_gaussian_rational::register(runner);
+    ln_gaussian_rational::register(runner);
 }
 
 mod exp;
 mod exp_gaussian_rational;
 mod exp_x_minus_1;
 mod exp_x_minus_1_gaussian_rational;
+mod ln;
+mod ln_1_plus_x;
+mod ln_1_plus_x_gaussian_rational;
+mod ln_gaussian_rational;

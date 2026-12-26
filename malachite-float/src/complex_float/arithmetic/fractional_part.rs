@@ -434,9 +434,8 @@ impl ComplexFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`Float::integer_and_fractional_parts_prec_round`](
-    /// crate::Float::integer_and_fractional_parts_prec_round).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::Float::integer_and_fractional_parts_prec_round). If a part is infinite, so is that
+    /// part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -520,9 +519,8 @@ impl ComplexFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`Float::integer_and_fractional_parts_prec_round`](
-    /// crate::Float::integer_and_fractional_parts_prec_round).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::Float::integer_and_fractional_parts_prec_round). If a part is infinite, so is that
+    /// part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -605,9 +603,8 @@ impl ComplexFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`Float::integer_and_fractional_parts_prec`](
-    /// crate::Float::integer_and_fractional_parts_prec).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::Float::integer_and_fractional_parts_prec). If a part is infinite, so is that part of
+    /// the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -686,9 +683,8 @@ impl ComplexFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`Float::integer_and_fractional_parts_prec`](
-    /// crate::Float::integer_and_fractional_parts_prec).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::Float::integer_and_fractional_parts_prec). If a part is infinite, so is that part of
+    /// the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -767,9 +763,8 @@ impl ComplexFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`Float::integer_and_fractional_parts_round`](
-    /// crate::Float::integer_and_fractional_parts_round).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::Float::integer_and_fractional_parts_round). If a part is infinite, so is that part of
+    /// the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -838,9 +833,8 @@ impl ComplexFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`Float::integer_and_fractional_parts_round`](
-    /// crate::Float::integer_and_fractional_parts_round).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::Float::integer_and_fractional_parts_round). If a part is infinite, so is that part of
+    /// the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$

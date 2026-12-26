@@ -28,8 +28,7 @@ impl ComplexFloat {
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). The
     /// converse is false: an integer that needs more bits than the target precision is also
-    /// rounded. To find out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// rounded. To find out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in
@@ -94,8 +93,7 @@ impl ComplexFloat {
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). The
     /// converse is false: an integer that needs more bits than the target precision is also
-    /// rounded. To find out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// rounded. To find out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in
@@ -159,8 +157,7 @@ impl ComplexFloat {
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). The
     /// converse is false: an integer that needs more bits than the target precision is also
-    /// rounded. To find out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// rounded. To find out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in
@@ -215,8 +212,7 @@ impl ComplexFloat {
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). The
     /// converse is false: an integer that needs more bits than the target precision is also
-    /// rounded. To find out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// rounded. To find out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in
@@ -273,8 +269,7 @@ impl ComplexFloat {
     /// not allowed.
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). To find
-    /// out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in
@@ -332,8 +327,7 @@ impl ComplexFloat {
     /// not allowed.
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). To find
-    /// out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in
@@ -389,8 +383,7 @@ impl ComplexFloat {
     /// Ties are rounded to even.
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). To find
-    /// out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in
@@ -433,8 +426,7 @@ impl ComplexFloat {
     /// Ties are rounded to even.
     ///
     /// An [`Ordering`] of `Equal` means that the part was an integer (or infinite or NaN). To find
-    /// out whether the input was a Gaussian integer, use
-    /// [`is_gaussian_integer`](
+    /// out whether the input was a Gaussian integer, use [`is_gaussian_integer`](
     /// malachite_base::num::conversion::traits::IsGaussianInteger::is_gaussian_integer).
     ///
     /// For each part, NaNs, infinities, zeros, and overflow are handled as in

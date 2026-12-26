@@ -321,9 +321,8 @@ impl ComplexBigExponentFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`BigExponentFloat::integer_and_fractional_parts_prec_round`](
-    /// crate::BigExponentFloat::integer_and_fractional_parts_prec_round).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::BigExponentFloat::integer_and_fractional_parts_prec_round). If a part is infinite, so
+    /// is that part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -407,9 +406,8 @@ impl ComplexBigExponentFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`BigExponentFloat::integer_and_fractional_parts_prec_round`](
-    /// crate::BigExponentFloat::integer_and_fractional_parts_prec_round).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::BigExponentFloat::integer_and_fractional_parts_prec_round). If a part is infinite, so
+    /// is that part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -492,9 +490,8 @@ impl ComplexBigExponentFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`BigExponentFloat::integer_and_fractional_parts_prec`](
-    /// crate::BigExponentFloat::integer_and_fractional_parts_prec).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::BigExponentFloat::integer_and_fractional_parts_prec). If a part is infinite, so is
+    /// that part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -573,9 +570,8 @@ impl ComplexBigExponentFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`BigExponentFloat::integer_and_fractional_parts_prec`](
-    /// crate::BigExponentFloat::integer_and_fractional_parts_prec).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::BigExponentFloat::integer_and_fractional_parts_prec). If a part is infinite, so is
+    /// that part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -650,9 +646,8 @@ impl ComplexBigExponentFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`BigExponentFloat::integer_and_fractional_parts`](
-    /// crate::BigExponentFloat::integer_and_fractional_parts).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::BigExponentFloat::integer_and_fractional_parts). If a part is infinite, so is that
+    /// part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$
@@ -694,9 +689,8 @@ impl ComplexBigExponentFloat {
     ///
     /// For each part, integers, infinities, and NaNs are handled as in
     /// [`BigExponentFloat::integer_and_fractional_parts`](
-    /// crate::BigExponentFloat::integer_and_fractional_parts).
-    /// If a part is infinite, so is that part of the first result, and that part of the second
-    /// result is zero.
+    /// crate::BigExponentFloat::integer_and_fractional_parts). If a part is infinite, so is that
+    /// part of the first result, and that part of the second result is zero.
     ///
     /// # Worst-case complexity
     /// $T(n) = O(n)$

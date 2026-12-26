@@ -562,10 +562,15 @@ documented by git history.
   `ComplexBigExponentFloat`s. Each part of the result is rounded only once, and the real part is
   accurate even where it is close to 0. `ComplexFloat` also implements `ExpXMinus1` and
   `ExpXMinus1Assign`.
+- The natural logarithm of `ComplexFloat`s and `ComplexBigExponentFloat`s, and the logarithm of 1 +
+  x: `ln_prec_round`, `ln_1_plus_x_prec_round`, and the other members of their families. Each part
+  of the result is rounded only once. `ComplexFloat` also implements `Ln`, `Ln1PlusX`, and their
+  in-place versions. The special cases of the logarithm are those of the C99 standard.
 - Functions of `ComplexFloat` and `ComplexBigExponentFloat` that take a `GaussianRational` without
   rounding it first, in cases where the result generally can't be represented exactly:
   `sqrt_gaussian_rational_prec_round`, `exp_gaussian_rational_prec_round`,
-  `exp_x_minus_1_gaussian_rational_prec_round`,
+  `exp_x_minus_1_gaussian_rational_prec_round`, `ln_gaussian_rational_prec_round`,
+  `ln_1_plus_x_gaussian_rational_prec_round`,
   `abs_gaussian_rational_prec_round`, `arg_gaussian_rational_prec_round`,
   `polar_form_gaussian_rational_prec_round`, and their variants. Similarly,
   `from_polar_form_rational_prec_round` and its variants take `Rational`s. The functions involving
