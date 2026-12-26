@@ -566,6 +566,12 @@ documented by git history.
   x: `ln_prec_round`, `ln_1_plus_x_prec_round`, and the other members of their families. Each part
   of the result is rounded only once. `ComplexFloat` also implements `Ln`, `Ln1PlusX`, and their
   in-place versions. The special cases of the logarithm are those of the C99 standard.
+- Powers of 2 and 10 whose exponents are `ComplexFloat`s, `ComplexBigExponentFloat`s, or
+  `GaussianRational`s: `ComplexFloat::power_of_2_of_complex_float_prec_round`,
+  `ComplexBigExponentFloat::power_of_2_of_complex_big_exponent_float_prec_round`,
+  `power_of_2_gaussian_rational_prec_round`, the corresponding functions for 10, and the other
+  members of their families. Each part of the result is rounded only once. `ComplexFloat` also
+  implements `PowerOf2` and `PowerOf10` for `ComplexFloat` exponents, and their in-place versions.
 - Logarithms of `ComplexFloat`s and `ComplexBigExponentFloat`s to other bases: 2, 10, any integer
   greater than 1, and any power of 2, along with the logarithms of 1 + x. These are
   `log_base_2_prec_round`, `log_base_10_prec_round`, `log_base_prec_round`,

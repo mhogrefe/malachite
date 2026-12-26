@@ -502,6 +502,10 @@ pub mod complex_big_exponent_float {
         pub mod log_base_power_of_2_1_plus_x;
         pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
         pub mod log_base_power_of_2_gaussian_rational;
+        pub mod power_of_10;
+        pub mod power_of_10_gaussian_rational;
+        pub mod power_of_2_gaussian_rational;
+        pub mod power_of_2_of_complex_big_exponent_float;
     }
     pub mod trigonometric {
         pub mod arg;
@@ -675,6 +679,10 @@ pub mod complex_float {
         pub mod log_base_power_of_2_1_plus_x;
         pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
         pub mod log_base_power_of_2_gaussian_rational;
+        pub mod power_of_10;
+        pub mod power_of_10_gaussian_rational;
+        pub mod power_of_2_gaussian_rational;
+        pub mod power_of_2_of_complex_float;
     }
     pub mod trigonometric {
         pub mod arg;

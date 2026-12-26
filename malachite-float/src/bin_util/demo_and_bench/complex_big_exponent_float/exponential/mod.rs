@@ -33,6 +33,10 @@ pub(crate) fn register(runner: &mut Runner) {
     log_base_power_of_2_1_plus_x::register(runner);
     log_base_power_of_2_1_plus_x_gaussian_rational::register(runner);
     log_base_power_of_2_gaussian_rational::register(runner);
+    power_of_10::register(runner);
+    power_of_10_gaussian_rational::register(runner);
+    power_of_2_gaussian_rational::register(runner);
+    power_of_2_of_complex_big_exponent_float::register(runner);
 }
 
 mod exp;
@@ -59,3 +63,7 @@ mod log_base_power_of_2;
 mod log_base_power_of_2_1_plus_x;
 mod log_base_power_of_2_1_plus_x_gaussian_rational;
 mod log_base_power_of_2_gaussian_rational;
+mod power_of_10;
+mod power_of_10_gaussian_rational;
+mod power_of_2_gaussian_rational;
+mod power_of_2_of_complex_big_exponent_float;

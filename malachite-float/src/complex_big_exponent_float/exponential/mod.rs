@@ -88,3 +88,15 @@ pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $k$ is a nonzero
 /// integer, computed without rounding $x$ first.
 pub mod log_base_power_of_2_gaussian_rational;
+/// $10^x$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
+/// part rounded only once.
+pub mod power_of_10;
+/// $10^x$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding $x$ first.
+pub mod power_of_10_gaussian_rational;
+/// $2^x$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed without rounding $x$ first.
+pub mod power_of_2_gaussian_rational;
+/// $2^x$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
+/// part rounded only once.
+pub mod power_of_2_of_complex_big_exponent_float;
