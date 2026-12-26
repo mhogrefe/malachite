@@ -81,7 +81,7 @@ pub(crate) fn real_part_from_series<
             if is_decisive_absolute(&q, prec, &error_exponent) {
                 return q;
             }
-            // Now t differs from q by less than 2^`error_exponent`, and from the real part by less
+            // Now t differs from q by at most 2^`error_exponent`, and from the real part by less
             // than twice that. If that is less than the distance between t and the next number with
             // `prec` + 1 bits, which is at least 2^(t's exponent - `prec` - 2), it only remains to
             // find the sign of the difference.

@@ -8,7 +8,7 @@
 
 use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::arithmetic::sqrt::sqrt_from_approximations;
+use crate::complex_big_exponent_float::arithmetic::sqrt::{SqrtPart, sqrt_from_approximations};
 use crate::complex_big_exponent_float::rounding::working_prec;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
@@ -30,11 +30,12 @@ pub(crate) fn unrounded_sqrt_rational(
     let abs = BigExponentFloat::hypot_rational_prec_ref_ref(a, b, w).0;
     let approx_a = BigExponentFloat::from_rational_prec_ref(a, w).0;
     let approx_b = BigExponentFloat::from_rational_prec_ref(b, w).0;
-    sqrt_from_approximations(abs, &approx_a, &approx_b, (prec_re, prec_im), |t, is_u| {
+    let precs = (prec_re, prec_im);
+    sqrt_from_approximations(&abs, &approx_a, &approx_b, precs, false, |t, part| {
         // t^2(t^2 - |a|) is compared with b^2/4, or t^2(t^2 + |a|) is.
         let t_squared = Rational::exact_from(t).square();
         let mut abs_a = a.abs();
-        if is_u {
+        if part == SqrtPart::Larger {
             abs_a.neg_assign();
         }
         Rational::cmp_product(&(&t_squared + abs_a), &t_squared, &(b.square() >> 2u32))

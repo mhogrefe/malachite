@@ -239,7 +239,10 @@ impl TinySource<'_> {
             }
             TinySource::RationalReciprocal(q) => BigExponentFloat::try_from(q.reciprocal()).ok(),
             TinySource::Quotient(a, b) => {
-                (b.get_prec() == Some(1)).then(|| a.div_prec_ref_ref(b, a.get_prec().unwrap()).0)
+                // If a / b is a `BigExponentFloat`, it has at most as many bits as a, since the odd
+                // part of b divides that of a.
+                let (q, o) = a.div_prec_ref_ref(b, a.get_prec().unwrap());
+                (o == Equal).then_some(q)
             }
         }
     }

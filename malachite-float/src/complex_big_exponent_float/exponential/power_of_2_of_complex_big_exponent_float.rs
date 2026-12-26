@@ -12,7 +12,9 @@ use crate::big_exponent_float::arithmetic::mul_rational::shift_finite;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::exponential::exp::exp_error_exponent;
 use crate::complex_big_exponent_float::rounding::{nudged, refine_absolute, working_prec};
-use crate::complex_big_exponent_float::trigonometric::from_polar_form::from_polar_form_helper;
+use crate::complex_big_exponent_float::trigonometric::from_polar_form::{
+    cos_and_sin, from_polar_form_helper,
+};
 use core::cmp::Ordering::{self, *};
 use core::cmp::{max, min};
 use malachite_base::num::basic::integers::PrimitiveInt;
@@ -182,32 +184,30 @@ pub(crate) fn unrounded_power<
     };
     // The errors of the cosine, B^a, and the product are less than 1.01 * 2^-w, and that of the
     // angle is less than 2^(-w - 2), all relative to B^a.
-    let real_part = |(r, angle): &(BigExponentFloat, BigExponentFloat), w: u64| {
+    let real_part = |r: &BigExponentFloat, cos: BigExponentFloat, w: u64| {
         let error_exponent = r.get_exponent().unwrap() + Integer::TWO - Integer::from(w);
-        (
-            angle.cos_prec_ref(w).0.mul_prec_val_ref(r, w).0,
-            error_exponent,
-        )
+        (cos.mul_prec_val_ref(r, w).0, error_exponent)
     };
     // The same, relative to B^a min(1, 2^e).
-    let imaginary_part = |(r, angle): &(BigExponentFloat, BigExponentFloat), w: u64| {
-        let e = min(angle.get_exponent().unwrap().clone(), Integer::ZERO);
-        let error_exponent = r.get_exponent().unwrap() + e + Integer::TWO - Integer::from(w);
-        (
-            angle.sin_prec_ref(w).0.mul_prec_val_ref(r, w).0,
-            error_exponent,
-        )
-    };
+    let imaginary_part =
+        |r: &BigExponentFloat, angle: &BigExponentFloat, sin: BigExponentFloat, w: u64| {
+            let e = min(angle.get_exponent().unwrap().clone(), Integer::ZERO);
+            let error_exponent = r.get_exponent().unwrap() + e + Integer::TWO - Integer::from(w);
+            (sin.mul_prec_val_ref(r, w).0, error_exponent)
+        };
     let w = working_prec(max(prec_re, prec_im));
-    let first = polar_form(w);
+    let (r, angle) = polar_form(w);
+    let [(cos, _), (sin, _)] = cos_and_sin(&angle, None, w);
     ComplexBigExponentFloat {
         real: real.unwrap_or_else(|| {
-            refine_absolute(real_part(&first, w), prec_re, w, |w| {
-                real_part(&polar_form(w), w)
+            refine_absolute(real_part(&r, cos, w), prec_re, w, |w| {
+                let (r, angle) = polar_form(w);
+                real_part(&r, angle.cos_prec(w).0, w)
             })
         }),
-        imaginary: refine_absolute(imaginary_part(&first, w), prec_im, w, |w| {
-            imaginary_part(&polar_form(w), w)
+        imaginary: refine_absolute(imaginary_part(&r, &angle, sin, w), prec_im, w, |w| {
+            let (r, angle) = polar_form(w);
+            imaginary_part(&r, &angle, angle.sin_prec_ref(w).0, w)
         }),
     }
 }

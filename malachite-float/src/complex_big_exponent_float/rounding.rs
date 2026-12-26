@@ -14,9 +14,12 @@ use core::cmp::max;
 use malachite_base::num::arithmetic::traits::RoundToMultipleOfPowerOf2;
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::One;
+use malachite_base::num::conversion::traits::SaturatingFrom;
+use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
+use malachite_nz::natural::arithmetic::float::round::float_can_round;
 use malachite_nz::platform::Limb;
 use malachite_q::Rational;
 
@@ -25,24 +28,36 @@ use malachite_q::Rational;
 // part: the approximation itself, if it is decisive, or else a number beside a value that the exact
 // part is close to. Finally, that value is rounded once.
 
-// The precision with which a part is first computed, when the final precision is `prec`.
+// The precision with which a part is first computed, when the final precision is `prec`. It is at
+// least `prec` + 16.
+//
+// It is one less than a multiple of the limb width, because the fastest algorithms for `Float`s
+// with one or two limbs don't support precisions that use all the bits of the limbs.
 pub(crate) fn working_prec(prec: u64) -> u64 {
-    (prec + 16)
+    (prec + 17)
         .round_to_multiple_of_power_of_2(Limb::LOG_WIDTH, Ceiling)
         .0
+        - 1
 }
 
 // Whether q rounds to `prec` bits, with any rounding mode, in the same way as every number whose
 // distance from q is less than 2^(e - `accurate_bits`), where e is q's exponent.
 //
-// That is the case if t, the nearest number to q with `prec` + 1 bits, is farther away than that.
-// All the values with `prec` bits, and the midpoints between them, have at most `prec` + 1 bits.
+// That is the case if t, the nearest number to q with `prec` + 1 bits, is at least that far away.
+// All the values with `prec` bits, and the midpoints between them, have at most `prec` + 1 bits. t
+// is that far away if the bits of q after the first `prec` + 1, up to the one at position
+// `accurate_bits`, are neither all 0 nor all 1.
+//
+// The bits after the end of q's significand are 0. The significand may be much shorter than the
+// precision that q was computed with, since trailing zeros aren't stored.
 pub(crate) fn is_decisive(q: &BigExponentFloat, prec: u64, accurate_bits: u64) -> bool {
-    is_decisive_absolute(
-        q,
-        prec,
-        &(q.get_exponent().unwrap() - Integer::from(accurate_bits)),
-    )
+    let significand = q.significand_ref().unwrap();
+    if significand.significant_bits() < accurate_bits {
+        // The bits in question aren't all 1.
+        q.get_prec().unwrap() > prec + 1
+    } else {
+        float_can_round(significand, accurate_bits, prec + 1, Down)
+    }
 }
 
 // This is `is_decisive` for numbers whose distance from q is less than 2^`error_exponent`. If q is
@@ -52,9 +67,10 @@ pub(crate) fn is_decisive_absolute(
     prec: u64,
     error_exponent: &Integer,
 ) -> bool {
-    (q - q.round_to_prec_ref(prec + 1).0)
-        .get_exponent()
-        .is_some_and(|d| d > error_exponent)
+    q.get_exponent().is_some_and(|e| {
+        let accurate_bits = e - error_exponent;
+        accurate_bits > 0u32 && is_decisive(q, prec, u64::saturating_from(&accurate_bits))
+    })
 }
 
 // A number slightly greater or less than t, which is nonzero and has at most `prec` + 1 bits: if t

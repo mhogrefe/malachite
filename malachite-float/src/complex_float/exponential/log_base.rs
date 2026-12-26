@@ -22,7 +22,7 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 pub(crate) fn log_arg_prec_round(
     a: &Float,
     b: &Float,
-    base: IntegerBase,
+    base_with_ln: &BaseWithLn,
     prec: u64,
     rm: RoundingMode,
 ) -> (Float, Ordering) {
@@ -41,9 +41,13 @@ pub(crate) fn log_arg_prec_round(
     };
     let negative = b.is_sign_negative();
     let big_b = BigExponentFloat::from(b).abs();
-    let arg = unrounded_log_arg(|w| big_b.atan2_prec_ref_ref(&big_a, w).0, base, prec);
+    let arg = unrounded_log_arg(
+        |w| big_b.atan2_prec_ref_ref(&big_a, w).0,
+        base_with_ln,
+        prec,
+    );
     if arg == 0u32 {
-        let zero = if negative == base.is_less_than_1() {
+        let zero = if negative == base_with_ln.base().is_less_than_1() {
             Float::ZERO
         } else {
             Float::NEGATIVE_ZERO
@@ -68,18 +72,19 @@ pub(crate) fn log_helper(
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
     let (a, b) = (&x.real, &x.imaginary);
+    let base_with_ln = BaseWithLn::new(base);
     let (real, o_re) = if a.is_finite() && b.is_finite() {
         let (terms, offsets) =
             abs_squared_terms(&BigExponentFloat::from(a), &BigExponentFloat::from(b));
         Float::from_big_exponent_float_prec_round(
-            unrounded_log_abs(&terms, &offsets, base, prec_re),
+            unrounded_log_abs(&terms, &offsets, &base_with_ln, prec_re),
             prec_re,
             rm_re,
         )
     } else {
         (special_log_real_part(x, base), Equal)
     };
-    let (imaginary, o_im) = log_arg_prec_round(a, b, base, prec_im, rm_im);
+    let (imaginary, o_im) = log_arg_prec_round(a, b, &base_with_ln, prec_im, rm_im);
     (ComplexFloat { real, imaginary }, o_re, o_im)
 }
 

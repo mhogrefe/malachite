@@ -118,6 +118,9 @@ pub mod neg;
 /// Implementations of [`PowerOf2`](malachite_base::num::arithmetic::traits::PowerOf2), a trait for
 /// computing a power of 2.
 pub mod power_of_2;
+/// The product of any number of [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with
+/// each part rounded only once.
+pub mod product;
 /// Implementations of
 /// [`ProjectToRiemannSphere`](malachite_base::num::arithmetic::traits::ProjectToRiemannSphere), a
 /// trait for projecting a complex number onto the Riemann sphere, and its [in-place
@@ -126,6 +129,13 @@ pub mod project_to_riemann_sphere;
 /// The reciprocal of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
 /// rounded once.
 pub mod reciprocal;
+/// The reciprocal of the square root of a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+pub mod reciprocal_sqrt;
+/// The reciprocal of the square root of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding it first.
+pub mod reciprocal_sqrt_gaussian_rational;
 /// Functions for rounding the parts of a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to integers.
 pub mod round_to_integer;

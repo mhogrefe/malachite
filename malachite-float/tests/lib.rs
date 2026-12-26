@@ -368,8 +368,11 @@ pub mod complex_big_exponent_float {
         pub mod mul_sub_mul_gaussian_rational;
         pub mod neg;
         pub mod power_of_2;
+        pub mod product;
         pub mod project_to_riemann_sphere;
         pub mod reciprocal;
+        pub mod reciprocal_sqrt;
+        pub mod reciprocal_sqrt_gaussian_rational;
         pub mod round_to_integer;
         pub mod shl;
         pub mod shr;
@@ -548,8 +551,11 @@ pub mod complex_float {
         pub mod mul_sub_mul_gaussian_rational;
         pub mod neg;
         pub mod power_of_2;
+        pub mod product;
         pub mod project_to_riemann_sphere;
         pub mod reciprocal;
+        pub mod reciprocal_sqrt;
+        pub mod reciprocal_sqrt_gaussian_rational;
         pub mod round_to_integer;
         pub mod shl;
         pub mod shl_round;

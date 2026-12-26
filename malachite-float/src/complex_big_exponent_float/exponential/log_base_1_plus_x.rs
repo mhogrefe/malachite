@@ -22,8 +22,9 @@ pub(crate) fn log_1_plus_x_helper(
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
     let (a, b) = (&x.real, &x.imaginary);
+    let base_with_ln = BaseWithLn::new(base);
     if !a.is_finite() || !b.is_finite() {
-        let (imaginary, o_im) = unrounded_log_arg(|w| x.arg_prec_ref(w).0, base, prec_im)
+        let (imaginary, o_im) = unrounded_log_arg(|w| x.arg_prec_ref(w).0, &base_with_ln, prec_im)
             .round_to_prec_round(prec_im, rm_im);
         return (
             ComplexBigExponentFloat {
@@ -35,8 +36,8 @@ pub(crate) fn log_1_plus_x_helper(
         );
     }
     let (terms, offsets) = abs_1_plus_squared_terms(a, b);
-    let (real, o_re) =
-        unrounded_log_abs(&terms, &offsets, base, prec_re).round_to_prec_round(prec_re, rm_re);
+    let (real, o_re) = unrounded_log_abs(&terms, &offsets, &base_with_ln, prec_re)
+        .round_to_prec_round(prec_re, rm_re);
     let sign = a.partial_cmp(&-1i32).unwrap();
     let arg = |w| {
         if *b == 0u32 || sign == Equal {
@@ -48,7 +49,7 @@ pub(crate) fn log_1_plus_x_helper(
         }
     };
     let (imaginary, o_im) =
-        unrounded_log_arg(arg, base, prec_im).round_to_prec_round(prec_im, rm_im);
+        unrounded_log_arg(arg, &base_with_ln, prec_im).round_to_prec_round(prec_im, rm_im);
     (ComplexBigExponentFloat { real, imaginary }, o_re, o_im)
 }
 

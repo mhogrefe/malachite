@@ -40,11 +40,11 @@ pub(crate) fn unrounded_sqrt(
 ) -> ComplexBigExponentFloat {
     let w = working_prec(max(prec_re, prec_im));
     let abs = a.hypot_prec_ref_ref(b, w).0;
-    sqrt_from_approximations(abs, a, b, (prec_re, prec_im), |t, is_u| {
+    sqrt_from_approximations(&abs, a, b, (prec_re, prec_im), false, |t, part| {
         // 4t^4 - 4|a|t^2 - b^2 or 4t^4 + 4|a|t^2 - b^2
         let two_t_squared = t.square() << 1u32;
         let mut two_a = a.abs() << 1u32;
-        if is_u {
+        if part == SqrtPart::Larger {
             two_a.neg_assign();
         }
         BigExponentFloat::dot_prec(
@@ -57,13 +57,23 @@ pub(crate) fn unrounded_sqrt(
     })
 }
 
+// Which of the parts of a square root, or of its reciprocal, is meant: the one with the larger
+// absolute value (u in `unrounded_sqrt`), or the other one (v).
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(crate) enum SqrtPart {
+    Larger,
+    Smaller,
+}
+
 // This is `unrounded_sqrt`, given |x|, a, and b rounded to nearest with the working precision, and
-// a function that compares t with u (if its second argument is true) or v.
-pub(crate) fn sqrt_from_approximations<F: Fn(&BigExponentFloat, bool) -> Ordering>(
-    abs: BigExponentFloat,
+// a function that compares t with one of the parts. If `reciprocal` is true, this is
+// `unrounded_reciprocal_sqrt` instead: u and v are divided by |x|.
+pub(crate) fn sqrt_from_approximations<F: Fn(&BigExponentFloat, SqrtPart) -> Ordering>(
+    abs: &BigExponentFloat,
     a: &BigExponentFloat,
     b: &BigExponentFloat,
     (prec_re, prec_im): (u64, u64),
+    reciprocal: bool,
     cmp: F,
 ) -> ComplexBigExponentFloat {
     let real_is_larger = *a >= 0u32;
@@ -73,22 +83,25 @@ pub(crate) fn sqrt_from_approximations<F: Fn(&BigExponentFloat, bool) -> Orderin
         (prec_im, prec_re)
     };
     let w = working_prec(max(prec_u, prec_v));
-    let sum = abs.add_prec(a.abs(), w).0;
+    let sum = abs.add_prec_ref_val(a.abs(), w).0;
     let u = (sum >> 1u32).sqrt_prec(w).0;
     let v = b.abs().div_prec_val_ref(&u, w).0 >> 1u32;
-    let part = |r: BigExponentFloat, prec: u64, is_u: bool| {
+    let part = |mut r: BigExponentFloat, prec: u64, part: SqrtPart| {
+        if reciprocal {
+            r.div_prec_assign_ref(abs, w);
+        }
         if r == 0u32 || is_decisive(&r, prec, w - 3) {
             return r;
         }
         let t = r.round_to_prec(prec + 1).0;
-        let o = cmp(&t, is_u);
+        let o = cmp(&t, part);
         if o == Equal {
             return t;
         }
         beside(t, o == Less, prec)
     };
-    let u = part(u, prec_u, true);
-    let v = part(v, prec_v, false);
+    let u = part(u, prec_u, SqrtPart::Larger);
+    let v = part(v, prec_v, SqrtPart::Smaller);
     let (real, imaginary) = if real_is_larger { (u, v) } else { (v, u) };
     ComplexBigExponentFloat { real, imaginary }
 }

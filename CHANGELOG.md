@@ -469,6 +469,9 @@ documented by git history.
   Exhaustive, random, and striped random generators are in the `exhaustive` and `random` submodules
   of `complex_float` and `complex_big_exponent_float`: all values, finite values, and values whose
   imaginary or real part is zero.
+- `BigExponentFloat::atan2_prec_round` and the related functions no longer take an extremely long
+  time, and a lot of memory, when $y/x$ is tiny and can be represented exactly but $x$ is not a
+  power of 2: for example, when $y=15\cdot 2^{-10^{11}}$ and $x=3$.
 - The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and
   `hypot_rational_prec` compute $\sqrt{x^2+y^2}$ for two `Rational`s, and
   `Float::hypot_float_rational_prec_round`, `hypot_float_rational_prec`, and
@@ -566,6 +569,13 @@ documented by git history.
   x: `ln_prec_round`, `ln_1_plus_x_prec_round`, and the other members of their families. Each part
   of the result is rounded only once. `ComplexFloat` also implements `Ln`, `Ln1PlusX`, and their
   in-place versions. The special cases of the logarithm are those of the C99 standard.
+- The product of any number of `ComplexFloat`s or `ComplexBigExponentFloat`s: `product_prec_round`,
+  `product_prec`, and, for `ComplexFloat`, `product_round`. Each part of the result is rounded only
+  once. Both types also implement `Product`, which is exact for `ComplexBigExponentFloat`.
+- The reciprocal of the square root of a `ComplexFloat`, a `ComplexBigExponentFloat`, or a
+  `GaussianRational`: `reciprocal_sqrt_prec_round`, `reciprocal_sqrt_gaussian_rational_prec_round`,
+  and the other members of their families. Each part of the result is rounded only once.
+  `ComplexFloat` also implements `ReciprocalSqrt` and `ReciprocalSqrtAssign`.
 - Powers of 2 and 10 whose exponents are `ComplexFloat`s, `ComplexBigExponentFloat`s, or
   `GaussianRational`s: `ComplexFloat::power_of_2_of_complex_float_prec_round`,
   `ComplexBigExponentFloat::power_of_2_of_complex_big_exponent_float_prec_round`,

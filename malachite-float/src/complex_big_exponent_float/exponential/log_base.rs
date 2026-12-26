@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::Float;
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::arithmetic::sum::sum_helper;
 use crate::big_exponent_float::exponential::ln::LogBase;
@@ -15,6 +16,7 @@ use crate::complex_big_exponent_float::exponential::ln::{
     abs_squared_terms, special_real_part, unrounded_ln_abs,
 };
 use crate::complex_big_exponent_float::rounding::{beside, is_decisive, refine, working_prec};
+use core::cell::OnceCell;
 use core::cmp::Ordering::{self, *};
 use malachite_base::num::arithmetic::traits::IsPowerOf2;
 use malachite_base::num::basic::integers::PrimitiveInt;
@@ -87,12 +89,46 @@ impl IntegerBase {
             Self::Unsigned(b) => dyadic_exact_log(x, &BigExponentFloat::from(b)),
         }
     }
+}
+
+// The base b of a complex logarithm, along with ln(b) if it has been computed. Both parts of the
+// logarithm are quotients by ln(b), so they share it.
+pub(crate) struct BaseWithLn {
+    base: IntegerBase,
+    // A precision, and ln(b) rounded to the nearest number with that precision
+    ln: OnceCell<(u64, BigExponentFloat)>,
+}
+
+impl BaseWithLn {
+    pub(crate) const fn new(base: IntegerBase) -> Self {
+        Self {
+            base,
+            ln: OnceCell::new(),
+        }
+    }
+
+    pub(crate) const fn base(&self) -> IntegerBase {
+        self.base
+    }
 
     // x / ln(b), with a relative error of less than 2^(2 - w). x is finite and nonzero.
-    fn divide_by_ln(self, x: BigExponentFloat, w: u64) -> BigExponentFloat {
-        match self {
-            Self::PowerOf2(k) => LogBase::PowerOf2(k).divide_by_ln_b(x, w),
-            Self::Unsigned(b) => x.div_prec(BigExponentFloat::from(b).ln_prec(w).0, w).0,
+    fn divide_by_ln(&self, x: BigExponentFloat, w: u64) -> BigExponentFloat {
+        let b = match self.base {
+            IntegerBase::PowerOf2(k) => return LogBase::PowerOf2(k).divide_by_ln_b(x, w),
+            IntegerBase::Unsigned(b) => b,
+        };
+        let compute_ln = || {
+            if b == 10 {
+                BigExponentFloat::from(Float::ln_10_prec(w).0)
+            } else {
+                BigExponentFloat::from(b).ln_prec(w).0
+            }
+        };
+        let (ln_prec, ln) = self.ln.get_or_init(|| (w, compute_ln()));
+        if *ln_prec >= w {
+            x.div_prec_val_ref(ln, w).0
+        } else {
+            x.div_prec(compute_ln(), w).0
         }
     }
 }
@@ -125,9 +161,10 @@ fn unrounded_half_log(s: &BigExponentFloat, base: IntegerBase, prec: u64) -> Big
 pub(crate) fn unrounded_log_abs(
     terms: &[BigExponentFloat],
     offsets: &[(BigExponentFloat, BigExponentFloat)],
-    base: IntegerBase,
+    base_with_ln: &BaseWithLn,
     prec: u64,
 ) -> BigExponentFloat {
+    let base = base_with_ln.base;
     let mut w = working_prec(prec);
     let mut increment = Limb::WIDTH;
     loop {
@@ -154,7 +191,7 @@ pub(crate) fn unrounded_log_abs(
         let ln = unrounded_ln_abs(terms, offsets, w + 1)
             .round_to_prec(w + 1)
             .0;
-        let q = base.divide_by_ln(ln, w + 1);
+        let q = base_with_ln.divide_by_ln(ln, w + 1);
         if is_decisive(&q, prec, w - 2) {
             return q;
         }
@@ -172,7 +209,7 @@ pub(crate) fn unrounded_log_abs(
 // ends.
 pub(crate) fn unrounded_log_arg<F: Fn(u64) -> BigExponentFloat>(
     arg: F,
-    base: IntegerBase,
+    base: &BaseWithLn,
     prec: u64,
 ) -> BigExponentFloat {
     let w = working_prec(prec);
@@ -194,13 +231,15 @@ pub(crate) fn log_helper(
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
     let (a, b) = (&x.real, &x.imaginary);
+    let base_with_ln = BaseWithLn::new(base);
     let (real, o_re) = if a.is_finite() && b.is_finite() {
         let (terms, offsets) = abs_squared_terms(a, b);
-        unrounded_log_abs(&terms, &offsets, base, prec_re).round_to_prec_round(prec_re, rm_re)
+        unrounded_log_abs(&terms, &offsets, &base_with_ln, prec_re)
+            .round_to_prec_round(prec_re, rm_re)
     } else {
         (special_log_real_part(x, base), Equal)
     };
-    let (imaginary, o_im) = unrounded_log_arg(|w| x.arg_prec_ref(w).0, base, prec_im)
+    let (imaginary, o_im) = unrounded_log_arg(|w| x.arg_prec_ref(w).0, &base_with_ln, prec_im)
         .round_to_prec_round(prec_im, rm_im);
     (ComplexBigExponentFloat { real, imaginary }, o_re, o_im)
 }

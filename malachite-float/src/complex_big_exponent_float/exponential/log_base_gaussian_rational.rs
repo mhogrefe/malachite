@@ -25,7 +25,7 @@ pub(crate) fn log_gaussian_rational_helper(
     let (twice_real, o_re) = base.log_rational_prec_round(x.abs_squared(), prec_re, rm_re);
     let arg = |w| BigExponentFloat::atan2_rational_prec(x.imaginary(), x.real(), w).0;
     let (imaginary, o_im) =
-        unrounded_log_arg(arg, base, prec_im).round_to_prec_round(prec_im, rm_im);
+        unrounded_log_arg(arg, &BaseWithLn::new(base), prec_im).round_to_prec_round(prec_im, rm_im);
     (
         ComplexBigExponentFloat {
             real: twice_real >> 1u32,

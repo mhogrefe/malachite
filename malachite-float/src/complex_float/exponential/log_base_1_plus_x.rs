@@ -9,7 +9,7 @@
 use crate::big_exponent_float::BigExponentFloat;
 use crate::complex_big_exponent_float::exponential::ln_1_plus_x::*;
 use crate::complex_big_exponent_float::exponential::log_base::{
-    IntegerBase, unrounded_log_abs, unrounded_log_arg,
+    BaseWithLn, IntegerBase, unrounded_log_abs, unrounded_log_arg,
 };
 use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::complex_float::exponential::log_base::{log_arg_prec_round, special_log_real_part};
@@ -32,8 +32,9 @@ pub(crate) fn log_1_plus_x_helper(
         let zero = if base.is_less_than_1() { -x } else { x.clone() };
         return (zero, Equal, Equal);
     }
+    let base_with_ln = BaseWithLn::new(base);
     if !a.is_finite() || !b.is_finite() {
-        let (imaginary, o_im) = log_arg_prec_round(a, b, base, prec_im, rm_im);
+        let (imaginary, o_im) = log_arg_prec_round(a, b, &base_with_ln, prec_im, rm_im);
         return (
             ComplexFloat {
                 real: special_log_real_part(x, base),
@@ -46,18 +47,18 @@ pub(crate) fn log_1_plus_x_helper(
     let (big_a, big_b) = (BigExponentFloat::from(a), BigExponentFloat::from(b));
     let (terms, offsets) = abs_1_plus_squared_terms(&big_a, &big_b);
     let (real, o_re) = Float::from_big_exponent_float_prec_round(
-        unrounded_log_abs(&terms, &offsets, base, prec_re),
+        unrounded_log_abs(&terms, &offsets, &base_with_ln, prec_re),
         prec_re,
         rm_re,
     );
     let sign = a.partial_cmp(&-1i32).unwrap();
     let (imaginary, o_im) = if *b == 0u32 || sign == Equal {
         // Only the sign of 1 + a matters, but a zero b has a sign.
-        log_arg_prec_round(&Float::from(sign as i32), b, base, prec_im, rm_im)
+        log_arg_prec_round(&Float::from(sign as i32), b, &base_with_ln, prec_im, rm_im)
     } else {
         let arg = |w| unrounded_arg_1_plus(&big_a, &big_b, w).round_to_prec(w).0;
         Float::from_big_exponent_float_prec_round(
-            unrounded_log_arg(arg, base, prec_im),
+            unrounded_log_arg(arg, &base_with_ln, prec_im),
             prec_im,
             rm_im,
         )
