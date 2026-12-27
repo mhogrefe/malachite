@@ -598,6 +598,11 @@ documented by git history.
   the other members of their families, including versions that take a `GaussianRational`. Each part
   of the result is rounded only once. `ComplexFloat` also implements `Cbrt`, `Root`, `Compound`, and
   their in-place versions.
+- The inverse sine, cosine, and tangent of `ComplexFloat`s and `ComplexBigExponentFloat`s:
+  `asin_prec_round`, `acos_prec_round`, `atan_prec_round`, and the other members of their families,
+  including versions that take a `GaussianRational`. Each part of the result is rounded only once,
+  and signed zeros determine the sides of the branch cuts. `ComplexFloat` also implements `Asin`,
+  `Acos`, `Atan`, and their in-place versions.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

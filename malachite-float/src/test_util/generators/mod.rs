@@ -15051,3 +15051,147 @@ pub fn gaussian_rational_compound_part_precs_and_rms_gen()
         &special_random_gaussian_rational_compound_part_precs_and_rms_gen,
     )
 }
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::asin_prec_round` is exact.
+pub fn complex_float_asin_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_asin_part_precs_and_rms_gen,
+        &random_complex_float_asin_part_precs_and_rms_gen,
+        &special_random_complex_float_asin_part_precs_and_rms_gen,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::asin_round` is exact.
+pub fn complex_float_asin_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_asin_rms_gen,
+        &random_complex_float_asin_rms_gen,
+        &special_random_complex_float_asin_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::asin_prec_round` is exact.
+pub fn complex_big_exponent_float_asin_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_asin_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_asin_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_asin_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::asin_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_asin_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_asin_part_precs_and_rms_gen,
+        &random_gaussian_rational_asin_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_asin_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::acos_prec_round` is exact.
+pub fn complex_float_acos_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_acos_part_precs_and_rms_gen,
+        &random_complex_float_acos_part_precs_and_rms_gen,
+        &special_random_complex_float_acos_part_precs_and_rms_gen,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::acos_round` is exact.
+pub fn complex_float_acos_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_acos_rms_gen,
+        &random_complex_float_acos_rms_gen,
+        &special_random_complex_float_acos_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::acos_prec_round` is exact.
+pub fn complex_big_exponent_float_acos_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_acos_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_acos_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_acos_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::acos_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_acos_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_acos_part_precs_and_rms_gen,
+        &random_gaussian_rational_acos_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_acos_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::atan_prec_round` is exact.
+pub fn complex_float_atan_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_atan_part_precs_and_rms_gen,
+        &random_complex_float_atan_part_precs_and_rms_gen,
+        &special_random_complex_float_atan_part_precs_and_rms_gen,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::atan_round` is exact.
+pub fn complex_float_atan_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_atan_rms_gen,
+        &random_complex_float_atan_rms_gen,
+        &special_random_complex_float_atan_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::atan_prec_round` is exact.
+pub fn complex_big_exponent_float_atan_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_atan_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_atan_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_atan_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::atan_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_atan_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_atan_part_precs_and_rms_gen,
+        &random_gaussian_rational_atan_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_atan_part_precs_and_rms_gen,
+    )
+}

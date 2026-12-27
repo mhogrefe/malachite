@@ -9,8 +9,14 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    acos::register(runner);
+    acos_gaussian_rational::register(runner);
     arg::register(runner);
     arg_gaussian_rational::register(runner);
+    asin::register(runner);
+    asin_gaussian_rational::register(runner);
+    atan::register(runner);
+    atan_gaussian_rational::register(runner);
     cos::register(runner);
     cos_gaussian_rational::register(runner);
     cot::register(runner);
@@ -31,8 +37,14 @@ pub(crate) fn register(runner: &mut Runner) {
     tan_gaussian_rational::register(runner);
 }
 
+mod acos;
+mod acos_gaussian_rational;
 mod arg;
 mod arg_gaussian_rational;
+mod asin;
+mod asin_gaussian_rational;
+mod atan;
+mod atan_gaussian_rational;
 mod cos;
 mod cos_gaussian_rational;
 mod cot;
