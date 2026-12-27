@@ -216,6 +216,8 @@ pub mod conversion;
 pub mod exhaustive;
 /// Functions related to exponentiation of [`ComplexFloat`]s.
 pub mod exponential;
+/// Hyperbolic functions of [`ComplexFloat`]s.
+pub mod hyperbolic;
 #[cfg(feature = "random")]
 /// Iterators that generate [`ComplexFloat`]s randomly.
 pub mod random;

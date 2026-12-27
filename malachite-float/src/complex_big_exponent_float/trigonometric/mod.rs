@@ -13,6 +13,12 @@ pub mod arg;
 /// The argument of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding it first.
 pub mod arg_gaussian_rational;
+/// The cosine of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
+/// rounded only once.
+pub mod cos;
+/// The cosine of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without
+/// rounding the number first.
+pub mod cos_gaussian_rational;
 /// Functions for computing a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) from its
 /// absolute value and its argument, with the argument in radians or in fractions of a turn.
 pub mod from_polar_form;
@@ -26,3 +32,15 @@ pub mod polar_form;
 /// The polar form of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding it first.
 pub mod polar_form_gaussian_rational;
+/// The sine of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
+/// rounded only once.
+pub mod sin;
+/// The sine and cosine of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), computed
+/// together.
+pub mod sin_cos;
+/// The sine and cosine of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// computed together, without rounding the number first.
+pub mod sin_cos_gaussian_rational;
+/// The sine of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without
+/// rounding the number first.
+pub mod sin_gaussian_rational;

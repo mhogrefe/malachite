@@ -12,12 +12,12 @@ use malachite_base::num::basic::traits::{One, Two};
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
-use malachite_float::ComplexBigExponentFloat;
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
 use malachite_float::test_util::generators::{
     complex_big_exponent_float_power_part_precs_and_rms_gen,
     complex_big_exponent_float_power_part_precs_gen,
 };
+use malachite_float::{BigExponentFloat, ComplexBigExponentFloat};
 use malachite_nz::integer::Integer;
 use std::cmp::Ordering::{self, *};
 
@@ -4219,7 +4219,7 @@ fn pow_extreme() {
                 o_im_out: Ordering| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let y = ComplexBigExponentFloat::from_string_base(16, t).unwrap();
-        let (z, o_re, o_im) = x.pow_prec_round(y, prec_re, prec_im, rm_re, rm_im);
+        let (z, o_re, o_im) = x.pow_prec_round_ref_ref(&y, prec_re, prec_im, rm_re, rm_im);
         assert!(z.is_valid());
         assert_eq!(z.to_string_base(16), out);
         assert_eq!(o_re, o_re_out);
@@ -5896,4 +5896,32 @@ fn pow_extreme() {
     test("2.0i", "1.8", 5, 1, Floor, Up, "-2.0+2.0i", Equal, Equal);
     test("2.0i", "0.8", 64, 10, Floor, Up, "1.0+1.0i", Equal, Equal);
     test("2.0i", "1.8", 1, 1, Up, Ceiling, "-2.0+2.0i", Equal, Equal);
+}
+
+// x is close to an axis, and x^y is so close to 2 that the binomial series would need too many
+// terms.
+#[test]
+fn pow_many_terms() {
+    let test = |s, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
+        let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
+        let ln_2 = ComplexBigExponentFloat::from(BigExponentFloat::ln_2_prec(700).0);
+        let y = ln_2.div_prec(x.ln_prec_ref(700, 700).0, 700, 700).0;
+        let (z, o_re, o_im) = x.pow_prec_round_ref_ref(&y, 5, 10, Nearest, Floor);
+        assert!(z.is_valid());
+        assert_eq!(z.to_string_base(16), out);
+        assert_eq!(o_re, o_re_out);
+        assert_eq!(o_im, o_im_out);
+        // x^y = e^(y ln(x))
+        let (z_alt, o_re_alt, o_im_alt) = y
+            .mul_prec(x.ln_prec(2000, 2000).0, 2000, 2000)
+            .0
+            .exp_prec_round(5, 10, Nearest, Floor);
+        assert_eq!(z_alt, z);
+        assert_eq!(o_re_alt, o_re);
+        assert_eq!(o_im_alt, o_im);
+    };
+    test("3.0+0.008i", "2.0+2.cE-178i", Less, Less);
+    test("-3.0+0.008i", "2.0+5.04E-176i", Less, Less);
+    test("0.004+3.0i", "2.0+6.26E-176i", Less, Less);
+    test("5.0-0.01i", "2.0+8.88E-179i", Less, Less);
 }

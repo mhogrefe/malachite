@@ -518,13 +518,27 @@ pub mod complex_big_exponent_float {
         pub mod power_of_2_x_minus_1;
         pub mod power_of_2_x_minus_1_gaussian_rational;
     }
+    pub mod hyperbolic {
+        pub mod cosh;
+        pub mod cosh_gaussian_rational;
+        pub mod sinh;
+        pub mod sinh_cosh;
+        pub mod sinh_cosh_gaussian_rational;
+        pub mod sinh_gaussian_rational;
+    }
     pub mod trigonometric {
         pub mod arg;
         pub mod arg_gaussian_rational;
+        pub mod cos;
+        pub mod cos_gaussian_rational;
         pub mod from_polar_form;
         pub mod from_polar_form_rational;
         pub mod polar_form;
         pub mod polar_form_gaussian_rational;
+        pub mod sin;
+        pub mod sin_cos;
+        pub mod sin_cos_gaussian_rational;
+        pub mod sin_gaussian_rational;
     }
 }
 pub mod complex_float {
@@ -706,13 +720,27 @@ pub mod complex_float {
         pub mod power_of_2_x_minus_1;
         pub mod power_of_2_x_minus_1_gaussian_rational;
     }
+    pub mod hyperbolic {
+        pub mod cosh;
+        pub mod cosh_gaussian_rational;
+        pub mod sinh;
+        pub mod sinh_cosh;
+        pub mod sinh_cosh_gaussian_rational;
+        pub mod sinh_gaussian_rational;
+    }
     pub mod trigonometric {
         pub mod arg;
         pub mod arg_gaussian_rational;
+        pub mod cos;
+        pub mod cos_gaussian_rational;
         pub mod from_polar_form;
         pub mod from_polar_form_rational;
         pub mod polar_form;
         pub mod polar_form_gaussian_rational;
+        pub mod sin;
+        pub mod sin_cos;
+        pub mod sin_cos_gaussian_rational;
+        pub mod sin_gaussian_rational;
     }
 }
 pub mod float {

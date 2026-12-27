@@ -572,6 +572,13 @@ documented by git history.
   x: `ln_prec_round`, `ln_1_plus_x_prec_round`, and the other members of their families. Each part
   of the result is rounded only once. `ComplexFloat` also implements `Ln`, `Ln1PlusX`, and their
   in-place versions. The special cases of the logarithm are those of the C99 standard.
+- The sine, cosine, hyperbolic sine, and hyperbolic cosine of `ComplexFloat`s and
+  `ComplexBigExponentFloat`s, `sin_prec_round`, `cos_prec_round`, `sinh_prec_round`,
+  `cosh_prec_round`, and the other members of their families, and `sin_cos_prec_round` and
+  `sinh_cosh_prec_round`, which compute two functions together. There are versions that take a
+  `GaussianRational`. Each part of a result is rounded only once. `ComplexFloat` also implements
+  `Sin`, `Cos`, `SinCos`, `Sinh`, `Cosh`, `SinhCosh`, and their in-place versions. The special cases
+  are those of the C99 standard.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

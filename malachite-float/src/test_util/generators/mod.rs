@@ -14498,3 +14498,153 @@ pub fn complex_big_exponent_float_power_part_precs_and_rms_gen() -> Generator<(
         &special_random_complex_big_exponent_float_power_part_precs_and_rms_gen,
     )
 }
+
+// Valid inputs to `ComplexFloat::sinh_prec_round` and `ComplexFloat::sin_prec_round`.
+pub fn complex_float_sinh_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_sinh_part_precs_and_rms_gen,
+        &random_complex_float_sinh_part_precs_and_rms_gen,
+        &special_random_complex_float_sinh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::sinh_round` and `ComplexFloat::sin_round`.
+pub fn complex_float_sinh_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_sinh_rms_gen,
+        &random_complex_float_sinh_rms_gen,
+        &special_random_complex_float_sinh_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::cosh_prec_round` and `ComplexFloat::cos_prec_round`.
+pub fn complex_float_cosh_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_cosh_part_precs_and_rms_gen,
+        &random_complex_float_cosh_part_precs_and_rms_gen,
+        &special_random_complex_float_cosh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::cosh_round` and `ComplexFloat::cos_round`.
+pub fn complex_float_cosh_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_cosh_rms_gen,
+        &random_complex_float_cosh_rms_gen,
+        &special_random_complex_float_cosh_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::sinh_cosh_prec_round` and `ComplexFloat::sin_cos_prec_round`.
+pub fn complex_float_sinh_with_cosh_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_sinh_with_cosh_part_precs_and_rms_gen,
+        &random_complex_float_sinh_with_cosh_part_precs_and_rms_gen,
+        &special_random_complex_float_sinh_with_cosh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::sinh_cosh_round` and `ComplexFloat::sin_cos_round`.
+pub fn complex_float_sinh_with_cosh_rms_gen()
+-> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_sinh_with_cosh_rms_gen,
+        &random_complex_float_sinh_with_cosh_rms_gen,
+        &special_random_complex_float_sinh_with_cosh_rms_gen,
+    )
+}
+
+// Both `u64`s are positive, and the exponents of both parts of the number are small enough that its
+// hyperbolic and trigonometric functions can be computed quickly.
+pub fn complex_big_exponent_float_part_precs_gen_var_2()
+-> Generator<(ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_part_precs_gen_var_2,
+        &random_complex_big_exponent_float_part_precs_gen_var_2,
+        &special_random_complex_big_exponent_float_part_precs_gen_var_2,
+    )
+}
+
+// Valid inputs to `ComplexBigExponentFloat::sinh_prec_round` and
+// `ComplexBigExponentFloat::sin_prec_round`. The exponents are small.
+pub fn complex_big_exponent_float_sinh_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_sinh_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_sinh_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_sinh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexBigExponentFloat::cosh_prec_round` and
+// `ComplexBigExponentFloat::cos_prec_round`. The exponents are small.
+pub fn complex_big_exponent_float_cosh_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_cosh_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_cosh_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_cosh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexBigExponentFloat::sinh_cosh_prec_round` and
+// `ComplexBigExponentFloat::sin_cos_prec_round`. The exponents are small.
+pub fn complex_big_exponent_float_sinh_with_cosh_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_sinh_with_cosh_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_sinh_with_cosh_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_sinh_with_cosh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::sinh_gaussian_rational_prec_round` and
+// `ComplexFloat::sin_gaussian_rational_prec_round`.
+pub fn gaussian_rational_sinh_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_sinh_part_precs_and_rms_gen,
+        &random_gaussian_rational_sinh_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_sinh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::cosh_gaussian_rational_prec_round` and
+// `ComplexFloat::cos_gaussian_rational_prec_round`.
+pub fn gaussian_rational_cosh_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_cosh_part_precs_and_rms_gen,
+        &random_gaussian_rational_cosh_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_cosh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::sinh_cosh_gaussian_rational_prec_round` and
+// `ComplexFloat::sin_cos_gaussian_rational_prec_round`.
+pub fn gaussian_rational_sinh_with_cosh_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_sinh_with_cosh_part_precs_and_rms_gen,
+        &random_gaussian_rational_sinh_with_cosh_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_sinh_with_cosh_part_precs_and_rms_gen,
+    )
+}

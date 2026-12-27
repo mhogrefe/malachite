@@ -9,12 +9,13 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
-    basic::register(runner);
     arithmetic::register(runner);
+    basic::register(runner);
     comparison::register(runner);
     conversion::register(runner);
     exhaustive::register(runner);
     exponential::register(runner);
+    hyperbolic::register(runner);
     trigonometric::register(runner);
 }
 
@@ -24,4 +25,5 @@ mod comparison;
 mod conversion;
 mod exhaustive;
 mod exponential;
+mod hyperbolic;
 mod trigonometric;

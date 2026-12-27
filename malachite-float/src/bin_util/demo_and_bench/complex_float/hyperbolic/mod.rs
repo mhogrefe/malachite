@@ -1,0 +1,25 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use malachite_base::test_util::runner::Runner;
+
+pub(crate) fn register(runner: &mut Runner) {
+    cosh::register(runner);
+    cosh_gaussian_rational::register(runner);
+    sinh::register(runner);
+    sinh_cosh::register(runner);
+    sinh_cosh_gaussian_rational::register(runner);
+    sinh_gaussian_rational::register(runner);
+}
+
+mod cosh;
+mod cosh_gaussian_rational;
+mod sinh;
+mod sinh_cosh;
+mod sinh_cosh_gaussian_rational;
+mod sinh_gaussian_rational;
