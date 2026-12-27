@@ -749,7 +749,9 @@ impl SinhCosh for ComplexFloat {
     /// use malachite_base::num::hyperbolic::traits::SinhCosh;
     /// use malachite_float::ComplexFloat;
     ///
-    /// let (sinh, cosh) = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap().sinh_cosh();
+    /// let (sinh, cosh) = ComplexFloat::from_str("0.33333333-2.7182818i")
+    ///     .unwrap()
+    ///     .sinh_cosh();
     /// assert_eq!(sinh.to_string(), "-0.3095706329-0.4338145852i");
     /// assert_eq!(cosh.to_string(), "-0.9628565237-0.1394769140i");
     ///

@@ -10,6 +10,7 @@ use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{SubMul, SubMulAssign};
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
 use malachite_float::test_util::generators::{
@@ -3250,7 +3251,18 @@ fn sub_mul_gaussian_rational_extreme() {
         let x = ComplexFloat::from_string_base(16, x).unwrap();
         let y = ComplexFloat::from_string_base(16, y).unwrap();
         let z = GaussianRational::from_str(z).unwrap();
-        let (w, o_re, o_im) = x.sub_mul_gaussian_rational_prec_round(y, z, 10, 5, rm_re, rm_im);
+        let (w, o_re, o_im) =
+            x.sub_mul_gaussian_rational_prec_round_ref_ref_ref(&y, &z, 10, 5, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).sub_mul_gaussian_rational_prec_round({:#x}, {}, 10, 5, {rm_re}, {rm_im}) = \
+             ({:#x}, {o_re:?}, {o_im:?})",
+            ComparableComplexFloatRef(&x),
+            ComparableComplexFloatRef(&y),
+            z,
+            ComparableComplexFloatRef(&w)
+        );
         assert!(w.is_valid());
         assert_eq!(ComparableComplexFloatRef(&w).to_string_base(16), out);
         assert_eq!(o_re, o_re_out);

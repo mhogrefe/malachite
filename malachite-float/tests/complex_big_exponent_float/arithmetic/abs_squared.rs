@@ -12,6 +12,7 @@ use malachite_base::num::arithmetic::traits::{
 };
 use malachite_base::num::basic::traits::{Infinity, Zero};
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::big_exponent_float::ComparableBigExponentFloatRef;
 use malachite_float::test_util::big_exponent_float::big_exponent_float_exponent_is_small;
@@ -419,6 +420,12 @@ fn abs_squared_extreme() {
     let test = |s, rm, out: &str, o_out: Ordering| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let (y, o) = x.abs_squared_prec_round_ref(10, rm);
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).abs_squared_prec_round_ref(10, {rm}) = ({y:#x}, {o:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
         assert!(y.is_valid());
         assert_eq!(y.to_string_base(16), out);
         assert_eq!(o, o_out);

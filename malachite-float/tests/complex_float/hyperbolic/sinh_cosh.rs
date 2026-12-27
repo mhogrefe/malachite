@@ -11,6 +11,7 @@ use malachite_base::num::basic::traits::NaN;
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::hyperbolic::traits::{SinhCosh, SinhCoshAssign};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::test_util::generators::{
     complex_float_gen, complex_float_part_precs_gen,
@@ -2316,6 +2317,15 @@ fn sinh_cosh_extreme() {
                 os_cosh_out: (Ordering, Ordering)| {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let (sinh, cosh, os_sinh, os_cosh) = x.sinh_cosh_prec_round(5, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).sinh_cosh_prec_round(5, 10, {rm_re}, {rm_im}) = \
+             ({:#x}, {:#x}, {os_sinh:?}, {os_cosh:?})",
+            ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, s).unwrap()),
+            ComparableComplexFloatRef(&sinh),
+            ComparableComplexFloatRef(&cosh)
+        );
         assert!(sinh.is_valid());
         assert!(cosh.is_valid());
         assert_eq!(

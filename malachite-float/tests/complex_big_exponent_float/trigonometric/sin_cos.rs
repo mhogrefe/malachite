@@ -9,6 +9,7 @@
 use core::str::FromStr;
 use malachite_base::num::basic::traits::NaN;
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::ComplexBigExponentFloat;
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
@@ -1663,6 +1664,13 @@ fn sin_cos_extreme() {
                 os_cos_out: (Ordering, Ordering)| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let (sin, cos, os_sin, os_cos) = x.sin_cos_prec_round(5, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).sin_cos_prec_round(5, 10, {rm_re}, {rm_im}) = \
+             ({sin:#x}, {cos:#x}, {os_sin:?}, {os_cos:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
         assert!(sin.is_valid());
         assert!(cos.is_valid());
         assert_eq!(sin.to_string_base(16), sin_out);

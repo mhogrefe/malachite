@@ -35,6 +35,11 @@ pub(crate) struct SparseLimits {
     pub(crate) prec: Option<u64>,
 }
 
+pub(crate) const EXACT: SparseLimits = SparseLimits {
+    terms: usize::MAX,
+    prec: None,
+};
+
 // A real number that is given as a sum of terms, in order of decreasing absolute value, with gaps
 // of more than `MIN_GAP` zeros between their bits. If `error_exponent` is e, the error is less than
 // 2^e; if it is `None`, the sum is exact.
@@ -224,7 +229,7 @@ impl SparseReal {
     }
 
     // The sign, or `None` if it isn't known because of the error.
-    fn sign(&self) -> Option<Ordering> {
+    pub(crate) fn sign(&self) -> Option<Ordering> {
         let Some(first) = self.terms.first() else {
             return self.error_exponent.is_none().then_some(Equal);
         };

@@ -349,6 +349,21 @@ with `Natural` and `Integer`, `Float::try_from` and `from_*_prec(_round)` from `
 `Integer`, and `Rational`, and `Float::from` for unsigned machine integers. They live in
 `Azurite/Oracle/AzFloat.lean`.
 
+The complex types have one mode each, `az_complex_float` and `az_complex_big_exponent_float`, for
+all the demos in the `AZURITE_COMPLEX_STAGES*` tables, and one more for comparisons,
+`az_complex_float_comparison` and `az_complex_big_exponent_float_comparison`. A single reader
+takes apart every shape of line, and a table for each type gives the arguments, the result's
+shape, and Azurite's function for each operation: `+`, `-`, `*`, `/`, and `add_mul` and `sub_mul`
+with a `GaussianRational`, squares, reciprocals, shifts, negation, conjugation, multiplication by
+powers of i, changes of precision, conversions, absolute values, arguments, polar forms, square
+roots, exponentials, logarithms, powers, and trigonometric and hyperbolic functions. Both parts of
+each result are compared, with their precisions, `Ordering`s, and signs of zeros. Since there are
+over a thousand demos, each is checked on fewer lines than those of the other types. To add an
+operation, add a row to both tables in `Azurite/Oracle/AzComplexFloat.lean` and the demos to the
+stages. Azurite has no counterpart of the sums, products, and dot products, the fused operations
+with only complex operands, averages, rounding to integers, reciprocal square roots, logarithms to
+other bases, or powers of 2 and 10, so those are not checked.
+
 Where the two libraries' conventions differ, the oracle applies the adjustment the mapping page
 "Malachite for Azurite Users: Naturals" documents rather than skipping the line: Malachite's
 `Exact` rounding mode (which Azurite lacks) is checked as an exact division or shift, a negative

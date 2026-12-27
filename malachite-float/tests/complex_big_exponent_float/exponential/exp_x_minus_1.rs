@@ -10,6 +10,7 @@ use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::Conjugate;
 use malachite_base::num::basic::traits::{One, Zero};
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::big_exponent_float::ComparableBigExponentFloatRef;
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
@@ -1585,6 +1586,13 @@ fn exp_x_minus_1_extreme() {
     let test = |s, rm_re, rm_im, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let (z, o_re, o_im) = x.exp_x_minus_1_prec_round(5, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).exp_x_minus_1_prec_round(5, 10, {rm_re}, {rm_im}) = \
+             ({z:#x}, {o_re:?}, {o_im:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
         assert!(z.is_valid());
         assert_eq!(z.to_string_base(16), out);
         assert_eq!(o_re, o_re_out);

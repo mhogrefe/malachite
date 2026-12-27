@@ -356,6 +356,8 @@ pub mod complex_big_exponent_float {
         pub mod dot;
         pub mod fractional_part;
         pub mod gaussian_rational_div;
+        pub mod gaussian_rational_pow;
+        pub mod gaussian_rational_pow_gaussian_rational;
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
@@ -368,6 +370,7 @@ pub mod complex_big_exponent_float {
         pub mod mul_sub_mul_gaussian_rational;
         pub mod neg;
         pub mod pow;
+        pub mod pow_gaussian_rational;
         pub mod pow_integer;
         pub mod pow_s;
         pub mod pow_u;
@@ -561,6 +564,8 @@ pub mod complex_float {
         pub mod dot;
         pub mod fractional_part;
         pub mod gaussian_rational_div;
+        pub mod gaussian_rational_pow;
+        pub mod gaussian_rational_pow_gaussian_rational;
         pub mod is_power_of_2;
         pub mod is_unit;
         pub mod mul;
@@ -573,6 +578,7 @@ pub mod complex_float {
         pub mod mul_sub_mul_gaussian_rational;
         pub mod neg;
         pub mod pow;
+        pub mod pow_gaussian_rational;
         pub mod pow_integer;
         pub mod pow_s;
         pub mod pow_u;

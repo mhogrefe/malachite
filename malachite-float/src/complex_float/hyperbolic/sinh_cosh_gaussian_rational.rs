@@ -111,13 +111,7 @@ impl ComplexFloat {
     /// let x = GaussianRational::from_str("3/5-4i/7").unwrap();
     ///
     /// let (sinh, cosh, os_sinh, os_cosh) =
-    ///     ComplexFloat::sinh_cosh_gaussian_rational_prec_round(
-    ///         x.clone(),
-    ///         5,
-    ///         20,
-    ///         Floor,
-    ///         Ceiling,
-    ///     );
+    ///     ComplexFloat::sinh_cosh_gaussian_rational_prec_round(x.clone(), 5, 20, Floor, Ceiling);
     /// assert_eq!(sinh.to_string(), "0.531-0.64113998i");
     /// assert_eq!(cosh.to_string(), "0.969-0.34432364i");
     /// assert_eq!(os_sinh, (Less, Greater));
@@ -194,9 +188,7 @@ impl ComplexFloat {
     /// assert_eq!(os_cosh, (Less, Greater));
     ///
     /// let (sinh, cosh, os_sinh, os_cosh) =
-    ///     ComplexFloat::sinh_cosh_gaussian_rational_prec_round_ref(
-    ///         &x, 20, 5, Nearest, Nearest,
-    ///     );
+    ///     ComplexFloat::sinh_cosh_gaussian_rational_prec_round_ref(&x, 20, 5, Nearest, Nearest);
     /// assert_eq!(sinh.to_string(), "0.53550816-0.656i");
     /// assert_eq!(cosh.to_string(), "0.99712944-0.344i");
     /// assert_eq!(os_sinh, (Greater, Less));

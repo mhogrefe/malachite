@@ -10,6 +10,7 @@ use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{Conjugate, Reciprocal};
 use malachite_base::num::basic::traits::One;
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::test_util::generators::common::GenConfig;
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
@@ -496,6 +497,13 @@ fn reciprocal_extreme() {
     let test = |s, rm_re, rm_im, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let (z, o_re, o_im) = x.reciprocal_prec_round_ref(10, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).reciprocal_prec_round_ref(10, 10, {rm_re}, {rm_im}) = \
+             ({z:#x}, {o_re:?}, {o_im:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
         assert!(z.is_valid());
         assert_eq!(z.to_string_base(16), out);
         assert_eq!((o_re, o_im), (o_re_out, o_im_out));

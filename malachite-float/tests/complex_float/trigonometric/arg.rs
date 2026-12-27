@@ -11,6 +11,7 @@ use malachite_base::num::arithmetic::traits::Conjugate;
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::num::trigonometric::traits::{Arg, Atan2};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::test_util::generators::{
     complex_float_gen, complex_float_rounding_mode_pair_gen_var_3,
@@ -388,6 +389,15 @@ fn arg_extreme() {
     let test = |s, rm, out: &str, o_out: Ordering| {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let (y, o) = x.arg_prec_round_ref(10, rm);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).arg_prec_round_ref(10, {rm}) = ({:#x}, {o:?})",
+            malachite_float::ComparableComplexFloatRef(
+                &ComplexFloat::from_string_base(16, s).unwrap()
+            ),
+            ComparableFloatRef(&y)
+        );
         assert!(y.is_valid());
         assert_eq!(ComparableFloatRef(&y).to_string_base(16), out);
         assert_eq!(o, o_out);

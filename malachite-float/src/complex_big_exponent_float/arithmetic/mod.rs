@@ -74,6 +74,12 @@ pub mod fractional_part;
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with each part rounded once. The
 /// Gaussian rationals are not rounded first.
 pub mod gaussian_rational_div;
+/// Raising a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) to the power of
+/// a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), without rounding the base first.
+pub mod gaussian_rational_pow;
+/// Raising a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) to the power of
+/// another one, with the result as a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
+pub mod gaussian_rational_pow_gaussian_rational;
 /// An implementation of [`IsPowerOf2`](malachite_base::num::arithmetic::traits::IsPowerOf2), a
 /// trait for determining whether a number is an integer power of 2.
 pub mod is_power_of_2;
@@ -118,6 +124,10 @@ pub mod neg;
 /// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of another
 /// one, with each part rounded only once.
 pub mod pow;
+/// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// exponent first.
+pub mod pow_gaussian_rational;
 /// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of an
 /// [`Integer`](malachite_nz::integer::Integer), with each part rounded only once.
 pub mod pow_integer;

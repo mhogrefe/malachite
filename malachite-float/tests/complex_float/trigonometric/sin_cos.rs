@@ -11,6 +11,7 @@ use malachite_base::num::basic::traits::NaN;
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::num::trigonometric::traits::{SinCos, SinCosAssign};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::test_util::generators::{
     complex_float_gen, complex_float_part_precs_gen,
@@ -2320,6 +2321,15 @@ fn sin_cos_extreme() {
                 os_cos_out: (Ordering, Ordering)| {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let (sin, cos, os_sin, os_cos) = x.sin_cos_prec_round(5, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).sin_cos_prec_round(5, 10, {rm_re}, {rm_im}) = \
+             ({:#x}, {:#x}, {os_sin:?}, {os_cos:?})",
+            ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, s).unwrap()),
+            ComparableComplexFloatRef(&sin),
+            ComparableComplexFloatRef(&cos)
+        );
         assert!(sin.is_valid());
         assert!(cos.is_valid());
         assert_eq!(ComparableComplexFloatRef(&sin).to_string_base(16), sin_out);

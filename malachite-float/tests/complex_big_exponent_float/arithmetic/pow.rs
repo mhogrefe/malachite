@@ -9,8 +9,10 @@
 use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::Conjugate;
 use malachite_base::num::basic::traits::{One, Two};
+use malachite_base::num::comparison::traits::PartialOrdAbs;
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
 use malachite_float::test_util::generators::{
@@ -4220,6 +4222,14 @@ fn pow_extreme() {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let y = ComplexBigExponentFloat::from_string_base(16, t).unwrap();
         let (z, o_re, o_im) = x.pow_prec_round_ref_ref(&y, prec_re, prec_im, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).pow_prec_round_ref_ref({:#x}, {prec_re}, {prec_im}, {rm_re}, {rm_im}) = \
+             ({z:#x}, {o_re:?}, {o_im:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap(),
+            ComplexBigExponentFloat::from_string_base(16, t).unwrap()
+        );
         assert!(z.is_valid());
         assert_eq!(z.to_string_base(16), out);
         assert_eq!(o_re, o_re_out);
@@ -5468,6 +5478,270 @@ fn pow_extreme() {
         Less,
         Less,
     );
+    test(
+        "-2.0",
+        "0.8+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "-f.8E-10000000000000000000001+1.6a8i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-2.0",
+        "0.8+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "-f.8E-10000000000000000000001+1.6ai",
+        Greater,
+        Less,
+    );
+    test(
+        "-2.0",
+        "0.8+1.0E-10000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "-f.af2329bd5c8357E-10000000000000000000001+1.0i",
+        Greater,
+        Less,
+    );
+    test(
+        "2.0i",
+        "1.8+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "-1.f+2.0i",
+        Greater,
+        Greater,
+    );
+    test(
+        "2.0i",
+        "1.8+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "-1.f+1.ff8i",
+        Greater,
+        Less,
+    );
+    test(
+        "2.0i",
+        "1.8+1.0E-10000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "-2.0+2.0i",
+        Less,
+        Greater,
+    );
+    test(
+        "-3.0",
+        "0.4+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "0.e8+0.ee4i",
+        Less,
+        Greater,
+    );
+    test(
+        "-3.0",
+        "0.4+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "0.f+0.eei",
+        Greater,
+        Less,
+    );
+    test(
+        "-3.0",
+        "0.4+1.0E-10000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "0.ee3c1ebb579acafc+1.0i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1.8i",
+        "2.8+1.0E-20000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "-1.f+1.f3i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1.8i",
+        "2.8+1.0E-20000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "-1.f+1.f28i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.8i",
+        "2.8+1.0E-20000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "-1.f2d4a4563563fc22+2.0i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3.0+3.0i",
+        "2.0+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "-1.aE-9999999999999999999999+12.0i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3.0+3.0i",
+        "2.0+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "-1.aE-9999999999999999999999+11.f8i",
+        Greater,
+        Less,
+    );
+    test(
+        "3.0+3.0i",
+        "2.0+1.0E-10000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "-1.a036aa1b903b7316E-9999999999999999999999+1.0E+1i",
+        Greater,
+        Less,
+    );
+    test(
+        "3.0-3.0i",
+        "-4.0+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "-0.00c8-1.248E-10000000000000000000002i",
+        Greater,
+        Less,
+    );
+    test(
+        "3.0-3.0i",
+        "-4.0+1.0E-10000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "-0.00c8-1.248E-10000000000000000000002i",
+        Greater,
+        Less,
+    );
+    test(
+        "3.0-3.0i",
+        "-4.0+1.0E-10000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "-0.00ca4587e6b74f0329-1.0E-10000000000000000000002i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-0.c",
+        "-0.8+3.0E-10000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "-f.8E-10000000000000000000001-1.28i",
+        Greater,
+        Less,
+    );
+    test(
+        "-0.c",
+        "-0.8+3.0E-10000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "-f.8E-10000000000000000000001-1.28i",
+        Greater,
+        Less,
+    );
+    test(
+        "-0.c",
+        "-0.8+3.0E-10000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "-f.f1e8d3bb2c64b58E-10000000000000000000001-1.0i",
+        Less,
+        Greater,
+    );
+    test(
+        "-5.0+5.0i",
+        "4.0+1.0E-20000000000000000000000i",
+        5,
+        10,
+        Down,
+        Up,
+        "-9.8E+2-1.32E-19999999999999999999997i",
+        Greater,
+        Less,
+    );
+    test(
+        "-5.0+5.0i",
+        "4.0+1.0E-20000000000000000000000i",
+        5,
+        10,
+        Ceiling,
+        Floor,
+        "-9.8E+2-1.32E-19999999999999999999997i",
+        Greater,
+        Less,
+    );
+    test(
+        "-5.0+5.0i",
+        "4.0+1.0E-20000000000000000000000i",
+        64,
+        1,
+        Nearest,
+        Nearest,
+        "-9c4.0-1.0E-19999999999999999999997i",
+        Less,
+        Greater,
+    );
     // - beside an exact power
     test(
         "5.0",
@@ -5924,4 +6198,42 @@ fn pow_many_terms() {
     test("-3.0+0.008i", "2.0+5.04E-176i", Less, Less);
     test("0.004+3.0i", "2.0+6.26E-176i", Less, Less);
     test("5.0-0.01i", "2.0+8.88E-179i", Less, Less);
+}
+
+// The exponent is so large that x^y isn't computed by binary exponentiation.
+#[test]
+fn pow_large_exponent() {
+    let e = BigExponentFloat::ONE << 1200u32;
+    let v = BigExponentFloat::ONE >> 2000u32;
+    for s in ["3.0+4.0i", "3.0+3.0i", "-3.0"] {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
+        for y in [
+            ComplexBigExponentFloat::from(e.clone()),
+            ComplexBigExponentFloat {
+                real: e.clone(),
+                imaginary: v.clone(),
+            },
+        ] {
+            let (z, o_re, o_im) = x.pow_prec_round_ref_ref(&y, 5, 10, Nearest, Floor);
+            assert!(z.is_valid());
+            // x^y = e^(y ln(x))
+            let power = y
+                .mul_prec(x.ln_prec_ref(9000, 9000).0, 9000, 9000)
+                .0
+                .exp_prec(9000, 9000)
+                .0;
+            let (z_alt, o_re_alt, o_im_alt) =
+                power.clone().round_to_prec_round(5, 10, Nearest, Floor);
+            assert_eq!(z_alt.real, z.real);
+            assert_eq!(o_re_alt, o_re);
+            if z.imaginary == 0u32 {
+                // The approximation isn't exactly 0.
+                assert_eq!(o_im, Equal);
+                assert!(power.imaginary.lt_abs(&(power.real >> 7000u32)));
+            } else {
+                assert_eq!(z_alt.imaginary, z.imaginary);
+                assert_eq!(o_im_alt, o_im);
+            }
+        }
+    }
 }

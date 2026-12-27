@@ -10,6 +10,7 @@ use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{MulI, Square, SquareAssign};
 use malachite_base::num::conversion::traits::{ExactFrom, FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::test_util::generators::common::GenConfig;
 use malachite_float::test_util::generators::{
@@ -669,6 +670,13 @@ fn square_extreme() {
     let test = |s, rm_re, rm_im, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let (z, o_re, o_im) = x.square_prec_round_ref(10, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).square_prec_round_ref(10, 10, {rm_re}, {rm_im}) = ({:#x}, {o_re:?}, {o_im:?})",
+            ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, s).unwrap()),
+            ComparableComplexFloatRef(&z)
+        );
         assert_eq!(ComparableComplexFloatRef(&z).to_string_base(16), out);
         assert_eq!((o_re, o_im), (o_re_out, o_im_out));
     };

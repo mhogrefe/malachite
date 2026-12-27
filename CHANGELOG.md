@@ -583,6 +583,11 @@ documented by git history.
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.
   `ComplexFloat` also implements `Pow<ComplexFloat>` and `PowAssign<ComplexFloat>`.
+- Powers of complex floats with `GaussianRational` bases or exponents: `pow_gaussian_rational_prec_round`,
+  `gaussian_rational_pow_prec_round`, `gaussian_rational_pow_gaussian_rational_prec_round`, and the
+  other members of their families. The `GaussianRational`s are not rounded first, so each part of
+  the result is rounded only once. `ComplexFloat` also implements `Pow<GaussianRational>` and
+  `PowAssign<GaussianRational>`.
 - Integer powers of `ComplexFloat`s and `ComplexBigExponentFloat`s: `pow_u_prec_round`,
   `pow_s_prec_round`, and `pow_integer_prec_round`, which take a `u64`, an `i64`, and an `Integer`,
   and the other members of their families. Each part of the result is rounded only once, even if the

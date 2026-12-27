@@ -89,9 +89,8 @@ impl ComplexBigExponentFloat {
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cos_gaussian_rational_prec_round(
-    ///     x, 20, 5, Nearest, Nearest,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexBigExponentFloat::cos_gaussian_rational_prec_round(x, 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "0.963791+0.344i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);

@@ -9,6 +9,7 @@
 use core::str::FromStr;
 use malachite_base::num::basic::traits::NaN;
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::ComplexBigExponentFloat;
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
@@ -1658,6 +1659,13 @@ fn sinh_cosh_extreme() {
                 os_cosh_out: (Ordering, Ordering)| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let (sinh, cosh, os_sinh, os_cosh) = x.sinh_cosh_prec_round(5, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).sinh_cosh_prec_round(5, 10, {rm_re}, {rm_im}) = \
+             ({sinh:#x}, {cosh:#x}, {os_sinh:?}, {os_cosh:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
         assert!(sinh.is_valid());
         assert!(cosh.is_valid());
         assert_eq!(sinh.to_string_base(16), sinh_out);

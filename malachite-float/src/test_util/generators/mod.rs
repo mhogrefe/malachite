@@ -14648,3 +14648,126 @@ pub fn gaussian_rational_sinh_with_cosh_part_precs_and_rms_gen()
         &special_random_gaussian_rational_sinh_with_cosh_part_precs_and_rms_gen,
     )
 }
+
+// Valid inputs to `ComplexFloat::pow_gaussian_rational_prec_round`.
+pub fn complex_float_gaussian_rational_power_part_precs_and_rms_gen() -> Generator<(
+    ComplexFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_float_gaussian_rational_power_part_precs_and_rms_gen,
+        &random_complex_float_gaussian_rational_power_part_precs_and_rms_gen,
+        &special_random_complex_float_gaussian_rational_power_part_precs_and_rms_gen,
+    )
+}
+
+// Both `u64`s are positive. The exponents of the parts of the `ComplexFloat` are less than 100.
+pub fn gaussian_rational_complex_float_power_part_precs_gen()
+-> Generator<(GaussianRational, ComplexFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_complex_float_power_part_precs_gen,
+        &random_gaussian_rational_complex_float_power_part_precs_gen,
+        &special_random_gaussian_rational_complex_float_power_part_precs_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::gaussian_rational_pow_prec_round`. The exponents of the parts of
+// the `ComplexFloat` are less than 100.
+pub fn gaussian_rational_complex_float_power_part_precs_and_rms_gen() -> Generator<(
+    GaussianRational,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_complex_float_power_part_precs_and_rms_gen,
+        &random_gaussian_rational_complex_float_power_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_complex_float_power_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::pow_gaussian_rational_round`.
+pub fn complex_float_gaussian_rational_power_rms_gen()
+-> Generator<(ComplexFloat, GaussianRational, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_gaussian_rational_power_rms_gen,
+        &random_complex_float_gaussian_rational_power_rms_gen,
+        &special_random_complex_float_gaussian_rational_power_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexBigExponentFloat::pow_gaussian_rational_prec_round`.
+pub fn complex_big_exponent_float_gaussian_rational_power_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gaussian_rational_power_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_gaussian_rational_power_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_gaussian_rational_power_part_precs_and_rms_gen,
+    )
+}
+
+// Both `u64`s are positive. The exponents of the parts of the `ComplexBigExponentFloat` are less
+// than 100.
+pub fn gaussian_rational_complex_big_exponent_float_power_part_precs_gen()
+-> Generator<(GaussianRational, ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_complex_big_exponent_float_power_part_precs_gen,
+        &random_gaussian_rational_complex_big_exponent_float_power_part_precs_gen,
+        &special_random_gaussian_rational_complex_big_exponent_float_power_part_precs_gen,
+    )
+}
+
+// Valid inputs to `ComplexBigExponentFloat::gaussian_rational_pow_prec_round`. The exponents of the
+// parts of the `ComplexBigExponentFloat` are less than 100.
+pub fn gaussian_rational_complex_big_exponent_float_power_part_precs_and_rms_gen() -> Generator<(
+    GaussianRational,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_complex_big_exponent_float_power_part_precs_and_rms_gen,
+        &random_gaussian_rational_complex_big_exponent_float_power_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_complex_big_exponent_float_power_part_precs_and_rms_gen,
+    )
+}
+
+// Both `u64`s are positive.
+pub fn gaussian_rational_pair_power_part_precs_gen()
+-> Generator<(GaussianRational, GaussianRational, u64, u64)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_pair_power_part_precs_gen,
+        &random_gaussian_rational_pair_power_part_precs_gen,
+        &special_random_gaussian_rational_pair_power_part_precs_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::gaussian_rational_pow_gaussian_rational_prec_round`.
+pub fn gaussian_rational_pair_power_part_precs_and_rms_gen() -> Generator<(
+    GaussianRational,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_pair_power_part_precs_and_rms_gen,
+        &random_gaussian_rational_pair_power_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_pair_power_part_precs_and_rms_gen,
+    )
+}

@@ -13,6 +13,7 @@ use malachite_base::num::arithmetic::traits::{
 use malachite_base::num::basic::traits::{Infinity, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::test_util::generators::common::GenConfig;
 use malachite_float::test_util::generators::{
@@ -506,6 +507,13 @@ fn abs_extreme() {
     let test = |s, rm, out: &str, o_out: Ordering| {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let (y, o) = x.abs_prec_round_ref(10, rm);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).abs_prec_round_ref(10, {rm}) = ({:#x}, {o:?})",
+            ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, s).unwrap()),
+            ComparableFloatRef(&y)
+        );
         assert!(y.is_valid());
         assert_eq!(ComparableFloatRef(&y).to_string_base(16), out);
         assert_eq!(o, o_out);

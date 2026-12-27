@@ -687,7 +687,9 @@ impl SinCos for ComplexFloat {
     /// use malachite_base::num::trigonometric::traits::SinCos;
     /// use malachite_float::ComplexFloat;
     ///
-    /// let (sin, cos) = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap().sin_cos();
+    /// let (sin, cos) = ComplexFloat::from_str("0.33333333-2.7182818i")
+    ///     .unwrap()
+    ///     .sin_cos();
     /// assert_eq!(sin.to_string(), "2.489992499-7.128884614i");
     /// assert_eq!(cos.to_string(), "7.191240489+2.468401551i");
     ///

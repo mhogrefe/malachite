@@ -13,11 +13,23 @@ use crate::complex_big_exponent_float::rounding::round_with_signed_zeros;
 use crate::complex_float::arithmetic::pow_integer::{direction, signed_zero};
 use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::{ComplexFloat, Float};
+use alloc::borrow::Cow;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
 use malachite_base::num::arithmetic::traits::{Conjugate, Pow, PowAssign, Sign};
 use malachite_base::num::basic::traits::{Infinity, NaN, NegativeInfinity, One, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_q::gaussian_rational::GaussianRational;
+
+// A base or an exponent of a power
+pub(crate) enum ComplexOperand<'a> {
+    Float(&'a ComplexFloat),
+    Rational(&'a GaussianRational),
+}
+
+fn kind(x: &Float) -> Kind {
+    Kind::new(x.partial_cmp(&0u32), x.is_finite())
+}
 
 // The sign of a zero, or 0 if x isn't zero.
 fn zero_sign(x: &Float) -> i32 {
@@ -30,35 +42,103 @@ fn zero_sign(x: &Float) -> i32 {
     }
 }
 
+// What a power z^w depends on, for the base z
+struct BaseProperties {
+    // The kinds of the parts
+    kinds: (Kind, Kind),
+    // A finite nonzero number with the argument t of z, if no part of z is NaN; z itself, if it is
+    // finite and nonzero
+    direction: PowOperand<'static>,
+    // Whether t is -pi or -0.0, rather than pi or 0.0
+    is_conjugate: bool,
+    // The signs of t and dt. See `zero_part_signs`. They are 0 if a part of z is NaN.
+    t: i32,
+    dt: i32,
+}
+
+impl BaseProperties {
+    fn new(z: &ComplexOperand) -> Self {
+        match z {
+            ComplexOperand::Float(z) => {
+                let kinds = (kind(&z.real), kind(&z.imaginary));
+                let is_nan = kinds.0 == Kind::NaN || kinds.1 == Kind::NaN;
+                let is_moderate = z.real.is_finite()
+                    && z.imaginary.is_finite()
+                    && (z.real != 0u32 || z.imaginary != 0u32);
+                let direction = if is_moderate || is_nan {
+                    (*z).clone()
+                } else {
+                    direction(z)
+                };
+                let (a, b) = (&direction.real, &direction.imaginary);
+                let sign_a = kind(a).sign();
+                let sign_b = kind(b).sign();
+                let (t, dt) = if is_nan {
+                    (0, 0)
+                } else if *b == 0u32 {
+                    (
+                        if sign_a > 0 { 0 } else { zero_sign(b) },
+                        sign_a * zero_sign(b),
+                    )
+                } else {
+                    (sign_b, -sign_b * zero_sign(a))
+                };
+                Self {
+                    kinds,
+                    is_conjugate: zero_sign(b) < 0,
+                    direction: PowOperand::Float(Cow::Owned(ComplexBigExponentFloat::from(
+                        &direction,
+                    ))),
+                    t,
+                    dt,
+                }
+            }
+            ComplexOperand::Rational(z) => {
+                let (a, b) = PowOperand::of_gaussian_rational(z).parts();
+                let kinds = (a.kind(), b.kind());
+                Self {
+                    kinds,
+                    direction: if **z == 0u32 {
+                        PowOperand::Float(Cow::Owned(ComplexBigExponentFloat::ONE))
+                    } else {
+                        PowOperand::of_gaussian_rational(z).into_owned()
+                    },
+                    is_conjugate: false,
+                    t: if kinds.1 == Kind::Zero {
+                        i32::from(kinds.0.sign() < 0)
+                    } else {
+                        kinds.1.sign()
+                    },
+                    dt: 0,
+                }
+            }
+        }
+    }
+}
+
 // The zeros with the signs of the zero parts of z^w, where w = u + vi. (The other part, if there is
-// only one, is to be ignored.) `direction` is a finite nonzero number with the argument t of z. l
-// is the kind of ln|z|, and `signs` contains numbers with the signs of the parts of the power, or 0
-// for the zero parts.
+// only one, is to be ignored.) l is the kind of ln|z|, and `signs` contains numbers with the signs
+// of the parts of the power, or 0 for the zero parts.
 //
-// If every zero among the parts of `direction` and w is replaced by a tiny number with the same
-// sign, the argument ut + vl of the power changes by d = u dt + t du + l dv. This determines the
-// sign of the part that is 0. If the terms have different signs, or if all of them are 0, the sign
-// is positive.
+// If every zero among the parts of w and a number with the argument t of z is replaced by a tiny
+// number with the same sign, the argument ut + vl of the power changes by d = u dt + t du + l dv.
+// This determines the sign of the part that is 0. If the terms have different signs, or if all of
+// them are 0, the sign is positive. A zero part of a `GaussianRational` is exact, so it isn't
+// replaced.
 fn zero_part_signs(
-    direction: &ComplexFloat,
-    w: &ComplexFloat,
+    z: &BaseProperties,
+    w: &ComplexOperand,
     l: Kind,
     signs: &ComplexBigExponentFloat,
 ) -> ComplexFloat {
-    let (a, b) = (&direction.real, &direction.imaginary);
-    let sign = |x: &Float| x.partial_cmp(&0u32).map_or(0, |o| o as i32);
-    // The signs of t and dt. If a part of z is NaN, they aren't known.
-    let (t, dt) = if a.is_nan() || b.is_nan() {
-        (0, 0)
-    } else if *b == 0u32 {
-        (
-            if *a > 0u32 { 0 } else { zero_sign(b) },
-            sign(a) * zero_sign(b),
-        )
-    } else {
-        (sign(b), -sign(b) * zero_sign(a))
+    let terms = match w {
+        ComplexOperand::Float(w) => [
+            kind(&w.real).sign() * z.dt,
+            z.t * zero_sign(&w.real),
+            l.sign() * zero_sign(&w.imaginary),
+        ],
+        ComplexOperand::Rational(w) => [w.numerator_ref().real.sign() as i32 * z.dt, 0, 0],
     };
-    let terms = [sign(&w.real) * dt, t * zero_sign(&w.real), l.sign() * zero_sign(&w.imaginary)];
     let d = if terms.iter().all(|x| *x >= 0) || terms.iter().all(|x| *x <= 0) {
         terms.iter().sum::<i32>().signum()
     } else {
@@ -70,62 +150,59 @@ fn zero_part_signs(
     }
 }
 
-fn pow_helper(
-    z: &ComplexFloat,
-    w: &ComplexFloat,
+pub(crate) fn pow_helper(
+    z: &ComplexOperand,
+    w: &ComplexOperand,
     (prec_re, prec_im): (u64, u64),
     rms: (RoundingMode, RoundingMode),
 ) -> (ComplexFloat, Ordering, Ordering) {
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
-    let (a, b) = (&z.real, &z.imaginary);
-    let (u, v) = (&w.real, &w.imaginary);
-    let kind = |x: &Float| Kind::new(x.partial_cmp(&0u32), x.is_finite());
-    let z_is_zero = *a == 0u32 && *b == 0u32;
-    let z_is_moderate = a.is_finite() && b.is_finite() && !z_is_zero;
-    let l = ln_abs_kind(kind(a), kind(b), || {
-        cmp_abs_with_1(&ComplexBigExponentFloat::from(z))
-    });
-    let direction = if z_is_moderate || a.is_nan() || b.is_nan() {
-        z.clone()
-    } else {
-        direction(z)
+    let big_float_w;
+    let big_w = match w {
+        ComplexOperand::Float(w) => {
+            big_float_w = ComplexBigExponentFloat::from(*w);
+            PowOperand::of_float(&big_float_w)
+        }
+        ComplexOperand::Rational(w) => PowOperand::of_gaussian_rational(w),
     };
-    let big_w = ComplexBigExponentFloat::from(w);
-    let is_one = |z: &ComplexFloat| z.real == 1u32 && z.imaginary == 0u32;
-    // The power of `direction`, whose zero imaginary part has a sign that determines the sign of
-    // the argument
-    let pow = |w: ComplexBigExponentFloat, precs| {
-        let z = ComplexBigExponentFloat::from(&direction);
-        if direction.imaginary == 0u32 && direction.imaginary.is_sign_negative() {
-            unrounded_complex_pow(&z, &w.conjugate(), precs, true).conjugate()
+    let base = BaseProperties::new(z);
+    let (a, b) = base.kinds;
+    let is_moderate = |x: Kind| matches!(x, Kind::Zero | Kind::Finite { .. });
+    let z_is_zero = a == Kind::Zero && b == Kind::Zero;
+    let z_is_moderate = is_moderate(a) && is_moderate(b) && !z_is_zero;
+    let l = ln_abs_kind(a, b, || base.direction.cmp_abs_with_1());
+    // The power of a number with the argument t. The sign of a zero imaginary part determines that
+    // of the argument.
+    let pow = |w: &PowOperand, precs| {
+        if base.is_conjugate {
+            unrounded_general_pow(&base.direction, &w.conjugate(), precs, true).conjugate()
         } else {
-            unrounded_complex_pow(&z, &w, precs, true)
+            unrounded_general_pow(&base.direction, w, precs, true)
         }
     };
-    let power = if *u == 0u32 && *v == 0u32 || is_one(z) {
+    let power = if big_w.is_zero() || z_is_moderate && base.direction.is_one() {
         ComplexBigExponentFloat::ONE
-    } else if z_is_moderate && u.is_finite() && v.is_finite() {
-        pow(big_w, (prec_re, prec_im))
+    } else if z_is_moderate && big_w.is_finite() {
+        pow(&big_w, (prec_re, prec_im))
     } else {
-        let t = if a.is_nan() || b.is_nan() {
+        let t = if a == Kind::NaN || b == Kind::NaN {
             Kind::NaN
-        } else if direction.imaginary != 0u32 {
-            kind(&direction.imaginary)
-        } else if direction.real > 0u32 {
+        } else if base.t == 0 {
             Kind::Zero
         } else {
             Kind::Finite {
-                is_positive: direction.imaginary.is_sign_positive(),
+                is_positive: base.t > 0,
             }
         };
-        let (real, imaginary) = match special_pow(l, t, kind(u), kind(v)) {
+        let (u, v) = big_w.parts();
+        let (real, imaginary) = match special_pow(l, t, u.kind(), v.kind()) {
             SpecialPow::NoDirection(Kind::Zero) => (Float::ZERO, Float::ZERO),
             SpecialPow::NoDirection(Kind::Infinite { .. }) => (Float::INFINITY, Float::NAN),
             SpecialPow::NoDirection(_) => (Float::NAN, Float::NAN),
             SpecialPow::Direction(r) => {
-                let signs = pow(direction_exponent(&big_w, z_is_moderate), (1, 1));
-                let zeros = zero_part_signs(&direction, w, l, &signs);
+                let signs = pow(&direction_exponent(&big_w, z_is_moderate), (1, 1));
+                let zeros = zero_part_signs(&base, w, l, &signs);
                 let part = |x: BigExponentFloat, zero| match (x.sign(), r) {
                     (Equal, _) => zero,
                     (o, Kind::Zero) => signed_zero(o == Less),
@@ -141,7 +218,7 @@ fn pow_helper(
         };
         return (ComplexFloat { real, imaginary }, Equal, Equal);
     };
-    let zeros = zero_part_signs(&direction, w, l, &power);
+    let zeros = zero_part_signs(&base, w, l, &power);
     round_with_signed_zeros(power, zeros, (prec_re, prec_im), rms)
 }
 
@@ -247,7 +324,12 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        pow_helper(&self, &other, (prec_re, prec_im), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(&self),
+            &ComplexOperand::Float(&other),
+            (prec_re, prec_im),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding each part of
@@ -350,7 +432,12 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        pow_helper(&self, other, (prec_re, prec_im), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(&self),
+            &ComplexOperand::Float(other),
+            (prec_re, prec_im),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding each part of
@@ -454,7 +541,12 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        pow_helper(self, &other, (prec_re, prec_im), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(&other),
+            (prec_re, prec_im),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding each part of
@@ -557,7 +649,12 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
-        pow_helper(self, other, (prec_re, prec_im), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(other),
+            (prec_re, prec_im),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`] in place, rounding each
@@ -633,7 +730,12 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
-        let (z, o_re, o_im) = pow_helper(self, &other, (prec_re, prec_im), (rm_re, rm_im));
+        let (z, o_re, o_im) = pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(&other),
+            (prec_re, prec_im),
+            (rm_re, rm_im),
+        );
         *self = z;
         (o_re, o_im)
     }
@@ -710,7 +812,12 @@ impl ComplexFloat {
         rm_re: RoundingMode,
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
-        let (z, o_re, o_im) = pow_helper(self, other, (prec_re, prec_im), (rm_re, rm_im));
+        let (z, o_re, o_im) = pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(other),
+            (prec_re, prec_im),
+            (rm_re, rm_im),
+        );
         *self = z;
         (o_re, o_im)
     }
@@ -776,7 +883,12 @@ impl ComplexFloat {
     #[allow(clippy::needless_pass_by_value)]
     #[inline]
     pub fn pow_prec(self, other: Self, prec_re: u64, prec_im: u64) -> (Self, Ordering, Ordering) {
-        pow_helper(&self, &other, (prec_re, prec_im), (Nearest, Nearest))
+        pow_helper(
+            &ComplexOperand::Float(&self),
+            &ComplexOperand::Float(&other),
+            (prec_re, prec_im),
+            (Nearest, Nearest),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding the real part
@@ -844,7 +956,12 @@ impl ComplexFloat {
         prec_re: u64,
         prec_im: u64,
     ) -> (Self, Ordering, Ordering) {
-        pow_helper(&self, other, (prec_re, prec_im), (Nearest, Nearest))
+        pow_helper(
+            &ComplexOperand::Float(&self),
+            &ComplexOperand::Float(other),
+            (prec_re, prec_im),
+            (Nearest, Nearest),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding the real part
@@ -913,7 +1030,12 @@ impl ComplexFloat {
         prec_re: u64,
         prec_im: u64,
     ) -> (Self, Ordering, Ordering) {
-        pow_helper(self, &other, (prec_re, prec_im), (Nearest, Nearest))
+        pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(&other),
+            (prec_re, prec_im),
+            (Nearest, Nearest),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding the real part
@@ -981,7 +1103,12 @@ impl ComplexFloat {
         prec_re: u64,
         prec_im: u64,
     ) -> (Self, Ordering, Ordering) {
-        pow_helper(self, other, (prec_re, prec_im), (Nearest, Nearest))
+        pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(other),
+            (prec_re, prec_im),
+            (Nearest, Nearest),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`] in place, rounding the
@@ -1052,7 +1179,12 @@ impl ComplexFloat {
         prec_re: u64,
         prec_im: u64,
     ) -> (Ordering, Ordering) {
-        let (z, o_re, o_im) = pow_helper(self, &other, (prec_re, prec_im), (Nearest, Nearest));
+        let (z, o_re, o_im) = pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(&other),
+            (prec_re, prec_im),
+            (Nearest, Nearest),
+        );
         *self = z;
         (o_re, o_im)
     }
@@ -1124,7 +1256,12 @@ impl ComplexFloat {
         prec_re: u64,
         prec_im: u64,
     ) -> (Ordering, Ordering) {
-        let (z, o_re, o_im) = pow_helper(self, other, (prec_re, prec_im), (Nearest, Nearest));
+        let (z, o_re, o_im) = pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(other),
+            (prec_re, prec_im),
+            (Nearest, Nearest),
+        );
         *self = z;
         (o_re, o_im)
     }
@@ -1200,7 +1337,12 @@ impl ComplexFloat {
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
         let prec = max(square_prec_of(&self), square_prec_of(&other));
-        pow_helper(&self, &other, (prec, prec), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(&self),
+            &ComplexOperand::Float(&other),
+            (prec, prec),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding the real part
@@ -1273,7 +1415,12 @@ impl ComplexFloat {
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
         let prec = max(square_prec_of(&self), square_prec_of(other));
-        pow_helper(&self, other, (prec, prec), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(&self),
+            &ComplexOperand::Float(other),
+            (prec, prec),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding the real part
@@ -1347,7 +1494,12 @@ impl ComplexFloat {
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
         let prec = max(square_prec_of(self), square_prec_of(&other));
-        pow_helper(self, &other, (prec, prec), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(&other),
+            (prec, prec),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`], rounding the real part
@@ -1420,7 +1572,12 @@ impl ComplexFloat {
         rm_im: RoundingMode,
     ) -> (Self, Ordering, Ordering) {
         let prec = max(square_prec_of(self), square_prec_of(other));
-        pow_helper(self, other, (prec, prec), (rm_re, rm_im))
+        pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(other),
+            (prec, prec),
+            (rm_re, rm_im),
+        )
     }
 
     /// Raises a [`ComplexFloat`] to the power of another [`ComplexFloat`] in place, rounding the
@@ -1495,7 +1652,12 @@ impl ComplexFloat {
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
         let prec = max(square_prec_of(self), square_prec_of(&other));
-        let (z, o_re, o_im) = pow_helper(self, &other, (prec, prec), (rm_re, rm_im));
+        let (z, o_re, o_im) = pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(&other),
+            (prec, prec),
+            (rm_re, rm_im),
+        );
         *self = z;
         (o_re, o_im)
     }
@@ -1571,7 +1733,12 @@ impl ComplexFloat {
         rm_im: RoundingMode,
     ) -> (Ordering, Ordering) {
         let prec = max(square_prec_of(self), square_prec_of(other));
-        let (z, o_re, o_im) = pow_helper(self, other, (prec, prec), (rm_re, rm_im));
+        let (z, o_re, o_im) = pow_helper(
+            &ComplexOperand::Float(self),
+            &ComplexOperand::Float(other),
+            (prec, prec),
+            (rm_re, rm_im),
+        );
         *self = z;
         (o_re, o_im)
     }

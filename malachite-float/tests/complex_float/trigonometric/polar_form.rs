@@ -11,6 +11,7 @@ use malachite_base::num::arithmetic::traits::{Abs, Conjugate};
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::num::trigonometric::traits::{Arg, PolarForm};
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::test_util::generators::{
     complex_float_gen, complex_float_part_precs_and_rms_gen_var_3,
@@ -4112,6 +4113,17 @@ fn polar_form_extreme() {
                 o_arg_out: Ordering| {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let (abs, arg, o_abs, o_arg) = x.polar_form_prec_round_ref(5, 10, rm_abs, rm_arg);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).polar_form_prec_round_ref(5, 10, {rm_abs}, {rm_arg}) = \
+             ({:#x}, {:#x}, {o_abs:?}, {o_arg:?})",
+            malachite_float::ComparableComplexFloatRef(
+                &ComplexFloat::from_string_base(16, s).unwrap()
+            ),
+            ComparableFloatRef(&abs),
+            ComparableFloatRef(&arg)
+        );
         assert!(abs.is_valid());
         assert!(arg.is_valid());
         assert_eq!(ComparableFloatRef(&abs).to_string_base(16), abs_out);

@@ -12,6 +12,7 @@ use malachite_base::num::arithmetic::traits::{Conjugate, DivI};
 use malachite_base::num::basic::traits::{I, One};
 use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::test_util::generators::common::GenConfig;
 use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloat;
@@ -1333,6 +1334,15 @@ fn div_extreme() {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let y = ComplexFloat::from_string_base(16, t).unwrap();
         let (z, o_re, o_im) = x.div_prec_round_ref_ref(&y, 10, 10, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).div_prec_round_ref_ref({:#x}, 10, 10, {rm_re}, {rm_im}) = \
+             ({:#x}, {o_re:?}, {o_im:?})",
+            ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, s).unwrap()),
+            ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, t).unwrap()),
+            ComparableComplexFloatRef(&z)
+        );
         assert!(z.is_valid());
         assert_eq!(ComparableComplexFloatRef(&z).to_string_base(16), out);
         assert_eq!((o_re, o_im), (o_re_out, o_im_out));

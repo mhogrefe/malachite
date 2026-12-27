@@ -18619,3 +18619,295 @@ pub fn exhaustive_gaussian_rational_sinh_with_cosh_part_precs_and_rms_gen()
         .filter(gaussian_rational_sinh_cosh_prec_round_valid),
     )
 }
+
+pub(crate) fn complex_float_gaussian_rational_power_part_precs_and_rms_valid(
+    (x, y, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexFloat,
+        GaussianRational,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.pow_gaussian_rational_prec_ref_ref(y, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_gaussian_rational_power_part_precs_and_rms_gen() -> It<(
+    ComplexFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_complex_floats(), exhaustive_gaussian_rationals()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_gaussian_rational_power_part_precs_and_rms_valid),
+    )
+}
+
+// Whether powers with this exponent can be computed quickly.
+pub(crate) fn complex_float_part_exponents_are_moderate(y: &ComplexFloat) -> bool {
+    [&y.real, &y.imaginary]
+        .into_iter()
+        .all(|x| x.get_exponent().is_none_or(|e| e < 100))
+}
+
+pub fn exhaustive_gaussian_rational_complex_float_power_part_precs_gen()
+-> It<(GaussianRational, ComplexFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_complex_floats())
+                .filter(|(_, y)| complex_float_part_exponents_are_moderate(y)),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, y), (prec_re, prec_im))| (x, y, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn gaussian_rational_complex_float_power_part_precs_and_rms_valid(
+    (x, y, prec_re, prec_im, rm_re, rm_im): &(
+        GaussianRational,
+        ComplexFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexFloat::gaussian_rational_pow_prec_ref_ref(x, y, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_complex_float_power_part_precs_and_rms_gen() -> It<(
+    GaussianRational,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_complex_floats())
+                .filter(|(_, y)| complex_float_part_exponents_are_moderate(y)),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(gaussian_rational_complex_float_power_part_precs_and_rms_valid),
+    )
+}
+
+pub(crate) fn complex_float_gaussian_rational_power_round_valid(
+    (x, y, rm_re, rm_im): &(ComplexFloat, GaussianRational, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.pow_gaussian_rational_round_ref_ref(y, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_gaussian_rational_power_rms_gen()
+-> It<(ComplexFloat, GaussianRational, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_complex_floats(), exhaustive_gaussian_rationals()),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+        .filter(complex_float_gaussian_rational_power_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_gaussian_rational_power_part_precs_and_rms_valid(
+    (x, y, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        GaussianRational,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.pow_gaussian_rational_prec_ref_ref(y, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_gaussian_rational_power_part_precs_and_rms_gen() -> It<
+    (
+        ComplexBigExponentFloat,
+        GaussianRational,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_complex_big_exponent_floats(),
+                exhaustive_gaussian_rationals(),
+            ),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_gaussian_rational_power_part_precs_and_rms_valid),
+    )
+}
+
+// Whether powers with this exponent can be computed quickly.
+pub(crate) fn complex_big_exponent_float_part_exponents_are_moderate(
+    y: &ComplexBigExponentFloat,
+) -> bool {
+    [&y.real, &y.imaginary]
+        .into_iter()
+        .all(|x| x.get_exponent().is_none_or(|e| *e < 100u32))
+}
+
+pub fn exhaustive_gaussian_rational_complex_big_exponent_float_power_part_precs_gen()
+-> It<(GaussianRational, ComplexBigExponentFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_gaussian_rationals(),
+                exhaustive_complex_big_exponent_floats(),
+            )
+            .filter(|(_, y)| complex_big_exponent_float_part_exponents_are_moderate(y)),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, y), (prec_re, prec_im))| (x, y, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn gaussian_rational_complex_big_exponent_float_power_part_precs_and_rms_valid(
+    (x, y, prec_re, prec_im, rm_re, rm_im): &(
+        GaussianRational,
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexBigExponentFloat::gaussian_rational_pow_prec_ref_ref(x, y, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_complex_big_exponent_float_power_part_precs_and_rms_gen() -> It<
+    (
+        GaussianRational,
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_gaussian_rationals(),
+                exhaustive_complex_big_exponent_floats(),
+            )
+            .filter(|(_, y)| complex_big_exponent_float_part_exponents_are_moderate(y)),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(gaussian_rational_complex_big_exponent_float_power_part_precs_and_rms_valid),
+    )
+}
+
+pub fn exhaustive_gaussian_rational_pair_power_part_precs_gen()
+-> It<(GaussianRational, GaussianRational, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_gaussian_rationals()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, y), (prec_re, prec_im))| (x, y, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn gaussian_rational_pair_power_part_precs_and_rms_valid(
+    (x, y, prec_re, prec_im, rm_re, rm_im): &(
+        GaussianRational,
+        GaussianRational,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = ComplexBigExponentFloat::gaussian_rational_pow_gaussian_rational_prec_ref(
+        x, y, *prec_re, *prec_im,
+    );
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_pair_power_part_precs_and_rms_gen() -> It<(
+    GaussianRational,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_gaussian_rationals()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(gaussian_rational_pair_power_part_precs_and_rms_valid),
+    )
+}

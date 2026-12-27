@@ -96,13 +96,8 @@ impl ComplexFloat {
     ///
     /// let x = GaussianRational::from_str("3/5-4i/7").unwrap();
     ///
-    /// let (sin, cos, os_sin, os_cos) = ComplexFloat::sin_cos_gaussian_rational_prec_round(
-    ///     x.clone(),
-    ///     5,
-    ///     20,
-    ///     Floor,
-    ///     Ceiling,
-    /// );
+    /// let (sin, cos, os_sin, os_cos) =
+    ///     ComplexFloat::sin_cos_gaussian_rational_prec_round(x.clone(), 5, 20, Floor, Ceiling);
     /// assert_eq!(sin.to_string(), "0.656-0.49770880i");
     /// assert_eq!(cos.to_string(), "0.938+0.34050131i");
     /// assert_eq!(os_sin, (Less, Greater));
