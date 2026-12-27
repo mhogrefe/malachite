@@ -21,7 +21,7 @@ use crate::complex_big_exponent_float::trigonometric::from_polar_form::cos_and_s
 use alloc::borrow::Cow;
 use alloc::vec;
 use core::cmp::Ordering::{self, *};
-use core::cmp::max;
+use core::cmp::{max, min};
 use malachite_base::num::arithmetic::traits::*;
 use malachite_base::num::basic::traits::*;
 use malachite_base::num::comparison::traits::{EqAbs, PartialOrdAbs};
@@ -438,6 +438,21 @@ fn principal_root(z: &GaussianRational, n: &Natural) -> Option<GaussianRational>
         .then_some(r)
 }
 
+// The greatest e such that both parts of z are multiples of 2^e, and whether neither of them is a
+// multiple of 2^(e + 1). z is finite and nonzero.
+fn lowest_bit_of_parts(z: &ComplexBigExponentFloat) -> (Integer, bool) {
+    if z.real == 0u32 {
+        (lowest_bit(&z.imaginary), false)
+    } else if z.imaginary == 0u32 {
+        (lowest_bit(&z.real), false)
+    } else {
+        let a = lowest_bit(&z.real);
+        let b = lowest_bit(&z.imaginary);
+        let both = a == b;
+        (min(a, b), both)
+    }
+}
+
 // The principal n-th root of z, if it can be represented exactly and w, the working precision, is
 // high enough to find it. z is finite and not positive, and n > 1.
 fn exact_root(z: &ComplexBigExponentFloat, n: &Natural, w: u64) -> Option<ComplexBigExponentFloat> {
@@ -467,7 +482,23 @@ fn exact_root(z: &ComplexBigExponentFloat, n: &Natural, w: u64) -> Option<Comple
         real: part(cos)?,
         imaginary: part(sin)?,
     };
-    // Check whether root^n = z, first approximately.
+    // Check whether root^n = z, first by looking at the lowest bits, and then approximately. The
+    // exact power may be too long to fit in memory if n is large, but then its lowest bit or one of
+    // its largest terms isn't right, because z does fit.
+    //
+    // Let root = 2^k h, where the parts of h are integers that are not both even. If only one of
+    // them is odd, the same is true for h^n. Otherwise h is 1 + i times such a number, and (1 +
+    // i)^2 = 2i, so the parts of h^n are multiples of 2^floor(n / 2), but not both of twice that.
+    let z_low = lowest_bit_of_parts(z).0;
+    let (root_low, both_odd) = lowest_bit_of_parts(&root);
+    let n_integer = Integer::from(n);
+    let mut power_low = root_low * &n_integer;
+    if both_odd {
+        power_low += n_integer >> 1u32;
+    }
+    if power_low != z_low {
+        return None;
+    }
     let sparse_root = SparseComplex::new(&root);
     let limits = SparseLimits {
         terms: 4,

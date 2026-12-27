@@ -349,6 +349,8 @@ pub mod complex_big_exponent_float {
         pub mod canonical_unit_i_pow;
         pub mod canonicalize_gaussian_unit;
         pub mod canonicalize_unit;
+        pub mod cbrt;
+        pub mod cbrt_gaussian_rational;
         pub mod conjugate;
         pub mod div;
         pub mod div_gaussian_rational;
@@ -380,6 +382,10 @@ pub mod complex_big_exponent_float {
         pub mod reciprocal;
         pub mod reciprocal_sqrt;
         pub mod reciprocal_sqrt_gaussian_rational;
+        pub mod root_s;
+        pub mod root_s_gaussian_rational;
+        pub mod root_u;
+        pub mod root_u_gaussian_rational;
         pub mod round_to_integer;
         pub mod shl;
         pub mod shr;
@@ -488,6 +494,8 @@ pub mod complex_big_exponent_float {
         pub mod striped_random_real_complex_big_exponent_floats;
     }
     pub mod exponential {
+        pub mod compound;
+        pub mod compound_gaussian_rational;
         pub mod exp;
         pub mod exp_gaussian_rational;
         pub mod exp_x_minus_1;
@@ -573,6 +581,8 @@ pub mod complex_float {
         pub mod canonical_unit_i_pow;
         pub mod canonicalize_gaussian_unit;
         pub mod canonicalize_unit;
+        pub mod cbrt;
+        pub mod cbrt_gaussian_rational;
         pub mod conjugate;
         pub mod div;
         pub mod div_gaussian_rational;
@@ -604,6 +614,10 @@ pub mod complex_float {
         pub mod reciprocal;
         pub mod reciprocal_sqrt;
         pub mod reciprocal_sqrt_gaussian_rational;
+        pub mod root_s;
+        pub mod root_s_gaussian_rational;
+        pub mod root_u;
+        pub mod root_u_gaussian_rational;
         pub mod round_to_integer;
         pub mod shl;
         pub mod shl_round;
@@ -709,6 +723,8 @@ pub mod complex_float {
         pub mod striped_random_real_complex_floats;
     }
     pub mod exponential {
+        pub mod compound;
+        pub mod compound_gaussian_rational;
         pub mod exp;
         pub mod exp_gaussian_rational;
         pub mod exp_x_minus_1;

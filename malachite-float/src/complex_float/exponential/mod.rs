@@ -6,6 +6,12 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// $(1+x)^n$, where $x$ is a [`ComplexFloat`](crate::ComplexFloat) and $n$ is an [`i64`], with each
+/// part rounded only once.
+pub mod compound;
+/// $(1+x)^n$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)
+/// and $n$ is an [`i64`], computed without rounding $x$ first.
+pub mod compound_gaussian_rational;
 /// The exponential of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
 pub mod exp;
 /// The exponential of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),

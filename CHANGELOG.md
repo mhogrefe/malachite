@@ -593,6 +593,11 @@ documented by git history.
   including versions that take a `GaussianRational`. Each part of the result is rounded only once.
   `ComplexFloat` also implements `Sec`, `Csc`, `Cot`, `Sech`, `Csch`, `Coth`, and their in-place
   versions.
+- The principal cube root and $n$th root of `ComplexFloat`s and `ComplexBigExponentFloat`s, and
+  $(1+x)^n$: `cbrt_prec_round`, `root_u_prec_round`, `root_s_prec_round`, `compound_prec_round`, and
+  the other members of their families, including versions that take a `GaussianRational`. Each part
+  of the result is rounded only once. `ComplexFloat` also implements `Cbrt`, `Root`, `Compound`, and
+  their in-place versions.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

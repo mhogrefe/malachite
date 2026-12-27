@@ -36,7 +36,7 @@ pub(crate) const fn signed_zero(negative: bool) -> Float {
 // If a zero part of z is replaced by a tiny number with the same sign, the argument of z changes by
 // a tiny number d, and that of z^n by nd. This determines the sign of the part that is 0. If no
 // part of z is 0, the sign is positive.
-fn zero_part_signs(z: &ComplexFloat, n: &Integer) -> ComplexFloat {
+pub(crate) fn zero_part_signs(z: &ComplexFloat, n: &Integer) -> ComplexFloat {
     let (a, b) = (&z.real, &z.imaginary);
     // z is i^k times a positive number, up to its zero part.
     let (k, d_is_negative) = if *b == 0u32 {

@@ -213,6 +213,11 @@ impl SparseReal {
         Some(if o == Equal { t } else { beside(t, true, prec) })
     }
 
+    // Whether this is known to be 0
+    pub(crate) const fn is_zero(&self) -> bool {
+        self.terms.is_empty() && self.error_exponent.is_none()
+    }
+
     // An approximation with `prec` bits, whose relative error is less than 2^(-`accuracy`), or
     // `None` if the error isn't known to be small enough. `prec` is at least `accuracy` + 2.
     fn approximation(&self, prec: u64, accuracy: u64) -> Option<BigExponentFloat> {
@@ -290,6 +295,15 @@ impl SparseComplex {
         Self {
             real: SparseReal::new(&x.real),
             imaginary: SparseReal::new(&x.imaginary),
+        }
+    }
+
+    // The sums of the terms of the parts, rounded to the nearest numbers with `prec` bits
+    pub(crate) fn approximation(&self, prec: u64) -> ComplexBigExponentFloat {
+        let part = |x: &SparseReal| sum_helper(x.terms.iter(), prec, Nearest).0;
+        ComplexBigExponentFloat {
+            real: part(&self.real),
+            imaginary: part(&self.imaginary),
         }
     }
 

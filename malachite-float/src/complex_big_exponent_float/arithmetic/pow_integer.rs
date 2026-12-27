@@ -60,19 +60,7 @@ pub(crate) fn pow_by_squaring<T: Clone, F: Fn(&T, &T) -> T>(z: &T, n: &Natural, 
 // axis or a diagonal. In those cases, z^n is a power of a real number times that of a unit or of 1
 // + i or 1 - i.
 //
-// Otherwise, z^n is first approximated using a working precision that is usually high enough. If it
-// isn't, that may be because a part can be represented exactly or is extremely close to a number
-// with few bits: for example, if b is tiny, the real part of (3 + bi)^3 is 27 - 9b^2. Or it may be
-// because the parts of z^n have very different sizes. So then z^n is computed again as a sparse sum
-// of terms, with errors that are known separately for each part, and with more and more terms and
-// bits. If n > 0, the terms are exact in the end, so this succeeds.
-//
-// If n < 0, let m = -n. Then z^n is conj(z^m) / |z^m|^2, whose parts can't be represented exactly.
-// To see this, write z as a power of 2 times cg, where c is an odd integer and the parts of g are
-// coprime integers. Then |g|^2 is N or 2N for an odd N, and N > 1, because z isn't on an axis or a
-// diagonal. The parts of g^m are nonzero and at most (2N)^(m / 2) < N^m in absolute value, so N^m
-// doesn't divide them. So the comparison in `SparseReal::unrounded_quotient` is never a tie, and it
-// succeeds when there are enough terms and bits.
+// Otherwise, see `unrounded_sparse_pow`.
 pub(crate) fn unrounded_pow(
     z: &ComplexBigExponentFloat,
     n: &Integer,
@@ -96,32 +84,62 @@ pub(crate) fn unrounded_pow(
     } else if *n == -1i32 {
         return unrounded_quotient(None, &Natural::ONE, z, (prec_re, prec_im));
     }
+    unrounded_sparse_pow(&SparseComplex::new(z), n, (prec_re, prec_im))
+}
+
+// The parts of z^n, not yet rounded, as in `unrounded_pow`. z is exact and nonzero, and n is not 0.
+// z is not on the imaginary axis or a diagonal, and if it is real, it is not a power of 2 or the
+// negative of one.
+//
+// z^n is first approximated using a working precision that is usually high enough. If it isn't,
+// that may be because a part can be represented exactly or is extremely close to a number with few
+// bits: for example, if b is tiny, the real part of (3 + bi)^3 is 27 - 9b^2. Or it may be because
+// the parts of z^n have very different sizes. So then z^n is computed again as a sparse sum of
+// terms, with errors that are known separately for each part, and with more and more terms and
+// bits. If n > 0, the terms are exact in the end, so this succeeds.
+//
+// If n < 0, let m = -n. Then z^n is conj(z^m) / |z^m|^2, whose parts can't be represented exactly.
+// To see this, write z as a power of 2 times cg, where c is an odd integer and the parts of g are
+// coprime integers. Then |g|^2 is N or 2N for an odd N, and N > 1, because z isn't on an axis or a
+// diagonal. The parts of g^m are nonzero and at most (2N)^(m / 2) < N^m in absolute value, so N^m
+// doesn't divide them. If z is real, its power is not a power of 2 or the negative of one, so its
+// reciprocal can't be represented exactly either. So the comparison in
+// `SparseReal::unrounded_quotient` is never a tie, and it succeeds when there are enough terms and
+// bits.
+pub(crate) fn unrounded_sparse_pow(
+    z: &SparseComplex,
+    n: &Integer,
+    (prec_re, prec_im): (u64, u64),
+) -> ComplexBigExponentFloat {
+    let is_real = z.imaginary.is_zero();
     let n_abs = n.unsigned_abs_ref();
     let n_bits = n_abs.significant_bits();
     let mut w = working_prec(max(prec_re, prec_im) + n_bits);
-    let mut power = pow_by_squaring(z, n_abs, |x, y| x.mul_prec_ref_ref(y, w, w).0);
+    let mut power = pow_by_squaring(&z.approximation(w), n_abs, |x, y| {
+        x.mul_prec_ref_ref(y, w, w).0
+    });
     if *n < 0u32 {
         power = power.reciprocal_prec(w, w).0;
     }
-    // Every multiplication, and the reciprocation, changes the result by less than 2^-w times its
-    // absolute value, which is less than 2^(e + 1/2) if its parts are less than 2^e. The errors add
-    // up like the exponents, so that the total is slightly over |n| 2^(e + 1/2 - w) at most.
+    // Rounding z, every multiplication, and the reciprocation change the result by less than 2^-w
+    // times its absolute value, which is less than 2^(e + 1/2) if its parts are less than 2^e. The
+    // errors add up like the exponents, so that the total is slightly over 2|n| 2^(e + 1/2 - w) at
+    // most.
     let e = max(power.real.get_exponent(), power.imaginary.get_exponent());
-    let error_exponent = e.unwrap() + Integer::from(n_bits + 1) - Integer::from(w);
+    let error_exponent = e.unwrap() + Integer::from(n_bits + 2) - Integer::from(w);
     if is_decisive_absolute(&power.real, prec_re, &error_exponent)
-        && is_decisive_absolute(&power.imaginary, prec_im, &error_exponent)
+        && (is_real || is_decisive_absolute(&power.imaginary, prec_im, &error_exponent))
     {
         return power;
     }
-    let sparse_z = SparseComplex::new(z);
     let mut terms = 4;
     loop {
         let limits = SparseLimits {
             terms,
             prec: Some(w),
         };
-        let power = pow_by_squaring(&sparse_z, n_abs, |x, y| x.mul(y, limits));
-        let (real, imaginary) = if *n > 0u32 {
+        let power = pow_by_squaring(z, n_abs, |x, y| x.mul(y, limits));
+        let (real, mut imaginary) = if *n > 0u32 {
             (
                 power.real.unrounded(prec_re),
                 power.imaginary.unrounded(prec_im),
@@ -134,6 +152,9 @@ pub(crate) fn unrounded_pow(
                 quotient(&power.imaginary, prec_im).map(|x| -x),
             )
         };
+        if is_real {
+            imaginary = Some(BigExponentFloat::ZERO);
+        }
         if let Some(real) = real
             && let Some(imaginary) = imaginary
         {

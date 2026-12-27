@@ -50,6 +50,13 @@ pub mod canonicalize_gaussian_unit;
 /// [`CanonicalizeUnitAssign`](malachite_base::num::arithmetic::traits::CanonicalizeUnitAssign),
 /// traits for bringing a number into canonical unit form.
 pub mod canonicalize_unit;
+/// The principal cube root of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod cbrt;
+/// The principal cube root of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding it first.
+pub mod cbrt_gaussian_rational;
 /// Implementations of [`Conjugate`](malachite_base::num::arithmetic::traits::Conjugate) and
 /// [`ConjugateAssign`](malachite_base::num::arithmetic::traits::ConjugateAssign), traits for
 /// computing the complex conjugate of a number: the sign of the imaginary part is flipped.
@@ -160,6 +167,20 @@ pub mod reciprocal_sqrt;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
 /// rounding it first.
 pub mod reciprocal_sqrt_gaussian_rational;
+/// The principal $n$th root of a [`ComplexFloat`](crate::ComplexFloat), where $n$ is an [`i64`],
+/// with each part rounded only once.
+pub mod root_s;
+/// The principal $n$th root of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), where $n$ is an [`i64`],
+/// computed without rounding the number first.
+pub mod root_s_gaussian_rational;
+/// The principal $n$th root of a [`ComplexFloat`](crate::ComplexFloat), where $n$ is a [`u64`],
+/// with each part rounded only once.
+pub mod root_u;
+/// The principal $n$th root of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), where $n$ is a [`u64`],
+/// computed without rounding the number first.
+pub mod root_u_gaussian_rational;
 /// Functions for rounding the parts of a [`ComplexFloat`](crate::ComplexFloat) to integers.
 pub mod round_to_integer;
 /// Left-shifting a [`ComplexFloat`](crate::ComplexFloat) (multiplying it by a power of 2). A
