@@ -225,7 +225,7 @@ pub(crate) fn sin_rational_helper(x: &Rational, prec: u64, rm: RoundingMode) -> 
             if exp_s < 0 {
                 let cancel = u64::exact_from(-exp_s);
                 if cancel >= max(NEAR_ZERO_MIN_CANCEL, prec >> 4) {
-                    return trig_rational_near_zero(y, exp_y, prec, rm, extra, w, false);
+                    return trig_rational_near_zero(x, exp_x, prec, rm, w, false);
                 }
             }
             // |s_f - sin(y_f)| <= 2^(exp_s - w) (half an ulp, doubled for safety), and |sin(y) -

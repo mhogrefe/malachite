@@ -43,6 +43,10 @@ documented by git history.
   Previously, such a result could be 0 or the smallest positive `Float` depending on the precision,
   because the port cut underflow against the real exponent range, where MPFR works in an extended
   range.
+- `Float::sin_rational_prec_round`, `cos_rational_prec_round`, `sin_cos_rational_prec_round`,
+  `tan_rational_prec_round`, and `cot_rational_prec_round`, and the functions based on them, no
+  longer loop forever for a `Rational` whose absolute value is about $2^{2^{30}}$ or greater and
+  which is within about $2^{-64}$ of a multiple of $\pi/2$.
 - `increment_char` and `decrement_char`, in `chars::crement`, now take a `char` and return the next
   or previous `char` instead of modifying a `&mut char`, and both are `const`. `decrement_char`'s
   panic message for `'\u{0}'` is now "Cannot decrement char::MIN".
@@ -603,6 +607,11 @@ documented by git history.
   including versions that take a `GaussianRational`. Each part of the result is rounded only once,
   and signed zeros determine the sides of the branch cuts. `ComplexFloat` also implements `Asin`,
   `Acos`, `Atan`, and their in-place versions.
+- The inverse hyperbolic sine, cosine, and tangent of `ComplexFloat`s and
+  `ComplexBigExponentFloat`s: `asinh_prec_round`, `acosh_prec_round`, `atanh_prec_round`, and the
+  other members of their families, including versions that take a `GaussianRational`. Each part of
+  the result is rounded only once, and signed zeros determine the sides of the branch cuts.
+  `ComplexFloat` also implements `Asinh`, `Acosh`, `Atanh`, and their in-place versions.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

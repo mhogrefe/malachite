@@ -282,7 +282,7 @@ pub(crate) fn sin_cos_rational_helper(
             if bound_s < 0 {
                 let cancel = u64::exact_from(-bound_s);
                 if cancel >= near_zero_threshold {
-                    let (s, o_s) = trig_rational_near_zero(y, exp_y, prec, rm, extra, w, false);
+                    let (s, o_s) = trig_rational_near_zero(x, exp_x, prec, rm, w, false);
                     // 1 - |cos(x)| <= sin(x)^2 / 2 < 2^(2 bound_s - 1)
                     let (c, o_c) = near_one((cancel << 1) + 2, c_f < 0u32, prec, rm);
                     return (s, c, o_s, o_c);
@@ -291,7 +291,7 @@ pub(crate) fn sin_cos_rational_helper(
             if bound_c < 0 {
                 let cancel = u64::exact_from(-bound_c);
                 if cancel >= near_zero_threshold {
-                    let (c, o_c) = trig_rational_near_zero(y, exp_y, prec, rm, extra, w, true);
+                    let (c, o_c) = trig_rational_near_zero(x, exp_x, prec, rm, w, true);
                     // 1 - |sin(x)| <= cos(x)^2 < 2^(2 bound_c)
                     let (s, o_s) = near_one((cancel << 1) + 1, s_f < 0u32, prec, rm);
                     return (s, c, o_s, o_c);

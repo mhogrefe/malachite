@@ -530,6 +530,12 @@ pub mod complex_big_exponent_float {
         pub mod power_of_2_x_minus_1_gaussian_rational;
     }
     pub mod hyperbolic {
+        pub mod acosh;
+        pub mod acosh_gaussian_rational;
+        pub mod asinh;
+        pub mod asinh_gaussian_rational;
+        pub mod atanh;
+        pub mod atanh_gaussian_rational;
         pub mod cosh;
         pub mod cosh_gaussian_rational;
         pub mod coth;
@@ -765,6 +771,12 @@ pub mod complex_float {
         pub mod power_of_2_x_minus_1_gaussian_rational;
     }
     pub mod hyperbolic {
+        pub mod acosh;
+        pub mod acosh_gaussian_rational;
+        pub mod asinh;
+        pub mod asinh_gaussian_rational;
+        pub mod atanh;
+        pub mod atanh_gaussian_rational;
         pub mod cosh;
         pub mod cosh_gaussian_rational;
         pub mod coth;

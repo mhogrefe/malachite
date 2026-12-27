@@ -14,6 +14,7 @@ use crate::complex_big_exponent_float::rounding::{beside, is_decisive, working_p
 use InverseFunction::*;
 use InversePart::*;
 use core::cmp::{Ordering, max};
+use core::mem::swap;
 use malachite_base::num::arithmetic::traits::{Abs, NegAssign, Square};
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{Infinity, NaN, One, Zero};
@@ -29,16 +30,28 @@ pub(crate) enum InverseFunction {
     Asin,
     Acos,
     Atan,
+    Asinh,
+    Acosh,
+    Atanh,
 }
 
 impl InverseFunction {
     // Whether the parts of f(x + yi) are negative, or negative zeros, given whether x and y are.
-    // The real part of the inverse cosine is never negative.
+    // The real parts of the inverse cosine and the inverse hyperbolic cosine are never negative.
     pub(crate) const fn signs(self, x_is_negative: bool, y_is_negative: bool) -> [bool; 2] {
         match self {
-            Asin | Atan => [x_is_negative, y_is_negative],
+            Asin | Atan | Asinh | Atanh => [x_is_negative, y_is_negative],
             Acos => [false, !y_is_negative],
+            Acosh => [false, y_is_negative],
         }
+    }
+
+    // Whether the parts of f(x + yi) are given by `InversePart`s at y + xi, rather than x + yi.
+    //
+    // If asin(y + xi) = u + vi, then asinh(x + yi) = v + ui. The same is true for the inverse
+    // tangent and the inverse hyperbolic tangent. acosh(x + yi) is i or -i times acos(x + yi).
+    const fn swaps_arguments(self) -> bool {
+        matches!(self, Asinh | Atanh)
     }
 
     // What the absolute values of the parts of f(x + yi) are, given whether x is negative
@@ -47,6 +60,9 @@ impl InverseFunction {
             Asin => [AsinReal, AsinImaginary],
             Acos => [AcosReal { x_is_negative }, AsinImaginary],
             Atan => [AtanReal, AtanImaginary],
+            Asinh => [AsinImaginary, AsinReal],
+            Acosh => [AsinImaginary, AcosReal { x_is_negative }],
+            Atanh => [AtanImaginary, AtanReal],
         }
     }
 }
@@ -505,7 +521,10 @@ pub(crate) fn unrounded_inverse_parts(
     z: &ComplexBigExponentFloat,
     precs: [u64; 2],
 ) -> [BigExponentFloat; 2] {
-    let (a, b) = ((&z.real).abs(), (&z.imaginary).abs());
+    let (mut a, mut b) = ((&z.real).abs(), (&z.imaginary).abs());
+    if function.swaps_arguments() {
+        swap(&mut a, &mut b);
+    }
     let [first, second] = function.parts(z.real < 0u32);
     [unrounded_float_part(first, &a, &b, precs[0]), unrounded_float_part(second, &a, &b, precs[1])]
 }
@@ -520,12 +539,20 @@ pub(crate) fn unrounded_inverse_parts_rational(
         return unrounded_inverse_parts(function, &z, precs);
     }
     let numerator = z.numerator_ref();
+    let (mut a, mut b) = (
+        numerator.real.unsigned_abs_ref(),
+        numerator.imaginary.unsigned_abs_ref(),
+    );
+    let (mut x, mut y) = (z.real().abs(), z.imaginary().abs());
+    if function.swaps_arguments() {
+        swap(&mut a, &mut b);
+        swap(&mut x, &mut y);
+    }
     let argument = InverseArgument::new(
-        BigExponentFloat::from(numerator.real.unsigned_abs_ref()),
-        BigExponentFloat::from(numerator.imaginary.unsigned_abs_ref()),
+        BigExponentFloat::from(a),
+        BigExponentFloat::from(b),
         BigExponentFloat::from(z.denominator_ref()),
     );
-    let (x, y) = (z.real().abs(), z.imaginary().abs());
     let [first, second] = function.parts(numerator.real < 0u32);
     [
         unrounded_rational_part(first, &x, &y, &argument, precs[0]),

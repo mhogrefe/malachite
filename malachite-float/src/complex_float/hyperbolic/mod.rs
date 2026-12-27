@@ -6,6 +6,27 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// The inverse hyperbolic cosine of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded
+/// only once.
+pub mod acosh;
+/// The inverse hyperbolic cosine of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod acosh_gaussian_rational;
+/// The inverse hyperbolic sine of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded
+/// only once.
+pub mod asinh;
+/// The inverse hyperbolic sine of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod asinh_gaussian_rational;
+/// The inverse hyperbolic tangent of a [`ComplexFloat`](crate::ComplexFloat), with each part
+/// rounded only once.
+pub mod atanh;
+/// The inverse hyperbolic tangent of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod atanh_gaussian_rational;
 /// The hyperbolic cosine of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
 /// once.
 pub mod cosh;

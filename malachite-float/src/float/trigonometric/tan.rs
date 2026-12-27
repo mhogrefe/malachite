@@ -25,7 +25,7 @@ use crate::float::arithmetic::round_near_x::{
 };
 use crate::float::conversion::string::set_str::overflow;
 use crate::float::trigonometric::cos::{
-    reduce_huge, round_bracket, signed_constant, sin_bound, trig_near_zero_bracket,
+    round_bracket, signed_constant, sin_bound, trig_near_zero_bracket,
     trig_rational_near_zero_bracket, trig_turns_near_zero_bracket,
 };
 use crate::float::trigonometric::sin::{SCALE, SCALED_INPUT_EXPONENT, scaled_underflow};
@@ -1150,8 +1150,7 @@ fn tan_rational_tiny(
 }
 
 // `tan_bracket` for a `Rational` input: the sine's exact bracket, when it underflowed, comes from
-// the `Rational` near-zero machinery, on the input reduced modulo 2 pi if it is too large to be a
-// `Float`.
+// the `Rational` near-zero machinery.
 fn tan_rational_bracket(
     x: &Rational,
     exp_x: i64,
@@ -1170,16 +1169,7 @@ fn tan_rational_bracket(
     }
     let (c_lo, c_hi) = nearest_bracket(c, m);
     let (s_lo, s_hi) = if *s == 0u32 {
-        let w = m + 64;
-        let reduced;
-        let (y, extra) = if exp_x >= Float::MAX_EXPONENT_I64 {
-            reduced = reduce_huge(x, exp_x, w);
-            (&reduced, Some(2 - i64::exact_from(w)))
-        } else {
-            (x, None)
-        };
-        let exp_y = y.floor_log_base_2_abs() + 1;
-        let (lo, hi) = trig_rational_near_zero_bracket(y, exp_y, extra, w, m, false);
+        let (lo, hi) = trig_rational_near_zero_bracket(x, exp_x, m + 64, m, false);
         if lo < 0u32 { (-hi, -lo) } else { (lo, hi) }
     } else {
         nearest_bracket(s, m)

@@ -324,22 +324,12 @@ pub(crate) fn reduce_huge(x: &Rational, exp_x: i64, w: u64) -> Rational {
     x.sub_mul(&two_pi, &Rational::from(k))
 }
 
-// cos(y) (if `cos` is true) or sin(y) for a `Rational` y within about 2^-cancel of a zero of the
-// function, an odd multiple of pi/2 for cos or a multiple of pi for sin (cancel >= 64 and cancel >=
-// prec / 16), where the general bracket would need its working precision raised by `cancel` bits to
-// resolve the result. As in `trig_near_zero`, write y = n pi/2 + delta with n odd, so that cos(y) =
-// -sin(delta) if n = 1 mod 4 and sin(delta) if n = 3 mod 4, or y = n pi + delta, so that sin(y) =
-// (-1)^n sin(delta); here delta is a `Rational` known up to the error in pi, and sin(delta) is
-// bracketed by partial sums of its series. `extra`, if present, is the exponent of an additional
-// error in y itself (from a reduction modulo 2 pi), and `w` is the working precision the caller
-// reached, which is raised until the bracket rounds unambiguously. The bracket of
-// `trig_rational_near_zero`, computed with the working precision raised, as there, until the
-// bracket is narrower than 2^-(target + 4) relative to the value: for a consumer that combines the
-// tiny value with others before rounding (the tangent).
+// The bracket of `trig_rational_near_zero`, computed with the working precision raised, as there,
+// until the bracket is narrower than 2^-(target + 4) relative to the value: for a consumer that
+// combines the tiny value with others before rounding (the tangent).
 pub(crate) fn trig_rational_near_zero_bracket(
     y: &Rational,
     exp_y: i64,
-    extra: Option<i64>,
     mut w: u64,
     target: u64,
     cos: bool,
@@ -347,7 +337,7 @@ pub(crate) fn trig_rational_near_zero_bracket(
     let mut increment = Limb::WIDTH;
     let w_hint = y.denominator_ref().significant_bits() + target + 64;
     loop {
-        let (lo, hi) = trig_rational_near_zero_step(y, exp_y, extra, w, cos);
+        let (lo, hi) = trig_rational_near_zero_step(y, exp_y, w, cos);
         if (&hi - &lo) << (target + 4) <= (&lo).abs() {
             return (lo, hi);
         }
@@ -360,7 +350,6 @@ pub(crate) fn trig_rational_near_zero_bracket(
 fn trig_rational_near_zero_step(
     y: &Rational,
     exp_y: i64,
-    extra: Option<i64>,
     w: u64,
     cos: bool,
 ) -> (Rational, Rational) {
@@ -376,10 +365,7 @@ fn trig_rational_near_zero_step(
         (n, negate, pi)
     };
     let delta = y.sub_mul(&multiple, &Rational::from(&n));
-    let mut e = Rational::power_of_2(1 - i64::exact_from(w));
-    if let Some(extra) = extra {
-        e += Rational::power_of_2(extra);
-    }
+    let e = Rational::power_of_2(1 - i64::exact_from(w));
     let d_lo = &delta - &e;
     let d_hi = delta + e;
     // |delta| is tiny, so sin is increasing on [d_lo, d_hi] and sin(delta) lies between sin(d_lo)
@@ -393,12 +379,23 @@ fn trig_rational_near_zero_step(
     }
 }
 
+// cos(y) (if `cos` is true) or sin(y) for a `Rational` y within about 2^-cancel of a zero of the
+// function, an odd multiple of pi/2 for cos or a multiple of pi for sin (cancel >= 64 and cancel >=
+// prec / 16), where the general bracket would need its working precision raised by `cancel` bits to
+// resolve the result. As in `trig_near_zero`, write y = n pi/2 + delta with n odd, so that cos(y) =
+// -sin(delta) if n = 1 mod 4 and sin(delta) if n = 3 mod 4, or y = n pi + delta, so that sin(y) =
+// (-1)^n sin(delta); here delta is a `Rational` known up to the error in pi, and sin(delta) is
+// bracketed by partial sums of its series. `w` is the working precision the caller reached, which
+// is raised until the bracket rounds unambiguously.
+//
+// y must be exact. If the caller has reduced a huge input modulo 2 pi, y is the original input, not
+// the reduced one: the error of the reduction would not shrink when w is raised, so the loop might
+// never end. No reduction is needed here, because pi is known to `exp_y` + w bits.
 pub(crate) fn trig_rational_near_zero(
     y: &Rational,
     exp_y: i64,
     prec: u64,
     rm: RoundingMode,
-    extra: Option<i64>,
     mut w: u64,
     cos: bool,
 ) -> (Float, Ordering) {
@@ -410,7 +407,7 @@ pub(crate) fn trig_rational_near_zero(
     // the last one.
     let w_hint = y.denominator_ref().significant_bits() + prec + 64;
     loop {
-        let (lo, hi) = trig_rational_near_zero_step(y, exp_y, extra, w, cos);
+        let (lo, hi) = trig_rational_near_zero_step(y, exp_y, w, cos);
         if let Some(result) = round_bracket(&lo, &hi, prec, rm) {
             return result;
         }
@@ -467,7 +464,7 @@ pub(crate) fn cos_rational_helper(x: &Rational, prec: u64, rm: RoundingMode) -> 
         if exp_c < 0 {
             let cancel = u64::exact_from(-exp_c);
             if cancel >= max(NEAR_ZERO_MIN_CANCEL, prec >> 4) {
-                return trig_rational_near_zero(y, exp_y, prec, rm, extra, w, true);
+                return trig_rational_near_zero(x, exp_x, prec, rm, w, true);
             }
         }
         // |c_f - cos(y_f)| <= 2^(exp_c - w) (half an ulp, doubled for safety), and |cos(y) -
