@@ -18,6 +18,16 @@ pub mod cos;
 /// The cosine of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without
 /// rounding the number first.
 pub mod cos_gaussian_rational;
+/// The cotangent of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
+pub mod cot;
+/// The cotangent of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// without rounding the number first.
+pub mod cot_gaussian_rational;
+/// The cosecant of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
+pub mod csc;
+/// The cosecant of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// without rounding the number first.
+pub mod csc_gaussian_rational;
 /// Implementations of [`FromPolarForm`](malachite_base::num::trigonometric::traits::FromPolarForm),
 /// a trait for computing a [`ComplexFloat`](crate::ComplexFloat) from its absolute value and its
 /// argument, and related functions, which can also take the argument in fractions of a turn.
@@ -32,6 +42,11 @@ pub mod polar_form;
 /// The polar form of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding it first.
 pub mod polar_form_gaussian_rational;
+/// The secant of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
+pub mod sec;
+/// The secant of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without
+/// rounding the number first.
+pub mod sec_gaussian_rational;
 /// The sine of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only once.
 pub mod sin;
 /// The sine and cosine of a [`ComplexFloat`](crate::ComplexFloat), computed together.

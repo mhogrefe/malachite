@@ -587,6 +587,12 @@ documented by git history.
   that take a `GaussianRational`. Each part of the result is rounded only once, even close to a
   pole, or where the result is extremely close to 1. `ComplexFloat` also implements `Tan`, `Tanh`,
   and their in-place versions. The special cases are those of the C17 standard.
+- The secant, cosecant, cotangent, and their hyperbolic counterparts, of `ComplexFloat`s and
+  `ComplexBigExponentFloat`s: `sec_prec_round`, `csc_prec_round`, `cot_prec_round`,
+  `sech_prec_round`, `csch_prec_round`, `coth_prec_round`, and the other members of their families,
+  including versions that take a `GaussianRational`. Each part of the result is rounded only once.
+  `ComplexFloat` also implements `Sec`, `Csc`, `Cot`, `Sech`, `Csch`, `Coth`, and their in-place
+  versions.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

@@ -13,6 +13,28 @@ pub mod cosh;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
 /// number first.
 pub mod cosh_gaussian_rational;
+/// The hyperbolic cotangent of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod coth;
+/// The hyperbolic cotangent of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod coth_gaussian_rational;
+/// The hyperbolic cosecant of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod csch;
+/// The hyperbolic cosecant of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod csch_gaussian_rational;
+pub(crate) mod reciprocal_parts;
+/// The hyperbolic secant of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod sech;
+/// The hyperbolic secant of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod sech_gaussian_rational;
 /// The hyperbolic sine of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
 /// once.
 pub mod sinh;

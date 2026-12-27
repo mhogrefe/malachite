@@ -14518,7 +14518,8 @@ pub fn complex_float_sinh_rms_gen() -> Generator<(ComplexFloat, RoundingMode, Ro
     )
 }
 
-// Valid inputs to `ComplexFloat::cosh_prec_round` and `ComplexFloat::cos_prec_round`.
+// Valid inputs to `ComplexFloat::cosh_prec_round`, `ComplexFloat::cos_prec_round`,
+// `ComplexFloat::sech_prec_round`, and `ComplexFloat::sec_prec_round`.
 pub fn complex_float_cosh_part_precs_and_rms_gen()
 -> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
     Generator::new(
@@ -14528,7 +14529,8 @@ pub fn complex_float_cosh_part_precs_and_rms_gen()
     )
 }
 
-// Valid inputs to `ComplexFloat::cosh_round` and `ComplexFloat::cos_round`.
+// Valid inputs to `ComplexFloat::cosh_round`, `ComplexFloat::cos_round`,
+// `ComplexFloat::sech_round`, and `ComplexFloat::sec_round`.
 pub fn complex_float_cosh_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
     Generator::new(
         &exhaustive_complex_float_cosh_rms_gen,
@@ -14584,8 +14586,9 @@ pub fn complex_big_exponent_float_sinh_part_precs_and_rms_gen() -> Generator<(
     )
 }
 
-// Valid inputs to `ComplexBigExponentFloat::cosh_prec_round` and
-// `ComplexBigExponentFloat::cos_prec_round`. The exponents are small.
+// Valid inputs to `ComplexBigExponentFloat::cosh_prec_round`,
+// `ComplexBigExponentFloat::cos_prec_round`, `ComplexBigExponentFloat::sech_prec_round`, and
+// `ComplexBigExponentFloat::sec_prec_round`. The exponents are small.
 pub fn complex_big_exponent_float_cosh_part_precs_and_rms_gen() -> Generator<(
     ComplexBigExponentFloat,
     u64,
@@ -14627,8 +14630,10 @@ pub fn gaussian_rational_sinh_part_precs_and_rms_gen()
     )
 }
 
-// Valid inputs to `ComplexFloat::cosh_gaussian_rational_prec_round` and
-// `ComplexFloat::cos_gaussian_rational_prec_round`.
+// Valid inputs to `ComplexFloat::cosh_gaussian_rational_prec_round`,
+// `ComplexFloat::cos_gaussian_rational_prec_round`,
+// `ComplexFloat::sech_gaussian_rational_prec_round`, and
+// `ComplexFloat::sec_gaussian_rational_prec_round`.
 pub fn gaussian_rational_cosh_part_precs_and_rms_gen()
 -> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
     Generator::new(
@@ -14772,7 +14777,9 @@ pub fn gaussian_rational_pair_power_part_precs_and_rms_gen() -> Generator<(
     )
 }
 
-// Valid inputs to `ComplexFloat::tanh_prec_round` and `ComplexFloat::tan_prec_round`.
+// Valid inputs to `ComplexFloat::tanh_prec_round`, `ComplexFloat::tan_prec_round`,
+// `ComplexFloat::csch_prec_round`, `ComplexFloat::coth_prec_round`, `ComplexFloat::csc_prec_round`,
+// and `ComplexFloat::cot_prec_round`.
 pub fn complex_float_tanh_part_precs_and_rms_gen()
 -> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
     Generator::new(
@@ -14782,7 +14789,9 @@ pub fn complex_float_tanh_part_precs_and_rms_gen()
     )
 }
 
-// Valid inputs to `ComplexFloat::tanh_round` and `ComplexFloat::tan_round`.
+// Valid inputs to `ComplexFloat::tanh_round`, `ComplexFloat::tan_round`,
+// `ComplexFloat::csch_round`, `ComplexFloat::coth_round`, `ComplexFloat::csc_round`, and
+// `ComplexFloat::cot_round`.
 pub fn complex_float_tanh_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
     Generator::new(
         &exhaustive_complex_float_tanh_rms_gen,
@@ -14791,8 +14800,10 @@ pub fn complex_float_tanh_rms_gen() -> Generator<(ComplexFloat, RoundingMode, Ro
     )
 }
 
-// Valid inputs to `ComplexBigExponentFloat::tanh_prec_round` and
-// `ComplexBigExponentFloat::tan_prec_round`. The exponents are small.
+// Valid inputs to `ComplexBigExponentFloat::tanh_prec_round`,
+// `ComplexBigExponentFloat::tan_prec_round`, `ComplexBigExponentFloat::csch_prec_round`,
+// `ComplexBigExponentFloat::coth_prec_round`, `ComplexBigExponentFloat::csc_prec_round`, and
+// `ComplexBigExponentFloat::cot_prec_round`. The exponents are small.
 pub fn complex_big_exponent_float_tanh_part_precs_and_rms_gen() -> Generator<(
     ComplexBigExponentFloat,
     u64,
@@ -14807,8 +14818,12 @@ pub fn complex_big_exponent_float_tanh_part_precs_and_rms_gen() -> Generator<(
     )
 }
 
-// Valid inputs to `ComplexFloat::tanh_gaussian_rational_prec_round` and
-// `ComplexFloat::tan_gaussian_rational_prec_round`.
+// Valid inputs to `ComplexFloat::tanh_gaussian_rational_prec_round`,
+// `ComplexFloat::tan_gaussian_rational_prec_round`,
+// `ComplexFloat::csch_gaussian_rational_prec_round`,
+// `ComplexFloat::coth_gaussian_rational_prec_round`,
+// `ComplexFloat::csc_gaussian_rational_prec_round`, and
+// `ComplexFloat::cot_gaussian_rational_prec_round`.
 pub fn gaussian_rational_tanh_part_precs_and_rms_gen()
 -> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
     Generator::new(

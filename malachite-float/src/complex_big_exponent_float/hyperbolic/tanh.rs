@@ -108,9 +108,24 @@ pub(crate) fn real_part_beside_1<F: FnOnce() -> BigExponentFloat>(
     nudged(one, cos_2b > 0u32, &g, prec)
 }
 
-// Computes the parts that aren't known yet in a Ziv loop. `sinh_cosh` and `sin_cos` compute the
-// functions of a and b, rounded to the nearest value with a given precision. a and b must be
-// nonzero.
+// Two quotients (x_i y_i) / (S^2 + z^2) with S = sinh(a), given as the factors x_i and y_i of each
+// numerator, and z. The factors and z are values of the hyperbolic functions of a and the
+// trigonometric functions of b.
+pub(crate) type HyperbolicQuotients<'a> = (
+    TanhParts<(&'a BigExponentFloat, &'a BigExponentFloat)>,
+    &'a BigExponentFloat,
+);
+
+const fn tanh_quotients<'a>(
+    sinh: &'a BigExponentFloat,
+    cosh: &'a BigExponentFloat,
+    sin: &'a BigExponentFloat,
+    cos: &'a BigExponentFloat,
+) -> HyperbolicQuotients<'a> {
+    ([(sinh, cosh), (sin, cos)], cos)
+}
+
+// `refine_quotients` for the hyperbolic tangent.
 //
 // The loop ends, because no part is a dyadic rational. If a part q were algebraic, then 1, e^(2a),
 // e^(-2a), e^(2bi), and e^(-2bi) would be linearly dependent over the algebraic numbers, which
@@ -119,8 +134,31 @@ pub(crate) fn refine_parts<
     F: Fn(u64) -> (BigExponentFloat, BigExponentFloat),
     G: Fn(u64) -> (BigExponentFloat, BigExponentFloat),
 >(
+    parts: TanhParts<Option<BigExponentFloat>>,
+    precs: TanhParts<u64>,
+    sinh_cosh: F,
+    sin_cos: G,
+) -> TanhParts<BigExponentFloat> {
+    refine_quotients(parts, precs, tanh_quotients, sinh_cosh, sin_cos)
+}
+
+// Computes the parts that aren't known yet in a Ziv loop. `quotients` gives the parts in terms of
+// sinh(a), cosh(a), sin(b), and cos(b). `sinh_cosh` and `sin_cos` compute the functions of a and b,
+// rounded to the nearest value with a given precision. a and b must be nonzero, and no part may be
+// a dyadic rational.
+pub(crate) fn refine_quotients<
+    Q: for<'a> Fn(
+        &'a BigExponentFloat,
+        &'a BigExponentFloat,
+        &'a BigExponentFloat,
+        &'a BigExponentFloat,
+    ) -> HyperbolicQuotients<'a>,
+    F: Fn(u64) -> (BigExponentFloat, BigExponentFloat),
+    G: Fn(u64) -> (BigExponentFloat, BigExponentFloat),
+>(
     mut parts: TanhParts<Option<BigExponentFloat>>,
     precs: TanhParts<u64>,
+    quotients: Q,
     sinh_cosh: F,
     sin_cos: G,
 ) -> TanhParts<BigExponentFloat> {
@@ -129,16 +167,11 @@ pub(crate) fn refine_parts<
     while parts.iter().any(Option::is_none) {
         let (sinh, cosh) = sinh_cosh(w);
         let (sin, cos) = sin_cos(w);
+        let (factors, z) = quotients(&sinh, &cosh, &sin, &cos);
         // Nothing cancels in the sum of squares, so its relative error is slightly over 3 * 2^-w at
         // most.
-        let d = sinh
-            .mul_add_mul_prec_ref_ref_ref_ref(&sinh, &cos, &cos, w)
-            .0;
-        for ((part, prec), (x, y)) in parts
-            .iter_mut()
-            .zip(precs)
-            .zip([(&sinh, &cosh), (&sin, &cos)])
-        {
+        let d = sinh.mul_add_mul_prec_ref_ref_ref_ref(&sinh, z, z, w).0;
+        for ((part, prec), (x, y)) in parts.iter_mut().zip(precs).zip(factors) {
             if part.is_none() {
                 // The relative error is slightly over 7 * 2^-w at most.
                 let q = x.mul_prec_ref_ref(y, w).0.div_prec_val_ref(&d, w).0;

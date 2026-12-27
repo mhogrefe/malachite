@@ -524,6 +524,12 @@ pub mod complex_big_exponent_float {
     pub mod hyperbolic {
         pub mod cosh;
         pub mod cosh_gaussian_rational;
+        pub mod coth;
+        pub mod coth_gaussian_rational;
+        pub mod csch;
+        pub mod csch_gaussian_rational;
+        pub mod sech;
+        pub mod sech_gaussian_rational;
         pub mod sinh;
         pub mod sinh_cosh;
         pub mod sinh_cosh_gaussian_rational;
@@ -536,10 +542,16 @@ pub mod complex_big_exponent_float {
         pub mod arg_gaussian_rational;
         pub mod cos;
         pub mod cos_gaussian_rational;
+        pub mod cot;
+        pub mod cot_gaussian_rational;
+        pub mod csc;
+        pub mod csc_gaussian_rational;
         pub mod from_polar_form;
         pub mod from_polar_form_rational;
         pub mod polar_form;
         pub mod polar_form_gaussian_rational;
+        pub mod sec;
+        pub mod sec_gaussian_rational;
         pub mod sin;
         pub mod sin_cos;
         pub mod sin_cos_gaussian_rational;
@@ -733,6 +745,12 @@ pub mod complex_float {
     pub mod hyperbolic {
         pub mod cosh;
         pub mod cosh_gaussian_rational;
+        pub mod coth;
+        pub mod coth_gaussian_rational;
+        pub mod csch;
+        pub mod csch_gaussian_rational;
+        pub mod sech;
+        pub mod sech_gaussian_rational;
         pub mod sinh;
         pub mod sinh_cosh;
         pub mod sinh_cosh_gaussian_rational;
@@ -745,10 +763,16 @@ pub mod complex_float {
         pub mod arg_gaussian_rational;
         pub mod cos;
         pub mod cos_gaussian_rational;
+        pub mod cot;
+        pub mod cot_gaussian_rational;
+        pub mod csc;
+        pub mod csc_gaussian_rational;
         pub mod from_polar_form;
         pub mod from_polar_form_rational;
         pub mod polar_form;
         pub mod polar_form_gaussian_rational;
+        pub mod sec;
+        pub mod sec_gaussian_rational;
         pub mod sin;
         pub mod sin_cos;
         pub mod sin_cos_gaussian_rational;
