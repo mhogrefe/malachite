@@ -14771,3 +14771,49 @@ pub fn gaussian_rational_pair_power_part_precs_and_rms_gen() -> Generator<(
         &special_random_gaussian_rational_pair_power_part_precs_and_rms_gen,
     )
 }
+
+// Valid inputs to `ComplexFloat::tanh_prec_round` and `ComplexFloat::tan_prec_round`.
+pub fn complex_float_tanh_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_tanh_part_precs_and_rms_gen,
+        &random_complex_float_tanh_part_precs_and_rms_gen,
+        &special_random_complex_float_tanh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::tanh_round` and `ComplexFloat::tan_round`.
+pub fn complex_float_tanh_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_tanh_rms_gen,
+        &random_complex_float_tanh_rms_gen,
+        &special_random_complex_float_tanh_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexBigExponentFloat::tanh_prec_round` and
+// `ComplexBigExponentFloat::tan_prec_round`. The exponents are small.
+pub fn complex_big_exponent_float_tanh_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_tanh_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_tanh_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_tanh_part_precs_and_rms_gen,
+    )
+}
+
+// Valid inputs to `ComplexFloat::tanh_gaussian_rational_prec_round` and
+// `ComplexFloat::tan_gaussian_rational_prec_round`.
+pub fn gaussian_rational_tanh_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_tanh_part_precs_and_rms_gen,
+        &random_gaussian_rational_tanh_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_tanh_part_precs_and_rms_gen,
+    )
+}

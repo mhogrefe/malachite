@@ -15,6 +15,8 @@ pub(crate) fn register(runner: &mut Runner) {
     sinh_cosh::register(runner);
     sinh_cosh_gaussian_rational::register(runner);
     sinh_gaussian_rational::register(runner);
+    tanh::register(runner);
+    tanh_gaussian_rational::register(runner);
 }
 
 mod cosh;
@@ -23,3 +25,5 @@ mod sinh;
 mod sinh_cosh;
 mod sinh_cosh_gaussian_rational;
 mod sinh_gaussian_rational;
+mod tanh;
+mod tanh_gaussian_rational;

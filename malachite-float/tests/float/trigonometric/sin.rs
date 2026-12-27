@@ -1113,6 +1113,37 @@ fn test_sin_near_zero() {
     );
 }
 
+// Inputs that differ from a multiple of pi by a number with few bits, up to an error of about
+// 2^-300. The sine is then tiny and also extremely close to that number, so the near-zero path has
+// to raise its working precision. It used to raise only the precision of pi, and never finished.
+#[test]
+fn test_sin_near_zero_and_near_few_bits() {
+    for n in [1, 3, 23, -5] {
+        for pow in [-70, -104, -200] {
+            for m in [1i32, -3, 1000001] {
+                let offset = Float::from(m) << pow;
+                let x = multiple_of_pi(n, 300).add_prec(offset, 400).0;
+                for prec in [1, 10, 63, 64, 100] {
+                    for rm in [Floor, Ceiling, Down, Up, Nearest] {
+                        let (y, o) = x.sin_prec_round_ref(prec, rm);
+                        assert!(y.is_valid());
+                        let (rug_y, rug_o) = rug_sin_prec_round(
+                            &rug::Float::exact_from(&x),
+                            prec,
+                            rug_round_try_from_rounding_mode(rm).unwrap(),
+                        );
+                        assert_eq!(
+                            ComparableFloatRef(&Float::from(&rug_y)),
+                            ComparableFloatRef(&y)
+                        );
+                        assert_eq!(rug_o, o);
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Inputs within 2^(-2^30) of a nonzero multiple of pi, whose sines underflow. Constructing an input
 // and each call computes pi to about 2^30 bits (~6 minutes each), so this test is slow even in
 // release mode; the two calls cover both signs, rounding to zero and rounding away from it, and

@@ -1,0 +1,1866 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use core::str::FromStr;
+use malachite_base::num::arithmetic::traits::Conjugate;
+use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_float::test_util::generators::{
+    gaussian_rational_part_precs_gen, gaussian_rational_tanh_part_precs_and_rms_gen,
+};
+use malachite_float::{ComparableComplexFloatRef, ComplexFloat};
+use malachite_q::gaussian_rational::GaussianRational;
+use std::cmp::Ordering::{self, *};
+
+#[test]
+fn test_tanh_gaussian_rational_prec_round() {
+    let test = |s,
+                prec_re: u64,
+                prec_im: u64,
+                rm_re,
+                rm_im,
+                out: &str,
+                o_re_out: Ordering,
+                o_im_out: Ordering| {
+        let x = GaussianRational::from_str(s).unwrap();
+        for (z, o_re, o_im) in [
+            ComplexFloat::tanh_gaussian_rational_prec_round_ref(&x, prec_re, prec_im, rm_re, rm_im),
+            ComplexFloat::tanh_gaussian_rational_prec_round(x, prec_re, prec_im, rm_re, rm_im),
+        ] {
+            assert!(z.is_valid());
+            assert_eq!(ComparableComplexFloatRef(&z).to_string(), out);
+            assert_eq!(o_re, o_re_out);
+            assert_eq!(o_im, o_im_out);
+        }
+    };
+    test(
+        "3/5-4i/7",
+        1,
+        1,
+        Floor,
+        Ceiling,
+        "0.50#1-0.25#1i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        1,
+        1,
+        Ceiling,
+        Floor,
+        "1.0#1-0.50#1i",
+        Greater,
+        Less,
+    );
+    test("3/5-4i/7", 1, 1, Down, Up, "0.50#1-0.50#1i", Less, Less);
+    test(
+        "3/5-4i/7",
+        1,
+        1,
+        Up,
+        Down,
+        "1.0#1-0.25#1i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        1,
+        1,
+        Nearest,
+        Nearest,
+        "0.50#1-0.50#1i",
+        Less,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        1,
+        100,
+        Floor,
+        Ceiling,
+        "0.50#1-0.40878933484165365060033113705279#100i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        1,
+        100,
+        Ceiling,
+        Floor,
+        "1.0#1-0.40878933484165365060033113705318#100i",
+        Greater,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        1,
+        100,
+        Down,
+        Up,
+        "0.50#1-0.40878933484165365060033113705318#100i",
+        Less,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        1,
+        100,
+        Up,
+        Down,
+        "1.0#1-0.40878933484165365060033113705279#100i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        1,
+        100,
+        Nearest,
+        Nearest,
+        "0.50#1-0.40878933484165365060033113705279#100i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        100,
+        1,
+        Floor,
+        Ceiling,
+        "0.67821077560403605251796316261465#100-0.25#1i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        100,
+        1,
+        Ceiling,
+        Floor,
+        "0.67821077560403605251796316261543#100-0.50#1i",
+        Greater,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        100,
+        1,
+        Down,
+        Up,
+        "0.67821077560403605251796316261465#100-0.50#1i",
+        Less,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        100,
+        1,
+        Up,
+        Down,
+        "0.67821077560403605251796316261543#100-0.25#1i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        100,
+        1,
+        Nearest,
+        Nearest,
+        "0.67821077560403605251796316261543#100-0.50#1i",
+        Greater,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        20,
+        53,
+        Floor,
+        Ceiling,
+        "0.67821026#20-0.40878933484165364#53i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        20,
+        53,
+        Ceiling,
+        Floor,
+        "0.67821121#20-0.40878933484165370#53i",
+        Greater,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        20,
+        53,
+        Down,
+        Up,
+        "0.67821026#20-0.40878933484165370#53i",
+        Less,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        20,
+        53,
+        Up,
+        Down,
+        "0.67821121#20-0.40878933484165364#53i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        20,
+        53,
+        Nearest,
+        Nearest,
+        "0.67821121#20-0.40878933484165364#53i",
+        Greater,
+        Greater,
+    );
+    test("0", 10, 5, Floor, Ceiling, "0.0", Equal, Equal);
+    test("0", 10, 5, Ceiling, Floor, "0.0", Equal, Equal);
+    test("0", 10, 5, Down, Up, "0.0", Equal, Equal);
+    test("0", 10, 5, Up, Down, "0.0", Equal, Equal);
+    test("0", 10, 5, Nearest, Nearest, "0.0", Equal, Equal);
+    test("1", 10, 5, Floor, Ceiling, "0.76074#10", Less, Equal);
+    test("1", 10, 5, Ceiling, Floor, "0.76172#10", Greater, Equal);
+    test("1", 10, 5, Down, Up, "0.76074#10", Less, Equal);
+    test("1", 10, 5, Up, Down, "0.76172#10", Greater, Equal);
+    test("1", 10, 5, Nearest, Nearest, "0.76172#10", Greater, Equal);
+    test("-1", 10, 5, Floor, Ceiling, "-0.76172#10", Less, Equal);
+    test("-1", 10, 5, Ceiling, Floor, "-0.76074#10", Greater, Equal);
+    test("-1", 10, 5, Down, Up, "-0.76074#10", Greater, Equal);
+    test("-1", 10, 5, Up, Down, "-0.76172#10", Less, Equal);
+    test("-1", 10, 5, Nearest, Nearest, "-0.76172#10", Less, Equal);
+    test("i", 10, 5, Floor, Ceiling, "1.56#5i", Equal, Greater);
+    test("i", 10, 5, Ceiling, Floor, "1.50#5i", Equal, Less);
+    test("i", 10, 5, Down, Up, "1.56#5i", Equal, Greater);
+    test("i", 10, 5, Up, Down, "1.50#5i", Equal, Less);
+    test("i", 10, 5, Nearest, Nearest, "1.56#5i", Equal, Greater);
+    test(
+        "-1+i",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "-1.0840#10+0.281#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1+i",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "-1.0820#10+0.266#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1+i",
+        10,
+        5,
+        Down,
+        Up,
+        "-1.0820#10+0.281#5i",
+        Greater,
+        Greater,
+    );
+    test("-1+i", 10, 5, Up, Down, "-1.0840#10+0.266#5i", Less, Less);
+    test(
+        "-1+i",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-1.0840#10+0.266#5i",
+        Less,
+        Less,
+    );
+    test(
+        "-1-i",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "-1.0840#10-0.266#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1-i",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "-1.0820#10-0.281#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1-i",
+        10,
+        5,
+        Down,
+        Up,
+        "-1.0820#10-0.281#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1-i",
+        10,
+        5,
+        Up,
+        Down,
+        "-1.0840#10-0.266#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1-i",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-1.0840#10-0.266#5i",
+        Less,
+        Greater,
+    );
+    test("-2", 10, 5, Floor, Ceiling, "-0.96484#10", Less, Equal);
+    test("-2", 10, 5, Ceiling, Floor, "-0.96387#10", Greater, Equal);
+    test("-2", 10, 5, Down, Up, "-0.96387#10", Greater, Equal);
+    test("-2", 10, 5, Up, Down, "-0.96484#10", Less, Equal);
+    test("-2", 10, 5, Nearest, Nearest, "-0.96387#10", Greater, Equal);
+    test("2", 10, 5, Floor, Ceiling, "0.96387#10", Less, Equal);
+    test("2", 10, 5, Ceiling, Floor, "0.96484#10", Greater, Equal);
+    test("2", 10, 5, Down, Up, "0.96387#10", Less, Equal);
+    test("2", 10, 5, Up, Down, "0.96484#10", Greater, Equal);
+    test("2", 10, 5, Nearest, Nearest, "0.96387#10", Less, Equal);
+    test(
+        "3/5+4i/5",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.84668#10+0.562#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5+4i/5",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.84766#10+0.531#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "3/5+4i/5",
+        10,
+        5,
+        Down,
+        Up,
+        "0.84668#10+0.562#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5+4i/5",
+        10,
+        5,
+        Up,
+        Down,
+        "0.84766#10+0.531#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "3/5+4i/5",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.84766#10+0.562#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-2/5+4i/5",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "-0.67969#10+0.781#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "-2/5+4i/5",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "-0.67871#10+0.750#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-2/5+4i/5",
+        10,
+        5,
+        Down,
+        Up,
+        "-0.67871#10+0.781#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-2/5+4i/5",
+        10,
+        5,
+        Up,
+        Down,
+        "-0.67969#10+0.750#5i",
+        Less,
+        Less,
+    );
+    test(
+        "-2/5+4i/5",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-0.67871#10+0.750#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-8/5-4i/5",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "-1.0000#10-0.0781#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "-8/5-4i/5",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "-0.99902#10-0.0820#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-8/5-4i/5",
+        10,
+        5,
+        Down,
+        Up,
+        "-0.99902#10-0.0820#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-8/5-4i/5",
+        10,
+        5,
+        Up,
+        Down,
+        "-1.0000#10-0.0781#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "-8/5-4i/5",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-0.99902#10-0.0820#5i",
+        Greater,
+        Less,
+    );
+    test("1/3", 10, 5, Floor, Ceiling, "0.32129#10", Less, Equal);
+    test("1/3", 10, 5, Ceiling, Floor, "0.32178#10", Greater, Equal);
+    test("1/3", 10, 5, Down, Up, "0.32129#10", Less, Equal);
+    test("1/3", 10, 5, Up, Down, "0.32178#10", Greater, Equal);
+    test("1/3", 10, 5, Nearest, Nearest, "0.32129#10", Less, Equal);
+    test("-1/3", 10, 5, Floor, Ceiling, "-0.32178#10", Less, Equal);
+    test("-1/3", 10, 5, Ceiling, Floor, "-0.32129#10", Greater, Equal);
+    test("-1/3", 10, 5, Down, Up, "-0.32129#10", Greater, Equal);
+    test("-1/3", 10, 5, Up, Down, "-0.32178#10", Less, Equal);
+    test(
+        "-1/3",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-0.32129#10",
+        Greater,
+        Equal,
+    );
+    test("-4/3", 10, 5, Floor, Ceiling, "-0.87012#10", Less, Equal);
+    test("-4/3", 10, 5, Ceiling, Floor, "-0.86914#10", Greater, Equal);
+    test("-4/3", 10, 5, Down, Up, "-0.86914#10", Greater, Equal);
+    test("-4/3", 10, 5, Up, Down, "-0.87012#10", Less, Equal);
+    test("-4/3", 10, 5, Nearest, Nearest, "-0.87012#10", Less, Equal);
+    test(
+        "22/7-i/3",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.99707#10-0.00220#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "22/7-i/3",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.99805#10-0.00232#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "22/7-i/3",
+        10,
+        5,
+        Down,
+        Up,
+        "0.99707#10-0.00232#5i",
+        Less,
+        Less,
+    );
+    test(
+        "22/7-i/3",
+        10,
+        5,
+        Up,
+        Down,
+        "0.99805#10-0.00220#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "22/7-i/3",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.99707#10-0.00232#5i",
+        Less,
+        Less,
+    );
+    test(
+        "i/10000000000",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "1.02e-10#5i",
+        Equal,
+        Greater,
+    );
+    test(
+        "i/10000000000",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "9.82e-11#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "i/10000000000",
+        10,
+        5,
+        Down,
+        Up,
+        "1.02e-10#5i",
+        Equal,
+        Greater,
+    );
+    test("i/10000000000", 10, 5, Up, Down, "9.82e-11#5i", Equal, Less);
+    test(
+        "i/10000000000",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "9.82e-11#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "1+i/10000000000",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.76074#10+4.37e-11#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1+i/10000000000",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.76172#10+4.18e-11#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1+i/10000000000",
+        10,
+        5,
+        Down,
+        Up,
+        "0.76074#10+4.37e-11#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1+i/10000000000",
+        10,
+        5,
+        Up,
+        Down,
+        "0.76172#10+4.18e-11#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1+i/10000000000",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.76172#10+4.18e-11#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-i/1267650600228229401496703205376",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "-7.89e-31#5i",
+        Equal,
+        Greater,
+    );
+    test(
+        "-i/1267650600228229401496703205376",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "-8.38e-31#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "-i/1267650600228229401496703205376",
+        10,
+        5,
+        Down,
+        Up,
+        "-8.38e-31#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "-i/1267650600228229401496703205376",
+        10,
+        5,
+        Up,
+        Down,
+        "-7.89e-31#5i",
+        Equal,
+        Greater,
+    );
+    test(
+        "-i/1267650600228229401496703205376",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-7.89e-31#5i",
+        Equal,
+        Greater,
+    );
+    test(
+        "1+i/1267650600228229401496703205376",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.76074#10+3.33e-31#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1+i/1267650600228229401496703205376",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.76172#10+3.20e-31#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1+i/1267650600228229401496703205376",
+        10,
+        5,
+        Down,
+        Up,
+        "0.76074#10+3.33e-31#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1+i/1267650600228229401496703205376",
+        10,
+        5,
+        Up,
+        Down,
+        "0.76172#10+3.20e-31#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1+i/1267650600228229401496703205376",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.76172#10+3.33e-31#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1/1267650600228229401496703205376",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "-7.8886e-31#10",
+        Less,
+        Equal,
+    );
+    test(
+        "-1/1267650600228229401496703205376",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "-7.8809e-31#10",
+        Greater,
+        Equal,
+    );
+    test(
+        "-1/1267650600228229401496703205376",
+        10,
+        5,
+        Down,
+        Up,
+        "-7.8809e-31#10",
+        Greater,
+        Equal,
+    );
+    test(
+        "-1/1267650600228229401496703205376",
+        10,
+        5,
+        Up,
+        Down,
+        "-7.8886e-31#10",
+        Less,
+        Equal,
+    );
+    test(
+        "-1/1267650600228229401496703205376",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-7.8886e-31#10",
+        Less,
+        Equal,
+    );
+    test(
+        "1000000000000000000000000000000-i/3",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.99902#10-0.0i",
+        Less,
+        Greater,
+    );
+    test(
+        "1000000000000000000000000000000-i/3",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "1.0000#10-2.38e-323228497#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1000000000000000000000000000000-i/3",
+        10,
+        5,
+        Down,
+        Up,
+        "0.99902#10-2.38e-323228497#5i",
+        Less,
+        Less,
+    );
+    test(
+        "1000000000000000000000000000000-i/3",
+        10,
+        5,
+        Up,
+        Down,
+        "1.0000#10-0.0i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1000000000000000000000000000000-i/3",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "1.0000#10-0.0i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1000000000000000000000000000000+i/3",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "-1.0000#10+2.38e-323228497#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1000000000000000000000000000000+i/3",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "-0.99902#10",
+        Greater,
+        Less,
+    );
+    test(
+        "-1000000000000000000000000000000+i/3",
+        10,
+        5,
+        Down,
+        Up,
+        "-0.99902#10+2.38e-323228497#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1000000000000000000000000000000+i/3",
+        10,
+        5,
+        Up,
+        Down,
+        "-1.0000#10",
+        Less,
+        Less,
+    );
+    test(
+        "-1000000000000000000000000000000+i/3",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "-1.0000#10",
+        Less,
+        Less,
+    );
+    test(
+        "600000001/1000000000+800000001i/1000000000",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.84668#10+0.562#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "600000001/1000000000+800000001i/1000000000",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.84766#10+0.531#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "600000001/1000000000+800000001i/1000000000",
+        10,
+        5,
+        Down,
+        Up,
+        "0.84668#10+0.562#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "600000001/1000000000+800000001i/1000000000",
+        10,
+        5,
+        Up,
+        Down,
+        "0.84766#10+0.531#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "600000001/1000000000+800000001i/1000000000",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.84766#10+0.562#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3+i/1267650600228229401496703205376",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.99414#10+8.09e-33#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "3+i/1267650600228229401496703205376",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.99512#10+7.70e-33#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "3+i/1267650600228229401496703205376",
+        10,
+        5,
+        Down,
+        Up,
+        "0.99414#10+8.09e-33#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "3+i/1267650600228229401496703205376",
+        10,
+        5,
+        Up,
+        Down,
+        "0.99512#10+7.70e-33#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "3+i/1267650600228229401496703205376",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.99512#10+7.70e-33#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/3000000000000000000000000000000+i/1000000000000000",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "3.3319e-31#10+1.05e-15#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/3000000000000000000000000000000+i/1000000000000000",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "3.3357e-31#10+9.99e-16#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/3000000000000000000000000000000+i/1000000000000000",
+        10,
+        5,
+        Down,
+        Up,
+        "3.3319e-31#10+1.05e-15#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/3000000000000000000000000000000+i/1000000000000000",
+        10,
+        5,
+        Up,
+        Down,
+        "3.3357e-31#10+9.99e-16#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/3000000000000000000000000000000+i/1000000000000000",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "3.3319e-31#10+9.99e-16#5i",
+        Less,
+        Less,
+    );
+    test(
+        "1/1000000000000000000000000000000+i/1000000000000000000000000000000",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "9.9994e-31#10+1.04e-30#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/1000000000000000000000000000000+i/1000000000000000000000000000000",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "1.0015e-30#10+9.86e-31#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/1000000000000000000000000000000+i/1000000000000000000000000000000",
+        10,
+        5,
+        Down,
+        Up,
+        "9.9994e-31#10+1.04e-30#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/1000000000000000000000000000000+i/1000000000000000000000000000000",
+        10,
+        5,
+        Up,
+        Down,
+        "1.0015e-30#10+9.86e-31#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/1000000000000000000000000000000+i/1000000000000000000000000000000",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "9.9994e-31#10+9.86e-31#5i",
+        Less,
+        Less,
+    );
+    test(
+        "i/3000000000000000000000000000000",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "3.45e-31#5i",
+        Equal,
+        Greater,
+    );
+    test(
+        "i/3000000000000000000000000000000",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "3.33e-31#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "i/3000000000000000000000000000000",
+        10,
+        5,
+        Down,
+        Up,
+        "3.45e-31#5i",
+        Equal,
+        Greater,
+    );
+    test(
+        "i/3000000000000000000000000000000",
+        10,
+        5,
+        Up,
+        Down,
+        "3.33e-31#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "i/3000000000000000000000000000000",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "3.33e-31#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "1/1267650600228229401496703205376+3i/1267650600228229401496703205376",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "7.8886e-31#10+2.47e-30#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/1267650600228229401496703205376+3i/1267650600228229401496703205376",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "7.9040e-31#10+2.37e-30#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/1267650600228229401496703205376+3i/1267650600228229401496703205376",
+        10,
+        5,
+        Down,
+        Up,
+        "7.8886e-31#10+2.47e-30#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/1267650600228229401496703205376+3i/1267650600228229401496703205376",
+        10,
+        5,
+        Up,
+        Down,
+        "7.9040e-31#10+2.37e-30#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/1267650600228229401496703205376+3i/1267650600228229401496703205376",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "7.8886e-31#10+2.37e-30#5i",
+        Less,
+        Less,
+    );
+    test(
+        "1/1048576+i/1048576",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/1048576+i/1048576",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "9.5554e-7#10+9.24e-7#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/1048576+i/1048576",
+        10,
+        5,
+        Down,
+        Up,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/1048576+i/1048576",
+        10,
+        5,
+        Up,
+        Down,
+        "9.5554e-7#10+9.24e-7#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/1048576+i/1048576",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test("3/4", 10, 5, Floor, Ceiling, "0.63477#10", Less, Equal);
+    test("3/4", 10, 5, Ceiling, Floor, "0.63574#10", Greater, Equal);
+    test("3/4", 10, 5, Down, Up, "0.63477#10", Less, Equal);
+    test("3/4", 10, 5, Up, Down, "0.63574#10", Greater, Equal);
+    test("3/4", 10, 5, Nearest, Nearest, "0.63477#10", Less, Equal);
+    test(
+        "1/524288+i/1048576",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "1.9055e-6#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/524288+i/1048576",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "1.9073e-6#10+9.24e-7#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/524288+i/1048576",
+        10,
+        5,
+        Down,
+        Up,
+        "1.9055e-6#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/524288+i/1048576",
+        10,
+        5,
+        Up,
+        Down,
+        "1.9073e-6#10+9.24e-7#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/524288+i/1048576",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "1.9073e-6#10+9.54e-7#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1099511627777/1152921504606846976+i/1048576",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1099511627777/1152921504606846976+i/1048576",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "9.5554e-7#10+9.24e-7#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1099511627777/1152921504606846976+i/1048576",
+        10,
+        5,
+        Down,
+        Up,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1099511627777/1152921504606846976+i/1048576",
+        10,
+        5,
+        Up,
+        Down,
+        "9.5554e-7#10+9.24e-7#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1099511627777/1152921504606846976+i/1048576",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "59512812589/4503599627370496+i/131072",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.000013202#10+7.63e-6#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "59512812589/4503599627370496+i/131072",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.000013217#10+7.39e-6#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "59512812589/4503599627370496+i/131072",
+        10,
+        5,
+        Down,
+        Up,
+        "0.000013202#10+7.63e-6#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "59512812589/4503599627370496+i/131072",
+        10,
+        5,
+        Up,
+        Down,
+        "0.000013217#10+7.39e-6#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "59512812589/4503599627370496+i/131072",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.000013217#10+7.63e-6#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1/4+i/8",
+        10,
+        5,
+        Floor,
+        Ceiling,
+        "0.24854#10+0.121#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/4+i/8",
+        10,
+        5,
+        Ceiling,
+        Floor,
+        "0.24878#10+0.117#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/4+i/8",
+        10,
+        5,
+        Down,
+        Up,
+        "0.24854#10+0.121#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "1/4+i/8",
+        10,
+        5,
+        Up,
+        Down,
+        "0.24878#10+0.117#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/4+i/8",
+        10,
+        5,
+        Nearest,
+        Nearest,
+        "0.24854#10+0.117#5i",
+        Less,
+        Less,
+    );
+    test("0", 10, 1, Exact, Exact, "0.0", Equal, Equal);
+    test("1/3", 10, 1, Floor, Exact, "0.32129#10", Less, Equal);
+}
+
+#[test]
+fn test_tanh_gaussian_rational_prec() {
+    let test =
+        |s, prec_re: u64, prec_im: u64, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
+            let x = GaussianRational::from_str(s).unwrap();
+            for (z, o_re, o_im) in [
+                ComplexFloat::tanh_gaussian_rational_prec_ref(&x, prec_re, prec_im),
+                ComplexFloat::tanh_gaussian_rational_prec(x, prec_re, prec_im),
+            ] {
+                assert!(z.is_valid());
+                assert_eq!(ComparableComplexFloatRef(&z).to_string(), out);
+                assert_eq!(o_re, o_re_out);
+                assert_eq!(o_im, o_im_out);
+            }
+        };
+    test("3/5-4i/7", 1, 1, "0.50#1-0.50#1i", Less, Less);
+    test(
+        "3/5-4i/7",
+        1,
+        100,
+        "0.50#1-0.40878933484165365060033113705279#100i",
+        Less,
+        Greater,
+    );
+    test(
+        "3/5-4i/7",
+        100,
+        1,
+        "0.67821077560403605251796316261543#100-0.50#1i",
+        Greater,
+        Less,
+    );
+    test(
+        "3/5-4i/7",
+        20,
+        53,
+        "0.67821121#20-0.40878933484165364#53i",
+        Greater,
+        Greater,
+    );
+    test("0", 10, 5, "0.0", Equal, Equal);
+    test("1", 10, 5, "0.76172#10", Greater, Equal);
+    test("-1", 10, 5, "-0.76172#10", Less, Equal);
+    test("i", 10, 5, "1.56#5i", Equal, Greater);
+    test("-1+i", 10, 5, "-1.0840#10+0.266#5i", Less, Less);
+    test("-1-i", 10, 5, "-1.0840#10-0.266#5i", Less, Greater);
+    test("-2", 10, 5, "-0.96387#10", Greater, Equal);
+    test("2", 10, 5, "0.96387#10", Less, Equal);
+    test("3/5+4i/5", 10, 5, "0.84766#10+0.562#5i", Greater, Greater);
+    test("-2/5+4i/5", 10, 5, "-0.67871#10+0.750#5i", Greater, Less);
+    test("-8/5-4i/5", 10, 5, "-0.99902#10-0.0820#5i", Greater, Less);
+    test("1/3", 10, 5, "0.32129#10", Less, Equal);
+    test("-1/3", 10, 5, "-0.32129#10", Greater, Equal);
+    test("-4/3", 10, 5, "-0.87012#10", Less, Equal);
+    test("22/7-i/3", 10, 5, "0.99707#10-0.00232#5i", Less, Less);
+    test("i/10000000000", 10, 5, "9.82e-11#5i", Equal, Less);
+    test(
+        "1+i/10000000000",
+        10,
+        5,
+        "0.76172#10+4.18e-11#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-i/1267650600228229401496703205376",
+        10,
+        5,
+        "-7.89e-31#5i",
+        Equal,
+        Greater,
+    );
+    test(
+        "1+i/1267650600228229401496703205376",
+        10,
+        5,
+        "0.76172#10+3.33e-31#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1/1267650600228229401496703205376",
+        10,
+        5,
+        "-7.8886e-31#10",
+        Less,
+        Equal,
+    );
+    test(
+        "1000000000000000000000000000000-i/3",
+        10,
+        5,
+        "1.0000#10-0.0i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1000000000000000000000000000000+i/3",
+        10,
+        5,
+        "-1.0000#10",
+        Less,
+        Less,
+    );
+    test(
+        "600000001/1000000000+800000001i/1000000000",
+        10,
+        5,
+        "0.84766#10+0.562#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3+i/1267650600228229401496703205376",
+        10,
+        5,
+        "0.99512#10+7.70e-33#5i",
+        Greater,
+        Less,
+    );
+    test(
+        "1/3000000000000000000000000000000+i/1000000000000000",
+        10,
+        5,
+        "3.3319e-31#10+9.99e-16#5i",
+        Less,
+        Less,
+    );
+    test(
+        "1/1000000000000000000000000000000+i/1000000000000000000000000000000",
+        10,
+        5,
+        "9.9994e-31#10+9.86e-31#5i",
+        Less,
+        Less,
+    );
+    test(
+        "i/3000000000000000000000000000000",
+        10,
+        5,
+        "3.33e-31#5i",
+        Equal,
+        Less,
+    );
+    test(
+        "1/1267650600228229401496703205376+3i/1267650600228229401496703205376",
+        10,
+        5,
+        "7.8886e-31#10+2.37e-30#5i",
+        Less,
+        Less,
+    );
+    test(
+        "1/1048576+i/1048576",
+        10,
+        5,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test("3/4", 10, 5, "0.63477#10", Less, Equal);
+    test(
+        "1/524288+i/1048576",
+        10,
+        5,
+        "1.9073e-6#10+9.54e-7#5i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1099511627777/1152921504606846976+i/1048576",
+        10,
+        5,
+        "9.5367e-7#10+9.54e-7#5i",
+        Less,
+        Greater,
+    );
+    test(
+        "59512812589/4503599627370496+i/131072",
+        10,
+        5,
+        "0.000013217#10+7.63e-6#5i",
+        Greater,
+        Greater,
+    );
+    test("1/4+i/8", 10, 5, "0.24854#10+0.117#5i", Less, Less);
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_fail_1() {
+    ComplexFloat::tanh_gaussian_rational_prec_round(
+        GaussianRational::from_str("3/5-4i/7").unwrap(),
+        0,
+        10,
+        Floor,
+        Floor,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_ref_fail_1() {
+    ComplexFloat::tanh_gaussian_rational_prec_round_ref(
+        &GaussianRational::from_str("3/5-4i/7").unwrap(),
+        0,
+        10,
+        Floor,
+        Floor,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_fail_2() {
+    ComplexFloat::tanh_gaussian_rational_prec_round(
+        GaussianRational::from_str("3/5-4i/7").unwrap(),
+        10,
+        0,
+        Floor,
+        Floor,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_ref_fail_2() {
+    ComplexFloat::tanh_gaussian_rational_prec_round_ref(
+        &GaussianRational::from_str("3/5-4i/7").unwrap(),
+        10,
+        0,
+        Floor,
+        Floor,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_fail_3() {
+    ComplexFloat::tanh_gaussian_rational_prec_round(
+        GaussianRational::from_str("3/5-4i/7").unwrap(),
+        5,
+        5,
+        Exact,
+        Floor,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_ref_fail_3() {
+    ComplexFloat::tanh_gaussian_rational_prec_round_ref(
+        &GaussianRational::from_str("3/5-4i/7").unwrap(),
+        5,
+        5,
+        Exact,
+        Floor,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_fail_4() {
+    ComplexFloat::tanh_gaussian_rational_prec_round(
+        GaussianRational::from_str("3/5-4i/7").unwrap(),
+        5,
+        5,
+        Floor,
+        Exact,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_round_ref_fail_4() {
+    ComplexFloat::tanh_gaussian_rational_prec_round_ref(
+        &GaussianRational::from_str("3/5-4i/7").unwrap(),
+        5,
+        5,
+        Floor,
+        Exact,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_fail_1() {
+    ComplexFloat::tanh_gaussian_rational_prec(
+        GaussianRational::from_str("3/5-4i/7").unwrap(),
+        0,
+        10,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_ref_fail_1() {
+    ComplexFloat::tanh_gaussian_rational_prec_ref(
+        &GaussianRational::from_str("3/5-4i/7").unwrap(),
+        0,
+        10,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_fail_2() {
+    ComplexFloat::tanh_gaussian_rational_prec(
+        GaussianRational::from_str("3/5-4i/7").unwrap(),
+        10,
+        0,
+    );
+}
+
+#[test]
+#[should_panic]
+fn tanh_gaussian_rational_prec_ref_fail_2() {
+    ComplexFloat::tanh_gaussian_rational_prec_ref(
+        &GaussianRational::from_str("3/5-4i/7").unwrap(),
+        10,
+        0,
+    );
+}
+
+#[allow(clippy::needless_pass_by_value)]
+fn tanh_gaussian_rational_prec_round_helper(
+    (x, prec_re, prec_im, rm_re, rm_im): (GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) {
+    let (z, o_re, o_im) =
+        ComplexFloat::tanh_gaussian_rational_prec_round_ref(&x, prec_re, prec_im, rm_re, rm_im);
+    assert!(z.is_valid());
+    let (z_alt, o_re_alt, o_im_alt) =
+        ComplexFloat::tanh_gaussian_rational_prec_round(x.clone(), prec_re, prec_im, rm_re, rm_im);
+    assert_eq!(
+        ComparableComplexFloatRef(&z_alt),
+        ComparableComplexFloatRef(&z)
+    );
+    assert_eq!(o_re_alt, o_re);
+    assert_eq!(o_im_alt, o_im);
+    // - f(conj(x)) = conj(f(x))
+    let (z_alt, o_re_alt, o_im_alt) = ComplexFloat::tanh_gaussian_rational_prec_round(
+        (&x).conjugate(),
+        prec_re,
+        prec_im,
+        rm_re,
+        -rm_im,
+    );
+    assert_eq!(z_alt, (&z).conjugate());
+    assert_eq!(o_re_alt, o_re);
+    assert_eq!(o_im_alt, o_im.reverse());
+    // - agrees with the function of a `ComplexFloat`, if x can be converted to one
+    if let Ok(y) = ComplexFloat::try_from(&x) {
+        let (z_alt, o_re_alt, o_im_alt) = y.tanh_prec_round(prec_re, prec_im, rm_re, rm_im);
+        assert_eq!(z_alt, z);
+        assert_eq!(o_re_alt, o_re);
+        assert_eq!(o_im_alt, o_im);
+    }
+}
+
+#[test]
+fn tanh_gaussian_rational_prec_round_properties() {
+    gaussian_rational_tanh_part_precs_and_rms_gen()
+        .test_properties(tanh_gaussian_rational_prec_round_helper);
+}
+
+#[allow(clippy::needless_pass_by_value)]
+fn tanh_gaussian_rational_prec_helper((x, prec_re, prec_im): (GaussianRational, u64, u64)) {
+    let (z, o_re, o_im) = ComplexFloat::tanh_gaussian_rational_prec_ref(&x, prec_re, prec_im);
+    assert!(z.is_valid());
+    let (z_alt, o_re_alt, o_im_alt) =
+        ComplexFloat::tanh_gaussian_rational_prec(x.clone(), prec_re, prec_im);
+    assert_eq!(
+        ComparableComplexFloatRef(&z_alt),
+        ComparableComplexFloatRef(&z)
+    );
+    assert_eq!(o_re_alt, o_re);
+    assert_eq!(o_im_alt, o_im);
+    let (z_alt, o_re_alt, o_im_alt) =
+        ComplexFloat::tanh_gaussian_rational_prec_round_ref(&x, prec_re, prec_im, Nearest, Nearest);
+    assert_eq!(
+        ComparableComplexFloatRef(&z_alt),
+        ComparableComplexFloatRef(&z)
+    );
+    assert_eq!(o_re_alt, o_re);
+    assert_eq!(o_im_alt, o_im);
+}
+
+#[test]
+fn tanh_gaussian_rational_prec_properties() {
+    gaussian_rational_part_precs_gen().test_properties(tanh_gaussian_rational_prec_helper);
+}

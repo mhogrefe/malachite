@@ -25,3 +25,10 @@ pub mod sinh_cosh_gaussian_rational;
 /// The hyperbolic sine of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// without rounding the number first.
 pub mod sinh_gaussian_rational;
+/// The hyperbolic tangent of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded only
+/// once.
+pub mod tanh;
+/// The hyperbolic tangent of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod tanh_gaussian_rational;

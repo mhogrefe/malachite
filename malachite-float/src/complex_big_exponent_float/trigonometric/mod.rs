@@ -44,3 +44,9 @@ pub mod sin_cos_gaussian_rational;
 /// The sine of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without
 /// rounding the number first.
 pub mod sin_gaussian_rational;
+/// The tangent of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
+/// rounded only once.
+pub mod tan;
+/// The tangent of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without
+/// rounding the number first.
+pub mod tan_gaussian_rational;

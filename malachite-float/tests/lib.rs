@@ -528,6 +528,8 @@ pub mod complex_big_exponent_float {
         pub mod sinh_cosh;
         pub mod sinh_cosh_gaussian_rational;
         pub mod sinh_gaussian_rational;
+        pub mod tanh;
+        pub mod tanh_gaussian_rational;
     }
     pub mod trigonometric {
         pub mod arg;
@@ -542,6 +544,8 @@ pub mod complex_big_exponent_float {
         pub mod sin_cos;
         pub mod sin_cos_gaussian_rational;
         pub mod sin_gaussian_rational;
+        pub mod tan;
+        pub mod tan_gaussian_rational;
     }
 }
 pub mod complex_float {
@@ -733,6 +737,8 @@ pub mod complex_float {
         pub mod sinh_cosh;
         pub mod sinh_cosh_gaussian_rational;
         pub mod sinh_gaussian_rational;
+        pub mod tanh;
+        pub mod tanh_gaussian_rational;
     }
     pub mod trigonometric {
         pub mod arg;
@@ -747,6 +753,8 @@ pub mod complex_float {
         pub mod sin_cos;
         pub mod sin_cos_gaussian_rational;
         pub mod sin_gaussian_rational;
+        pub mod tan;
+        pub mod tan_gaussian_rational;
     }
 }
 pub mod float {

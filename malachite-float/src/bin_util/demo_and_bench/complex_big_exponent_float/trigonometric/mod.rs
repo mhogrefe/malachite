@@ -21,6 +21,8 @@ pub(crate) fn register(runner: &mut Runner) {
     sin_cos::register(runner);
     sin_cos_gaussian_rational::register(runner);
     sin_gaussian_rational::register(runner);
+    tan::register(runner);
+    tan_gaussian_rational::register(runner);
 }
 
 mod arg;
@@ -35,3 +37,5 @@ mod sin;
 mod sin_cos;
 mod sin_cos_gaussian_rational;
 mod sin_gaussian_rational;
+mod tan;
+mod tan_gaussian_rational;

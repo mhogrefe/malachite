@@ -618,8 +618,11 @@ pub(crate) fn trig_near_zero(
     cancel: u64,
     cos: bool,
 ) -> (Float, Ordering) {
-    // The working precision: delta and sin(delta) / delta are computed to w bits.
-    let w = prec + 64;
+    // The working precision: delta and sin(delta) / delta are computed to w bits. More are only
+    // needed if the result is extremely close to a number with few bits, or to a midpoint between
+    // two such numbers.
+    let mut w = prec + 64;
+    let mut increment = Limb::WIDTH;
     // The precision of pi: since |delta| < 2^(1 - cancel), delta is resolved to w bits once p
     // exceeds w + cancel, unless delta is even smaller than the cancellation suggests. In that
     // case, x is typically n pi/2 rounded to its own precision, so that |delta| is about 2^(e -
@@ -637,7 +640,10 @@ pub(crate) fn trig_near_zero(
         if float_can_round(s.significand_ref().unwrap(), err, prec, rm) {
             return s.shl_prec_round(shift, prec, rm);
         }
-        p += max(p >> 2, Limb::WIDTH);
+        // `trig_near_zero_approx` raises p as needed to resolve delta to w bits. Raising only p
+        // wouldn't make the approximation more accurate.
+        w += increment;
+        increment = w >> 1;
     }
 }
 

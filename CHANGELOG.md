@@ -472,6 +472,9 @@ documented by git history.
 - `BigExponentFloat::pow_prec_round` and the related functions no longer panic or take an extremely
   long time when the exponent is so close to 0 that the result is extremely close to 1: for example,
   $2^y$ with $y=2^{-10^{22}}$.
+- `Float::sin_prec_round`, `Float::cos_prec_round`, and the related functions, including those of
+  `BigExponentFloat`, no longer run forever if the result is tiny and also extremely close to a
+  number with few bits: for example, for $\cos x$, when $x$ is $\pi/2+2^{-104}$ rounded to 300 bits.
 - `BigExponentFloat::atan2_prec_round` and the related functions no longer take an extremely long
   time, and a lot of memory, when $y/x$ is tiny and can be represented exactly but $x$ is not a
   power of 2: for example, when $y=15\cdot 2^{-10^{11}}$ and $x=3$.
@@ -579,6 +582,11 @@ documented by git history.
   `GaussianRational`. Each part of a result is rounded only once. `ComplexFloat` also implements
   `Sin`, `Cos`, `SinCos`, `Sinh`, `Cosh`, `SinhCosh`, and their in-place versions. The special cases
   are those of the C99 standard.
+- The tangent and hyperbolic tangent of `ComplexFloat`s and `ComplexBigExponentFloat`s:
+  `tan_prec_round`, `tanh_prec_round`, and the other members of their families, including versions
+  that take a `GaussianRational`. Each part of the result is rounded only once, even close to a
+  pole, or where the result is extremely close to 1. `ComplexFloat` also implements `Tan`, `Tanh`,
+  and their in-place versions. The special cases are those of the C17 standard.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.
