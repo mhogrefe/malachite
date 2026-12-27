@@ -59,7 +59,7 @@ impl SparseReal {
     }
 
     // The sum of finite numbers whose errors add up to less than 2^`error_exponent`.
-    fn from_terms(
+    pub(crate) fn from_terms(
         mut terms: Vec<BigExponentFloat>,
         error_exponent: Option<Integer>,
         limits: SparseLimits,
@@ -113,7 +113,7 @@ impl SparseReal {
 
     // An e such that the absolute value is less than 2^e, including the error, or `None` if this is
     // 0.
-    fn exponent(&self) -> Option<Integer> {
+    pub(crate) fn exponent(&self) -> Option<Integer> {
         max(
             self.terms.first().map(|x| x.get_exponent().unwrap()),
             self.error_exponent.as_ref(),
@@ -132,6 +132,39 @@ impl SparseReal {
             .terms
             .iter()
             .flat_map(|y| self.terms.iter().map(move |x| x * y))
+    }
+
+    // An additional error of less than 2^e
+    pub(crate) fn add_error(&mut self, e: Integer) {
+        self.error_exponent = Some(match self.error_exponent.take() {
+            Some(f) => max(e, f) + Integer::ONE,
+            None => e,
+        });
+    }
+
+    pub(crate) fn add(&self, other: &Self, limits: SparseLimits) -> Self {
+        Self::from_terms(
+            self.terms.iter().chain(&other.terms).cloned().collect(),
+            max(&self.error_exponent, &other.error_exponent)
+                .as_ref()
+                .map(|e| e + Integer::ONE),
+            limits,
+        )
+    }
+
+    pub(crate) fn neg(&self) -> Self {
+        Self {
+            terms: self.terms.iter().map(|x| -x).collect(),
+            error_exponent: self.error_exponent.clone(),
+        }
+    }
+
+    pub(crate) fn mul(&self, other: &Self, limits: SparseLimits) -> Self {
+        Self::from_terms(
+            self.products(other).collect(),
+            self.product_error_exponent(other),
+            limits,
+        )
     }
 
     // self * a + b * c, or self * a - b * c if `subtract` is true
@@ -260,6 +293,13 @@ impl SparseComplex {
         Self {
             real: a.mul_add_mul(c, b, d, true, limits),
             imaginary: a.mul_add_mul(d, b, c, false, limits),
+        }
+    }
+
+    pub(crate) fn conjugate(self) -> Self {
+        Self {
+            imaginary: self.imaginary.neg(),
+            real: self.real,
         }
     }
 

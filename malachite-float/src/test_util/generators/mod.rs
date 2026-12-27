@@ -14420,3 +14420,81 @@ pub fn complex_big_exponent_float_pow_integer_part_precs_and_rms_gen() -> Genera
         &special_random_complex_big_exponent_float_pow_integer_part_precs_and_rms_gen,
     )
 }
+
+// The exponents of the parts of the second number are less than 100, so that the powers can be
+// computed quickly.
+pub fn complex_float_power_pair_gen() -> Generator<(ComplexFloat, ComplexFloat)> {
+    Generator::new(
+        &exhaustive_complex_float_power_pair_gen,
+        &random_complex_float_power_pair_gen,
+        &special_random_complex_float_power_pair_gen,
+    )
+}
+
+// Both precisions are positive. The exponents of the parts of the second number are less than 100,
+// so that the powers can be computed quickly.
+pub fn complex_float_power_part_precs_gen() -> Generator<(ComplexFloat, ComplexFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_float_power_part_precs_gen,
+        &random_complex_float_power_part_precs_gen,
+        &special_random_complex_float_power_part_precs_gen,
+    )
+}
+
+// Both precisions are positive, and the exponents of the parts of the second number are less than
+// 100. A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::pow_prec_round` is exact.
+pub fn complex_float_power_part_precs_and_rms_gen() -> Generator<(
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_float_power_part_precs_and_rms_gen,
+        &random_complex_float_power_part_precs_and_rms_gen,
+        &special_random_complex_float_power_part_precs_and_rms_gen,
+    )
+}
+
+// The exponents of the parts of the second number are less than 100. A rounding mode is `Exact`
+// only if the corresponding part of the result of `ComplexFloat::pow_round` is exact.
+pub fn complex_float_power_rms_gen()
+-> Generator<(ComplexFloat, ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_power_rms_gen,
+        &random_complex_float_power_rms_gen,
+        &special_random_complex_float_power_rms_gen,
+    )
+}
+
+// Both precisions are positive. The exponents of the parts of the second number are less than 100,
+// so that the powers can be computed quickly.
+pub fn complex_big_exponent_float_power_part_precs_gen()
+-> Generator<(ComplexBigExponentFloat, ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_power_part_precs_gen,
+        &random_complex_big_exponent_float_power_part_precs_gen,
+        &special_random_complex_big_exponent_float_power_part_precs_gen,
+    )
+}
+
+// Both precisions are positive, and the exponents of the parts of the second number are less than
+// 100. A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexBigExponentFloat::pow_prec_round` is exact.
+pub fn complex_big_exponent_float_power_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_power_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_power_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_power_part_precs_and_rms_gen,
+    )
+}

@@ -180,7 +180,7 @@ fn unrounded_diagonal_pow(
 
 // The number with the argument of z, if z isn't finite and has no NaN part: a finite part is
 // negligible compared with an infinite one.
-fn direction_of_infinite(z: &ComplexBigExponentFloat) -> ComplexBigExponentFloat {
+pub(crate) fn direction_of_infinite(z: &ComplexBigExponentFloat) -> ComplexBigExponentFloat {
     let part = |x: &BigExponentFloat| {
         if x.is_finite() {
             BigExponentFloat::ZERO
@@ -314,8 +314,7 @@ impl ComplexBigExponentFloat {
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) =
-    ///     x.pow_integer_prec_round(Integer::from(-3), 20, 5, Nearest, Nearest);
+    /// let (z, o_re, o_im) = x.pow_integer_prec_round(Integer::from(-3), 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "-0.01742584-0.0449i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
@@ -874,7 +873,9 @@ impl ComplexBigExponentFloat {
     ///
     /// let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
     ///
-    /// let (z, o_re, o_im) = x.clone().pow_integer_prec_val_ref(&Integer::from(-3), 5, 20);
+    /// let (z, o_re, o_im) = x
+    ///     .clone()
+    ///     .pow_integer_prec_val_ref(&Integer::from(-3), 5, 20);
     /// assert_eq!(z.to_string(), "-0.0176-0.045459330i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);

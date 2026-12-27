@@ -469,6 +469,9 @@ documented by git history.
   Exhaustive, random, and striped random generators are in the `exhaustive` and `random` submodules
   of `complex_float` and `complex_big_exponent_float`: all values, finite values, and values whose
   imaginary or real part is zero.
+- `BigExponentFloat::pow_prec_round` and the related functions no longer panic or take an extremely
+  long time when the exponent is so close to 0 that the result is extremely close to 1: for example,
+  $2^y$ with $y=2^{-10^{22}}$.
 - `BigExponentFloat::atan2_prec_round` and the related functions no longer take an extremely long
   time, and a lot of memory, when $y/x$ is tiny and can be represented exactly but $x$ is not a
   power of 2: for example, when $y=15\cdot 2^{-10^{11}}$ and $x=3$.
@@ -569,6 +572,10 @@ documented by git history.
   x: `ln_prec_round`, `ln_1_plus_x_prec_round`, and the other members of their families. Each part
   of the result is rounded only once. `ComplexFloat` also implements `Ln`, `Ln1PlusX`, and their
   in-place versions. The special cases of the logarithm are those of the C99 standard.
+- Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
+  `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
+  of the result is rounded only once, and signed zeros determine the side of the branch cut.
+  `ComplexFloat` also implements `Pow<ComplexFloat>` and `PowAssign<ComplexFloat>`.
 - Integer powers of `ComplexFloat`s and `ComplexBigExponentFloat`s: `pow_u_prec_round`,
   `pow_s_prec_round`, and `pow_integer_prec_round`, which take a `u64`, an `i64`, and an `Integer`,
   and the other members of their families. Each part of the result is rounded only once, even if the

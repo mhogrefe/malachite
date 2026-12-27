@@ -9,7 +9,7 @@
 use core::str::FromStr;
 use malachite_base::num::arithmetic::traits::{Parity, Pow, PowAssign};
 use malachite_base::num::basic::traits::One;
-use malachite_base::num::conversion::traits::RoundingFrom;
+use malachite_base::num::conversion::traits::{FromStringBase, RoundingFrom, ToStringBase};
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_float::big_exponent_float::ComparableBigExponentFloatRef;
@@ -185,6 +185,142 @@ fn check_pi(
         _ => Integer::from(-10),
     };
     check(x, x_hex, &n, prec, rm, out, out_hex, o);
+}
+
+// The exponent is so close to 0 that the power is extremely close to 1.
+#[test]
+fn test_pow_tiny_exponent() {
+    let test = |s, t, rm, out: &str, o_out: Ordering| {
+        let x = BigExponentFloat::from_string_base(16, s).unwrap();
+        let y = BigExponentFloat::from_string_base(16, t).unwrap();
+        let (z, o) = x.pow_prec_round(y, 10, rm);
+        assert!(z.is_valid());
+        assert_eq!(z.to_string_base(16), out);
+        assert_eq!(o, o_out);
+    };
+    test("2.0", "1.0E-10000000000000000000000", Floor, "1.0", Less);
+    test(
+        "2.0",
+        "1.0E-10000000000000000000000",
+        Ceiling,
+        "1.008",
+        Greater,
+    );
+    test("2.0", "1.0E-10000000000000000000000", Nearest, "1.0", Less);
+    test("2.0", "-1.0E-10000000000000000000000", Floor, "0.ffc", Less);
+    test(
+        "2.0",
+        "-1.0E-10000000000000000000000",
+        Ceiling,
+        "1.0",
+        Greater,
+    );
+    test(
+        "2.0",
+        "-1.0E-10000000000000000000000",
+        Nearest,
+        "1.0",
+        Greater,
+    );
+    test("3.0", "1.0E-10000000000000000000000", Floor, "1.0", Less);
+    test(
+        "3.0",
+        "1.0E-10000000000000000000000",
+        Ceiling,
+        "1.008",
+        Greater,
+    );
+    test("3.0", "1.0E-10000000000000000000000", Nearest, "1.0", Less);
+    test("0.4", "1.0E-10000000000000000000000", Floor, "0.ffc", Less);
+    test(
+        "0.4",
+        "1.0E-10000000000000000000000",
+        Ceiling,
+        "1.0",
+        Greater,
+    );
+    test(
+        "0.4",
+        "1.0E-10000000000000000000000",
+        Nearest,
+        "1.0",
+        Greater,
+    );
+    test("0.c", "-3.0E-10000000000000000000000", Floor, "1.0", Less);
+    test(
+        "0.c",
+        "-3.0E-10000000000000000000000",
+        Ceiling,
+        "1.008",
+        Greater,
+    );
+    test("0.c", "-3.0E-10000000000000000000000", Nearest, "1.0", Less);
+    test(
+        "1.0E+10000000000000000000000",
+        "1.0E-20000000000000000000000",
+        Floor,
+        "1.0",
+        Less,
+    );
+    test(
+        "1.0E+10000000000000000000000",
+        "1.0E-20000000000000000000000",
+        Ceiling,
+        "1.008",
+        Greater,
+    );
+    test(
+        "1.0E+10000000000000000000000",
+        "1.0E-20000000000000000000000",
+        Nearest,
+        "1.0",
+        Less,
+    );
+    test("3.0", "1.0E-10", Floor, "1.0", Less);
+    test("3.0", "1.0E-10", Ceiling, "1.008", Greater);
+    test("3.0", "1.0E-10", Nearest, "1.0", Less);
+
+    let test_rational = |s, t, rm, out: &str, o_out: Ordering| {
+        let x = Rational::from_str(s).unwrap();
+        let y = BigExponentFloat::from_string_base(16, t).unwrap();
+        let (z, o) = BigExponentFloat::rational_pow_prec_round(x, y, 10, rm);
+        assert!(z.is_valid());
+        assert_eq!(z.to_string_base(16), out);
+        assert_eq!(o, o_out);
+    };
+    test_rational("3/5", "1.0E-10000000000000000000000", Floor, "0.ffc", Less);
+    test_rational(
+        "3/5",
+        "1.0E-10000000000000000000000",
+        Ceiling,
+        "1.0",
+        Greater,
+    );
+    test_rational(
+        "3/5",
+        "1.0E-10000000000000000000000",
+        Nearest,
+        "1.0",
+        Greater,
+    );
+    test_rational("3/5", "-1.0E-10000000000000000000000", Floor, "1.0", Less);
+    test_rational(
+        "3/5",
+        "-1.0E-10000000000000000000000",
+        Ceiling,
+        "1.008",
+        Greater,
+    );
+    test_rational("3/5", "-1.0E-10000000000000000000000", Nearest, "1.0", Less);
+    test_rational("1/9", "-1.0E-10000000000000000000000", Floor, "1.0", Less);
+    test_rational(
+        "1/9",
+        "-1.0E-10000000000000000000000",
+        Ceiling,
+        "1.008",
+        Greater,
+    );
+    test_rational("1/9", "-1.0E-10000000000000000000000", Nearest, "1.0", Less);
 }
 
 #[test]

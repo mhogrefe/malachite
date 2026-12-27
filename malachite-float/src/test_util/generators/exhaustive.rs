@@ -18104,3 +18104,155 @@ pub fn exhaustive_complex_big_exponent_float_pow_integer_part_precs_and_rms_gen(
         .filter(complex_big_exponent_float_pow_integer_prec_round_valid),
     )
 }
+
+// Whether the exponents are such that a power can be computed quickly: no part of y ln(x) is huge.
+pub(crate) fn complex_float_power_is_fast((_, y): &(ComplexFloat, ComplexFloat)) -> bool {
+    [&y.real, &y.imaginary]
+        .into_iter()
+        .all(|x| x.get_exponent().is_none_or(|e| e < 100))
+}
+
+pub fn exhaustive_complex_float_power_pair_gen() -> It<(ComplexFloat, ComplexFloat)> {
+    Box::new(
+        exhaustive_pairs_from_single(exhaustive_complex_floats())
+            .filter(complex_float_power_is_fast),
+    )
+}
+
+pub fn exhaustive_complex_float_power_part_precs_gen() -> It<(ComplexFloat, ComplexFloat, u64, u64)>
+{
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_complex_floats())
+                .filter(complex_float_power_is_fast),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, y), (prec_re, prec_im))| (x, y, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn complex_float_power_prec_round_valid(
+    (x, y, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexFloat,
+        ComplexFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.pow_prec_ref_ref(y, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_power_part_precs_and_rms_gen() -> It<(
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_complex_floats())
+                .filter(complex_float_power_is_fast),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_power_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_power_round_valid(
+    (x, y, rm_re, rm_im): &(ComplexFloat, ComplexFloat, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.pow_round_ref_ref(y, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_power_rms_gen()
+-> It<(ComplexFloat, ComplexFloat, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_complex_floats())
+                .filter(complex_float_power_is_fast),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+        .filter(complex_float_power_round_valid),
+    )
+}
+
+// Whether the exponents are such that a power can be computed quickly: no part of y ln(x) is huge.
+pub(crate) fn complex_big_exponent_float_power_is_fast(
+    (_, y): &(ComplexBigExponentFloat, ComplexBigExponentFloat),
+) -> bool {
+    [&y.real, &y.imaginary]
+        .into_iter()
+        .all(|x| x.get_exponent().is_none_or(|e| *e < 100u32))
+}
+
+pub fn exhaustive_complex_big_exponent_float_power_part_precs_gen()
+-> It<(ComplexBigExponentFloat, ComplexBigExponentFloat, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_complex_big_exponent_floats())
+                .filter(complex_big_exponent_float_power_is_fast),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, y), (prec_re, prec_im))| (x, y, prec_re, prec_im)),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_power_prec_round_valid(
+    (x, y, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.pow_prec_ref_ref(y, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_power_part_precs_and_rms_gen() -> It<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs_from_single(exhaustive_complex_big_exponent_floats())
+                .filter(complex_big_exponent_float_power_is_fast),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, y), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, y, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_power_prec_round_valid),
+    )
+}

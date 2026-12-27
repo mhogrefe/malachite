@@ -16,7 +16,7 @@ use crate::big_exponent_float::arithmetic::mul_rational::{
 use crate::big_exponent_float::arithmetic::reciprocal::reciprocal_helper;
 use crate::big_exponent_float::arithmetic::round_to_integer::finite_is_integer;
 use crate::big_exponent_float::arithmetic::square::square_helper;
-use crate::big_exponent_float::exponential::exp::ziv_loop;
+use crate::big_exponent_float::exponential::exp::{round_nudged, ziv_loop};
 use alloc::borrow::Cow;
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
@@ -2365,7 +2365,8 @@ fn pow_is_exact(x: &BigExponentFloat, y: &BigExponentFloat) -> Option<(BigExpone
     let (c_abs, d) = odd_mantissa_and_exponent(y);
     let c = Integer::from_sign_and_abs(*y > 0u32, c_abs);
     let (mut a, mut b) = odd_mantissa_and_exponent(x);
-    let k = u64::exact_from(&-d);
+    // If -d doesn't fit in a `u64`, neither b nor a has enough zeros or bits.
+    let k = u64::try_from(&-d).ok()?;
     if a == 1u32 {
         // b != 0, since x != 1
         if b.trailing_zeros().unwrap() < k {
@@ -2440,7 +2441,8 @@ fn rational_pow_is_exact(
         return None;
     }
     let (mut a, mut b, mut e) = rational_odd_parts(x);
-    for _ in 0..u64::exact_from(&-d) {
+    // If -d doesn't fit in a `u64`, b doesn't have enough bits.
+    for _ in 0..u64::try_from(&-d).ok()? {
         if a != 1u32 {
             a = a.checked_sqrt()?;
         }
@@ -2597,6 +2599,27 @@ fn pow_finite(
         }
     }
     assert_ne!(rm, Exact, "Inexact BigExponentFloat power");
+    // As in `pow_ziv`, |y ln(x)| < |y log_2 |x|| < 2^(f + l), where e and f are the exponents of x
+    // and y and l is the length of |e| + 1. If this is tiny, then y isn't an integer, so x is
+    // positive, and x^y is so close to 1 that `pow_ziv` would take too long. Then only the sign of
+    // y ln(x) matters.
+    let l = (base_exponent(x).unsigned_abs() + Natural::ONE).significant_bits();
+    if exponent_exponent(y) + Integer::from(l) <= -Integer::from(prec + 2) {
+        let is_greater_than_1 = match x {
+            PowBase::BigExponentFloat(x) => **x > 1u32,
+            PowBase::Rational(q) => **q > 1u32,
+        };
+        let is_positive = match y {
+            PowExponent::BigExponentFloat(y) => **y > 0u32,
+            PowExponent::Rational(q) => **q > 0u32,
+        };
+        return round_nudged(
+            &BigExponentFloat::ONE,
+            is_greater_than_1 == is_positive,
+            prec,
+            rm,
+        );
+    }
     let odd = matches!(y, PowExponent::BigExponentFloat(y) if finite_integer_is_odd(y));
     if negative && odd {
         let (p, o) = pow_ziv(x, y, prec, -rm);

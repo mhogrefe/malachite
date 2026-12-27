@@ -367,6 +367,7 @@ pub mod complex_big_exponent_float {
         pub mod mul_sub_mul;
         pub mod mul_sub_mul_gaussian_rational;
         pub mod neg;
+        pub mod pow;
         pub mod pow_integer;
         pub mod pow_s;
         pub mod pow_u;
@@ -557,6 +558,7 @@ pub mod complex_float {
         pub mod mul_sub_mul;
         pub mod mul_sub_mul_gaussian_rational;
         pub mod neg;
+        pub mod pow;
         pub mod pow_integer;
         pub mod pow_s;
         pub mod pow_u;

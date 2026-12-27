@@ -22,7 +22,7 @@ use malachite_base::num::modular::traits::ModPowerOf2;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 
-const fn signed_zero(negative: bool) -> Float {
+pub(crate) const fn signed_zero(negative: bool) -> Float {
     if negative {
         Float::NEGATIVE_ZERO
     } else {
@@ -65,7 +65,7 @@ fn zero_part_signs(z: &ComplexFloat, n: &Integer) -> ComplexFloat {
 }
 
 // A finite number with the argument of z, if z is infinite or zero and has no NaN part.
-fn direction(z: &ComplexFloat) -> ComplexFloat {
+pub(crate) fn direction(z: &ComplexFloat) -> ComplexFloat {
     let is_zero = z.real == 0u32 && z.imaginary == 0u32;
     let part = |x: &Float, is_nonzero| match (is_nonzero, x.is_sign_negative()) {
         (false, negative) => signed_zero(negative),
@@ -221,8 +221,7 @@ impl ComplexFloat {
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) =
-    ///     x.pow_integer_prec_round(Integer::from(-3), 20, 5, Nearest, Nearest);
+    /// let (z, o_re, o_im) = x.pow_integer_prec_round(Integer::from(-3), 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "-0.017425835-0.0449i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
@@ -810,7 +809,9 @@ impl ComplexFloat {
     ///
     /// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
     ///
-    /// let (z, o_re, o_im) = x.clone().pow_integer_prec_val_ref(&Integer::from(-3), 5, 20);
+    /// let (z, o_re, o_im) = x
+    ///     .clone()
+    ///     .pow_integer_prec_val_ref(&Integer::from(-3), 5, 20);
     /// assert_eq!(z.to_string(), "-0.0176-0.045459330i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
@@ -1161,7 +1162,9 @@ impl ComplexFloat {
     ///
     /// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
     ///
-    /// let (z, o_re, o_im) = x.clone().pow_integer_round(Integer::from(-3), Floor, Ceiling);
+    /// let (z, o_re, o_im) = x
+    ///     .clone()
+    ///     .pow_integer_round(Integer::from(-3), Floor, Ceiling);
     /// assert_eq!(z.to_string(), "-0.01742584305-0.04545934359i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);

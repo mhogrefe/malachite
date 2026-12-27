@@ -38,6 +38,7 @@ pub(crate) fn register(runner: &mut Runner) {
     mul_sub_mul::register(runner);
     mul_sub_mul_gaussian_rational::register(runner);
     neg::register(runner);
+    pow::register(runner);
     pow_integer::register(runner);
     pow_s::register(runner);
     pow_u::register(runner);
@@ -91,6 +92,7 @@ mod mul_i_pow;
 mod mul_sub_mul;
 mod mul_sub_mul_gaussian_rational;
 mod neg;
+mod pow;
 mod pow_integer;
 mod pow_s;
 mod pow_u;

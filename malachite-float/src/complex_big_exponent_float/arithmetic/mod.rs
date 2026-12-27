@@ -115,6 +115,9 @@ pub mod mul_sub_mul_gaussian_rational;
 /// [`NegAssign`](malachite_base::num::arithmetic::traits::NegAssign), for negating a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat).
 pub mod neg;
+/// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of another
+/// one, with each part rounded only once.
+pub mod pow;
 /// Raising a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) to the power of an
 /// [`Integer`](malachite_nz::integer::Integer), with each part rounded only once.
 pub mod pow_integer;

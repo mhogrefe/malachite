@@ -648,7 +648,10 @@ impl PowAssign<u64> for ComplexBigExponentFloat {
     ///
     /// let mut x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
     /// x.pow_assign(3);
-    /// assert_eq!(x.to_string(), "-7.3520188287085944919060065+19.179442506421513267439846i");
+    /// assert_eq!(
+    ///     x.to_string(),
+    ///     "-7.3520188287085944919060065+19.179442506421513267439846i"
+    /// );
     /// ```
     #[inline]
     fn pow_assign(&mut self, n: u64) {
