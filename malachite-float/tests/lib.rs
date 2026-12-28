@@ -500,6 +500,8 @@ pub mod complex_big_exponent_float {
         pub mod exp_gaussian_rational;
         pub mod exp_x_minus_1;
         pub mod exp_x_minus_1_gaussian_rational;
+        pub mod lambert_w;
+        pub mod lambert_w_gaussian_rational;
         pub mod ln;
         pub mod ln_1_plus_x;
         pub mod ln_1_plus_x_gaussian_rational;
@@ -755,6 +757,8 @@ pub mod complex_float {
         pub mod exp_gaussian_rational;
         pub mod exp_x_minus_1;
         pub mod exp_x_minus_1_gaussian_rational;
+        pub mod lambert_w;
+        pub mod lambert_w_gaussian_rational;
         pub mod ln;
         pub mod ln_1_plus_x;
         pub mod ln_1_plus_x_gaussian_rational;

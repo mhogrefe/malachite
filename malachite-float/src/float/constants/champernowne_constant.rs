@@ -7,16 +7,54 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::{Float, emulate_constant_to_float_fn};
-use core::cmp::Ordering;
+use core::cmp::{Ordering, max};
 use malachite_base::num::basic::floats::PrimitiveFloat;
+use malachite_base::num::basic::traits::One;
 use malachite_base::num::conversion::traits::{Digits, ExactFrom, RoundingFrom};
+use malachite_base::num::exponential::traits::CheckedLogBase2;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_nz::natural::Natural;
+use malachite_q::Rational;
 
 // The digits of the Champernowne constant in the given base: the base-`base` representations of 1,
 // 2, 3, ... run together. A `u64` counter is inexhaustible here, since the digits contributed by
 // the first n integers grow faster than n.
 fn champernowne_digits(base: u64) -> impl Iterator<Item = u64> {
     (1u64..).flat_map(move |n| n.to_digits_desc(&base))
+}
+
+// If `base` is $b = 2^k+1$ with $k > 0$, the Champernowne constant $C$ is extremely close to a
+// dyadic rational, and computing it from its digits may take a number of digits proportional to
+// $b$, no matter how small `prec` is. This function returns a `Rational` that rounds as $C$ does,
+// or `None` if `base` does not have that form or `prec` is so large that the digits are needed
+// anyway.
+//
+// The first $b-1$ digits of $C$ are 1, 2, ..., $b-1$, which are also the first $b-1$ terms of
+// $$
+// S = \sum_{n=1}^\infty nb^{-n} = \frac{b}{(b-1)^2} = 2^{-k}+2^{-2k}.
+// $$
+// The remaining terms of $S$ add up to
+// $$
+// b^{1-b}\left ( \frac{b}{b-1}+\frac{1}{(b-1)^2} \right ),
+// $$
+// which is greater than $b^{1-b}$ and less than $2b^{1-b}$, and the remaining digits of $C$ add up
+// to less than $b^{1-b}$. So $0 < S-C < 2b^{1-b} < 2^{1-k2^k}$.
+//
+// Let $m = \max(k+p,2k)$, where $p$ is `prec`. $S$ is a multiple of $2^{-m}$, and so are the
+// `Float`s with precision $p$ between $2^{-k}$ and $2^{1-k}$ and the midpoints between them. If $m
+// \leq k2^k-1$, then $C$ and $S-2^{-m-1}$ both lie strictly between $S-2^{-m}$ and $S$, with none
+// of those numbers between them, so they round the same way.
+fn champernowne_near_dyadic(base: u64, prec: u64) -> Option<Rational> {
+    if base < 3 {
+        return None;
+    }
+    let k = (base - 1).checked_log_base_2()?;
+    let m = max(k.saturating_add(prec), k << 1);
+    if m >= k.saturating_mul(base - 1) {
+        return None;
+    }
+    let shift = m + 1;
+    Some(Rational::from((Natural::from(base) << (shift - (k << 1))) - Natural::ONE) >> shift)
 }
 
 impl Float {
@@ -73,6 +111,10 @@ impl Float {
         prec: u64,
         rm: RoundingMode,
     ) -> (Self, Ordering) {
+        if let Some(x) = champernowne_near_dyadic(base, prec) {
+            assert_ne!(rm, Exact);
+            return Self::from_rational_prec_round(x, prec, rm);
+        }
         Self::non_dyadic_from_digits_prec_round(champernowne_digits(base), base, prec, rm)
     }
 

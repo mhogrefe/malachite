@@ -578,8 +578,7 @@ impl ComplexBigExponentFloat {
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) =
-    ///     ComplexBigExponentFloat::cis_with_period_rational_prec(x, 360, 20, 5);
+    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cis_with_period_rational_prec(x, 360, 20, 5);
     /// assert_eq!(z.to_string(), "0.8354874+0.562i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
@@ -741,13 +740,8 @@ impl ComplexBigExponentFloat {
     ///
     /// let x = Rational::from_str("3/7").unwrap();
     ///
-    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cis_pi_rational_prec_round(
-    ///     x.clone(),
-    ///     5,
-    ///     20,
-    ///     Floor,
-    ///     Ceiling,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexBigExponentFloat::cis_pi_rational_prec_round(x.clone(), 5, 20, Floor, Ceiling);
     /// assert_eq!(z.to_string(), "0.22+0.97492886i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
@@ -848,9 +842,8 @@ impl ComplexBigExponentFloat {
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cis_pi_rational_prec_round_ref(
-    ///     &x, 20, 5, Nearest, Nearest,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexBigExponentFloat::cis_pi_rational_prec_round_ref(&x, 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "0.2225208+0.969i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Less);

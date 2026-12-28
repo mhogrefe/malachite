@@ -24,6 +24,14 @@ pub mod exp_x_minus_1;
 /// $e^x-1$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding $x$ first.
 pub mod exp_x_minus_1_gaussian_rational;
+/// $W_k(x)$, the $k$th branch of the Lambert $W$ function, where $x$ is a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+pub mod lambert_w;
+/// $W_k(x)$, the $k$th branch of the Lambert $W$ function, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding $x$ first.
+pub mod lambert_w_gaussian_rational;
+pub(crate) mod lambert_w_parts;
 /// The natural logarithm of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with
 /// each part rounded only once.
 pub mod ln;

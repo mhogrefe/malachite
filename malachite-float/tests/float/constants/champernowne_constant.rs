@@ -267,6 +267,169 @@ fn test_champernowne_constant_base_prefixes() {
     }
 }
 
+// When the base is 2^k + 1, the constant is just below a dyadic rational, and the digits alone
+// decide the rounding only after about 2^k of them. These precisions fall on both sides of the
+// point where the digits take over.
+#[test]
+fn test_champernowne_constant_base_near_dyadic() {
+    for (base, max_prec) in [(3, 20), (5, 30), (9, 50), (17, 100), (33, 200), (257, 100)] {
+        for prec in 1..=max_prec {
+            for rm in [Floor, Ceiling, Down, Up, Nearest] {
+                let (x, o) = Float::champernowne_constant_base_prec_round(base, prec, rm);
+                assert!(x.is_valid());
+                let (x_alt, o_alt) = champernowne_constant_base_prec_round_naive(base, prec, rm);
+                assert_eq!(ComparableFloat(x), ComparableFloat(x_alt));
+                assert_eq!(o, o_alt);
+            }
+        }
+    }
+}
+
+// These would never finish if they were computed from the digits.
+#[test]
+fn test_champernowne_constant_base_large_near_dyadic() {
+    let test = |base, prec, rm, out: &str, out_hex: &str, out_o| {
+        let (x, o) = Float::champernowne_constant_base_prec_round(base, prec, rm);
+        assert!(x.is_valid());
+        assert_eq!(x.to_string(), out);
+        assert_eq!(to_hex_string(&x), out_hex);
+        assert_eq!(o, out_o);
+    };
+    test(
+        4294967297,
+        80,
+        Floor,
+        "2.3283064370807973753052484e-10",
+        "0x1.00000000fffffffffffeE-8#80",
+        Less,
+    );
+    test(
+        4294967297,
+        80,
+        Ceiling,
+        "2.3283064370807973753052522e-10",
+        "0x1.00000001000000000000E-8#80",
+        Greater,
+    );
+    test(
+        4294967297,
+        80,
+        Down,
+        "2.3283064370807973753052484e-10",
+        "0x1.00000000fffffffffffeE-8#80",
+        Less,
+    );
+    test(
+        4294967297,
+        80,
+        Up,
+        "2.3283064370807973753052522e-10",
+        "0x1.00000001000000000000E-8#80",
+        Greater,
+    );
+    test(
+        4294967297,
+        80,
+        Nearest,
+        "2.3283064370807973753052522e-10",
+        "0x1.00000001000000000000E-8#80",
+        Greater,
+    );
+    test(
+        4294967297,
+        32,
+        Floor,
+        "2.3283064365e-10",
+        "0x1.00000000E-8#32",
+        Less,
+    );
+    test(
+        4294967297,
+        32,
+        Ceiling,
+        "2.3283064376e-10",
+        "0x1.00000002E-8#32",
+        Greater,
+    );
+    test(
+        4294967297,
+        32,
+        Down,
+        "2.3283064365e-10",
+        "0x1.00000000E-8#32",
+        Less,
+    );
+    test(
+        4294967297,
+        32,
+        Up,
+        "2.3283064376e-10",
+        "0x1.00000002E-8#32",
+        Greater,
+    );
+    test(
+        4294967297,
+        32,
+        Nearest,
+        "2.3283064365e-10",
+        "0x1.00000000E-8#32",
+        Less,
+    );
+    test(4294967297, 1, Floor, "2.3e-10", "0x1.0E-8#1", Less);
+    test(4294967297, 1, Ceiling, "4.7e-10", "0x2.0E-8#1", Greater);
+    test(4294967297, 1, Down, "2.3e-10", "0x1.0E-8#1", Less);
+    test(4294967297, 1, Up, "4.7e-10", "0x2.0E-8#1", Greater);
+    test(4294967297, 1, Nearest, "2.3e-10", "0x1.0E-8#1", Less);
+    test(
+        1048577,
+        100,
+        Floor,
+        "9.5367522590095177292823791503756e-7",
+        "0x0.0000100000fffffffffffffffffffe#100",
+        Less,
+    );
+    test(
+        1048577,
+        100,
+        Ceiling,
+        "9.5367522590095177292823791503906e-7",
+        "0x0.000010000100000000000000000000#100",
+        Greater,
+    );
+    test(
+        1048577,
+        100,
+        Nearest,
+        "9.5367522590095177292823791503906e-7",
+        "0x0.000010000100000000000000000000#100",
+        Greater,
+    );
+    test(
+        9223372036854775809,
+        200,
+        Floor,
+        "1.0842021724855044341250022359521704622226549037222245677818652e-19",
+        "0x2.0000000000000003fffffffffffffffffffffffffffffffffcE-16#200",
+        Less,
+    );
+    test(
+        9223372036854775809,
+        200,
+        Ceiling,
+        "1.0842021724855044341250022359521704622226549037222245677818666e-19",
+        "0x2.00000000000000040000000000000000000000000000000000E-16#200",
+        Greater,
+    );
+    test(
+        9223372036854775809,
+        200,
+        Nearest,
+        "1.0842021724855044341250022359521704622226549037222245677818666e-19",
+        "0x2.00000000000000040000000000000000000000000000000000E-16#200",
+        Greater,
+    );
+}
+
 #[test]
 #[should_panic]
 fn champernowne_constant_base_prec_round_fail_1() {
@@ -289,6 +452,18 @@ fn champernowne_constant_base_prec_round_fail_3() {
 #[should_panic]
 fn champernowne_constant_base_prec_round_fail_4() {
     Float::champernowne_constant_base_prec_round(0, 100, Floor);
+}
+
+#[test]
+#[should_panic]
+fn champernowne_constant_base_prec_round_fail_5() {
+    Float::champernowne_constant_base_prec_round(4294967297, 80, Exact);
+}
+
+#[test]
+#[should_panic]
+fn champernowne_constant_base_prec_round_fail_6() {
+    Float::champernowne_constant_base_prec_round(4294967297, 0, Floor);
 }
 
 #[test]

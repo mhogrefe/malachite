@@ -79,8 +79,7 @@ impl ComplexBigExponentFloat {
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) =
-    ///     ComplexBigExponentFloat::cis_prec_round(x, 20, 5, Nearest, Nearest);
+    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cis_prec_round(x, 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "-0.9117336+0.406i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Less);
@@ -410,9 +409,8 @@ impl ComplexBigExponentFloat {
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cis_with_period_prec_round(
-    ///     x, 360, 20, 5, Nearest, Nearest,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexBigExponentFloat::cis_with_period_prec_round(x, 360, 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "-0.17364812+1.0i");
     /// assert_eq!(o_re, Greater);
     /// assert_eq!(o_im, Greater);
@@ -496,18 +494,16 @@ impl ComplexBigExponentFloat {
     /// // a sixth of a turn: the real part is exactly 1/2
     /// let x = BigExponentFloat::from_str("60.0").unwrap();
     ///
-    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cis_with_period_prec_round_ref(
-    ///     &x, 360, 1, 20, Exact, Nearest,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexBigExponentFloat::cis_with_period_prec_round_ref(&x, 360, 1, 20, Exact, Nearest);
     /// assert_eq!(z.to_string(), "0.50+0.86602497i");
     /// assert_eq!(o_re, Equal);
     /// assert_eq!(o_im, Less);
     ///
     /// let x = BigExponentFloat::from_str("100.0").unwrap();
     ///
-    /// let (z, o_re, o_im) = ComplexBigExponentFloat::cis_with_period_prec_round_ref(
-    ///     &x, 360, 5, 20, Floor, Ceiling,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexBigExponentFloat::cis_with_period_prec_round_ref(&x, 360, 5, 20, Floor, Ceiling);
     /// assert_eq!(z.to_string(), "-0.180+0.9848080i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);

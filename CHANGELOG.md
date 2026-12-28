@@ -483,6 +483,10 @@ documented by git history.
 - `BigExponentFloat::atan2_prec_round` and the related functions no longer take an extremely long
   time, and a lot of memory, when $y/x$ is tiny and can be represented exactly but $x$ is not a
   power of 2: for example, when $y=15\cdot 2^{-10^{11}}$ and $x=3$.
+- `Float::champernowne_constant_base_prec_round` and the related functions, including those of
+  `BigExponentFloat`, no longer take an extremely long time if the base is one more than a large
+  power of 2: for example, when the base is $2^{32}+1$, the precision is 80, and the rounding mode
+  is `Floor`.
 - The hypotenuse with `Rational` arguments. `Float::hypot_rational_prec_round` and
   `hypot_rational_prec` compute $\sqrt{x^2+y^2}$ for two `Rational`s, and
   `Float::hypot_float_rational_prec_round`, `hypot_float_rational_prec`, and
@@ -623,6 +627,11 @@ documented by git history.
   `cis_pi_prec_round` for $e^{\pi ix}$, `cis_with_period_prec_round` for $e^{2\pi ix/u}$, and the
   other members of their families, including versions that take a `Rational`. `ComplexFloat` also
   implements `Cis`.
+- Every branch of the Lambert $W$ function of `ComplexFloat`s and `ComplexBigExponentFloat`s:
+  `lambert_w_prec_round` and the other members of its family, including versions that take a
+  `GaussianRational`. The branch can be any `Integer`, each part of the result is rounded only once, and
+  signed zeros determine the sides of the branch cuts. `ComplexFloat` also implements the new traits
+  `LambertW` and `LambertWAssign`.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

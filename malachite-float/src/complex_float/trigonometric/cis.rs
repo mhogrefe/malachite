@@ -1418,7 +1418,10 @@ impl Cis<Float> for ComplexFloat {
     /// use malachite_float::{ComplexFloat, Float};
     ///
     /// let x = Float::from_str("2.7182818").unwrap();
-    /// assert_eq!(ComplexFloat::cis(x).to_string(), "-0.9117339030+0.4107813127i");
+    /// assert_eq!(
+    ///     ComplexFloat::cis(x).to_string(),
+    ///     "-0.9117339030+0.4107813127i"
+    /// );
     ///
     /// let x = Float::from_str("-0.0").unwrap();
     /// assert_eq!(ComplexFloat::cis(x).to_string(), "1.0-0.0i");
@@ -1470,7 +1473,10 @@ impl Cis<&Float> for ComplexFloat {
     /// use malachite_float::{ComplexFloat, Float};
     ///
     /// let x = Float::from_str("2.7182818").unwrap();
-    /// assert_eq!(ComplexFloat::cis(&x).to_string(), "-0.9117339030+0.4107813127i");
+    /// assert_eq!(
+    ///     ComplexFloat::cis(&x).to_string(),
+    ///     "-0.9117339030+0.4107813127i"
+    /// );
     ///
     /// let x = Float::from_str("-0.0").unwrap();
     /// assert_eq!(ComplexFloat::cis(&x).to_string(), "1.0-0.0i");

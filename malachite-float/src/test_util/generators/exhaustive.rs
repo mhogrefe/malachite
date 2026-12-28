@@ -21226,3 +21226,154 @@ pub fn exhaustive_big_exponent_float_part_precs_gen() -> It<(BigExponentFloat, u
         .map(|(x, (prec_re, prec_im))| (x, prec_re, prec_im)),
     )
 }
+
+pub(crate) fn complex_float_lambert_w_prec_round_valid(
+    (x, k, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexFloat,
+        Integer,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.lambert_w_prec_ref(k, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_lambert_w_part_precs_and_rms_gen()
+-> It<(ComplexFloat, Integer, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_complex_floats(), exhaustive_integers()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, k), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, k, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_float_lambert_w_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_lambert_w_round_valid(
+    (x, k, rm_re, rm_im): &(ComplexFloat, Integer, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.lambert_w_round_ref(k, Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_lambert_w_rms_gen()
+-> It<(ComplexFloat, Integer, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_complex_floats(), exhaustive_integers()),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|((x, k), (rm_re, rm_im))| (x, k, rm_re, rm_im))
+        .filter(complex_float_lambert_w_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_lambert_w_prec_round_valid(
+    (x, k, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        Integer,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.lambert_w_prec_ref(k, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_lambert_w_part_precs_and_rms_gen() -> It<(
+    ComplexBigExponentFloat,
+    Integer,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(
+                exhaustive_complex_big_exponent_floats(),
+                exhaustive_integers(),
+            ),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, k), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, k, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(complex_big_exponent_float_lambert_w_prec_round_valid),
+    )
+}
+
+pub(crate) fn gaussian_rational_lambert_w_prec_round_valid(
+    (x, k, prec_re, prec_im, rm_re, rm_im): &(
+        GaussianRational,
+        Integer,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexBigExponentFloat::lambert_w_gaussian_rational_prec_ref(x, k, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_lambert_w_part_precs_and_rms_gen() -> It<(
+    GaussianRational,
+    Integer,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_integers()),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|((x, k), ((prec_re, prec_im), (rm_re, rm_im)))| {
+            (x, k, prec_re, prec_im, rm_re, rm_im)
+        })
+        .filter(gaussian_rational_lambert_w_prec_round_valid),
+    )
+}
+
+pub fn exhaustive_gaussian_rational_pow_integer_part_precs_gen()
+-> It<(GaussianRational, Integer, u64, u64)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_pairs(exhaustive_gaussian_rationals(), exhaustive_integers()),
+            exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+        )
+        .map(|((x, n), (prec_re, prec_im))| (x, n, prec_re, prec_im)),
+    )
+}

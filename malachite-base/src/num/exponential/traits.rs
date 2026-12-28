@@ -66,6 +66,18 @@ pub trait PowerOf10XMinus1Assign {
     fn power_of_10_x_minus_1_assign(&mut self);
 }
 
+/// Computes $W_k(x)$, the $k$th branch of the Lambert $W$ function.
+pub trait LambertW<K> {
+    type Output;
+
+    fn lambert_w(self, k: K) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $W_k(x)$, the $k$th branch of the Lambert $W$ function.
+pub trait LambertWAssign<K> {
+    fn lambert_w_assign(&mut self, k: K);
+}
+
 /// Computes $W_0(x)$, the principal branch of the Lambert $W$ function.
 pub trait LambertW0 {
     type Output;

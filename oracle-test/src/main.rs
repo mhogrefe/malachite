@@ -18659,6 +18659,70 @@ const AZURITE_COMPLEX_STAGES_SLOW: &[(&str, &str)] = &[
         "az_complex_float",
     ),
     (
+        "demo_complex_float_lambert_w_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_prec_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_prec_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_prec_round_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_prec_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_prec_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_prec_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_round_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_gaussian_rational_prec_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_gaussian_rational_prec_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_gaussian_rational_prec_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_lambert_w_gaussian_rational_prec_ref_debug",
+        "az_complex_float",
+    ),
+    (
         "demo_complex_float_cis_with_period_rational_prec_round_debug",
         "az_complex_float",
     ),
@@ -20048,6 +20112,46 @@ const AZURITE_COMPLEX_STAGES_SLOW: &[(&str, &str)] = &[
     ),
     (
         "demo_complex_big_exponent_float_cis_rational_prec_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_prec_round_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_prec_round_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_prec_round_assign_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_prec_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_prec_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_prec_assign_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_gaussian_rational_prec_round_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_gaussian_rational_prec_round_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_gaussian_rational_prec_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_lambert_w_gaussian_rational_prec_ref_debug",
         "az_complex_big_exponent_float",
     ),
     (

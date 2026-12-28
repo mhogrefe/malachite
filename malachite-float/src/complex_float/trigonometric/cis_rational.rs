@@ -155,8 +155,7 @@ impl ComplexFloat {
     ///
     /// let x = Rational::from_str("3/5").unwrap();
     ///
-    /// let (z, o_re, o_im) =
-    ///     ComplexFloat::cis_rational_prec_round_ref(&x, 5, 20, Floor, Ceiling);
+    /// let (z, o_re, o_im) = ComplexFloat::cis_rational_prec_round_ref(&x, 5, 20, Floor, Ceiling);
     /// assert_eq!(z.to_string(), "0.812+0.56464291i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
@@ -490,25 +489,22 @@ impl ComplexFloat {
     /// // a sixth of a turn: the real part is exactly 1/2
     /// let x = Rational::from_str("60").unwrap();
     ///
-    /// let (z, o_re, o_im) = ComplexFloat::cis_with_period_rational_prec_round_ref(
-    ///     &x, 360, 1, 20, Exact, Nearest,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::cis_with_period_rational_prec_round_ref(&x, 360, 1, 20, Exact, Nearest);
     /// assert_eq!(z.to_string(), "0.50+0.86602497i");
     /// assert_eq!(o_re, Equal);
     /// assert_eq!(o_im, Less);
     ///
     /// let x = Rational::from_str("100/3").unwrap();
     ///
-    /// let (z, o_re, o_im) = ComplexFloat::cis_with_period_rational_prec_round_ref(
-    ///     &x, 360, 5, 20, Floor, Ceiling,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::cis_with_period_rational_prec_round_ref(&x, 360, 5, 20, Floor, Ceiling);
     /// assert_eq!(z.to_string(), "0.812+0.54950905i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) = ComplexFloat::cis_with_period_rational_prec_round_ref(
-    ///     &x, 360, 20, 5, Nearest, Nearest,
-    /// );
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::cis_with_period_rational_prec_round_ref(&x, 360, 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "0.83548737+0.562i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
@@ -739,8 +735,7 @@ impl ComplexFloat {
     /// // a sixth of a turn: the real part is exactly 1/2
     /// let x = Rational::from_str("1/3").unwrap();
     ///
-    /// let (z, o_re, o_im) =
-    ///     ComplexFloat::cis_pi_rational_prec_round(x, 1, 20, Exact, Nearest);
+    /// let (z, o_re, o_im) = ComplexFloat::cis_pi_rational_prec_round(x, 1, 20, Exact, Nearest);
     /// assert_eq!(z.to_string(), "0.50+0.86602497i");
     /// assert_eq!(o_re, Equal);
     /// assert_eq!(o_im, Less);
@@ -753,8 +748,7 @@ impl ComplexFloat {
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Greater);
     ///
-    /// let (z, o_re, o_im) =
-    ///     ComplexFloat::cis_pi_rational_prec_round(x, 20, 5, Nearest, Nearest);
+    /// let (z, o_re, o_im) = ComplexFloat::cis_pi_rational_prec_round(x, 20, 5, Nearest, Nearest);
     /// assert_eq!(z.to_string(), "0.22252083+0.969i");
     /// assert_eq!(o_re, Less);
     /// assert_eq!(o_im, Less);
