@@ -12,6 +12,20 @@ pub mod acos;
 /// The inverse cosine of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// without rounding the number first.
 pub mod acos_gaussian_rational;
+/// The inverse cotangent of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with
+/// each part rounded only once.
+pub mod acot;
+/// The inverse cotangent of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod acot_gaussian_rational;
+/// The inverse cosecant of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
+/// part rounded only once.
+pub mod acsc;
+/// The inverse cosecant of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod acsc_gaussian_rational;
 /// Functions for computing the argument of a
 /// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), in radians or in fractions of a
 /// turn.
@@ -19,6 +33,12 @@ pub mod arg;
 /// The argument of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding it first.
 pub mod arg_gaussian_rational;
+/// The inverse secant of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
+/// part rounded only once.
+pub mod asec;
+/// The inverse secant of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
+/// without rounding the number first.
+pub mod asec_gaussian_rational;
 /// The inverse sine of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
 /// part rounded only once.
 pub mod asin;
@@ -31,6 +51,14 @@ pub mod atan;
 /// The inverse tangent of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// without rounding the number first.
 pub mod atan_gaussian_rational;
+/// $e^{ix}=\cos x+i\sin x$, where $x$ is a [`BigExponentFloat`](crate::BigExponentFloat), as a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+/// The angle may be given in radians, as a multiple of $\pi$, or in fractions of a turn.
+pub mod cis;
+/// $e^{ix}=\cos x+i\sin x$, where $x$ is a [`Rational`](malachite_q::Rational), as a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+/// The angle may be given in radians, as a multiple of $\pi$, or in fractions of a turn.
+pub mod cis_rational;
 /// The cosine of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part
 /// rounded only once.
 pub mod cos;

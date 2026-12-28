@@ -13,6 +13,27 @@ pub mod acosh;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
 /// number first.
 pub mod acosh_gaussian_rational;
+/// The inverse hyperbolic cotangent of a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+pub mod acoth;
+/// The inverse hyperbolic cotangent of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod acoth_gaussian_rational;
+/// The inverse hyperbolic cosecant of a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+pub mod acsch;
+/// The inverse hyperbolic cosecant of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod acsch_gaussian_rational;
+/// The inverse hyperbolic secant of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat),
+/// with each part rounded only once.
+pub mod asech;
+/// The inverse hyperbolic secant of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
+/// number first.
+pub mod asech_gaussian_rational;
 /// The inverse hyperbolic sine of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat),
 /// with each part rounded only once.
 pub mod asinh;

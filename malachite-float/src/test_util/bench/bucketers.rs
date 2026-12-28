@@ -2940,3 +2940,75 @@ pub fn septuple_1_complex_big_exponent_float_complexity_bucketer<T, U, V, W, X, 
         ),
     }
 }
+
+pub fn quintuple_1_float_complexity_bucketer<T, U, V, W>(
+    var_name: &str,
+) -> Bucketer<'_, (Float, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _)| usize::exact_from(x.complexity()),
+        bucketing_label: format!("{var_name}.complexity()"),
+    }
+}
+
+pub fn sextuple_1_float_complexity_bucketer<T, U, V, W, X>(
+    var_name: &str,
+) -> Bucketer<'_, (Float, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _, _)| usize::exact_from(x.complexity()),
+        bucketing_label: format!("{var_name}.complexity()"),
+    }
+}
+
+pub fn triple_1_big_exponent_float_complexity_bucketer<T, U>(
+    var_name: &str,
+) -> Bucketer<'_, (BigExponentFloat, T, U)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _)| usize::exact_from(x.complexity()),
+        bucketing_label: format!("{var_name}.complexity()"),
+    }
+}
+
+pub fn quadruple_1_big_exponent_float_complexity_bucketer<T, U, V>(
+    var_name: &str,
+) -> Bucketer<'_, (BigExponentFloat, T, U, V)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _)| usize::exact_from(x.complexity()),
+        bucketing_label: format!("{var_name}.complexity()"),
+    }
+}
+
+pub fn quintuple_1_big_exponent_float_complexity_bucketer<T, U, V, W>(
+    var_name: &str,
+) -> Bucketer<'_, (BigExponentFloat, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _)| usize::exact_from(x.complexity()),
+        bucketing_label: format!("{var_name}.complexity()"),
+    }
+}
+
+pub fn sextuple_1_big_exponent_float_complexity_bucketer<T, U, V, W, X>(
+    var_name: &str,
+) -> Bucketer<'_, (BigExponentFloat, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _, _)| usize::exact_from(x.complexity()),
+        bucketing_label: format!("{var_name}.complexity()"),
+    }
+}
+
+pub fn quintuple_1_rational_bit_bucketer<T, U, V, W>(
+    var_name: &str,
+) -> Bucketer<'_, (Rational, T, U, V, W)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _)| usize::exact_from(x.significant_bits()),
+        bucketing_label: format!("{var_name}.significant_bits()"),
+    }
+}
+
+pub fn sextuple_1_rational_bit_bucketer<T, U, V, W, X>(
+    var_name: &str,
+) -> Bucketer<'_, (Rational, T, U, V, W, X)> {
+    Bucketer {
+        bucketing_function: &|(x, _, _, _, _, _)| usize::exact_from(x.significant_bits()),
+        bucketing_label: format!("{var_name}.significant_bits()"),
+    }
+}

@@ -266,6 +266,7 @@ documented by git history.
   `num::arithmetic::traits`, which replace every infinite complex number with the same one.
 - The trait `FromPolarForm`, in `num::trigonometric::traits`, for the complex number with a given
   absolute value and argument.
+- The trait `Cis`, in `num::trigonometric::traits`, for $e^{ix}=\cos x+i\sin x$.
 - `LowerExp` and `UpperExp` for `BaseFmtWrapper` over the primitive integer types, so that
   `format!("{:e}", BaseFmtWrapper::new(x, base))` writes `x` in scientific notation in any base
   from 2 to 62, as `BaseFmtWrapper<&Natural>` already did: precision rounds to nearest with ties to
@@ -612,6 +613,16 @@ documented by git history.
   other members of their families, including versions that take a `GaussianRational`. Each part of
   the result is rounded only once, and signed zeros determine the sides of the branch cuts.
   `ComplexFloat` also implements `Asinh`, `Acosh`, `Atanh`, and their in-place versions.
+- The inverse secant, cosecant, and cotangent, and the inverse hyperbolic ones, of `ComplexFloat`s
+  and `ComplexBigExponentFloat`s: `asec_prec_round`, `acsc_prec_round`, `acot_prec_round`,
+  `asech_prec_round`, `acsch_prec_round`, `acoth_prec_round`, and the other members of their
+  families, including versions that take a `GaussianRational`. Each part of the result is rounded
+  only once. `ComplexFloat` also implements `Asec`, `Acsc`, `Acot`, `Asech`, `Acsch`, `Acoth`, and
+  their in-place versions.
+- $e^{ix}$ for a real $x$, as a `ComplexFloat` or a `ComplexBigExponentFloat`: `cis_prec_round`,
+  `cis_pi_prec_round` for $e^{\pi ix}$, `cis_with_period_prec_round` for $e^{2\pi ix/u}$, and the
+  other members of their families, including versions that take a `Rational`. `ComplexFloat` also
+  implements `Cis`.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

@@ -41,6 +41,7 @@ pub(crate) fn inverse_helper(
     let [real, imaginary] = unrounded_inverse_parts(
         function,
         &ComplexBigExponentFloat::from(z),
+        z.real.is_sign_negative(),
         [prec_re, prec_im],
     );
     let [real_is_negative, imaginary_is_negative] =

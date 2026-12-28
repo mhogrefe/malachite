@@ -113,7 +113,7 @@ pub(crate) fn unrounded_from_polar_form_rational(
 }
 
 // The angle is in radians if u is `None` and in uths of a turn otherwise.
-fn from_polar_form_rational_helper(
+pub(crate) fn from_polar_form_rational_helper(
     r: &Rational,
     theta: &Rational,
     u: Option<u64>,

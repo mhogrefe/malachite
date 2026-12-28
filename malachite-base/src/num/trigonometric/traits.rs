@@ -132,6 +132,11 @@ pub trait FromPolarForm<T>: Sized {
     fn from_polar_form(r: T, theta: T) -> Self;
 }
 
+/// Computes $e^{ix}=\cos x+i\sin x$, the complex number with absolute value 1 and argument $x$.
+pub trait Cis<T>: Sized {
+    fn cis(x: T) -> Self;
+}
+
 /// Computes $\arcsin(x)$, the arcsine of a number.
 pub trait Asin {
     type Output;

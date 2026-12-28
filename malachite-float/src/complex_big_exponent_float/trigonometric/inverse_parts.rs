@@ -13,9 +13,13 @@ use crate::complex_big_exponent_float::hyperbolic::sinh_cosh::unrounded_real;
 use crate::complex_big_exponent_float::rounding::{beside, is_decisive, working_prec};
 use InverseFunction::*;
 use InversePart::*;
-use core::cmp::{Ordering, max};
+use alloc::vec;
+use alloc::vec::Vec;
+use core::cmp::Ordering::{self, *};
+use core::cmp::max;
 use core::mem::swap;
-use malachite_base::num::arithmetic::traits::{Abs, NegAssign, Square};
+use itertools::Itertools;
+use malachite_base::num::arithmetic::traits::{Abs, NegAssign, Reciprocal, Square};
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{Infinity, NaN, One, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
@@ -33,20 +37,45 @@ pub(crate) enum InverseFunction {
     Asinh,
     Acosh,
     Atanh,
+    Acsc,
+    Asec,
+    Acot,
+    Acsch,
+    Asech,
+    Acoth,
 }
 
 impl InverseFunction {
-    // Whether the parts of f(x + yi) are negative, or negative zeros, given whether x and y are.
-    // The real parts of the inverse cosine and the inverse hyperbolic cosine are never negative.
-    pub(crate) const fn signs(self, x_is_negative: bool, y_is_negative: bool) -> [bool; 2] {
+    // If f(z) is g(1 / z) for one of the first six functions g, returns (g, true). Otherwise, f is
+    // one of them, and (f, false) is returned.
+    const fn base(self) -> (Self, bool) {
         match self {
-            Asin | Atan | Asinh | Atanh => [x_is_negative, y_is_negative],
+            Acsc => (Asin, true),
+            Asec => (Acos, true),
+            Acot => (Atan, true),
+            Acsch => (Asinh, true),
+            Asech => (Acosh, true),
+            Acoth => (Atanh, true),
+            _ => (self, false),
+        }
+    }
+
+    // Whether the parts of f(x + yi) are negative, or negative zeros, given whether x and y are.
+    // The real parts of the inverse cosine and secant, and of the hyperbolic ones, are never
+    // negative.
+    pub(crate) const fn signs(self, x_is_negative: bool, y_is_negative: bool) -> [bool; 2] {
+        let (base, is_reciprocal) = self.base();
+        // The imaginary part of a reciprocal has the opposite sign.
+        let y_is_negative = y_is_negative != is_reciprocal;
+        match base {
             Acos => [false, !y_is_negative],
             Acosh => [false, y_is_negative],
+            _ => [x_is_negative, y_is_negative],
         }
     }
 
     // Whether the parts of f(x + yi) are given by `InversePart`s at y + xi, rather than x + yi.
+    // This is one of the first six functions.
     //
     // If asin(y + xi) = u + vi, then asinh(x + yi) = v + ui. The same is true for the inverse
     // tangent and the inverse hyperbolic tangent. acosh(x + yi) is i or -i times acos(x + yi).
@@ -54,7 +83,8 @@ impl InverseFunction {
         matches!(self, Asinh | Atanh)
     }
 
-    // What the absolute values of the parts of f(x + yi) are, given whether x is negative
+    // What the absolute values of the parts of f(x + yi) are, given whether x is negative. This is
+    // one of the first six functions.
     const fn parts(self, x_is_negative: bool) -> [InversePart; 2] {
         match self {
             Asin => [AsinReal, AsinImaginary],
@@ -62,7 +92,7 @@ impl InverseFunction {
             Atan => [AtanReal, AtanImaginary],
             Asinh => [AsinImaginary, AsinReal],
             Acosh => [AsinImaginary, AcosReal { x_is_negative }],
-            Atanh => [AtanImaginary, AtanReal],
+            _ => [AtanImaginary, AtanReal],
         }
     }
 }
@@ -79,7 +109,10 @@ enum InversePart {
     AtanImaginary,
 }
 
-// The numbers x = a / d and y = b / d, where a and b are nonnegative and d is positive.
+// Nonnegative numbers x and y, multiplied by a positive number s, so that everything that is needed
+// is a sum of a few exact terms. s is d^2 if x = a / d and y = b / d. If x = a / (a^2 + b^2) and y
+// = b / (a^2 + b^2), then x - yi = 1 / (a + bi), and s is a^2 + b^2. That sum is not computed
+// exactly, since the exponents of a and b may be very different.
 //
 // Let h = x^2 + y^2 - 1, and define the nonnegative numbers p and q by 2p^2 = sqrt(h^2 + 4y^2) + h
 // and 2q^2 = sqrt(h^2 + 4y^2) - h. Let r = x / sqrt(1 + p^2). Then pq = y and q^2 + r^2 = 1, and
@@ -95,49 +128,86 @@ enum InversePart {
 // comments below, the errors are relative, and are given as multiples of 2^-w. Products of errors
 // are ignored.
 struct InverseArgument {
-    a: BigExponentFloat,
-    b: BigExponentFloat,
-    d: BigExponentFloat,
-    // a^2, b^2, and d^2
-    squares: [BigExponentFloat; 3],
+    // sx and sy
+    sx: BigExponentFloat,
+    sy: BigExponentFloat,
+    // Terms whose sums are s, s^2, and s(x^2 + y^2)
+    s: Vec<BigExponentFloat>,
+    s_squared: Vec<BigExponentFloat>,
+    s_abs_squared: Vec<BigExponentFloat>,
     h_is_negative: bool,
 }
 
-fn sum(terms: &[BigExponentFloat], prec: u64) -> BigExponentFloat {
-    sum_helper(terms.iter(), prec, Nearest).0
+fn sum<'a, I: IntoIterator<Item = &'a BigExponentFloat>>(terms: I, prec: u64) -> BigExponentFloat {
+    sum_helper(terms.into_iter(), prec, Nearest).0
 }
 
 impl InverseArgument {
-    fn new(a: BigExponentFloat, b: BigExponentFloat, d: BigExponentFloat) -> Self {
-        let squares = [(&a).square(), (&b).square(), (&d).square()];
-        let mut x = Self {
-            a,
-            b,
-            d,
-            squares,
+    // x = a / d and y = b / d
+    fn new(a: &BigExponentFloat, b: &BigExponentFloat, d: &BigExponentFloat) -> Self {
+        let d_squared = d.square();
+        Self {
+            sx: a * d,
+            sy: b * d,
+            s_squared: vec![(&d_squared).square()],
+            s: vec![d_squared],
+            s_abs_squared: vec![a.square(), b.square()],
             h_is_negative: false,
-        };
-        x.h_is_negative = x.scaled_h(1) < 0u32;
-        x
+        }
+        .with_sign_of_h()
     }
 
-    // hd^2. The error is 1.
-    fn scaled_h(&self, w: u64) -> BigExponentFloat {
-        let [a_squared, b_squared, d_squared] = &self.squares;
-        sum_helper([a_squared, b_squared, &-d_squared].into_iter(), w, Nearest).0
+    // x = a / (a^2 + b^2) and y = b / (a^2 + b^2)
+    fn new_reciprocal(a: BigExponentFloat, b: BigExponentFloat) -> Self {
+        let a_squared = (&a).square();
+        let b_squared = (&b).square();
+        Self {
+            sx: a,
+            sy: b,
+            s_squared: vec![
+                (&a_squared).square(),
+                (&a_squared * &b_squared) << 1u32,
+                (&b_squared).square(),
+            ],
+            s: vec![a_squared, b_squared],
+            s_abs_squared: vec![BigExponentFloat::ONE],
+            h_is_negative: false,
+        }
+        .with_sign_of_h()
     }
 
-    // (|h| + sqrt(h^2 + 4(c / d)^2))d^2, where c is a or b. The error is 3.
-    fn scaled_root_sum(&self, c: &BigExponentFloat, w: u64) -> BigExponentFloat {
-        let h = self.scaled_h(w).abs();
-        let root = ((c * &self.d) << 1u32).hypot_prec_val_ref(&h, w).0;
+    fn with_sign_of_h(mut self) -> Self {
+        self.h_is_negative = self.sh(1) < 0u32;
+        self
+    }
+
+    // sh. The error is 1.
+    fn sh(&self, w: u64) -> BigExponentFloat {
+        let minus_s = self.s.iter().map(|x| -x).collect_vec();
+        sum(self.s_abs_squared.iter().chain(&minus_s), w)
+    }
+
+    // s(1 + x^2 + y^2). The error is 1.
+    fn s_plus_s_abs_squared(&self, w: u64) -> BigExponentFloat {
+        sum(self.s.iter().chain(&self.s_abs_squared), w)
+    }
+
+    // The square root of s. The error is less than 2.
+    fn sqrt_s(&self, w: u64) -> BigExponentFloat {
+        sum(&self.s, w).sqrt_prec(w).0
+    }
+
+    // s(|h| + sqrt(h^2 + 4c^2)), given sc, where c is x or y. The error is 3.
+    fn s_root_sum(&self, sc: &BigExponentFloat, w: u64) -> BigExponentFloat {
+        let h = self.sh(w).abs();
+        let root = (sc << 1u32).hypot_prec_val_ref(&h, w).0;
         root.add_prec(h, w).0
     }
 
-    // [pd, qd]. The errors are at most 4.
+    // [p, q], times the square root of s. The errors are at most 4.
     fn scaled_p_and_q(&self, w: u64) -> [BigExponentFloat; 2] {
-        let greater = (self.scaled_root_sum(&self.b, w) >> 1u32).sqrt_prec(w).0;
-        let less = (&self.b * &self.d).div_prec_val_ref(&greater, w).0;
+        let greater = (self.s_root_sum(&self.sy, w) >> 1u32).sqrt_prec(w).0;
+        let less = self.sy.div_prec_ref_ref(&greater, w).0;
         if self.h_is_negative {
             [less, greater]
         } else {
@@ -145,34 +215,35 @@ impl InverseArgument {
         }
     }
 
-    // rd, given pd. The error is 6.
-    fn scaled_r(&self, p: &BigExponentFloat, w: u64) -> BigExponentFloat {
-        (&self.a * &self.d)
-            .div_prec(p.hypot_prec_ref_ref(&self.d, w).0, w)
+    // r, given p. Both are multiplied by the square root of s, which is also given. The error is 6.
+    fn scaled_r(
+        &self,
+        p: &BigExponentFloat,
+        sqrt_s: &BigExponentFloat,
+        w: u64,
+    ) -> BigExponentFloat {
+        self.sx
+            .div_prec_ref_val(p.hypot_prec_ref_ref(sqrt_s, w).0, w)
             .0
-    }
-
-    // 2atan(m / (d + n)), if the errors of m and n are at most 6, and the quotient is at most 1.
-    // The error is less than 15.
-    fn double_atan(&self, m: BigExponentFloat, n: BigExponentFloat, w: u64) -> BigExponentFloat {
-        m.div_prec(n.add_prec_val_ref(&self.d, w).0, w)
-            .0
-            .atan_prec(w)
-            .0
-            << 1u32
     }
 
     // The error is less than 16.
     fn approximation(&self, part: InversePart, w: u64) -> BigExponentFloat {
+        // 2atan(m / (1 + n)), if m and n are given with errors of at most 6, multiplied by the
+        // square root of s, and the quotient is at most 1. The error is less than 15.
+        let double_atan = |m: BigExponentFloat, n: BigExponentFloat, sqrt_s| {
+            m.div_prec(n.add_prec(sqrt_s, w).0, w).0.atan_prec(w).0 << 1u32
+        };
         match part {
             AsinReal => {
                 let [p, q] = self.scaled_p_and_q(w);
-                self.double_atan(self.scaled_r(&p, w), q, w)
+                let sqrt_s = self.sqrt_s(w);
+                double_atan(self.scaled_r(&p, &sqrt_s, w), q, sqrt_s)
             }
             AcosReal { x_is_negative } => {
                 let [p, q] = self.scaled_p_and_q(w);
-                let r = self.scaled_r(&p, w);
-                let acos = self.double_atan(q, r, w);
+                let sqrt_s = self.sqrt_s(w);
+                let acos = double_atan(q, self.scaled_r(&p, &sqrt_s, w), sqrt_s);
                 if x_is_negative {
                     // The difference is at least pi / 2, and the subtrahend is at most that.
                     BigExponentFloat::pi_prec(w).0.sub_prec(acos, w).0
@@ -182,11 +253,11 @@ impl InverseArgument {
             }
             AsinImaginary => {
                 let [p, _] = self.scaled_p_and_q(w);
-                p.div_prec_val_ref(&self.d, w).0.asinh_prec(w).0
+                p.div_prec(self.sqrt_s(w), w).0.asinh_prec(w).0
             }
             AtanReal => {
-                let atan = ((&self.a * &self.d) << 1u32)
-                    .div_prec(self.scaled_root_sum(&self.a, w), w)
+                let atan = (&self.sx << 1u32)
+                    .div_prec(self.s_root_sum(&self.sx, w), w)
                     .0
                     .atan_prec(w)
                     .0;
@@ -198,20 +269,21 @@ impl InverseArgument {
                 }
             }
             AtanImaginary => {
-                let [a_squared, b_squared, d_squared] = self.squares.clone();
-                let numerator = (&self.b * &self.d) << 1u32;
-                let mut terms = [a_squared, b_squared, d_squared, BigExponentFloat::ZERO];
-                let t = numerator.div_prec_ref_val(sum(&terms, w), w).0;
+                let mut numerator = &self.sy << 1u32;
+                let t = numerator
+                    .div_prec_ref_val(self.s_plus_s_abs_squared(w), w)
+                    .0;
                 if t < 0.5f64 {
                     // The error of the inverse hyperbolic tangent is at most 4 / 3 times that of t.
                     t.atanh_prec(w).0 >> 1u32
                 } else {
                     // This is ln((1 + t) / (1 - t)) / 4. The quotient is at least 3, so the error
                     // of its logarithm is less than its own.
-                    terms[3] = numerator;
-                    let plus = sum(&terms, w);
-                    terms[3].neg_assign();
-                    plus.div_prec(sum(&terms, w), w).0.ln_prec(w).0 >> 2u32
+                    let terms = || self.s.iter().chain(&self.s_abs_squared);
+                    let plus = sum(terms().chain([&numerator]), w);
+                    numerator.neg_assign();
+                    let minus = sum(terms().chain([&numerator]), w);
+                    plus.div_prec(minus, w).0.ln_prec(w).0 >> 2u32
                 }
             }
         }
@@ -242,94 +314,89 @@ impl InverseArgument {
         {
             return None;
         }
-        let [a_squared, b_squared, d_squared] = &self.squares;
-        // For the parts of an inverse tangent, g is c / d divided by 1 - x^2 - y^2 or 1 + x^2 +
-        // y^2.
-        let (is_atan, is_atan_real, c) = match part {
-            AtanReal => (true, true, &self.a),
-            AtanImaginary => (true, false, &self.b),
-            _ => (false, false, &self.a),
+        // For the parts of an inverse tangent, g is c / (1 - x^2 - y^2) or c / (1 + x^2 + y^2).
+        let (is_atan, is_atan_real, sc) = match part {
+            AtanReal => (true, true, &self.sx),
+            AtanImaginary => (true, false, &self.sy),
+            _ => (false, false, &self.sx),
         };
-        // If the part is one of an inverse tangent, `other` is d^2 times the denominator of g.
-        // Otherwise it is pd or qd.
+        // If the part is one of an inverse tangent, `other` is s times the denominator of g.
+        // Otherwise it is p or q, times the square root of s.
         let (g, other) = if is_atan {
             let denominator = if is_atan_real {
-                -self.scaled_h(w)
+                -self.sh(w)
             } else {
-                sum(&self.squares, w)
+                self.s_plus_s_abs_squared(w)
             };
-            (
-                (c * &self.d).div_prec_val_ref(&denominator, w).0,
-                denominator,
-            )
+            (sc.div_prec_ref_ref(&denominator, w).0, denominator)
         } else {
             let [p, q] = self.scaled_p_and_q(w);
+            let sqrt_s = self.sqrt_s(w);
             let (g, other) = match part {
-                AsinReal => (self.scaled_r(&p, w), p),
+                AsinReal => (self.scaled_r(&p, &sqrt_s, w), p),
                 AsinImaginary => (p, q),
                 _ => (q, p),
             };
-            (g.div_prec_val_ref(&self.d, w).0, other)
+            (g.div_prec(sqrt_s, w).0, other)
         };
-        // The error of g is at most 7.
-        let g_exponent = g.get_exponent().unwrap();
-        let double_g_exponent = g_exponent << 1u32;
+        // The error of g is at most 9.
+        let double_g_exponent = g.get_exponent().unwrap() << 1u32;
         if double_g_exponent > -Integer::from(prec + 6) {
             return None;
         }
         let t = g.round_to_prec_ref(prec + 1).0;
-        let td = &t * &self.d;
-        let td_squared = (&td).square();
+        let minus = |x: BigExponentFloat, is_negative| if is_negative { -x } else { x };
         // g - t. The error is less than 32.
         let first = if is_atan {
-            let signed = |x: BigExponentFloat| if is_atan_real { x } else { -x };
-            sum(
-                &[c * &self.d, -(&t * d_squared), signed(&t * a_squared), signed(&t * b_squared)],
-                w,
-            )
-            .div_prec(other, w)
-            .0
+            // sc - st(1 - x^2 - y^2) or sc - st(1 + x^2 + y^2), divided by `other`
+            let mut terms = vec![sc.clone()];
+            terms.extend(self.s.iter().map(|x| -(x * &t)));
+            terms.extend(
+                self.s_abs_squared
+                    .iter()
+                    .map(|x| minus(x * &t, !is_atan_real)),
+            );
+            sum(&terms, w).div_prec(other, w).0
         } else {
-            let mut terms = [
-                if matches!(part, AsinReal) {
-                    a_squared * d_squared
+            // The polynomials given above, times s^2, where s^2(x^2 + y^2) = (sx)^2 + (sy)^2
+            let sx_squared = (&self.sx).square();
+            let sy_squared = (&self.sy).square();
+            let t_squared = (&t).square();
+            let t_fourth = (&t_squared).square();
+            let is_asin_real = matches!(part, AsinReal);
+            let is_asin_imaginary = matches!(part, AsinImaginary);
+            let mut terms = vec![
+                minus(&sx_squared * &t_squared, is_asin_real || is_asin_imaginary),
+                minus(&sy_squared * &t_squared, is_asin_real || is_asin_imaginary),
+                if is_asin_real {
+                    sx_squared
                 } else {
-                    -(b_squared * d_squared)
+                    -sy_squared
                 },
-                (&td_squared).square(),
-                a_squared * &td_squared,
-                b_squared * &td_squared,
-                d_squared * &td_squared,
             ];
-            // The signs of the last three terms
-            let is_negative = match part {
-                AsinReal => [true, true, true],
-                AsinImaginary => [true, true, false],
-                _ => [false, false, true],
-            };
-            for (term, is_negative) in terms[2..].iter_mut().zip(is_negative) {
-                if is_negative {
-                    term.neg_assign();
-                }
+            for x in &self.s_squared {
+                terms.push(x * &t_fourth);
+                terms.push(minus(x * &t_squared, !is_asin_imaginary));
             }
             let numerator = sum(&terms, w);
-            let other_squared = other.square_prec(w).0;
+            let s = sum(&self.s, w);
+            let mut factor_terms = vec![other.square_prec(w).0];
             // (r^2 - t^2)(1 + p^2 - t^2), or the negative of (q^2 - t^2)(p^2 + t^2) or of (p^2 -
             // t^2)(q^2 + t^2)
-            let (numerator, factor) = if matches!(part, AsinReal) {
-                (
-                    numerator,
-                    sum(&[other_squared, d_squared.clone(), -td_squared], w),
-                )
+            let numerator = if is_asin_real {
+                factor_terms.extend(self.s.iter().cloned());
+                factor_terms.extend(self.s.iter().map(|x| -(x * &t_squared)));
+                numerator
             } else {
-                (-numerator, other_squared.add_prec(td_squared, w).0)
+                factor_terms.extend(self.s.iter().map(|x| x * &t_squared));
+                -numerator
             };
-            let denominator = (&g * &self.d)
-                .add_prec(td, w)
+            let denominator = g
+                .add_prec_ref_ref(&t, w)
                 .0
-                .mul_prec(factor, w)
+                .mul_prec(sum(&factor_terms, w), w)
                 .0
-                .mul_prec_val_ref(&self.d, w)
+                .mul_prec(s, w)
                 .0;
             numerator.div_prec(denominator, w).0
         };
@@ -453,9 +520,62 @@ fn unrounded_float_part(
         _ => {}
     }
     if is_finite {
-        InverseArgument::new(a.clone(), b.clone(), BigExponentFloat::ONE).unrounded_part(part, prec)
+        InverseArgument::new(a, b, &BigExponentFloat::ONE).unrounded_part(part, prec)
     } else {
         BigExponentFloat::NAN
+    }
+}
+
+// This is `unrounded_float_part` for (a + bi) / (a^2 + b^2). a + bi isn't 0.
+fn unrounded_reciprocal_float_part(
+    part: InversePart,
+    a: &BigExponentFloat,
+    b: &BigExponentFloat,
+    prec: u64,
+) -> BigExponentFloat {
+    const ZERO: BigExponentFloat = BigExponentFloat::ZERO;
+    if a.is_infinite() || b.is_infinite() {
+        return unrounded_float_part(part, &ZERO, &ZERO, prec);
+    } else if a.is_nan() || b.is_nan() {
+        // A zero part remains zero.
+        return unrounded_float_part(part, a, b, prec);
+    }
+    match (part, *a == 0u32, *b == 0u32) {
+        (AsinReal, true, _) | (AtanImaginary, _, true) => ZERO,
+        (AcosReal { .. }, true, _) => unrounded_pi_over_2(prec),
+        (AsinReal, _, true) => {
+            if *a >= 1u32 {
+                unrounded_real(prec, |p| a.acsc_prec_round_ref(p, Down))
+            } else {
+                unrounded_pi_over_2(prec)
+            }
+        }
+        (AcosReal { x_is_negative }, _, true) => {
+            if *a >= 1u32 {
+                let a = if x_is_negative { -a } else { a.clone() };
+                unrounded_real(prec, |p| a.asec_prec_round_ref(p, Down))
+            } else if x_is_negative {
+                unrounded_pi(prec)
+            } else {
+                ZERO
+            }
+        }
+        (AsinImaginary, _, true) => {
+            if *a >= 1u32 {
+                ZERO
+            } else {
+                unrounded_real(prec, |p| a.asech_prec_round_ref(p, Down))
+            }
+        }
+        (AtanReal, true, _) => {
+            if *b >= 1u32 {
+                ZERO
+            } else {
+                unrounded_pi_over_2(prec)
+            }
+        }
+        (AtanImaginary, true, _) if *b == 1u32 => BigExponentFloat::INFINITY,
+        _ => InverseArgument::new_reciprocal(a.clone(), b.clone()).unrounded_part(part, prec),
     }
 }
 
@@ -516,17 +636,31 @@ fn unrounded_rational_part(
 // The absolute values of the parts of an inverse function at z, not yet rounded: rounding one of
 // them to the corresponding precision, with any rounding mode, gives the same value and `Ordering`
 // as rounding that of the exact part. The signs are given by `InverseFunction::signs`.
+//
+// `x_is_negative` is the sign of the real part, which matters even if z is 0.
 pub(crate) fn unrounded_inverse_parts(
     function: InverseFunction,
     z: &ComplexBigExponentFloat,
+    x_is_negative: bool,
     precs: [u64; 2],
 ) -> [BigExponentFloat; 2] {
+    let (function, is_reciprocal) = function.base();
     let (mut a, mut b) = ((&z.real).abs(), (&z.imaginary).abs());
     if function.swaps_arguments() {
         swap(&mut a, &mut b);
     }
-    let [first, second] = function.parts(z.real < 0u32);
-    [unrounded_float_part(first, &a, &b, precs[0]), unrounded_float_part(second, &a, &b, precs[1])]
+    if is_reciprocal && a == 0u32 && b == 0u32 {
+        // The reciprocal is infinite, and like a zero with the same signs, it is real.
+        let infinity = ComplexBigExponentFloat::from(BigExponentFloat::INFINITY);
+        return unrounded_inverse_parts(function, &infinity, x_is_negative, precs);
+    }
+    let unrounded = if is_reciprocal {
+        unrounded_reciprocal_float_part
+    } else {
+        unrounded_float_part
+    };
+    let [first, second] = function.parts(x_is_negative);
+    [unrounded(first, &a, &b, precs[0]), unrounded(second, &a, &b, precs[1])]
 }
 
 // This is `unrounded_inverse_parts` for a `GaussianRational`.
@@ -535,8 +669,14 @@ pub(crate) fn unrounded_inverse_parts_rational(
     z: &GaussianRational,
     precs: [u64; 2],
 ) -> [BigExponentFloat; 2] {
+    let x_is_negative = z.numerator_ref().real < 0u32;
     if let Ok(z) = ComplexBigExponentFloat::try_from(z) {
-        return unrounded_inverse_parts(function, &z, precs);
+        return unrounded_inverse_parts(function, &z, x_is_negative, precs);
+    }
+    let (function, is_reciprocal) = function.base();
+    if is_reciprocal {
+        // z isn't 0. The sign of the imaginary part doesn't matter here.
+        return unrounded_inverse_parts_rational(function, &z.reciprocal(), precs);
     }
     let numerator = z.numerator_ref();
     let (mut a, mut b) = (
@@ -549,11 +689,11 @@ pub(crate) fn unrounded_inverse_parts_rational(
         swap(&mut x, &mut y);
     }
     let argument = InverseArgument::new(
-        BigExponentFloat::from(a),
-        BigExponentFloat::from(b),
-        BigExponentFloat::from(z.denominator_ref()),
+        &BigExponentFloat::from(a),
+        &BigExponentFloat::from(b),
+        &BigExponentFloat::from(z.denominator_ref()),
     );
-    let [first, second] = function.parts(numerator.real < 0u32);
+    let [first, second] = function.parts(x_is_negative);
     [
         unrounded_rational_part(first, &x, &y, &argument, precs[0]),
         unrounded_rational_part(second, &x, &y, &argument, precs[1]),
@@ -583,9 +723,14 @@ pub(crate) fn inverse_helper(
 ) -> (ComplexBigExponentFloat, Ordering, Ordering) {
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
+    if matches!(function, Acsch) && *z == 0u32 {
+        // The real part is infinite, but its sign is unknown.
+        return (ComplexBigExponentFloat::NAN, Equal, Equal);
+    }
+    let x_is_negative = z.real < 0u32;
     with_signs(
-        unrounded_inverse_parts(function, z, [prec_re, prec_im]),
-        function.signs(z.real < 0u32, z.imaginary < 0u32),
+        unrounded_inverse_parts(function, z, x_is_negative, [prec_re, prec_im]),
+        function.signs(x_is_negative, z.imaginary < 0u32),
     )
     .round_to_prec_round(prec_re, prec_im, rm_re, rm_im)
 }
@@ -599,6 +744,9 @@ pub(crate) fn inverse_rational_helper(
 ) -> (ComplexBigExponentFloat, Ordering, Ordering) {
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
+    if matches!(function, Acsch) && *z == 0u32 {
+        return (ComplexBigExponentFloat::NAN, Equal, Equal);
+    }
     let numerator = z.numerator_ref();
     with_signs(
         unrounded_inverse_parts_rational(function, z, [prec_re, prec_im]),

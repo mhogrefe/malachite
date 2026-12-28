@@ -532,6 +532,12 @@ pub mod complex_big_exponent_float {
     pub mod hyperbolic {
         pub mod acosh;
         pub mod acosh_gaussian_rational;
+        pub mod acoth;
+        pub mod acoth_gaussian_rational;
+        pub mod acsch;
+        pub mod acsch_gaussian_rational;
+        pub mod asech;
+        pub mod asech_gaussian_rational;
         pub mod asinh;
         pub mod asinh_gaussian_rational;
         pub mod atanh;
@@ -554,12 +560,20 @@ pub mod complex_big_exponent_float {
     pub mod trigonometric {
         pub mod acos;
         pub mod acos_gaussian_rational;
+        pub mod acot;
+        pub mod acot_gaussian_rational;
+        pub mod acsc;
+        pub mod acsc_gaussian_rational;
         pub mod arg;
         pub mod arg_gaussian_rational;
+        pub mod asec;
+        pub mod asec_gaussian_rational;
         pub mod asin;
         pub mod asin_gaussian_rational;
         pub mod atan;
         pub mod atan_gaussian_rational;
+        pub mod cis;
+        pub mod cis_rational;
         pub mod cos;
         pub mod cos_gaussian_rational;
         pub mod cot;
@@ -773,6 +787,12 @@ pub mod complex_float {
     pub mod hyperbolic {
         pub mod acosh;
         pub mod acosh_gaussian_rational;
+        pub mod acoth;
+        pub mod acoth_gaussian_rational;
+        pub mod acsch;
+        pub mod acsch_gaussian_rational;
+        pub mod asech;
+        pub mod asech_gaussian_rational;
         pub mod asinh;
         pub mod asinh_gaussian_rational;
         pub mod atanh;
@@ -795,12 +815,20 @@ pub mod complex_float {
     pub mod trigonometric {
         pub mod acos;
         pub mod acos_gaussian_rational;
+        pub mod acot;
+        pub mod acot_gaussian_rational;
+        pub mod acsc;
+        pub mod acsc_gaussian_rational;
         pub mod arg;
         pub mod arg_gaussian_rational;
+        pub mod asec;
+        pub mod asec_gaussian_rational;
         pub mod asin;
         pub mod asin_gaussian_rational;
         pub mod atan;
         pub mod atan_gaussian_rational;
+        pub mod cis;
+        pub mod cis_rational;
         pub mod cos;
         pub mod cos_gaussian_rational;
         pub mod cot;

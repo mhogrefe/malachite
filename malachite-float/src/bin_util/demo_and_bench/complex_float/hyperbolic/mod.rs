@@ -11,6 +11,12 @@ use malachite_base::test_util::runner::Runner;
 pub(crate) fn register(runner: &mut Runner) {
     acosh::register(runner);
     acosh_gaussian_rational::register(runner);
+    acoth::register(runner);
+    acoth_gaussian_rational::register(runner);
+    acsch::register(runner);
+    acsch_gaussian_rational::register(runner);
+    asech::register(runner);
+    asech_gaussian_rational::register(runner);
     asinh::register(runner);
     asinh_gaussian_rational::register(runner);
     atanh::register(runner);
@@ -33,6 +39,12 @@ pub(crate) fn register(runner: &mut Runner) {
 
 mod acosh;
 mod acosh_gaussian_rational;
+mod acoth;
+mod acoth_gaussian_rational;
+mod acsch;
+mod acsch_gaussian_rational;
+mod asech;
+mod asech_gaussian_rational;
 mod asinh;
 mod asinh_gaussian_rational;
 mod atanh;
