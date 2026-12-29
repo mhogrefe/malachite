@@ -641,6 +641,11 @@ documented by git history.
   `wright_omega_prec_round` and the other members of its family, including versions that take a
   `GaussianRational`. Each part of the result is rounded only once, and is accurate even if it is
   extremely small. `ComplexFloat` also implements `WrightOmega` and `WrightOmegaAssign`.
+- The Gudermannian function of `ComplexFloat`s and `ComplexBigExponentFloat`s and its inverse:
+  `gudermannian_prec_round`, `inverse_gudermannian_prec_round`, and the other members of their
+  families, including versions that take a `GaussianRational`. Each part of the result is rounded
+  only once, and signed zeros determine the sides of the branch cuts. `ComplexFloat` also implements
+  `Gudermannian`, `InverseGudermannian`, and their in-place versions.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

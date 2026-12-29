@@ -16011,3 +16011,103 @@ pub fn gaussian_rational_wright_omega_part_precs_and_rms_gen()
         &special_random_gaussian_rational_wright_omega_part_precs_and_rms_gen,
     )
 }
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::gudermannian_prec_round` is exact.
+pub fn complex_float_gudermannian_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_gudermannian_part_precs_and_rms_gen,
+        &random_complex_float_gudermannian_part_precs_and_rms_gen,
+        &special_random_complex_float_gudermannian_part_precs_and_rms_gen,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::gudermannian_round` is exact.
+pub fn complex_float_gudermannian_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)>
+{
+    Generator::new(
+        &exhaustive_complex_float_gudermannian_rms_gen,
+        &random_complex_float_gudermannian_rms_gen,
+        &special_random_complex_float_gudermannian_rms_gen,
+    )
+}
+
+// Both precisions are positive, and the parts of the input are small enough for their exponentials,
+// sines, and cosines to be computed. A rounding mode is `Exact` only if the corresponding part of
+// the result of `ComplexBigExponentFloat::gudermannian_prec_round` is exact.
+pub fn complex_big_exponent_float_gudermannian_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_gudermannian_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_gudermannian_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_gudermannian_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::gudermannian_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_gudermannian_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_gudermannian_part_precs_and_rms_gen,
+        &random_gaussian_rational_gudermannian_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_gudermannian_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::inverse_gudermannian_prec_round` is exact.
+pub fn complex_float_inverse_gudermannian_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_inverse_gudermannian_part_precs_and_rms_gen,
+        &random_complex_float_inverse_gudermannian_part_precs_and_rms_gen,
+        &special_random_complex_float_inverse_gudermannian_part_precs_and_rms_gen,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::inverse_gudermannian_round` is exact.
+pub fn complex_float_inverse_gudermannian_rms_gen()
+-> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_inverse_gudermannian_rms_gen,
+        &random_complex_float_inverse_gudermannian_rms_gen,
+        &special_random_complex_float_inverse_gudermannian_rms_gen,
+    )
+}
+
+// Both precisions are positive, and the parts of the input are small enough for their exponentials,
+// sines, and cosines to be computed. A rounding mode is `Exact` only if the corresponding part of
+// the result of `ComplexBigExponentFloat::inverse_gudermannian_prec_round` is exact.
+pub fn complex_big_exponent_float_inverse_gudermannian_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_inverse_gudermannian_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_inverse_gudermannian_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_inverse_gudermannian_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::inverse_gudermannian_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_inverse_gudermannian_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_inverse_gudermannian_part_precs_and_rms_gen,
+        &random_gaussian_rational_inverse_gudermannian_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_inverse_gudermannian_part_precs_and_rms_gen,
+    )
+}

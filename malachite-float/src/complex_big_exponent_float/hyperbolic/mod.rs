@@ -69,6 +69,21 @@ pub mod csch;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), without rounding the
 /// number first.
 pub mod csch_gaussian_rational;
+/// The Gudermannian function of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with
+/// each part rounded only once.
+pub mod gudermannian;
+/// The Gudermannian function of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding the number first.
+pub mod gudermannian_gaussian_rational;
+pub(crate) mod gudermannian_parts;
+/// The inverse Gudermannian function of a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+pub mod inverse_gudermannian;
+/// The inverse Gudermannian function of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding the number first.
+pub mod inverse_gudermannian_gaussian_rational;
 pub(crate) mod reciprocal_parts;
 /// The hyperbolic secant of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with
 /// each part rounded only once.

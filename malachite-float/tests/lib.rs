@@ -556,6 +556,10 @@ pub mod complex_big_exponent_float {
         pub mod coth_gaussian_rational;
         pub mod csch;
         pub mod csch_gaussian_rational;
+        pub mod gudermannian;
+        pub mod gudermannian_gaussian_rational;
+        pub mod inverse_gudermannian;
+        pub mod inverse_gudermannian_gaussian_rational;
         pub mod sech;
         pub mod sech_gaussian_rational;
         pub mod sinh;
@@ -819,6 +823,10 @@ pub mod complex_float {
         pub mod coth_gaussian_rational;
         pub mod csch;
         pub mod csch_gaussian_rational;
+        pub mod gudermannian;
+        pub mod gudermannian_gaussian_rational;
+        pub mod inverse_gudermannian;
+        pub mod inverse_gudermannian_gaussian_rational;
         pub mod sech;
         pub mod sech_gaussian_rational;
         pub mod sinh;
