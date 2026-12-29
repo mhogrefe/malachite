@@ -45,6 +45,8 @@ pub(crate) fn register(runner: &mut Runner) {
     power_of_2_of_complex_big_exponent_float::register(runner);
     power_of_2_x_minus_1::register(runner);
     power_of_2_x_minus_1_gaussian_rational::register(runner);
+    wright_omega::register(runner);
+    wright_omega_gaussian_rational::register(runner);
 }
 
 mod compound;
@@ -83,3 +85,5 @@ mod power_of_2_gaussian_rational;
 mod power_of_2_of_complex_big_exponent_float;
 mod power_of_2_x_minus_1;
 mod power_of_2_x_minus_1_gaussian_rational;
+mod wright_omega;
+mod wright_omega_gaussian_rational;

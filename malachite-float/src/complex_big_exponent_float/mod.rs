@@ -226,6 +226,9 @@ pub mod basic;
 pub mod comparison;
 /// Functions for converting [`ComplexBigExponentFloat`]s to and from other types.
 pub mod conversion;
+/// Elliptic integrals of [`ComplexBigExponentFloat`]s and related functions, such as the
+/// arithmetic-geometric mean.
+pub mod elliptic;
 /// Iterators that generate [`ComplexBigExponentFloat`]s without repetition.
 pub mod exhaustive;
 /// Functions related to exponentiation of [`ComplexBigExponentFloat`]s.

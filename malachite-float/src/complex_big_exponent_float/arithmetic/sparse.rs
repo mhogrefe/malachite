@@ -108,11 +108,16 @@ impl SparseReal {
             }
             i = j;
         }
-        // There are three errors.
+        // The sum of n errors that are less than 2^e is less than 2^(e + n - 1), if n <= 3.
+        let errors = [error_exponent, rounding_exponent, dropped_exponent];
+        let count = errors.iter().flatten().count();
         Self {
             terms: out,
-            error_exponent: max(error_exponent, max(rounding_exponent, dropped_exponent))
-                .map(|e| e + Integer::TWO),
+            error_exponent: errors
+                .into_iter()
+                .flatten()
+                .max()
+                .map(|e| e + Integer::from(count - 1)),
         }
     }
 
@@ -145,6 +150,10 @@ impl SparseReal {
             Some(f) => max(e, f) + Integer::ONE,
             None => e,
         });
+    }
+
+    pub(crate) fn sub(&self, other: &Self, limits: SparseLimits) -> Self {
+        self.add(&other.neg(), limits)
     }
 
     pub(crate) fn add(&self, other: &Self, limits: SparseLimits) -> Self {
@@ -211,6 +220,153 @@ impl SparseReal {
         };
         // No number with `prec` + 1 bits is strictly between t and the numbers in question.
         Some(if o == Equal { t } else { beside(t, true, prec) })
+    }
+
+    // The exponent of the first term
+    pub(crate) fn leading_exponent(&self) -> Option<&Integer> {
+        self.terms.first().map(|x| x.get_exponent().unwrap())
+    }
+
+    pub(crate) const fn error_exponent(&self) -> Option<&Integer> {
+        self.error_exponent.as_ref()
+    }
+
+    // self / 2
+    pub(crate) fn half(self) -> Self {
+        Self {
+            terms: self.terms.into_iter().map(|x| x >> 1u32).collect(),
+            error_exponent: self.error_exponent.map(|e| e - Integer::ONE),
+        }
+    }
+
+    // The sum of the terms, rounded to `prec` bits, and an e such that the error, including that of
+    // the rounding, is less than 2^e, or `None` if there is no error
+    pub(crate) fn rounded(&self, prec: u64) -> (BigExponentFloat, Option<Integer>) {
+        let (x, o) = sum_helper(self.terms.iter(), prec, Nearest);
+        let rounding_exponent = if o == Equal {
+            None
+        } else {
+            Some(x.get_exponent().unwrap() - Integer::from(prec))
+        };
+        let e =
+            max(self.error_exponent.as_ref(), rounding_exponent.as_ref()).map(|e| e + Integer::ONE);
+        (x, e)
+    }
+
+    // The same number, given as a single term with `prec` bits. Unlike `SparseLimits` with one
+    // term, this doesn't make the error greater if there are gaps between the bits of the sum: the
+    // relative error of the rounding always depends on `prec`.
+    pub(crate) fn single_term(&self, prec: u64) -> Self {
+        let (x, error_exponent) = self.rounded(prec);
+        Self {
+            terms: if x == 0u32 { vec![] } else { vec![x] },
+            error_exponent,
+        }
+    }
+
+    // The square root, computed with a precision of `prec` bits, or `None` if this isn't known to
+    // be positive with some accuracy.
+    pub(crate) fn sqrt(&self, prec: u64) -> Option<Self> {
+        let (x, e) = self.rounded(prec);
+        if x <= 0u32
+            || e.as_ref()
+                .is_some_and(|e| *e > x.get_exponent().unwrap() - Integer::TWO)
+        {
+            return None;
+        }
+        let r = x.sqrt_prec(prec).0;
+        let r_exponent = r.get_exponent().unwrap();
+        // If the error of x is less than 2^e, that of the root is less than 2^e / sqrt(x), and 1 /
+        // sqrt(x) <= 2^(2 - r_exponent).
+        let mut root = Self {
+            error_exponent: Some(r_exponent - Integer::from(prec)),
+            terms: vec![],
+        };
+        if let Some(e) = e {
+            root.add_error(e - r_exponent + Integer::TWO);
+        }
+        root.terms.push(r);
+        Some(root)
+    }
+
+    // self / other, computed with a precision of `prec` bits, or `None` if `other` isn't known to
+    // be nonzero with some accuracy.
+    pub(crate) fn div(&self, other: &Self, prec: u64) -> Option<Self> {
+        let (y, y_error) = other.rounded(prec);
+        let y_exponent = y.get_exponent()?;
+        if y_error
+            .as_ref()
+            .is_some_and(|e| *e > y_exponent - const { Integer::const_from_unsigned(3) })
+        {
+            return None;
+        }
+        if self.is_zero() {
+            return Some(self.clone());
+        }
+        let (x, x_error) = self.rounded(prec);
+        // The absolute value of `other`, and that of y, are greater than 2^(y_exponent - 2). If the
+        // errors of x and y are less than d and e, that of the quotient x / y is less than (d + |x
+        // / y|e) / |other|.
+        let shift = Integer::TWO - y_exponent;
+        let q = x.div_prec_ref_ref(&y, prec).0;
+        let mut quotient = Self {
+            error_exponent: x_error.map(|e| e + &shift),
+            terms: vec![],
+        };
+        if let Some(q_exponent) = q.get_exponent() {
+            quotient.add_error(q_exponent - Integer::from(prec));
+            if let Some(e) = y_error {
+                quotient.add_error(q_exponent + e + shift);
+            }
+            quotient.terms.push(q);
+        }
+        Some(quotient)
+    }
+
+    // The natural logarithm, computed with a precision of `prec` bits, or `None` if this isn't
+    // known to be positive with some accuracy.
+    pub(crate) fn ln(&self, prec: u64) -> Option<Self> {
+        let (x, e) = self.rounded(prec);
+        if x <= 0u32 {
+            return None;
+        }
+        // If the error of x is less than 2^e, and at most x / 4, that of the logarithm is less than
+        // 4 / 3 * 2^e / x, and 1 / x <= 2^(1 - x_exponent).
+        let x_exponent = x.get_exponent().unwrap().clone();
+        if e.as_ref()
+            .is_some_and(|e| *e > &x_exponent - const { Integer::const_from_unsigned(3) })
+        {
+            return None;
+        }
+        let ln = x.ln_prec(prec).0;
+        let mut out = Self {
+            error_exponent: e.map(|e| e - x_exponent + Integer::TWO),
+            terms: vec![],
+        };
+        if let Some(e) = ln.get_exponent() {
+            out.add_error(e - Integer::from(prec));
+            out.terms.push(ln);
+        }
+        Some(out)
+    }
+
+    // The sine and cosine, computed with a precision of `prec` bits
+    pub(crate) fn sin_cos(&self, prec: u64) -> (Self, Self) {
+        let (x, e) = self.rounded(prec);
+        let (s, c, _, _) = x.sin_cos_prec(prec);
+        // The derivatives of the sine and cosine are at most 1.
+        let with_errors = |y: BigExponentFloat| {
+            let mut out = Self {
+                error_exponent: e.clone(),
+                terms: vec![],
+            };
+            if let Some(f) = y.get_exponent() {
+                out.add_error(f - Integer::from(prec));
+                out.terms.push(y);
+            }
+            out
+        };
+        (with_errors(s), with_errors(c))
     }
 
     // Whether this is known to be 0
@@ -298,6 +454,17 @@ impl SparseComplex {
         }
     }
 
+    pub(crate) const fn zero() -> Self {
+        const ZERO: SparseReal = SparseReal {
+            terms: Vec::new(),
+            error_exponent: None,
+        };
+        Self {
+            real: ZERO,
+            imaginary: ZERO,
+        }
+    }
+
     // The sums of the terms of the parts, rounded to the nearest numbers with `prec` bits
     pub(crate) fn approximation(&self, prec: u64) -> ComplexBigExponentFloat {
         let part = |x: &SparseReal| sum_helper(x.terms.iter(), prec, Nearest).0;
@@ -313,6 +480,72 @@ impl SparseComplex {
             real: a.mul_add_mul(c, b, d, true, limits),
             imaginary: a.mul_add_mul(d, b, c, false, limits),
         }
+    }
+
+    pub(crate) fn add(&self, other: &Self, limits: SparseLimits) -> Self {
+        Self {
+            real: self.real.add(&other.real, limits),
+            imaginary: self.imaginary.add(&other.imaginary, limits),
+        }
+    }
+
+    pub(crate) fn neg(&self) -> Self {
+        Self {
+            real: self.real.neg(),
+            imaginary: self.imaginary.neg(),
+        }
+    }
+
+    // self / 2
+    pub(crate) fn half(self) -> Self {
+        Self {
+            real: self.real.half(),
+            imaginary: self.imaginary.half(),
+        }
+    }
+
+    // The same number, whose parts are given as single terms with `prec` bits
+    pub(crate) fn single_terms(&self, prec: u64) -> Self {
+        Self {
+            real: self.real.single_term(prec),
+            imaginary: self.imaginary.single_term(prec),
+        }
+    }
+
+    // self / other, computed with a precision of `prec` bits, or `None` if `other` isn't known to
+    // be nonzero with some accuracy.
+    pub(crate) fn div(&self, other: &Self, prec: u64) -> Option<Self> {
+        let numerator = self.mul(&other.clone().conjugate(), EXACT);
+        let denominator = other.abs_squared(EXACT);
+        Some(Self {
+            real: numerator.real.div(&denominator, prec)?,
+            imaginary: numerator.imaginary.div(&denominator, prec)?,
+        })
+    }
+
+    // One of the square roots, computed with a precision of `prec` bits, or `None` if this isn't
+    // known to be nonzero with some accuracy.
+    //
+    // If this is a + bi, and c = sqrt((|a + bi| + |a|) / 2), a square root is c + bi / (2c) if a >=
+    // 0, and b / (2c) + ci if a <= 0.
+    pub(crate) fn sqrt(&self, prec: u64) -> Option<Self> {
+        let (a, b) = (&self.real, &self.imaginary);
+        let is_negative = a.terms.first().is_some_and(|x| *x < 0u32);
+        let abs = self.abs_squared(EXACT).sqrt(prec)?;
+        let abs_a = if is_negative { a.neg() } else { a.clone() };
+        let c = abs.add(&abs_a, EXACT).half().sqrt(prec)?;
+        let other = b.clone().half().div(&c, prec)?;
+        Some(if is_negative {
+            Self {
+                real: other,
+                imaginary: c,
+            }
+        } else {
+            Self {
+                real: c,
+                imaginary: other,
+            }
+        })
     }
 
     pub(crate) fn conjugate(self) -> Self {

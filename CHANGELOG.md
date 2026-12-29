@@ -629,9 +629,18 @@ documented by git history.
   implements `Cis`.
 - Every branch of the Lambert $W$ function of `ComplexFloat`s and `ComplexBigExponentFloat`s:
   `lambert_w_prec_round` and the other members of its family, including versions that take a
-  `GaussianRational`. The branch can be any `Integer`, each part of the result is rounded only once, and
-  signed zeros determine the sides of the branch cuts. `ComplexFloat` also implements the new traits
-  `LambertW` and `LambertWAssign`.
+  `GaussianRational`. The branch can be any `Integer`, each part of the result is rounded only once,
+  and signed zeros determine the sides of the branch cuts. `ComplexFloat` also implements the new
+  traits `LambertW` and `LambertWAssign`.
+- The arithmetic-geometric mean of `ComplexFloat`s and `ComplexBigExponentFloat`s: `agm_prec_round`
+  and the other members of its family, including versions that take two `GaussianRational`s. Of the
+  two square roots of the product, the one closer to the arithmetic mean is used in each step. Each
+  part of the result is rounded only once, and is accurate even if it is extremely small.
+  `ComplexFloat` also implements `Agm` and `AgmAssign`.
+- The Wright omega function of `ComplexFloat`s and `ComplexBigExponentFloat`s:
+  `wright_omega_prec_round` and the other members of its family, including versions that take a
+  `GaussianRational`. Each part of the result is rounded only once, and is accurate even if it is
+  extremely small. `ComplexFloat` also implements `WrightOmega` and `WrightOmegaAssign`.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

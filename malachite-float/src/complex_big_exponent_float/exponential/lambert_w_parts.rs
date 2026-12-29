@@ -87,21 +87,21 @@ fn sum(terms: &[BigExponentFloat], prec: u64) -> BigExponentFloat {
 }
 
 // The exponent of x, or that of a number that is negligible if x is 0
-fn exponent_or(x: &BigExponentFloat, default: &Integer) -> Integer {
+pub(crate) fn exponent_or(x: &BigExponentFloat, default: &Integer) -> Integer {
     x.get_exponent().unwrap_or(default).clone()
 }
 
 // The number of bits before the binary point
-fn bits_above(x: &BigExponentFloat) -> u64 {
+pub(crate) fn bits_above(x: &BigExponentFloat) -> u64 {
     x.get_exponent().map_or(0, u64::saturating_from)
 }
 
 // The number of zeros after the binary point
-fn bits_below(x: &BigExponentFloat) -> u64 {
+pub(crate) fn bits_below(x: &BigExponentFloat) -> u64 {
     x.get_exponent().map_or(0, |e| u64::saturating_from(&-e))
 }
 
-fn exponent_size(x: &BigExponentFloat) -> u64 {
+pub(crate) fn exponent_size(x: &BigExponentFloat) -> u64 {
     x.get_exponent()
         .map_or(0, SignificantBits::significant_bits)
 }
@@ -109,7 +109,7 @@ fn exponent_size(x: &BigExponentFloat) -> u64 {
 // A number between `low` and `high`, where 0 <= `low` < `high`. If the bounds have very different
 // exponents, the exponent of the result is between theirs, so that few steps are needed to reach
 // even an extremely small number.
-fn split(low: &BigExponentFloat, high: &BigExponentFloat, w: u64) -> BigExponentFloat {
+pub(crate) fn split(low: &BigExponentFloat, high: &BigExponentFloat, w: u64) -> BigExponentFloat {
     let high_exponent = high.get_exponent().unwrap();
     let shift = if let Some(low_exponent) = low.get_exponent() {
         (high_exponent - low_exponent) >> 1u32
@@ -121,6 +121,44 @@ fn split(low: &BigExponentFloat, high: &BigExponentFloat, w: u64) -> BigExponent
     } else {
         low.add_prec_ref_ref(high, w).0 >> 1u32
     }
+}
+
+fn complex_ratio(n: u32, d: u32, w: u64) -> ComplexBigExponentFloat {
+    ComplexBigExponentFloat::from(
+        BigExponentFloat::from(n)
+            .div_prec(BigExponentFloat::from(d), w)
+            .0,
+    )
+}
+
+// A number close to W_0(z), or, if `is_other_branch`, to the value of the branch that meets W_0 at
+// the branch point, -1 / e, if `distance`, which is ez + 1, is small.
+//
+// If p = sqrt(2(ez + 1)), then w = -1 + p - p^2 / 3 + 11p^3 / 72 - ... on one of the branches, and
+// the same with -p on the other one.
+pub(crate) fn branch_point_approximation(
+    distance: ComplexBigExponentFloat,
+    is_other_branch: bool,
+    w: u64,
+) -> ComplexBigExponentFloat {
+    let one = ComplexBigExponentFloat::from(BigExponentFloat::ONE);
+    let mut p = (distance << 1u32).sqrt_prec(w, w).0;
+    if is_other_branch {
+        p.neg_assign();
+    }
+    // -1 + p(1 + p(-1 / 3 + 11p / 72))
+    let mut x = complex_ratio(11, 72, w).mul_prec_val_ref(&p, w, w).0;
+    x.sub_prec_assign(complex_ratio(1, 3, w), w, w);
+    x.mul_prec_assign_ref(&p, w, w);
+    x.add_prec_assign_ref(&one, w, w);
+    x.mul_prec_assign(p, w, w);
+    x.sub_prec(one, w, w).0
+}
+
+// A number close to W_0(z)
+pub(crate) fn w0_approximation(z: ComplexBigExponentFloat, w: u64) -> ComplexBigExponentFloat {
+    LambertWArgument::new(z.real, z.imaginary, BigExponentFloat::ONE)
+        .initial_approximation(&Integer::ZERO, w)
 }
 
 impl LambertWArgument {
@@ -265,13 +303,7 @@ impl LambertWArgument {
         const NEGATIVE_ONE_HALF: BigExponentFloat =
             BigExponentFloat::const_from_signed_times_power_of_2(-1, -1);
         let real = |x: BigExponentFloat| ComplexBigExponentFloat::from(x);
-        let ratio = |n: u32, d: u32| {
-            real(
-                BigExponentFloat::from(n)
-                    .div_prec(BigExponentFloat::from(d), w)
-                    .0,
-            )
-        };
+        let ratio = |n: u32, d: u32| complex_ratio(n, d, w);
         let add = |x: ComplexBigExponentFloat, y: ComplexBigExponentFloat| x.add_prec(y, w, w).0;
         let mul = |x: &ComplexBigExponentFloat, y: &ComplexBigExponentFloat| {
             x.mul_prec_ref_ref(y, w, w).0
@@ -285,17 +317,7 @@ impl LambertWArgument {
         // and third cases are not accurate.
         let is_near_left_axis = z.real < NEGATIVE_ONE_HALF && z.imaginary.le_abs(&z.real);
         if (*k == 0u32 || *k == 1u32 && z.imaginary < 0u32) && is_at_most(&distance, -1) {
-            // Near the branch point -1 / e, if p = sqrt(2(ez + 1)), then w = -1 + p - p^2 / 3 +
-            // 11p^3 / 72 - ... on one of the branches, and the same with -p on the other one.
-            let mut p = (distance << 1u32).sqrt_prec(w, w).0;
-            if *k == 1u32 {
-                p.neg_assign();
-            }
-            // -1 + p(1 + p(-1 / 3 + 11p / 72))
-            let mut x = mul(&p, &ratio(11, 72));
-            x = mul(&p, &add(x, -ratio(1, 3)));
-            x = mul(&p, &add(x, real(ONE)));
-            add(x, real(-ONE))
+            branch_point_approximation(distance, *k == 1u32, w)
         } else if *k == 0u32 && is_at_most(&z, 2) && !is_near_left_axis {
             // The last case is not accurate if z is close to a real number between 0 and 3, so this
             // one includes all such z. z(1 + 4z / 3) / (1 + 7z / 3 + 5z^2 / 6)

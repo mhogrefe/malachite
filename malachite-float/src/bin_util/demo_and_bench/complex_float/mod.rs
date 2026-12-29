@@ -13,6 +13,7 @@ pub(crate) fn register(runner: &mut Runner) {
     basic::register(runner);
     comparison::register(runner);
     conversion::register(runner);
+    elliptic::register(runner);
     exhaustive::register(runner);
     exponential::register(runner);
     hyperbolic::register(runner);
@@ -23,6 +24,7 @@ mod arithmetic;
 mod basic;
 mod comparison;
 mod conversion;
+mod elliptic;
 mod exhaustive;
 mod exponential;
 mod hyperbolic;

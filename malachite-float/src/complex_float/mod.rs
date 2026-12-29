@@ -212,6 +212,9 @@ pub mod basic;
 pub mod comparison;
 /// Functions for converting [`ComplexFloat`]s to and from other types.
 pub mod conversion;
+/// Elliptic integrals of [`ComplexFloat`]s and related functions, such as the arithmetic-geometric
+/// mean.
+pub mod elliptic;
 /// Iterators that generate [`ComplexFloat`]s without repetition.
 pub mod exhaustive;
 /// Functions related to exponentiation of [`ComplexFloat`]s.

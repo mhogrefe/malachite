@@ -477,6 +477,10 @@ pub mod complex_big_exponent_float {
             pub mod typst;
         }
     }
+    pub mod elliptic {
+        pub mod agm;
+        pub mod agm_gaussian_rational;
+    }
     pub mod exhaustive {
         pub mod exhaustive_complex_big_exponent_floats;
         pub mod exhaustive_finite_complex_big_exponent_floats;
@@ -530,6 +534,8 @@ pub mod complex_big_exponent_float {
         pub mod power_of_2_of_complex_big_exponent_float;
         pub mod power_of_2_x_minus_1;
         pub mod power_of_2_x_minus_1_gaussian_rational;
+        pub mod wright_omega;
+        pub mod wright_omega_gaussian_rational;
     }
     pub mod hyperbolic {
         pub mod acosh;
@@ -734,6 +740,10 @@ pub mod complex_float {
             pub mod typst;
         }
     }
+    pub mod elliptic {
+        pub mod agm;
+        pub mod agm_gaussian_rational;
+    }
     pub mod exhaustive {
         pub mod exhaustive_complex_floats;
         pub mod exhaustive_finite_complex_floats;
@@ -787,6 +797,8 @@ pub mod complex_float {
         pub mod power_of_2_of_complex_float;
         pub mod power_of_2_x_minus_1;
         pub mod power_of_2_x_minus_1_gaussian_rational;
+        pub mod wright_omega;
+        pub mod wright_omega_gaussian_rational;
     }
     pub mod hyperbolic {
         pub mod acosh;

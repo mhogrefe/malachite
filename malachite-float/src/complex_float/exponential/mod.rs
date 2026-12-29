@@ -120,3 +120,10 @@ pub mod power_of_2_x_minus_1;
 /// $2^x-1$, where $x$ is a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding $x$ first.
 pub mod power_of_2_x_minus_1_gaussian_rational;
+/// The Wright omega function of a [`ComplexFloat`](crate::ComplexFloat), with each part rounded
+/// only once.
+pub mod wright_omega;
+/// The Wright omega function of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding the number first.
+pub mod wright_omega_gaussian_rational;
