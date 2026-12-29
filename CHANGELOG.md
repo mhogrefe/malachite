@@ -683,6 +683,16 @@ documented by git history.
   Each part of the result is rounded only once, and the real part is accurate even if the power is
   close to 1. `ComplexFloat` also implements `PowerOf2XMinus1`, `PowerOf10XMinus1`, and their
   in-place versions.
+- $u^x-1$ for a `u64` $u$, where $x$ is a `Float`, a `BigExponentFloat`, or a `Rational`:
+  `unsigned_pow_x_minus_1_prec_round`, `unsigned_pow_x_minus_1_rational_prec_round`, and the other
+  members of their families, along with `primitive_float_unsigned_pow_x_minus_1` and
+  `primitive_float_unsigned_pow_x_minus_1_rational`. The result is accurate even if $x$ is close to
+  0.
+- $u^x$ and $u^x-1$ for a `u64` $u$, where $x$ is a `ComplexFloat`, a `ComplexBigExponentFloat`, or
+  a `GaussianRational`: `unsigned_pow_prec_round`, `unsigned_pow_x_minus_1_prec_round`,
+  `unsigned_pow_gaussian_rational_prec_round`, `unsigned_pow_x_minus_1_gaussian_rational_prec_round`,
+  and the other members of their families. Each part of the result is rounded only once, and the real
+  part of $u^x-1$ is accurate even if the power is close to 1.
 - Logarithms of `ComplexFloat`s and `ComplexBigExponentFloat`s to other bases: 2, 10, any integer
   greater than 1, and any power of 2, along with the logarithms of 1 + x. These are
   `log_base_2_prec_round`, `log_base_10_prec_round`, `log_base_prec_round`,
@@ -690,6 +700,17 @@ documented by git history.
   members of their families. Each part of the result is rounded only once. `ComplexFloat` also
   implements `LogBase2`, `LogBase10`, `LogBase`, `LogBasePowerOf2`, `LogBase2Of1PlusX`,
   `LogBase10Of1PlusX`, `LogBaseOf1PlusX`, `LogBasePowerOf2Of1PlusX`, and their in-place versions.
+- Logarithms of `ComplexFloat`s, `ComplexBigExponentFloat`s, and `GaussianRational`s whose base is a
+  `Float` or `BigExponentFloat`, or a `Rational` greater than 1, along with the logarithms of 1 + x.
+  These are `log_base_float_base_prec_round`, `log_base_rational_base_prec_round`,
+  `log_base_float_base_1_plus_x_prec_round`, `log_base_rational_base_1_plus_x_prec_round`,
+  `log_base_gaussian_rational_float_base_prec_round`,
+  `log_base_gaussian_rational_rational_base_prec_round`,
+  `log_base_float_base_1_plus_x_gaussian_rational_prec_round`, and
+  `log_base_rational_base_1_plus_x_gaussian_rational_prec_round`, and the other members of their
+  families; for `ComplexBigExponentFloat`, `big_exponent_float_base` takes the place of
+  `float_base`. Each part of the result is rounded only once. `ComplexFloat` also implements
+  `LogBase`, `LogBaseOf1PlusX`, and their in-place versions for `&Float` and `&Rational` bases.
 - Functions of `ComplexFloat` and `ComplexBigExponentFloat` that take a `GaussianRational` without
   rounding it first, in cases where the result generally can't be represented exactly:
   `sqrt_gaussian_rational_prec_round`, `exp_gaussian_rational_prec_round`,

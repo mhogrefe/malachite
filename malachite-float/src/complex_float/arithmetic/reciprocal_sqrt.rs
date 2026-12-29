@@ -13,8 +13,31 @@ use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
 use malachite_base::num::arithmetic::traits::{NegAssign, ReciprocalSqrt, ReciprocalSqrtAssign};
-use malachite_base::num::basic::traits::{NegativeZero, Zero};
+use malachite_base::num::basic::traits::{Infinity, NaN, NegativeInfinity, NegativeZero, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
+
+// x^(-1 / 2), where x = a + bi is zero or has a part that is infinite or NaN.
+//
+// If x is zero, its argument t is 0 or pi with the sign of b, and the parts of the result are those
+// of infinity times e^(-it / 2).
+fn special_reciprocal_sqrt(a: &Float, b: &Float) -> ComplexFloat {
+    let (zero, infinity) = if b.is_sign_negative() {
+        (Float::ZERO, Float::INFINITY)
+    } else {
+        (Float::NEGATIVE_ZERO, Float::NEGATIVE_INFINITY)
+    };
+    let (real, imaginary) = if a.is_infinite() || b.is_infinite() {
+        let is_nan = a.is_nan() || b.is_nan();
+        (Float::ZERO, if is_nan { Float::ZERO } else { zero })
+    } else if a.is_nan() || b.is_nan() {
+        (Float::NAN, Float::NAN)
+    } else if a.is_sign_negative() {
+        (Float::ZERO, infinity)
+    } else {
+        (Float::INFINITY, zero)
+    };
+    ComplexFloat { real, imaginary }
+}
 
 fn reciprocal_sqrt_helper(
     x: &ComplexFloat,
@@ -25,12 +48,7 @@ fn reciprocal_sqrt_helper(
     assert_ne!(prec_im, 0);
     let (a, b) = (&x.real, &x.imaginary);
     if !a.is_finite() || !b.is_finite() || *a == 0u32 && *b == 0u32 {
-        // The square root is infinite, NaN, or zero.
-        return (
-            x.sqrt_prec_ref(1, 1).0.reciprocal_prec(1, 1).0,
-            Equal,
-            Equal,
-        );
+        return (special_reciprocal_sqrt(a, b), Equal, Equal);
     }
     let mut z = unrounded_reciprocal_sqrt(
         &BigExponentFloat::from(a),
@@ -82,12 +100,15 @@ impl ComplexFloat {
     /// only once.
     ///
     /// Special cases:
-    /// - $f(x)=0.0\pm0.0i$ if a part of $x$ is infinite, even if the other part is NaN
+    /// - $f(0.0\pm0.0i)=\infty\mp0.0i$
+    /// - $f(-0.0\pm0.0i)=0.0\mp\infty i$
+    /// - $f(a+bi)=0.0\mp0.0i$ if $a$ or $b$ is infinite and neither is NaN; the imaginary part has
+    ///   the opposite sign of $b$
+    /// - $f(a+bi)=0.0+0.0i$ if $a$ or $b$ is infinite and the other one is NaN
     /// - $f(a+bi)=\text{NaN}+\text{NaN}i$ in all other cases where $a$ or $b$ is NaN
-    /// - $f(\pm0.0\pm0.0i)=\infty+\text{NaN}i$
     ///
-    /// In each case, the result is the reciprocal of the square root: see
-    /// [`ComplexFloat::sqrt_prec_round`] and [`ComplexFloat::reciprocal_prec_round`].
+    /// These are the special cases of $x^{-1/2}$: see [`ComplexFloat::root_s_prec_round`]. If $x$
+    /// is zero, they are not those of the reciprocal of the square root.
     ///
     /// If $x$ is real and positive, the imaginary part is a zero with the opposite sign of that of
     /// $x$. If $x$ is real and negative, the real part is 0.0.
@@ -180,12 +201,15 @@ impl ComplexFloat {
     /// only once.
     ///
     /// Special cases:
-    /// - $f(x)=0.0\pm0.0i$ if a part of $x$ is infinite, even if the other part is NaN
+    /// - $f(0.0\pm0.0i)=\infty\mp0.0i$
+    /// - $f(-0.0\pm0.0i)=0.0\mp\infty i$
+    /// - $f(a+bi)=0.0\mp0.0i$ if $a$ or $b$ is infinite and neither is NaN; the imaginary part has
+    ///   the opposite sign of $b$
+    /// - $f(a+bi)=0.0+0.0i$ if $a$ or $b$ is infinite and the other one is NaN
     /// - $f(a+bi)=\text{NaN}+\text{NaN}i$ in all other cases where $a$ or $b$ is NaN
-    /// - $f(\pm0.0\pm0.0i)=\infty+\text{NaN}i$
     ///
-    /// In each case, the result is the reciprocal of the square root: see
-    /// [`ComplexFloat::sqrt_prec_round`] and [`ComplexFloat::reciprocal_prec_round`].
+    /// These are the special cases of $x^{-1/2}$: see [`ComplexFloat::root_s_prec_round`]. If $x$
+    /// is zero, they are not those of the reciprocal of the square root.
     ///
     /// If $x$ is real and positive, the imaginary part is a zero with the opposite sign of that of
     /// $x$. If $x$ is real and negative, the real part is 0.0.

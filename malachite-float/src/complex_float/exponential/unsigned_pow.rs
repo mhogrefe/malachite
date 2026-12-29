@@ -1,0 +1,340 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use crate::ComplexFloat;
+use crate::complex_big_exponent_float::exponential::power_of_2_of_complex_big_exponent_float::*;
+use crate::complex_float::arithmetic::pow::{ComplexOperand, pow_helper};
+use crate::complex_float::exponential::power_of_2_of_complex_float::power_helper;
+use core::cmp::Ordering;
+use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_q::gaussian_rational::GaussianRational;
+
+pub(crate) fn unsigned_pow_helper(
+    base: u64,
+    x: &ComplexFloat,
+    precs: (u64, u64),
+    rms: (RoundingMode, RoundingMode),
+) -> (ComplexFloat, Ordering, Ordering) {
+    if base > 1 {
+        power_helper(PowerBase::from_unsigned(base), x, precs, rms)
+    } else {
+        let base = GaussianRational::from(base);
+        pow_helper(
+            &ComplexOperand::Rational(&base),
+            &ComplexOperand::Float(x),
+            precs,
+            rms,
+        )
+    }
+}
+
+impl ComplexFloat {
+    /// Computes $u^x$, where $u$ is a [`u64`] and $x$ is a [`ComplexFloat`], rounding each part of
+    /// the result: the real part to `prec_re` bits with `rm_re`, and the imaginary part to
+    /// `prec_im` bits with `rm_im`. The [`ComplexFloat`] is taken by value. Two [`Ordering`]s are
+    /// also returned, indicating whether the real and imaginary parts of the rounded power are less
+    /// than, equal to, or greater than those of the exact power. Whenever a part of the result is
+    /// NaN, its [`Ordering`] is `Equal`.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(u,x,p_r,p_i,m_r,m_i) = u^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(u^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(u^x)$ is finite and nonzero, and $m_r$ is not `Nearest`, then $|\varepsilon_r| <
+    ///   2^{\lfloor\log_2 |\Re(u^x)|\rfloor-p_r+1}$.
+    /// - If $\Re(u^x)$ is finite and nonzero, and $m_r$ is `Nearest`, then $|\varepsilon_r| \leq
+    ///   2^{\lfloor\log_2 |\Re(u^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(u^x)$, $p_i$, and $m_i$ in place of
+    ///   $\Re(u^x)$, $p_r$, and $m_r$.
+    ///
+    /// If $x=a+bi$, the power is $u^a\cos(b\ln u)+u^a\sin(b\ln u)i$. Each part is rounded only
+    /// once.
+    ///
+    /// Special cases, if $u>1$:
+    /// - $f(u,a\pm0.0i)=u^a\pm0.0i$, even if $a$ is NaN
+    /// - $f(u,-\infty+bi)=\pm0.0\pm0.0i$ and $f(u,\infty+bi)=\pm\infty\pm\infty i$ if $b$ is finite
+    ///   and nonzero, with the signs of $\cos(b\ln u)$ and $\sin(b\ln u)$
+    /// - $f(u,-\infty+bi)=0.0+0.0i$ and $f(u,\infty+bi)=\infty+\text{NaN}i$ if $b$ is NaN or
+    ///   infinite
+    /// - $f(u,a+bi)=\text{NaN}+\text{NaN}i$ in all other cases where $a$ or $b$ is NaN, or $b$ is
+    ///   infinite
+    ///
+    /// These are analogous to the special cases of `cexp` in Annex G of the C99 standard.
+    ///
+    /// If $u$ is 1, the result is 1 for every $x$. If $u$ is 0, the result is $0^x$, where the
+    /// power has the special cases of [`ComplexFloat::gaussian_rational_pow_prec_round`].
+    ///
+    /// Each part may overflow or underflow; this is handled as in
+    /// [`Float::mul_prec_round`](crate::Float::mul_prec_round).
+    ///
+    /// If you know you'll be using `Nearest` for both parts, consider using
+    /// [`ComplexFloat::unsigned_pow_prec`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, e) = O(n^{3/2} \log n \log\log n + (n+e) (\log (n+e))^2 \log\log (n+e))$
+    ///
+    /// $M(n, e) = O((n+e) \log (n+e))$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is the maximum of `prec_re`, `prec_im`, and
+    /// the numbers of significant bits of the parts of `pow`, and $e$ is the maximum of the
+    /// exponents of the parts of `pow` (0 if they are negative).
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero, or if a rounding mode is `Exact` but the
+    /// corresponding part of the power cannot be represented exactly with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::ComplexFloat;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+    ///
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::unsigned_pow_prec_round(3, x.clone(), 5, 20, Floor, Ceiling);
+    /// assert_eq!(z.to_string(), "-1.44-0.22301769i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::unsigned_pow_prec_round(3, x, 20, 5, Nearest, Nearest);
+    /// assert_eq!(z.to_string(), "-1.4249020-0.227i");
+    /// assert_eq!(o_re, Greater);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[allow(clippy::needless_pass_by_value)]
+    #[inline]
+    pub fn unsigned_pow_prec_round(
+        base: u64,
+        pow: Self,
+        prec_re: u64,
+        prec_im: u64,
+        rm_re: RoundingMode,
+        rm_im: RoundingMode,
+    ) -> (Self, Ordering, Ordering) {
+        unsigned_pow_helper(base, &pow, (prec_re, prec_im), (rm_re, rm_im))
+    }
+
+    /// Computes $u^x$, where $u$ is a [`u64`] and $x$ is a [`ComplexFloat`], rounding each part of
+    /// the result: the real part to `prec_re` bits with `rm_re`, and the imaginary part to
+    /// `prec_im` bits with `rm_im`. The [`ComplexFloat`] is taken by reference. Two [`Ordering`]s
+    /// are also returned, indicating whether the real and imaginary parts of the rounded power are
+    /// less than, equal to, or greater than those of the exact power. Whenever a part of the result
+    /// is NaN, its [`Ordering`] is `Equal`.
+    ///
+    /// See [`RoundingMode`] for a description of the possible rounding modes.
+    ///
+    /// $$
+    /// f(u,x,p_r,p_i,m_r,m_i) = u^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(u^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(u^x)$ is finite and nonzero, and $m_r$ is not `Nearest`, then $|\varepsilon_r| <
+    ///   2^{\lfloor\log_2 |\Re(u^x)|\rfloor-p_r+1}$.
+    /// - If $\Re(u^x)$ is finite and nonzero, and $m_r$ is `Nearest`, then $|\varepsilon_r| \leq
+    ///   2^{\lfloor\log_2 |\Re(u^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(u^x)$, $p_i$, and $m_i$ in place of
+    ///   $\Re(u^x)$, $p_r$, and $m_r$.
+    ///
+    /// If $x=a+bi$, the power is $u^a\cos(b\ln u)+u^a\sin(b\ln u)i$. Each part is rounded only
+    /// once.
+    ///
+    /// Special cases:
+    /// - $f(u,a\pm0.0i)=u^a\pm0.0i$, even if $a$ is NaN
+    /// - $f(u,-\infty+bi)=\pm0.0\pm0.0i$ and $f(u,\infty+bi)=\pm\infty\pm\infty i$ if $b$ is finite
+    ///   and nonzero, with the signs of $\cos(b\ln u)$ and $\sin(b\ln u)$
+    /// - $f(u,-\infty+bi)=0.0+0.0i$ and $f(u,\infty+bi)=\infty+\text{NaN}i$ if $b$ is NaN or
+    ///   infinite
+    /// - $f(u,a+bi)=\text{NaN}+\text{NaN}i$ in all other cases where $a$ or $b$ is NaN, or $b$ is
+    ///   infinite
+    ///
+    /// These are analogous to the special cases of `cexp` in Annex G of the C99 standard.
+    ///
+    /// Each part may overflow or underflow; this is handled as in
+    /// [`Float::mul_prec_round`](crate::Float::mul_prec_round).
+    ///
+    /// If you know you'll be using `Nearest` for both parts, consider using
+    /// [`ComplexFloat::unsigned_pow_prec_ref`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, e) = O(n^{3/2} \log n \log\log n + (n+e) (\log (n+e))^2 \log\log (n+e))$
+    ///
+    /// $M(n, e) = O((n+e) \log (n+e))$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is the maximum of `prec_re`, `prec_im`, and
+    /// the numbers of significant bits of the parts of `pow`, and $e$ is the maximum of the
+    /// exponents of the parts of `pow` (0 if they are negative).
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero, or if a rounding mode is `Exact` but the
+    /// corresponding part of the power cannot be represented exactly with the given precision.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_base::rounding_modes::RoundingMode::*;
+    /// use malachite_float::ComplexFloat;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+    ///
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::unsigned_pow_prec_round_ref(3, &x, 5, 20, Floor, Ceiling);
+    /// assert_eq!(z.to_string(), "-1.44-0.22301769i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) =
+    ///     ComplexFloat::unsigned_pow_prec_round_ref(3, &x, 20, 5, Nearest, Nearest);
+    /// assert_eq!(z.to_string(), "-1.4249020-0.227i");
+    /// assert_eq!(o_re, Greater);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[inline]
+    pub fn unsigned_pow_prec_round_ref(
+        base: u64,
+        pow: &Self,
+        prec_re: u64,
+        prec_im: u64,
+        rm_re: RoundingMode,
+        rm_im: RoundingMode,
+    ) -> (Self, Ordering, Ordering) {
+        unsigned_pow_helper(base, pow, (prec_re, prec_im), (rm_re, rm_im))
+    }
+
+    /// Computes $u^x$, where $u$ is a [`u64`] and $x$ is a [`ComplexFloat`], rounding the real part
+    /// of the result to the nearest value with `prec_re` bits, and the imaginary part to the
+    /// nearest value with `prec_im` bits. The [`ComplexFloat`] is taken by value. Two [`Ordering`]s
+    /// are also returned, indicating whether the real and imaginary parts of the rounded power are
+    /// less than, equal to, or greater than those of the exact power. Whenever a part of the result
+    /// is NaN, its [`Ordering`] is `Equal`.
+    ///
+    /// $$
+    /// f(u,x,p_r,p_i) = u^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(u^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(u^x)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
+    ///   |\Re(u^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(u^x)$ and $p_i$ in place of $\Re(u^x)$ and
+    ///   $p_r$.
+    ///
+    /// See [`ComplexFloat::unsigned_pow_prec_round`] for the special cases, overflow, and
+    /// underflow.
+    ///
+    /// If you want to use rounding modes other than `Nearest`, consider using
+    /// [`ComplexFloat::unsigned_pow_prec_round`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, e) = O(n^{3/2} \log n \log\log n + (n+e) (\log (n+e))^2 \log\log (n+e))$
+    ///
+    /// $M(n, e) = O((n+e) \log (n+e))$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is the maximum of `prec_re`, `prec_im`, and
+    /// the numbers of significant bits of the parts of `pow`, and $e$ is the maximum of the
+    /// exponents of the parts of `pow` (0 if they are negative).
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_float::ComplexFloat;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::unsigned_pow_prec(3, x.clone(), 5, 20);
+    /// assert_eq!(z.to_string(), "-1.44-0.22301769i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::unsigned_pow_prec(3, x, 20, 5);
+    /// assert_eq!(z.to_string(), "-1.4249020-0.227i");
+    /// assert_eq!(o_re, Greater);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[allow(clippy::needless_pass_by_value)]
+    #[inline]
+    pub fn unsigned_pow_prec(
+        base: u64,
+        pow: Self,
+        prec_re: u64,
+        prec_im: u64,
+    ) -> (Self, Ordering, Ordering) {
+        unsigned_pow_helper(base, &pow, (prec_re, prec_im), (Nearest, Nearest))
+    }
+
+    /// Computes $u^x$, where $u$ is a [`u64`] and $x$ is a [`ComplexFloat`], rounding the real part
+    /// of the result to the nearest value with `prec_re` bits, and the imaginary part to the
+    /// nearest value with `prec_im` bits. The [`ComplexFloat`] is taken by reference. Two
+    /// [`Ordering`]s are also returned, indicating whether the real and imaginary parts of the
+    /// rounded power are less than, equal to, or greater than those of the exact power. Whenever a
+    /// part of the result is NaN, its [`Ordering`] is `Equal`.
+    ///
+    /// $$
+    /// f(u,x,p_r,p_i) = u^x+\varepsilon_r+\varepsilon_i i.
+    /// $$
+    /// - If $\Re(u^x)$ is infinite, zero, or NaN, $\varepsilon_r$ may be ignored or assumed to be
+    ///   0.
+    /// - If $\Re(u^x)$ is finite and nonzero, then $|\varepsilon_r| \leq 2^{\lfloor\log_2
+    ///   |\Re(u^x)|\rfloor-p_r}$.
+    /// - The same holds for $\varepsilon_i$, with $\Im(u^x)$ and $p_i$ in place of $\Re(u^x)$ and
+    ///   $p_r$.
+    ///
+    /// See [`ComplexFloat::unsigned_pow_prec_round`] for the special cases, overflow, and
+    /// underflow.
+    ///
+    /// If you want to use rounding modes other than `Nearest`, consider using
+    /// [`ComplexFloat::unsigned_pow_prec_round_ref`] instead.
+    ///
+    /// # Worst-case complexity
+    /// $T(n, e) = O(n^{3/2} \log n \log\log n + (n+e) (\log (n+e))^2 \log\log (n+e))$
+    ///
+    /// $M(n, e) = O((n+e) \log (n+e))$
+    ///
+    /// where $T$ is time, $M$ is additional memory, $n$ is the maximum of `prec_re`, `prec_im`, and
+    /// the numbers of significant bits of the parts of `pow`, and $e$ is the maximum of the
+    /// exponents of the parts of `pow` (0 if they are negative).
+    ///
+    /// # Panics
+    /// Panics if `prec_re` or `prec_im` is zero.
+    ///
+    /// # Examples
+    /// ```
+    /// use core::str::FromStr;
+    /// use malachite_float::ComplexFloat;
+    /// use std::cmp::Ordering::*;
+    ///
+    /// let x = ComplexFloat::from_str("0.33333333-2.7182818i").unwrap();
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::unsigned_pow_prec_ref(3, &x, 5, 20);
+    /// assert_eq!(z.to_string(), "-1.44-0.22301769i");
+    /// assert_eq!(o_re, Less);
+    /// assert_eq!(o_im, Greater);
+    ///
+    /// let (z, o_re, o_im) = ComplexFloat::unsigned_pow_prec_ref(3, &x, 20, 5);
+    /// assert_eq!(z.to_string(), "-1.4249020-0.227i");
+    /// assert_eq!(o_re, Greater);
+    /// assert_eq!(o_im, Less);
+    /// ```
+    #[inline]
+    pub fn unsigned_pow_prec_ref(
+        base: u64,
+        pow: &Self,
+        prec_re: u64,
+        prec_im: u64,
+    ) -> (Self, Ordering, Ordering) {
+        unsigned_pow_helper(base, pow, (prec_re, prec_im), (Nearest, Nearest))
+    }
+}

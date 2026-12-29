@@ -295,16 +295,7 @@ fn test_reciprocal_sqrt_prec_round() {
         Equal,
         Equal,
     );
-    test(
-        "Infinity+NaN*i",
-        10,
-        5,
-        Nearest,
-        Floor,
-        "-0.0i",
-        Equal,
-        Equal,
-    );
+    test("Infinity+NaN*i", 10, 5, Nearest, Floor, "0.0", Equal, Equal);
     test("-Infinity", 10, 5, Nearest, Floor, "-0.0i", Equal, Equal);
     test("-Infinity-0.0i", 10, 5, Nearest, Floor, "0.0", Equal, Equal);
     test(
@@ -327,34 +318,16 @@ fn test_reciprocal_sqrt_prec_round() {
         Equal,
         Equal,
     );
-    test("0.0", 10, 5, Nearest, Floor, "Infinity+NaN*i", Equal, Equal);
-    test(
-        "-0.0",
-        10,
-        5,
-        Nearest,
-        Floor,
-        "Infinity+NaN*i",
-        Equal,
-        Equal,
-    );
-    test(
-        "-0.0i",
-        10,
-        5,
-        Nearest,
-        Floor,
-        "Infinity+NaN*i",
-        Equal,
-        Equal,
-    );
+    test("0.0", 10, 5, Nearest, Floor, "Infinity-0.0i", Equal, Equal);
+    test("-0.0", 10, 5, Nearest, Floor, "-Infinity*i", Equal, Equal);
+    test("-0.0i", 10, 5, Nearest, Floor, "Infinity", Equal, Equal);
     test(
         "-0.0-0.0i",
         10,
         5,
         Nearest,
         Floor,
-        "Infinity+NaN*i",
+        "Infinity*i",
         Equal,
         Equal,
     );
@@ -538,7 +511,7 @@ fn test_reciprocal_sqrt_prec_round() {
         Less,
         Less,
     );
-    test("0.0", 1, 1, Exact, Exact, "Infinity+NaN*i", Equal, Equal);
+    test("0.0", 1, 1, Exact, Exact, "Infinity-0.0i", Equal, Equal);
     test("-1.0", 1, 1, Exact, Exact, "-1.0#1i", Equal, Equal);
     test("Infinity", 1, 1, Exact, Exact, "-0.0i", Equal, Equal);
     test("NaN", 1, 1, Exact, Exact, "NaN+NaN*i", Equal, Equal);
@@ -605,15 +578,15 @@ fn test_reciprocal_sqrt_prec() {
     test("Infinity-0.0i", 10, 5, "0.0", Equal, Equal);
     test("Infinity-2.0i", 10, 5, "0.0", Equal, Equal);
     test("Infinity+Infinity*i", 10, 5, "-0.0i", Equal, Equal);
-    test("Infinity+NaN*i", 10, 5, "-0.0i", Equal, Equal);
+    test("Infinity+NaN*i", 10, 5, "0.0", Equal, Equal);
     test("-Infinity", 10, 5, "-0.0i", Equal, Equal);
     test("-Infinity-0.0i", 10, 5, "0.0", Equal, Equal);
     test("-Infinity+1.0i", 10, 5, "-0.0i", Equal, Equal);
     test("-Infinity-Infinity*i", 10, 5, "0.0", Equal, Equal);
-    test("0.0", 10, 5, "Infinity+NaN*i", Equal, Equal);
-    test("-0.0", 10, 5, "Infinity+NaN*i", Equal, Equal);
-    test("-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
-    test("-0.0-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("0.0", 10, 5, "Infinity-0.0i", Equal, Equal);
+    test("-0.0", 10, 5, "-Infinity*i", Equal, Equal);
+    test("-0.0i", 10, 5, "Infinity", Equal, Equal);
+    test("-0.0-0.0i", 10, 5, "Infinity*i", Equal, Equal);
     test("1.0", 10, 5, "1.0000#10-0.0i", Equal, Equal);
     test("1.0-0.0i", 10, 5, "1.0000#10", Equal, Equal);
     test("-1.0", 10, 5, "-1.00#5i", Equal, Equal);
@@ -725,15 +698,15 @@ fn test_reciprocal_sqrt_round() {
     test("Infinity-0.0i", Nearest, Floor, "0.0", Equal, Equal);
     test("Infinity-2.0i", Nearest, Floor, "0.0", Equal, Equal);
     test("Infinity+Infinity*i", Nearest, Floor, "-0.0i", Equal, Equal);
-    test("Infinity+NaN*i", Nearest, Floor, "-0.0i", Equal, Equal);
+    test("Infinity+NaN*i", Nearest, Floor, "0.0", Equal, Equal);
     test("-Infinity", Nearest, Floor, "-0.0i", Equal, Equal);
     test("-Infinity-0.0i", Nearest, Floor, "0.0", Equal, Equal);
     test("-Infinity+1.0i", Nearest, Floor, "-0.0i", Equal, Equal);
     test("-Infinity-Infinity*i", Nearest, Floor, "0.0", Equal, Equal);
-    test("0.0", Nearest, Floor, "Infinity+NaN*i", Equal, Equal);
-    test("-0.0", Nearest, Floor, "Infinity+NaN*i", Equal, Equal);
-    test("-0.0i", Nearest, Floor, "Infinity+NaN*i", Equal, Equal);
-    test("-0.0-0.0i", Nearest, Floor, "Infinity+NaN*i", Equal, Equal);
+    test("0.0", Nearest, Floor, "Infinity-0.0i", Equal, Equal);
+    test("-0.0", Nearest, Floor, "-Infinity*i", Equal, Equal);
+    test("-0.0i", Nearest, Floor, "Infinity", Equal, Equal);
+    test("-0.0-0.0i", Nearest, Floor, "Infinity*i", Equal, Equal);
     test("1.0", Nearest, Floor, "1.0#1-0.0i", Equal, Equal);
     test("1.0-0.0i", Nearest, Floor, "1.0#1", Equal, Equal);
     test("-1.0", Nearest, Floor, "-1.0#1i", Equal, Equal);
@@ -976,8 +949,16 @@ fn reciprocal_sqrt_prec_round_helper(
     );
     assert_eq!(o_re_alt, o_re);
     assert_eq!(o_im_alt, o_im);
+    // - agrees with the root for n = -2
+    let (z_alt, o_re_alt, o_im_alt) = x.root_s_prec_round_ref(-2, prec_re, prec_im, rm_re, rm_im);
+    assert_eq!(
+        ComparableComplexFloatRef(&z_alt),
+        ComparableComplexFloatRef(&z)
+    );
+    assert_eq!(o_re_alt, o_re);
+    assert_eq!(o_im_alt, o_im);
     // - the result for the conjugate is the conjugate of the result
-    if !x.imaginary.is_nan() {
+    if !x.real.is_nan() && !x.imaginary.is_nan() {
         let (z_alt, o_re_alt, o_im_alt) = (&x)
             .conjugate()
             .reciprocal_sqrt_prec_round(prec_re, prec_im, rm_re, -rm_im);
@@ -1055,7 +1036,7 @@ fn reciprocal_sqrt_prec_helper((x, prec_re, prec_im): (ComplexFloat, u64, u64)) 
     assert_eq!(o_re_alt, o_re);
     assert_eq!(o_im_alt, o_im);
     // - the result for the conjugate is the conjugate of the result
-    if !x.imaginary.is_nan() {
+    if !x.real.is_nan() && !x.imaginary.is_nan() {
         let (z_alt, o_re_alt, o_im_alt) = (&x).conjugate().reciprocal_sqrt_prec(prec_re, prec_im);
         assert_eq!(
             ComparableComplexFloatRef(&z_alt),
@@ -1099,7 +1080,7 @@ fn reciprocal_sqrt_round_helper((x, rm_re, rm_im): (ComplexFloat, RoundingMode, 
     assert_eq!(o_re_alt, o_re);
     assert_eq!(o_im_alt, o_im);
     // - the result for the conjugate is the conjugate of the result
-    if !x.imaginary.is_nan() {
+    if !x.real.is_nan() && !x.imaginary.is_nan() {
         let (z_alt, o_re_alt, o_im_alt) = (&x).conjugate().reciprocal_sqrt_round(rm_re, -rm_im);
         assert_eq!(
             ComparableComplexFloatRef(&z_alt),
@@ -2028,15 +2009,15 @@ fn test_reciprocal_sqrt() {
     test("Infinity-0.0i", "0.0");
     test("Infinity-2.0i", "0.0");
     test("Infinity+Infinity*i", "-0.0i");
-    test("Infinity+NaN*i", "-0.0i");
+    test("Infinity+NaN*i", "0.0");
     test("-Infinity", "-0.0i");
     test("-Infinity-0.0i", "0.0");
     test("-Infinity+1.0i", "-0.0i");
     test("-Infinity-Infinity*i", "0.0");
-    test("0.0", "Infinity+NaN*i");
-    test("-0.0", "Infinity+NaN*i");
-    test("-0.0i", "Infinity+NaN*i");
-    test("-0.0-0.0i", "Infinity+NaN*i");
+    test("0.0", "Infinity-0.0i");
+    test("-0.0", "-Infinity*i");
+    test("-0.0i", "Infinity");
+    test("-0.0-0.0i", "Infinity*i");
     test("1.0", "1.0#1-0.0i");
     test("1.0-0.0i", "1.0#1");
     test("-1.0", "-1.0#1i");

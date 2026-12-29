@@ -84,10 +84,28 @@ pub mod log_base_2_1_plus_x_gaussian_rational;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
 /// rounding $x$ first.
 pub mod log_base_2_gaussian_rational;
+/// $\log_b x$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) and $b$
+/// is a [`BigExponentFloat`](crate::BigExponentFloat), with each part rounded only once.
+pub mod log_base_big_exponent_float_base;
+/// $\log_b(1+x)$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) and
+/// $b$ is a [`BigExponentFloat`](crate::BigExponentFloat), with each part rounded only once.
+pub mod log_base_big_exponent_float_base_1_plus_x;
+/// $\log_b(1+x)$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $b$ is a
+/// [`BigExponentFloat`](crate::BigExponentFloat), computed without rounding $x$ first.
+pub mod log_base_big_exponent_float_base_1_plus_x_gaussian_rational;
 /// $\log_b x$, where $x$ is a
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $b$ is an integer
 /// greater than 1, computed without rounding $x$ first.
 pub mod log_base_gaussian_rational;
+/// $\log_b x$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $b$ is a
+/// [`BigExponentFloat`](crate::BigExponentFloat), computed without rounding $x$ first.
+pub mod log_base_gaussian_rational_big_exponent_float_base;
+/// $\log_b x$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $b$ is a
+/// [`Rational`](malachite_q::Rational) greater than 1, computed without rounding $x$ first.
+pub mod log_base_gaussian_rational_rational_base;
 /// $\log_{2^k} x$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) and
 /// $k$ is a nonzero integer, with each part rounded only once.
 pub mod log_base_power_of_2;
@@ -102,6 +120,16 @@ pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $k$ is a nonzero
 /// integer, computed without rounding $x$ first.
 pub mod log_base_power_of_2_gaussian_rational;
+/// $\log_b x$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) and $b$
+/// is a [`Rational`](malachite_q::Rational) greater than 1, with each part rounded only once.
+pub mod log_base_rational_base;
+/// $\log_b(1+x)$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) and
+/// $b$ is a [`Rational`](malachite_q::Rational) greater than 1, with each part rounded only once.
+pub mod log_base_rational_base_1_plus_x;
+/// $\log_b(1+x)$, where $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational) and $b$ is a
+/// [`Rational`](malachite_q::Rational) greater than 1, computed without rounding $x$ first.
+pub mod log_base_rational_base_1_plus_x_gaussian_rational;
 /// $10^x$, where $x$ is a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
 /// part rounded only once.
 pub mod power_of_10;
@@ -133,6 +161,20 @@ pub mod tree_t;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
 /// rounding $x$ first.
 pub mod tree_t_gaussian_rational;
+/// $u^x$, where $u$ is a [`u64`] and $x$ is a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+pub mod unsigned_pow;
+/// $u^x$, where $u$ is a [`u64`] and $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding $x$ first.
+pub mod unsigned_pow_gaussian_rational;
+/// $u^x-1$, where $u$ is a [`u64`] and $x$ is a
+/// [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each part rounded only once.
+pub mod unsigned_pow_x_minus_1;
+/// $u^x-1$, where $u$ is a [`u64`] and $x$ is a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding $x$ first.
+pub mod unsigned_pow_x_minus_1_gaussian_rational;
 /// The Wright omega function of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with
 /// each part rounded only once.
 pub mod wright_omega;

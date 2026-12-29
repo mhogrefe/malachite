@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::ComplexFloat;
-use crate::complex_big_exponent_float::exponential::log_base::IntegerBase;
+use crate::complex_big_exponent_float::exponential::log_base::ComplexLogBase;
 use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::complex_float::exponential::log_base::log_helper;
 use core::cmp::Ordering;
@@ -108,7 +108,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -205,7 +205,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -286,7 +286,7 @@ impl ComplexFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (rm_re, rm_im),
         );
@@ -356,7 +356,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -425,7 +425,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -495,7 +495,7 @@ impl ComplexFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (Nearest, Nearest),
         );
@@ -574,7 +574,7 @@ impl ComplexFloat {
         let prec = square_prec_of(&self);
         log_helper(
             &self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec, prec),
             (rm_re, rm_im),
         )
@@ -653,7 +653,7 @@ impl ComplexFloat {
         let prec = square_prec_of(self);
         log_helper(
             self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec, prec),
             (rm_re, rm_im),
         )
@@ -732,7 +732,7 @@ impl ComplexFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec, prec),
             (rm_re, rm_im),
         );

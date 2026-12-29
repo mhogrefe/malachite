@@ -11,6 +11,7 @@ use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::exponential::power_of_2_of_complex_big_exponent_float::*;
 use crate::complex_big_exponent_float::exponential::power_of_2_x_minus_1::*;
 use core::cmp::Ordering::{self, *};
+use malachite_base::num::conversion::traits::ExactFrom;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_q::Rational;
@@ -23,9 +24,19 @@ pub(crate) fn unrounded_power_x_minus_1_of_parts_rational(
     b: &Rational,
     (prec_re, prec_im): (u64, u64),
 ) -> ComplexBigExponentFloat {
+    if let Some((root, k)) = base.root() {
+        let k = Rational::from(k);
+        return unrounded_power_x_minus_1_of_parts_rational(
+            root,
+            &(a * &k),
+            &(b * k),
+            (prec_re, prec_im),
+        );
+    }
     let is_very_negative = *a <= -Integer::from(prec_re + 2);
-    // Whether a >= 0 or |a| < 1/4
-    let use_difference = *a >= 0u32 || a.floor_log_base_2_abs() < -2;
+    // Whether a >= 0 or |a| < 2^-`base.ln_exponent()`. In the latter case, B^a > 1/2.
+    let use_difference =
+        *a >= 0u32 || a.floor_log_base_2_abs() < -i64::exact_from(base.ln_exponent());
     unrounded_power_x_minus_1(
         base,
         |w| {

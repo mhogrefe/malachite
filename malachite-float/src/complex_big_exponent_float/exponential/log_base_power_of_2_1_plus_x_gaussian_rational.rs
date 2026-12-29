@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::exponential::log_base::IntegerBase;
+use crate::complex_big_exponent_float::exponential::log_base::ComplexLogBase;
 use crate::complex_big_exponent_float::exponential::log_base_1_plus_x_gaussian_rational::*;
 use core::cmp::Ordering;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
@@ -104,7 +104,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             &x,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -194,7 +194,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             x,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -280,7 +280,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             &x,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -362,7 +362,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             x,
-            IntegerBase::from_power_of_2(pow),
+            ComplexLogBase::from_power_of_2(pow),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )

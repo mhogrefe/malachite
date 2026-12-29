@@ -9,6 +9,7 @@
 use crate::Float;
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::arithmetic::mul_rational::shift_finite;
+use crate::big_exponent_float::exponential::unsigned_pow_x_minus_1::*;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::exponential::exp::exp_error_exponent;
 use crate::complex_big_exponent_float::rounding::{nudged, refine_absolute, working_prec};
@@ -20,25 +21,56 @@ use core::cmp::{max, min};
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{Infinity, NaN, NegativeInfinity, One, Two, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, SaturatingFrom};
+use malachite_base::num::factorization::traits::ExpressAsPower;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_nz::platform::Limb;
 use malachite_q::Rational;
 
-// The base B of a power.
+// The base B of a power. An `Unsigned` base is greater than 2, and not 10.
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum PowerBase {
     Two,
     Ten,
+    Unsigned(u64),
 }
 
 impl PowerBase {
+    // The base is greater than 1.
+    pub(crate) const fn from_unsigned(base: u64) -> Self {
+        match base {
+            2 => Self::Two,
+            10 => Self::Ten,
+            _ => Self::Unsigned(base),
+        }
+    }
+
+    // If B = C^k for some k > 1, returns C and the greatest such k.
+    pub(crate) fn root(self) -> Option<(Self, u64)> {
+        match self {
+            Self::Unsigned(base) => {
+                let (root, k) = base.express_as_power()?;
+                Some((Self::from_unsigned(root), k))
+            }
+            _ => None,
+        }
+    }
+
+    // A number e such that ln(B) < 2^e and log_2(B) <= 2^e.
+    pub(crate) const fn ln_exponent(self) -> u64 {
+        match self {
+            Self::Two | Self::Ten => 2,
+            Self::Unsigned(_) => 6,
+        }
+    }
+
     // ln(B), rounded to the nearest number with w bits.
-    fn ln(self, w: u64) -> BigExponentFloat {
-        BigExponentFloat::from(match self {
-            Self::Two => Float::ln_2_prec(w).0,
-            Self::Ten => Float::ln_10_prec(w).0,
-        })
+    pub(crate) fn ln(self, w: u64) -> BigExponentFloat {
+        match self {
+            Self::Two => BigExponentFloat::from(Float::ln_2_prec(w).0),
+            Self::Ten => BigExponentFloat::from(Float::ln_10_prec(w).0),
+            Self::Unsigned(base) => BigExponentFloat::from(base).ln_prec(w).0,
+        }
     }
 
     // B^a, for a finite a.
@@ -55,6 +87,9 @@ impl PowerBase {
             Self::Ten => {
                 BigExponentFloat::power_of_10_of_big_exponent_float_prec_round_ref(a, prec, rm)
             }
+            Self::Unsigned(base) => {
+                BigExponentFloat::unsigned_pow_prec_round_ref(base, a, prec, rm)
+            }
         }
     }
 
@@ -67,6 +102,9 @@ impl PowerBase {
         match self {
             Self::Two => BigExponentFloat::power_of_2_rational_prec_round_ref(a, prec, rm),
             Self::Ten => BigExponentFloat::power_of_10_rational_prec_round_ref(a, prec, rm),
+            Self::Unsigned(base) => {
+                BigExponentFloat::unsigned_pow_rational_prec_round_ref(base, a, prec, rm)
+            }
         }
     }
 
@@ -80,6 +118,7 @@ impl PowerBase {
         match self {
             Self::Two => a.power_of_2_x_minus_1_prec_round_ref(prec, rm),
             Self::Ten => a.power_of_10_x_minus_1_prec_round_ref(prec, rm),
+            Self::Unsigned(_) => unsigned_power_x_minus_1_prec_round(self, a, prec, rm),
         }
     }
 
@@ -96,23 +135,22 @@ impl PowerBase {
             Self::Ten => {
                 BigExponentFloat::power_of_10_x_minus_1_rational_prec_round_ref(a, prec, rm)
             }
+            Self::Unsigned(_) => unsigned_power_x_minus_1_rational_prec_round(self, a, prec, rm),
         }
     }
 
-    // B^n, if it has at most `prec` bits.
+    // B^n, if it has at most `prec` bits. B is not a perfect power.
     pub(crate) fn short_power(self, n: &Integer, prec: u64) -> Option<BigExponentFloat> {
-        match self {
-            Self::Two => Some(shift_finite(BigExponentFloat::ONE, n)),
-            // 5^n has more than 2n bits if n > 0, and 10^n isn't dyadic if n < 0.
-            Self::Ten => {
-                if *n < 0u32 || *n > prec {
-                    return None;
-                }
-                let (power, o) =
-                    BigExponentFloat::power_of_10_rational_prec_ref(&Rational::from(n), prec);
-                (o == Equal).then_some(power)
-            }
+        if matches!(self, Self::Two) {
+            return Some(shift_finite(BigExponentFloat::ONE, n));
         }
+        // B has an odd factor of at least 3, so B^n has more than n bits if n > 0, and isn't dyadic
+        // if n < 0.
+        if *n < 0u32 || *n > prec {
+            return None;
+        }
+        let (power, o) = self.power_rational_prec_round(&Rational::from(n), prec, Nearest);
+        (o == Equal).then_some(power)
     }
 }
 
@@ -131,7 +169,7 @@ fn power_exceeds_1<C: Fn(u64) -> BigExponentFloat, D: Fn(u64) -> BigExponentFloa
     b_exponent: &Integer,
 ) -> Option<bool> {
     // (b L)^2 / 4 < 2^`tail_exponent`
-    let tail_exponent = (b_exponent << 1u32) + Integer::TWO;
+    let tail_exponent = ((b_exponent + Integer::from(base.ln_exponent())) << 1u32) - Integer::TWO;
     let max_w = u64::saturating_from(tail_exponent.unsigned_abs_ref()).saturating_add(Limb::WIDTH);
     let mut w = Limb::WIDTH;
     while w <= max_w {
@@ -169,7 +207,8 @@ pub(crate) fn power_angle<F: Fn(u64) -> BigExponentFloat>(
         u64::exact_from(b_exponent)
     } else {
         0
-    } + 6;
+    } + base.ln_exponent()
+        + 4;
     let prec = w + extra_prec;
     b(prec).mul_prec(base.ln(prec), prec).0
 }
@@ -219,9 +258,9 @@ pub(crate) fn unrounded_power<
     // |b| < 2^`b_exponent`
     let b_exponent = b(1).get_exponent().unwrap().clone();
     let real = fraction.and_then(|(n, c)| {
-        // ln(B) < 4
-        let c_exponent = c(1).get_exponent().map(|e| e + Integer::TWO);
-        let g = exp_error_exponent(c_exponent, &b_exponent + Integer::TWO);
+        let ln_exponent = Integer::from(base.ln_exponent());
+        let c_exponent = c(1).get_exponent().map(|e| e + &ln_exponent);
+        let g = exp_error_exponent(c_exponent, &b_exponent + ln_exponent);
         // `nudged` requires more than this.
         if g > -Integer::from(prec_re) {
             return None;
@@ -262,6 +301,10 @@ pub(crate) fn unrounded_power_of_parts(
     b: &BigExponentFloat,
     precs: (u64, u64),
 ) -> ComplexBigExponentFloat {
+    if let Some((root, k)) = base.root() {
+        let k = BigExponentFloat::from(k);
+        return unrounded_power_of_parts(root, &(a * &k), &(b * k), precs);
+    }
     let zero = BigExponentFloat::ZERO;
     let fraction = if a.get_exponent().is_none_or(|e| *e < -1i32) {
         Some((Integer::ZERO, a))

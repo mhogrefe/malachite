@@ -299,6 +299,7 @@ pub mod big_exponent_float {
         pub mod power_of_2_x_minus_1;
         pub mod tree_t0;
         pub mod tree_t_minus_1;
+        pub mod unsigned_pow_x_minus_1;
         pub mod wright_omega;
     }
     pub mod trigonometric {
@@ -521,11 +522,19 @@ pub mod complex_big_exponent_float {
         pub mod log_base_2_1_plus_x;
         pub mod log_base_2_1_plus_x_gaussian_rational;
         pub mod log_base_2_gaussian_rational;
+        pub mod log_base_big_exponent_float_base;
+        pub mod log_base_big_exponent_float_base_1_plus_x;
+        pub mod log_base_big_exponent_float_base_1_plus_x_gaussian_rational;
         pub mod log_base_gaussian_rational;
+        pub mod log_base_gaussian_rational_big_exponent_float_base;
+        pub mod log_base_gaussian_rational_rational_base;
         pub mod log_base_power_of_2;
         pub mod log_base_power_of_2_1_plus_x;
         pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
         pub mod log_base_power_of_2_gaussian_rational;
+        pub mod log_base_rational_base;
+        pub mod log_base_rational_base_1_plus_x;
+        pub mod log_base_rational_base_1_plus_x_gaussian_rational;
         pub mod power_of_10;
         pub mod power_of_10_gaussian_rational;
         pub mod power_of_10_x_minus_1;
@@ -536,6 +545,10 @@ pub mod complex_big_exponent_float {
         pub mod power_of_2_x_minus_1_gaussian_rational;
         pub mod tree_t;
         pub mod tree_t_gaussian_rational;
+        pub mod unsigned_pow;
+        pub mod unsigned_pow_gaussian_rational;
+        pub mod unsigned_pow_x_minus_1;
+        pub mod unsigned_pow_x_minus_1_gaussian_rational;
         pub mod wright_omega;
         pub mod wright_omega_gaussian_rational;
     }
@@ -790,11 +803,19 @@ pub mod complex_float {
         pub mod log_base_2_1_plus_x;
         pub mod log_base_2_1_plus_x_gaussian_rational;
         pub mod log_base_2_gaussian_rational;
+        pub mod log_base_float_base;
+        pub mod log_base_float_base_1_plus_x;
+        pub mod log_base_float_base_1_plus_x_gaussian_rational;
         pub mod log_base_gaussian_rational;
+        pub mod log_base_gaussian_rational_float_base;
+        pub mod log_base_gaussian_rational_rational_base;
         pub mod log_base_power_of_2;
         pub mod log_base_power_of_2_1_plus_x;
         pub mod log_base_power_of_2_1_plus_x_gaussian_rational;
         pub mod log_base_power_of_2_gaussian_rational;
+        pub mod log_base_rational_base;
+        pub mod log_base_rational_base_1_plus_x;
+        pub mod log_base_rational_base_1_plus_x_gaussian_rational;
         pub mod power_of_10;
         pub mod power_of_10_gaussian_rational;
         pub mod power_of_10_x_minus_1;
@@ -805,6 +826,10 @@ pub mod complex_float {
         pub mod power_of_2_x_minus_1_gaussian_rational;
         pub mod tree_t;
         pub mod tree_t_gaussian_rational;
+        pub mod unsigned_pow;
+        pub mod unsigned_pow_gaussian_rational;
+        pub mod unsigned_pow_x_minus_1;
+        pub mod unsigned_pow_x_minus_1_gaussian_rational;
         pub mod wright_omega;
         pub mod wright_omega_gaussian_rational;
     }
@@ -1089,6 +1114,7 @@ pub mod float {
         pub mod power_of_2_x_minus_1;
         pub mod tree_t0;
         pub mod tree_t_minus_1;
+        pub mod unsigned_pow_x_minus_1;
         pub mod wright_omega;
     }
     pub mod gamma {

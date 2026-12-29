@@ -18,23 +18,53 @@ use crate::complex_big_exponent_float::exponential::ln::{
 use crate::complex_big_exponent_float::rounding::{beside, is_decisive, refine, working_prec};
 use core::cell::OnceCell;
 use core::cmp::Ordering::{self, *};
-use malachite_base::num::arithmetic::traits::IsPowerOf2;
+use malachite_base::num::arithmetic::traits::{IsPowerOf2, PowerOf2};
 use malachite_base::num::basic::integers::PrimitiveInt;
-use malachite_base::num::basic::traits::One;
+use malachite_base::num::basic::traits::{NaN, NegativeOne, One, Two, Zero};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_nz::platform::Limb;
 use malachite_q::Rational;
 
-// The base b of a complex logarithm: 2^k for a nonzero k, or an integer greater than 1 that isn't a
-// power of 2.
+// The base b of a complex logarithm: 2^k for a nonzero k, an integer greater than 1 that isn't a
+// power of 2, a positive number other than 1, or a rational number greater than 1.
 #[derive(Clone, Copy, Debug)]
-pub(crate) enum IntegerBase {
+pub(crate) enum ComplexLogBase<'a> {
     PowerOf2(i64),
     Unsigned(u64),
+    BigExponentFloat(&'a BigExponentFloat),
+    Rational(&'a Rational),
 }
 
-impl IntegerBase {
+// A base whose logarithm is NaN, zero, or infinite.
+#[derive(Clone, Copy, Eq, PartialEq)]
+pub(crate) enum SpecialLogBase {
+    // NaN, 1, or a negative number
+    Invalid,
+    // 0 or infinity
+    Limit,
+}
+
+impl<'a> ComplexLogBase<'a> {
+    pub(crate) fn from_big_exponent_float(
+        base: &'a BigExponentFloat,
+    ) -> Result<Self, SpecialLogBase> {
+        if base.is_nan() || *base < 0u32 || *base == 1u32 {
+            Err(SpecialLogBase::Invalid)
+        } else if *base == 0u32 || base.is_infinite() {
+            Err(SpecialLogBase::Limit)
+        } else {
+            Ok(Self::BigExponentFloat(base))
+        }
+    }
+
+    pub(crate) fn from_rational(base: &'a Rational) -> Self {
+        assert!(*base > 1u32, "Logarithm base must be greater than 1");
+        Self::Rational(base)
+    }
+}
+
+impl ComplexLogBase<'_> {
     pub(crate) fn from_unsigned(base: u64) -> Self {
         assert!(base > 1, "Logarithm base must be greater than 1");
         if base.is_power_of_2() {
@@ -50,8 +80,32 @@ impl IntegerBase {
     }
 
     // Whether ln(b) < 0.
-    pub(crate) const fn is_less_than_1(self) -> bool {
-        matches!(self, Self::PowerOf2(k) if k < 0)
+    pub(crate) fn is_less_than_1(self) -> bool {
+        match self {
+            Self::PowerOf2(k) => k < 0,
+            Self::Unsigned(_) | Self::Rational(_) => false,
+            Self::BigExponentFloat(b) => *b < 1u32,
+        }
+    }
+
+    // ln(b), rounded to the nearest number with `prec` bits
+    fn ln(self, prec: u64) -> BigExponentFloat {
+        match self {
+            Self::PowerOf2(k) => BigExponentFloat::power_of_2(k).ln_prec(prec).0,
+            Self::Unsigned(10) => BigExponentFloat::from(Float::ln_10_prec(prec).0),
+            Self::Unsigned(b) => BigExponentFloat::from(b).ln_prec(prec).0,
+            Self::BigExponentFloat(b) => b.ln_prec_ref(prec).0,
+            Self::Rational(b) => BigExponentFloat::ln_rational_prec_ref(b, prec).0,
+        }
+    }
+
+    // A number e such that |ln(b)| > 2^e
+    fn min_ln_exponent(self) -> Integer {
+        match self {
+            // ln(2) > 1 / 2
+            Self::PowerOf2(_) | Self::Unsigned(_) => Integer::NEGATIVE_ONE,
+            _ => self.ln(2).get_exponent().unwrap() - Integer::TWO,
+        }
     }
 
     fn log_prec_round(
@@ -63,6 +117,10 @@ impl IntegerBase {
         match self {
             Self::PowerOf2(k) => x.log_base_power_of_2_prec_round_ref(k, prec, rm),
             Self::Unsigned(b) => x.log_base_prec_round_ref(b, prec, rm),
+            Self::BigExponentFloat(b) => {
+                x.log_base_big_exponent_float_base_prec_round_ref(b, prec, rm)
+            }
+            Self::Rational(b) => x.log_base_rational_base_prec_round_ref(b, prec, rm),
         }
     }
 
@@ -77,6 +135,14 @@ impl IntegerBase {
                 BigExponentFloat::log_base_power_of_2_rational_prec_round(x, k, prec, rm)
             }
             Self::Unsigned(b) => BigExponentFloat::log_base_rational_prec_round(x, b, prec, rm),
+            Self::BigExponentFloat(b) => {
+                BigExponentFloat::log_base_rational_big_exponent_float_base_prec_round_ref(
+                    &x, b, prec, rm,
+                )
+            }
+            Self::Rational(b) => {
+                BigExponentFloat::log_base_rational_rational_base_prec_round_ref(&x, b, prec, rm)
+            }
         }
     }
 
@@ -87,55 +153,54 @@ impl IntegerBase {
                 Rational::from(x.get_exponent().unwrap() - Integer::ONE) / Rational::from(k)
             }),
             Self::Unsigned(b) => dyadic_exact_log(x, &BigExponentFloat::from(b)),
+            Self::BigExponentFloat(b) => dyadic_exact_log(x, b),
+            // x is dyadic, so the logarithm is only rational if b is, too.
+            Self::Rational(b) => dyadic_exact_log(x, &BigExponentFloat::try_from(b).ok()?),
         }
     }
 }
 
 // The base b of a complex logarithm, along with ln(b) if it has been computed. Both parts of the
 // logarithm are quotients by ln(b), so they share it.
-pub(crate) struct BaseWithLn {
-    base: IntegerBase,
+pub(crate) struct BaseWithLn<'a> {
+    base: ComplexLogBase<'a>,
     // A precision, and ln(b) rounded to the nearest number with that precision
     ln: OnceCell<(u64, BigExponentFloat)>,
 }
 
-impl BaseWithLn {
-    pub(crate) const fn new(base: IntegerBase) -> Self {
+impl<'a> BaseWithLn<'a> {
+    pub(crate) const fn new(base: ComplexLogBase<'a>) -> Self {
         Self {
             base,
             ln: OnceCell::new(),
         }
     }
 
-    pub(crate) const fn base(&self) -> IntegerBase {
+    pub(crate) const fn base(&self) -> ComplexLogBase<'a> {
         self.base
     }
 
     // x / ln(b), with a relative error of less than 2^(2 - w). x is finite and nonzero.
     fn divide_by_ln(&self, x: BigExponentFloat, w: u64) -> BigExponentFloat {
-        let b = match self.base {
-            IntegerBase::PowerOf2(k) => return LogBase::PowerOf2(k).divide_by_ln_b(x, w),
-            IntegerBase::Unsigned(b) => b,
-        };
-        let compute_ln = || {
-            if b == 10 {
-                BigExponentFloat::from(Float::ln_10_prec(w).0)
-            } else {
-                BigExponentFloat::from(b).ln_prec(w).0
-            }
-        };
-        let (ln_prec, ln) = self.ln.get_or_init(|| (w, compute_ln()));
+        if let ComplexLogBase::PowerOf2(k) = self.base {
+            return LogBase::PowerOf2(k).divide_by_ln_b(x, w);
+        }
+        let (ln_prec, ln) = self.ln.get_or_init(|| (w, self.base.ln(w)));
         if *ln_prec >= w {
             x.div_prec_val_ref(ln, w).0
         } else {
-            x.div_prec(compute_ln(), w).0
+            x.div_prec(self.base.ln(w), w).0
         }
     }
 }
 
 // A number that rounds to `prec` bits, with any rounding mode, in the same way as log_b(s) / 2. s
 // is finite and nonnegative.
-fn unrounded_half_log(s: &BigExponentFloat, base: IntegerBase, prec: u64) -> BigExponentFloat {
+fn unrounded_half_log(
+    s: &BigExponentFloat,
+    base: ComplexLogBase<'_>,
+    prec: u64,
+) -> BigExponentFloat {
     // If the logarithm is inexact, no number with `prec` + 1 bits is strictly between it and `log`.
     let (log, o) = base.log_prec_round(s, prec + 1, Floor);
     let half = log >> 1u32;
@@ -177,11 +242,13 @@ pub(crate) fn unrounded_log_abs(
         {
             let (twice_t, t_o) = BigExponentFloat::from_rational_prec(twice_t, prec + 1);
             let t = twice_t >> 1u32;
-            // The relative error of s is at most 2^-w, and |ln(b)| > 1/2, so the difference between
-            // log_b|w| and t is less than 2^(1 - w). If 2^(e - 1) <= |t| < 2^e, the distance from t
-            // to any other number with `prec` + 1 bits is at least 2^(e - `prec` - 2).
+            // The relative error of s is at most 2^-w, and |ln(b)| > 2^f for some f, so the
+            // difference between log_b|w| and t is less than 2^(-w - f). If 2^(e - 1) <= |t| < 2^e,
+            // the distance from t to any other number with `prec` + 1 bits is at least 2^(e -
+            // `prec` - 2).
             if t_o == Equal
-                && *t.get_exponent().unwrap() >= Integer::from(prec + 3) - Integer::from(w)
+                && *t.get_exponent().unwrap()
+                    >= Integer::from(prec + 2) - Integer::from(w) - base.min_ln_exponent()
             {
                 return beside(t, (o == Less) != base.is_less_than_1(), prec);
             }
@@ -224,7 +291,7 @@ pub(crate) fn unrounded_log_arg<F: Fn(u64) -> BigExponentFloat>(
 
 pub(crate) fn log_helper(
     x: &ComplexBigExponentFloat,
-    base: IntegerBase,
+    base: ComplexLogBase<'_>,
     (prec_re, prec_im): (u64, u64),
     (rm_re, rm_im): (RoundingMode, RoundingMode),
 ) -> (ComplexBigExponentFloat, Ordering, Ordering) {
@@ -247,10 +314,49 @@ pub(crate) fn log_helper(
 // The real part of the base-b logarithm of a complex number, one of whose parts is infinite or NaN.
 pub(crate) fn special_log_real_part(
     x: &ComplexBigExponentFloat,
-    base: IntegerBase,
+    base: ComplexLogBase<'_>,
 ) -> BigExponentFloat {
     let real = special_real_part(x);
     if base.is_less_than_1() { -real } else { real }
+}
+
+// The base-b logarithm of a complex number whose parts are a and b, if the base is special. If the
+// base is 0 or infinity, the logarithm of a number is 0, unless the number is 0 or infinite, in
+// which case the real part is NaN. `is_zero` tells whether the number is 0: it may be 1 + x.
+pub(crate) fn special_base_log(
+    (a, b): (&BigExponentFloat, &BigExponentFloat),
+    is_zero: bool,
+    base: SpecialLogBase,
+) -> ComplexBigExponentFloat {
+    let part = |is_nan| {
+        if base == SpecialLogBase::Invalid || is_nan {
+            BigExponentFloat::NAN
+        } else {
+            BigExponentFloat::ZERO
+        }
+    };
+    ComplexBigExponentFloat {
+        real: part(!a.is_finite() || !b.is_finite() || is_zero),
+        imaginary: part(a.is_nan() || b.is_nan()),
+    }
+}
+
+pub(crate) fn log_float_base_helper(
+    x: &ComplexBigExponentFloat,
+    base: &BigExponentFloat,
+    precs: (u64, u64),
+    rms: (RoundingMode, RoundingMode),
+) -> (ComplexBigExponentFloat, Ordering, Ordering) {
+    match ComplexLogBase::from_big_exponent_float(base) {
+        Ok(base) => log_helper(x, base, precs, rms),
+        Err(special) => {
+            assert_ne!(precs.0, 0);
+            assert_ne!(precs.1, 0);
+            let is_zero = x.real == 0u32 && x.imaginary == 0u32;
+            let z = special_base_log((&x.real, &x.imaginary), is_zero, special);
+            (z, Equal, Equal)
+        }
+    }
 }
 
 impl ComplexBigExponentFloat {
@@ -340,7 +446,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -432,7 +538,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -508,7 +614,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         );
@@ -575,7 +681,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -641,7 +747,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -708,7 +814,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         );

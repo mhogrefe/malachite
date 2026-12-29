@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::ComplexFloat;
-use crate::complex_big_exponent_float::exponential::log_base::IntegerBase;
+use crate::complex_big_exponent_float::exponential::log_base::ComplexLogBase;
 use crate::complex_float::exponential::log_base_1_plus_x_gaussian_rational::*;
 use core::cmp::Ordering;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
@@ -101,7 +101,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             &x,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -189,7 +189,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             x,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -267,7 +267,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             &x,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -345,7 +345,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             x,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )

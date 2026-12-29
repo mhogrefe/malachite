@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::exponential::log_base::{IntegerBase, log_helper};
+use crate::complex_big_exponent_float::exponential::log_base::{ComplexLogBase, log_helper};
 use core::cmp::Ordering;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 
@@ -95,7 +95,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -184,7 +184,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -257,7 +257,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         );
@@ -319,7 +319,7 @@ impl ComplexBigExponentFloat {
     pub fn log_base_10_prec(self, prec_re: u64, prec_im: u64) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -380,7 +380,7 @@ impl ComplexBigExponentFloat {
     pub fn log_base_10_prec_ref(&self, prec_re: u64, prec_im: u64) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -441,7 +441,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         );

@@ -6,18 +6,20 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::ComplexFloat;
+use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::conversion::float_from_big_exponent_float::*;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::exponential::log_base::IntegerBase;
+use crate::complex_big_exponent_float::exponential::log_base::{ComplexLogBase, special_base_log};
 use crate::complex_big_exponent_float::exponential::log_base_gaussian_rational as big_exponent;
-use core::cmp::Ordering;
+use crate::{ComplexFloat, Float};
+use core::cmp::Ordering::{self, *};
+use malachite_base::num::basic::traits::Zero;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_q::gaussian_rational::GaussianRational;
 
 pub(crate) fn log_gaussian_rational_helper(
     x: &GaussianRational,
-    base: IntegerBase,
+    base: ComplexLogBase<'_>,
     (prec_re, prec_im): (u64, u64),
     (rm_re, rm_im): (RoundingMode, RoundingMode),
 ) -> (ComplexFloat, Ordering, Ordering) {
@@ -26,6 +28,29 @@ pub(crate) fn log_gaussian_rational_helper(
     let (real, o_re) = float_from_rounded_big_exponent_float(real, o_re, prec_re, rm_re);
     let (imaginary, o_im) = float_from_rounded_big_exponent_float(imaginary, o_im, prec_im, rm_im);
     (ComplexFloat { real, imaginary }, o_re, o_im)
+}
+
+pub(crate) fn log_gaussian_rational_float_base_helper(
+    x: &GaussianRational,
+    base: &Float,
+    precs: (u64, u64),
+    rms: (RoundingMode, RoundingMode),
+) -> (ComplexFloat, Ordering, Ordering) {
+    let big_base = BigExponentFloat::from(base);
+    match ComplexLogBase::from_big_exponent_float(&big_base) {
+        Ok(base) => log_gaussian_rational_helper(x, base, precs, rms),
+        Err(special) => {
+            assert_ne!(precs.0, 0);
+            assert_ne!(precs.1, 0);
+            const ZERO: BigExponentFloat = BigExponentFloat::ZERO;
+            let z = special_base_log((&ZERO, &ZERO), *x == 0u32, special);
+            (
+                ComplexFloat::from_complex_big_exponent_float_prec(z, 1, 1).0,
+                Equal,
+                Equal,
+            )
+        }
+    }
 }
 
 impl ComplexFloat {
@@ -117,7 +142,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_gaussian_rational_helper(
             &x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -204,7 +229,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_gaussian_rational_helper(
             x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -281,7 +306,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_gaussian_rational_helper(
             &x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -357,7 +382,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_gaussian_rational_helper(
             x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )

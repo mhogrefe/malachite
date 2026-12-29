@@ -10,7 +10,7 @@ use crate::ComplexFloat;
 use crate::big_exponent_float::conversion::float_from_big_exponent_float::*;
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::exponential::{
-    log_base::IntegerBase, log_base_1_plus_x_gaussian_rational as big_exponent,
+    log_base::ComplexLogBase, log_base_1_plus_x_gaussian_rational as big_exponent,
 };
 use core::cmp::Ordering;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
@@ -18,7 +18,7 @@ use malachite_q::gaussian_rational::GaussianRational;
 
 pub(crate) fn log_1_plus_x_gaussian_rational_helper(
     x: &GaussianRational,
-    base: IntegerBase,
+    base: ComplexLogBase<'_>,
     (prec_re, prec_im): (u64, u64),
     (rm_re, rm_im): (RoundingMode, RoundingMode),
 ) -> (ComplexFloat, Ordering, Ordering) {
@@ -125,7 +125,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             &x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -215,7 +215,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -294,7 +294,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             &x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -373,7 +373,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_gaussian_rational_helper(
             x,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )

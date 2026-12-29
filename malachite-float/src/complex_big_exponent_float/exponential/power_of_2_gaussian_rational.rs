@@ -23,6 +23,10 @@ pub(crate) fn unrounded_power_of_parts_rational(
     b: &Rational,
     precs: (u64, u64),
 ) -> ComplexBigExponentFloat {
+    if let Some((root, k)) = base.root() {
+        let k = Rational::from(k);
+        return unrounded_power_of_parts_rational(root, &(a * &k), &(b * k), precs);
+    }
     let round = |x: &Rational, w| BigExponentFloat::from_rational_prec_ref(x, w).0;
     let zero = Rational::ZERO;
     let fraction = if *a == 0u32 || a.floor_log_base_2_abs() < -2 {

@@ -224,11 +224,11 @@ fn test_reciprocal_sqrt_gaussian_rational_prec_round() {
         Greater,
         Less,
     );
-    test("0", 10, 5, Floor, Ceiling, "Infinity+NaN*i", Equal, Equal);
-    test("0", 10, 5, Ceiling, Floor, "Infinity+NaN*i", Equal, Equal);
-    test("0", 10, 5, Down, Up, "Infinity+NaN*i", Equal, Equal);
-    test("0", 10, 5, Up, Down, "Infinity+NaN*i", Equal, Equal);
-    test("0", 10, 5, Nearest, Nearest, "Infinity+NaN*i", Equal, Equal);
+    test("0", 10, 5, Floor, Ceiling, "Infinity", Equal, Equal);
+    test("0", 10, 5, Ceiling, Floor, "Infinity", Equal, Equal);
+    test("0", 10, 5, Down, Up, "Infinity", Equal, Equal);
+    test("0", 10, 5, Up, Down, "Infinity", Equal, Equal);
+    test("0", 10, 5, Nearest, Nearest, "Infinity", Equal, Equal);
     test("1", 10, 5, Floor, Ceiling, "1.0000#10", Equal, Equal);
     test("1", 10, 5, Ceiling, Floor, "1.0000#10", Equal, Equal);
     test("1", 10, 5, Down, Up, "1.0000#10", Equal, Equal);
@@ -1129,7 +1129,7 @@ fn test_reciprocal_sqrt_gaussian_rational_prec_round() {
     test("-1/16", 10, 5, Down, Up, "-4.00#5i", Equal, Equal);
     test("-1/16", 10, 5, Up, Down, "-4.00#5i", Equal, Equal);
     test("-1/16", 10, 5, Nearest, Nearest, "-4.00#5i", Equal, Equal);
-    test("0", 1, 1, Exact, Exact, "Infinity+NaN*i", Equal, Equal);
+    test("0", 1, 1, Exact, Exact, "Infinity", Equal, Equal);
     test("-1", 1, 1, Exact, Exact, "-1.0#1i", Equal, Equal);
 }
 
@@ -1173,7 +1173,7 @@ fn test_reciprocal_sqrt_gaussian_rational_prec() {
         Greater,
         Less,
     );
-    test("0", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("0", 10, 5, "Infinity", Equal, Equal);
     test("1", 10, 5, "1.0000#10", Equal, Equal);
     test("-1", 10, 5, "-1.00#5i", Equal, Equal);
     test("i", 10, 5, "0.70703#10-0.719#5i", Less, Less);

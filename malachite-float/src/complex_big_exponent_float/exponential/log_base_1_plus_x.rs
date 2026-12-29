@@ -15,7 +15,7 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 
 pub(crate) fn log_1_plus_x_helper(
     x: &ComplexBigExponentFloat,
-    base: IntegerBase,
+    base: ComplexLogBase<'_>,
     (prec_re, prec_im): (u64, u64),
     (rm_re, rm_im): (RoundingMode, RoundingMode),
 ) -> (ComplexBigExponentFloat, Ordering, Ordering) {
@@ -51,6 +51,24 @@ pub(crate) fn log_1_plus_x_helper(
     let (imaginary, o_im) =
         unrounded_log_arg(arg, &base_with_ln, prec_im).round_to_prec_round(prec_im, rm_im);
     (ComplexBigExponentFloat { real, imaginary }, o_re, o_im)
+}
+
+pub(crate) fn log_1_plus_x_float_base_helper(
+    x: &ComplexBigExponentFloat,
+    base: &BigExponentFloat,
+    precs: (u64, u64),
+    rms: (RoundingMode, RoundingMode),
+) -> (ComplexBigExponentFloat, Ordering, Ordering) {
+    match ComplexLogBase::from_big_exponent_float(base) {
+        Ok(base) => log_1_plus_x_helper(x, base, precs, rms),
+        Err(special) => {
+            assert_ne!(precs.0, 0);
+            assert_ne!(precs.1, 0);
+            let is_zero = x.real == -1i32 && x.imaginary == 0u32;
+            let z = special_base_log((&x.real, &x.imaginary), is_zero, special);
+            (z, Equal, Equal)
+        }
+    }
 }
 
 impl ComplexBigExponentFloat {
@@ -144,7 +162,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             &self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -238,7 +256,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -314,7 +332,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_1_plus_x_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (rm_re, rm_im),
         );
@@ -382,7 +400,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             &self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -449,7 +467,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -516,7 +534,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_1_plus_x_helper(
             self,
-            IntegerBase::from_unsigned(base),
+            ComplexLogBase::from_unsigned(base),
             (prec_re, prec_im),
             (Nearest, Nearest),
         );

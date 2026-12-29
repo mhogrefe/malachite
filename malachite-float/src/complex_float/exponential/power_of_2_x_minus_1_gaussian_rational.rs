@@ -6,10 +6,11 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use crate::ComplexFloat;
 use crate::complex_big_exponent_float::exponential::power_of_2_of_complex_big_exponent_float::*;
 use crate::complex_big_exponent_float::exponential::power_of_2_x_minus_1_gaussian_rational::*;
 use crate::complex_float::exponential::exp_gaussian_rational::clamped_real_part_rational;
-use crate::{ComplexFloat, Float};
+use crate::float::exponential::unsigned_pow_x_minus_1::power_x_minus_1_rational_prec_round;
 use core::cmp::Ordering::{self, *};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_q::gaussian_rational::GaussianRational;
@@ -24,10 +25,7 @@ pub(crate) fn power_x_minus_1_gaussian_rational_helper(
     assert_ne!(prec_im, 0);
     let (a, b) = (x.real(), x.imaginary());
     if b == 0u32 {
-        let (real, o_re) = match base {
-            PowerBase::Two => Float::power_of_2_x_minus_1_rational_prec_round(a, prec_re, rm_re),
-            PowerBase::Ten => Float::power_of_10_x_minus_1_rational_prec_round(a, prec_re, rm_re),
-        };
+        let (real, o_re) = power_x_minus_1_rational_prec_round(base, &a, prec_re, rm_re);
         return (ComplexFloat::from(real), o_re, Equal);
     }
     let a = clamped_real_part_rational(a);

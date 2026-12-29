@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::ComplexFloat;
-use crate::complex_big_exponent_float::exponential::log_base::IntegerBase;
+use crate::complex_big_exponent_float::exponential::log_base::ComplexLogBase;
 use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::complex_float::exponential::log_base::log_helper;
 use core::cmp::Ordering;
@@ -103,7 +103,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -197,7 +197,7 @@ impl ComplexFloat {
     ) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -273,7 +273,7 @@ impl ComplexFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (rm_re, rm_im),
         );
@@ -337,7 +337,7 @@ impl ComplexFloat {
     pub fn log_base_10_prec(self, prec_re: u64, prec_im: u64) -> (Self, Ordering, Ordering) {
         log_helper(
             &self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -400,7 +400,7 @@ impl ComplexFloat {
     pub fn log_base_10_prec_ref(&self, prec_re: u64, prec_im: u64) -> (Self, Ordering, Ordering) {
         log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -463,7 +463,7 @@ impl ComplexFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec_re, prec_im),
             (Nearest, Nearest),
         );
@@ -539,7 +539,7 @@ impl ComplexFloat {
         let prec = square_prec_of(&self);
         log_helper(
             &self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec, prec),
             (rm_re, rm_im),
         )
@@ -614,7 +614,7 @@ impl ComplexFloat {
         let prec = square_prec_of(self);
         log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec, prec),
             (rm_re, rm_im),
         )
@@ -691,7 +691,7 @@ impl ComplexFloat {
         let o_im;
         (*self, o_re, o_im) = log_helper(
             self,
-            IntegerBase::Unsigned(10),
+            ComplexLogBase::Unsigned(10),
             (prec, prec),
             (rm_re, rm_im),
         );

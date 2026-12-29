@@ -94,6 +94,9 @@ pub mod tree_t0;
 /// [`TreeTMinus1`] and [`TreeTMinus1Assign`], traits for computing $T_{-1}(x)$, the other real
 /// branch of the tree function $T$, for [`Float`](super::Float)s.
 pub mod tree_t_minus_1;
+/// Functions for computing $u^x-1$, for a [`u64`] $u$, of [`Float`](super::Float)s and
+/// [`Rational`](malachite_q::Rational)s.
+pub mod unsigned_pow_x_minus_1;
 /// [`WrightOmega`] and [`WrightOmegaAssign`], traits for computing the Wright omega function
 /// $\omega(x)$ for [`Float`](super::Float)s.
 pub mod wright_omega;

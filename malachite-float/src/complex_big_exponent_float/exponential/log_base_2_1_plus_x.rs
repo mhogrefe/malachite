@@ -7,7 +7,7 @@
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::exponential::log_base::IntegerBase;
+use crate::complex_big_exponent_float::exponential::log_base::ComplexLogBase;
 use crate::complex_big_exponent_float::exponential::log_base_1_plus_x::log_1_plus_x_helper;
 use core::cmp::Ordering;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
@@ -99,7 +99,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             &self,
-            IntegerBase::PowerOf2(1),
+            ComplexLogBase::PowerOf2(1),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -189,7 +189,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             self,
-            IntegerBase::PowerOf2(1),
+            ComplexLogBase::PowerOf2(1),
             (prec_re, prec_im),
             (rm_re, rm_im),
         )
@@ -262,7 +262,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_1_plus_x_helper(
             self,
-            IntegerBase::PowerOf2(1),
+            ComplexLogBase::PowerOf2(1),
             (prec_re, prec_im),
             (rm_re, rm_im),
         );
@@ -328,7 +328,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             &self,
-            IntegerBase::PowerOf2(1),
+            ComplexLogBase::PowerOf2(1),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -393,7 +393,7 @@ impl ComplexBigExponentFloat {
     ) -> (Self, Ordering, Ordering) {
         log_1_plus_x_helper(
             self,
-            IntegerBase::PowerOf2(1),
+            ComplexLogBase::PowerOf2(1),
             (prec_re, prec_im),
             (Nearest, Nearest),
         )
@@ -458,7 +458,7 @@ impl ComplexBigExponentFloat {
         let o_im;
         (*self, o_re, o_im) = log_1_plus_x_helper(
             self,
-            IntegerBase::PowerOf2(1),
+            ComplexLogBase::PowerOf2(1),
             (prec_re, prec_im),
             (Nearest, Nearest),
         );

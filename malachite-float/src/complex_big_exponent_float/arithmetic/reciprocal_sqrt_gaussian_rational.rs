@@ -86,7 +86,7 @@ impl ComplexBigExponentFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexBigExponentFloat::reciprocal_sqrt_prec_round`] for a description of the
     /// parts. A [`GaussianRational`] has no negative zeros, so that the results for negative
-    /// numbers are negative multiples of $i$.
+    /// numbers are negative multiples of $i$, and the result for zero is $\infty$.
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexBigExponentFloat::reciprocal_sqrt_gaussian_rational_prec`] instead.
@@ -177,7 +177,7 @@ impl ComplexBigExponentFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexBigExponentFloat::reciprocal_sqrt_prec_round`] for a description of the
     /// parts. A [`GaussianRational`] has no negative zeros, so that the results for negative
-    /// numbers are negative multiples of $i$.
+    /// numbers are negative multiples of $i$, and the result for zero is $\infty$.
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexBigExponentFloat::reciprocal_sqrt_gaussian_rational_prec`] instead.
@@ -262,7 +262,7 @@ impl ComplexBigExponentFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexBigExponentFloat::reciprocal_sqrt_prec_round`] for a description of the
     /// parts. A [`GaussianRational`] has no negative zeros, so that the results for negative
-    /// numbers are negative multiples of $i$.
+    /// numbers are negative multiples of $i$, and the result for zero is $\infty$.
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexBigExponentFloat::reciprocal_sqrt_gaussian_rational_prec_round`] instead.
@@ -338,7 +338,7 @@ impl ComplexBigExponentFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexBigExponentFloat::reciprocal_sqrt_prec_round`] for a description of the
     /// parts. A [`GaussianRational`] has no negative zeros, so that the results for negative
-    /// numbers are negative multiples of $i$.
+    /// numbers are negative multiples of $i$, and the result for zero is $\infty$.
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexBigExponentFloat::reciprocal_sqrt_gaussian_rational_prec_round`] instead.

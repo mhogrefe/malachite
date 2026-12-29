@@ -12,6 +12,7 @@ use crate::complex_big_exponent_float::exponential::power_of_2_x_minus_1::*;
 use crate::complex_float::arithmetic::square::square_prec_of;
 use crate::complex_float::exponential::exp::clamped_real_part;
 use crate::complex_float::exponential::power_of_2_of_complex_float::power_helper;
+use crate::float::exponential::unsigned_pow_x_minus_1::power_x_minus_1_prec_round;
 use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
 use malachite_base::num::basic::traits::NegativeInfinity;
@@ -36,10 +37,7 @@ pub(crate) fn power_x_minus_1_helper(
         return (z, Equal, Equal);
     }
     if *b == 0u32 {
-        let (real, o_re) = match base {
-            PowerBase::Two => a.power_of_2_x_minus_1_prec_round_ref(prec_re, rm_re),
-            PowerBase::Ten => a.power_of_10_x_minus_1_prec_round_ref(prec_re, rm_re),
-        };
+        let (real, o_re) = power_x_minus_1_prec_round(base, a, prec_re, rm_re);
         let imaginary = b.clone();
         return (ComplexFloat { real, imaginary }, o_re, Equal);
     }

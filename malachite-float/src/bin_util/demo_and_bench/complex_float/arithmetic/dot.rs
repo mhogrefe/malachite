@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+use itertools::Itertools;
 use malachite_base::test_util::bench::{BenchmarkType, run_benchmark};
 use malachite_base::test_util::generators::common::{GenConfig, GenMode};
 use malachite_base::test_util::runner::Runner;
@@ -18,7 +19,7 @@ use malachite_float::test_util::generators::{
     complex_float_vec_pair_gen, complex_float_vec_pair_part_precs_and_rms_gen_var_1,
     complex_float_vec_pair_part_precs_gen, complex_float_vec_pair_rms_gen_var_1,
 };
-use malachite_float::{ComparableComplexFloat, ComparableComplexFloatRef, ComplexFloat};
+use malachite_float::{ComparableComplexFloatRef, ComplexFloat};
 
 pub(crate) fn register(runner: &mut Runner) {
     register_demo!(runner, demo_complex_float_dot);
@@ -36,8 +37,15 @@ pub(crate) fn register(runner: &mut Runner) {
     register_bench!(runner, benchmark_complex_float_dot_round);
 }
 
-fn debug_vec(xs: &[ComplexFloat]) -> Vec<ComparableComplexFloat> {
-    xs.iter().cloned().map(ComparableComplexFloat).collect()
+// The numbers in a slice in hexadecimal, as `[0x1.0#1+0x1.0#1i, ...]`, so that a reader can recover
+// them exactly.
+fn hex_list(xs: &[ComplexFloat]) -> String {
+    format!(
+        "[{}]",
+        xs.iter()
+            .map(|x| format!("{:#x}", ComparableComplexFloatRef(x)))
+            .join(", ")
+    )
 }
 
 fn demo_complex_float_dot(gm: GenMode, config: &GenConfig, limit: usize) {
@@ -50,10 +58,10 @@ fn demo_complex_float_dot(gm: GenMode, config: &GenConfig, limit: usize) {
 fn demo_complex_float_dot_debug(gm: GenMode, config: &GenConfig, limit: usize) {
     for (xs, ys) in complex_float_vec_pair_gen().get(gm, config).take(limit) {
         let z = ComplexFloat::dot(&xs, &ys);
-        let xs = debug_vec(&xs);
-        let ys = debug_vec(&ys);
+        let xs = hex_list(&xs);
+        let ys = hex_list(&ys);
         println!(
-            "ComplexFloat::dot(&{xs:?}, &{ys:?}) = {:#x}",
+            "ComplexFloat::dot(&{xs}, &{ys}) = {:#x}",
             ComparableComplexFloatRef(&z)
         );
     }
@@ -82,10 +90,10 @@ fn demo_complex_float_dot_prec_round_debug(gm: GenMode, config: &GenConfig, limi
     {
         let (z, o_re, o_im) =
             ComplexFloat::dot_prec_round(&xs, &ys, prec_re, prec_im, rm_re, rm_im);
-        let xs = debug_vec(&xs);
-        let ys = debug_vec(&ys);
+        let xs = hex_list(&xs);
+        let ys = hex_list(&ys);
         println!(
-            "ComplexFloat::dot_prec_round(&{xs:?}, &{ys:?}, {prec_re}, {prec_im}, \
+            "ComplexFloat::dot_prec_round(&{xs}, &{ys}, {prec_re}, {prec_im}, \
 {rm_re}, {rm_im}) = ({:#x}, {o_re:?}, {o_im:?})",
             ComparableComplexFloatRef(&z)
         );
@@ -111,10 +119,10 @@ fn demo_complex_float_dot_prec_debug(gm: GenMode, config: &GenConfig, limit: usi
         .take(limit)
     {
         let (z, o_re, o_im) = ComplexFloat::dot_prec(&xs, &ys, prec_re, prec_im);
-        let xs = debug_vec(&xs);
-        let ys = debug_vec(&ys);
+        let xs = hex_list(&xs);
+        let ys = hex_list(&ys);
         println!(
-            "ComplexFloat::dot_prec(&{xs:?}, &{ys:?}, {prec_re}, {prec_im}) = ({:#x}, \
+            "ComplexFloat::dot_prec(&{xs}, &{ys}, {prec_re}, {prec_im}) = ({:#x}, \
 {o_re:?}, {o_im:?})",
             ComparableComplexFloatRef(&z)
         );
@@ -140,10 +148,10 @@ fn demo_complex_float_dot_round_debug(gm: GenMode, config: &GenConfig, limit: us
         .take(limit)
     {
         let (z, o_re, o_im) = ComplexFloat::dot_round(&xs, &ys, rm_re, rm_im);
-        let xs = debug_vec(&xs);
-        let ys = debug_vec(&ys);
+        let xs = hex_list(&xs);
+        let ys = hex_list(&ys);
         println!(
-            "ComplexFloat::dot_round(&{xs:?}, &{ys:?}, {rm_re}, {rm_im}) = ({:#x}, \
+            "ComplexFloat::dot_round(&{xs}, &{ys}, {rm_re}, {rm_im}) = ({:#x}, \
 {o_re:?}, {o_im:?})",
             ComparableComplexFloatRef(&z)
         );

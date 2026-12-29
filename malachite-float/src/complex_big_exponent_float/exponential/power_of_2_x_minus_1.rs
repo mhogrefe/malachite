@@ -27,8 +27,8 @@ pub(crate) struct PowerAndDifference {
 }
 
 impl PowerAndDifference {
-    // Given an approximation of B^a - 1 that is rounded to nearest. a is greater than -1/4, so that
-    // |B^a - 1| < B^a.
+    // Given an approximation of B^a - 1 that is rounded to nearest. B^a is greater than 1/2, so
+    // that |B^a - 1| < B^a.
     pub(crate) fn from_difference(difference: BigExponentFloat, w: u64) -> Self {
         Self {
             power: difference.add_prec_ref_val(BigExponentFloat::ONE, w).0,
@@ -132,22 +132,31 @@ fn beside_integer_power(
     b_exponent: &Integer,
     prec: u64,
 ) -> Option<BigExponentFloat> {
-    // ln(B) < 4, so 1 - cos(b ln(B)) < (b ln(B))^2 / 2 < 2^g.
-    let g = (b_exponent << 1u32) + const { Integer::const_from_unsigned(3) };
+    // 1 - cos(b ln(B)) < (b ln(B))^2 / 2 < 2^g
+    let g = ((b_exponent + Integer::from(base.ln_exponent())) << 1u32) - Integer::ONE;
     let limit = Integer::from(prec + 2);
     // `nudged` requires more than this.
     if g > -&limit {
         return None;
     }
-    if *n > limit {
+    // If n is greater than this, B^n - 1 has more than `prec` + 1 bits, unless B is 2: it is odd if
+    // B is even, and for an odd B it has at most log_2(B) + log_2(n) + 1 trailing zeros, while B^n
+    // has at least n log_2(B) bits.
+    let max_n = match base {
+        PowerBase::Unsigned(_) => prec + 66,
+        _ => prec + 2,
+    };
+    if *n > max_n {
         // Now 2^n (1 - 2^g) - 1 = 2^n (1 - 2^g - 2^-n).
         matches!(base, PowerBase::Two)
             .then(|| base.short_power(n, 1))
             .flatten()
             .and_then(|power| nudged(power, true, &(max(g, -n) + Integer::ONE), prec))
     } else {
-        // |B^n - 1| is at least 2^(n - 1), or 1/2 if n is negative. 10^n has less than 4n bits.
-        let difference = base.short_power(n, (prec + 2) << 2)? - BigExponentFloat::ONE;
+        // |B^n - 1| is at least 2^(n - 1), or 1/2 if n is negative. B^n has at most n log_2(B) + 1
+        // bits.
+        let difference =
+            base.short_power(n, (max_n << base.ln_exponent()) + 1)? - BigExponentFloat::ONE;
         nudged(difference, *n > 0u32, &(g + Integer::ONE), prec)
     }
 }
@@ -205,9 +214,14 @@ pub(crate) fn unrounded_power_x_minus_1_of_parts(
     b: &BigExponentFloat,
     (prec_re, prec_im): (u64, u64),
 ) -> ComplexBigExponentFloat {
+    if let Some((root, k)) = base.root() {
+        let k = BigExponentFloat::from(k);
+        return unrounded_power_x_minus_1_of_parts(root, &(a * &k), &(b * k), (prec_re, prec_im));
+    }
     let is_very_negative = *a <= -Integer::from(prec_re + 2);
-    // Whether a > 0 or |a| < 1/4
-    let use_difference = a.get_exponent().is_none_or(|e| *e < -1i32) || *a > 0u32;
+    // Whether a > 0 or |a| < 2^-`base.ln_exponent()`. In the latter case, B^a > 1/2.
+    let use_difference =
+        *a >= 0u32 || *a.get_exponent().unwrap() <= -Integer::from(base.ln_exponent());
     unrounded_power_x_minus_1(
         base,
         |w| {

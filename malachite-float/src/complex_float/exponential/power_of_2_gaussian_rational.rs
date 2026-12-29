@@ -27,6 +27,9 @@ pub(crate) fn power_gaussian_rational_helper(
         let (real, o_re) = match base {
             PowerBase::Two => Float::power_of_2_rational_prec_round(a, prec_re, rm_re),
             PowerBase::Ten => Float::power_of_10_rational_prec_round(a, prec_re, rm_re),
+            PowerBase::Unsigned(base) => {
+                Float::unsigned_pow_rational_prec_round(base, a, prec_re, rm_re)
+            }
         };
         return (ComplexFloat::from(real), o_re, Equal);
     }

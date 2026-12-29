@@ -31,6 +31,9 @@ pub(crate) fn power_helper(
         let (real, o_re) = match base {
             PowerBase::Two => Float::power_of_2_of_float_prec_round_ref(a, prec_re, rm_re),
             PowerBase::Ten => Float::power_of_10_of_float_prec_round_ref(a, prec_re, rm_re),
+            PowerBase::Unsigned(base) => {
+                Float::unsigned_pow_prec_round_ref(base, a, prec_re, rm_re)
+            }
         };
         let imaginary = b.clone();
         return (ComplexFloat { real, imaginary }, o_re, Equal);

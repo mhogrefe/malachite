@@ -6,11 +6,10 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use crate::ComplexFloat;
 use crate::complex_big_exponent_float::arithmetic::reciprocal_sqrt_gaussian_rational::*;
+use crate::{ComplexFloat, Float};
 use core::cmp::Ordering::{self, *};
-use malachite_base::num::arithmetic::traits::Reciprocal;
-use malachite_base::num::basic::traits::Zero;
+use malachite_base::num::basic::traits::Infinity;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_q::gaussian_rational::GaussianRational;
 
@@ -22,7 +21,7 @@ fn reciprocal_sqrt_gaussian_rational_helper(
     assert_ne!(prec_re, 0);
     assert_ne!(prec_im, 0);
     if *x == 0u32 {
-        return (ComplexFloat::ZERO.reciprocal(), Equal, Equal);
+        return (ComplexFloat::from(Float::INFINITY), Equal, Equal);
     }
     ComplexFloat::from_complex_big_exponent_float_prec_round(
         unrounded_reciprocal_sqrt_rational(x, (prec_re, prec_im)),
@@ -58,8 +57,8 @@ impl ComplexFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexFloat::reciprocal_sqrt_prec_round`] for a description of the parts. A
     /// [`GaussianRational`] has no negative zeros, so that the results for negative numbers are
-    /// negative multiples of $i$. Overflow and underflow are handled as in
-    /// [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
+    /// negative multiples of $i$, and the result for zero is $\infty$. Overflow and underflow are
+    /// handled as in [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexFloat::reciprocal_sqrt_gaussian_rational_prec`] instead.
@@ -148,8 +147,8 @@ impl ComplexFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexFloat::reciprocal_sqrt_prec_round`] for a description of the parts. A
     /// [`GaussianRational`] has no negative zeros, so that the results for negative numbers are
-    /// negative multiples of $i$. Overflow and underflow are handled as in
-    /// [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
+    /// negative multiples of $i$, and the result for zero is $\infty$. Overflow and underflow are
+    /// handled as in [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
     ///
     /// If you know you'll be using `Nearest` for both parts, consider using
     /// [`ComplexFloat::reciprocal_sqrt_gaussian_rational_prec`] instead.
@@ -230,8 +229,8 @@ impl ComplexFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexFloat::reciprocal_sqrt_prec_round`] for a description of the parts. A
     /// [`GaussianRational`] has no negative zeros, so that the results for negative numbers are
-    /// negative multiples of $i$. Overflow and underflow are handled as in
-    /// [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
+    /// negative multiples of $i$, and the result for zero is $\infty$. Overflow and underflow are
+    /// handled as in [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexFloat::reciprocal_sqrt_gaussian_rational_prec_round`] instead.
@@ -305,8 +304,8 @@ impl ComplexFloat {
     /// The [`GaussianRational`] is not rounded first, so each part of the result is rounded only
     /// once. See [`ComplexFloat::reciprocal_sqrt_prec_round`] for a description of the parts. A
     /// [`GaussianRational`] has no negative zeros, so that the results for negative numbers are
-    /// negative multiples of $i$. Overflow and underflow are handled as in
-    /// [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
+    /// negative multiples of $i$, and the result for zero is $\infty$. Overflow and underflow are
+    /// handled as in [`Float::from_rational_prec_round`](crate::Float::from_rational_prec_round).
     ///
     /// If you want to use rounding modes other than `Nearest`, consider using
     /// [`ComplexFloat::reciprocal_sqrt_gaussian_rational_prec_round`] instead.
