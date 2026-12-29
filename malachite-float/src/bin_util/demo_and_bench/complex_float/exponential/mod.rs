@@ -45,6 +45,8 @@ pub(crate) fn register(runner: &mut Runner) {
     power_of_2_of_complex_float::register(runner);
     power_of_2_x_minus_1::register(runner);
     power_of_2_x_minus_1_gaussian_rational::register(runner);
+    tree_t::register(runner);
+    tree_t_gaussian_rational::register(runner);
     wright_omega::register(runner);
     wright_omega_gaussian_rational::register(runner);
 }
@@ -85,5 +87,7 @@ mod power_of_2_gaussian_rational;
 mod power_of_2_of_complex_float;
 mod power_of_2_x_minus_1;
 mod power_of_2_x_minus_1_gaussian_rational;
+mod tree_t;
+mod tree_t_gaussian_rational;
 mod wright_omega;
 mod wright_omega_gaussian_rational;

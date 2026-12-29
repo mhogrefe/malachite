@@ -16,7 +16,7 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_q::gaussian_rational::GaussianRational;
 
-fn lambert_w_gaussian_rational_helper(
+pub(crate) fn lambert_w_gaussian_rational_helper(
     x: &GaussianRational,
     k: &Integer,
     (prec_re, prec_im): (u64, u64),

@@ -1102,17 +1102,13 @@ fn wright_omega_extreme() {
     let test = |s, rm_re, rm_im, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let (z, o_re, o_im) = x.wright_omega_prec_round(5, 10, rm_re, rm_im);
-        // Azurite takes too long if the imaginary part is extremely close to pi, or if it is huge
-        // and the real part is infinite.
-        if !s.contains("a308d313198a2e") && !s.starts_with("-Infinity") {
-            oracle_row!(
-                "azurite",
-                "az_complex_big_exponent_float",
-                "({:#x}).wright_omega_prec_round(5, 10, {rm_re}, {rm_im}) = ({z:#x}, {o_re:?}, \
-                {o_im:?})",
-                ComplexBigExponentFloat::from_string_base(16, s).unwrap()
-            );
-        }
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).wright_omega_prec_round(5, 10, {rm_re}, {rm_im}) = ({z:#x}, {o_re:?}, \
+            {o_im:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
         assert!(z.is_valid());
         assert_eq!(z.to_string_base(16), out);
         assert_eq!(o_re, o_re_out);
@@ -2422,17 +2418,13 @@ fn wright_omega_branches() {
                 o_im_out: Ordering| {
         let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
         let (z, o_re, o_im) = x.wright_omega_prec_round(prec_re, prec_im, rm_re, rm_im);
-        // Azurite takes too long if the imaginary part is extremely close to pi, or if it is huge
-        // and the real part is infinite.
-        if !s.contains("a308d313198a2e") && !s.starts_with("-Infinity") {
-            oracle_row!(
-                "azurite",
-                "az_complex_big_exponent_float",
-                "({:#x}).wright_omega_prec_round({prec_re}, {prec_im}, {rm_re}, {rm_im}) = (\
-                {z:#x}, {o_re:?}, {o_im:?})",
-                ComplexBigExponentFloat::from_string_base(16, s).unwrap()
-            );
-        }
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).wright_omega_prec_round({prec_re}, {prec_im}, {rm_re}, {rm_im}) = (\
+            {z:#x}, {o_re:?}, {o_im:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
         assert!(z.is_valid());
         assert_eq!(z.to_string_base(16), out);
         assert_eq!(o_re, o_re_out);

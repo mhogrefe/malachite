@@ -12,7 +12,7 @@ use core::cmp::Ordering;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 
-fn lambert_w_helper(
+pub(crate) fn lambert_w_helper(
     x: &ComplexBigExponentFloat,
     k: &Integer,
     (prec_re, prec_im): (u64, u64),

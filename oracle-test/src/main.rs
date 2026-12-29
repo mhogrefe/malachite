@@ -18915,6 +18915,70 @@ const AZURITE_COMPLEX_STAGES_SLOW: &[(&str, &str)] = &[
         "az_complex_float",
     ),
     (
+        "demo_complex_float_tree_t_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_prec_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_prec_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_prec_round_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_prec_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_prec_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_prec_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_round_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_gaussian_rational_prec_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_gaussian_rational_prec_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_gaussian_rational_prec_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_tree_t_gaussian_rational_prec_ref_debug",
+        "az_complex_float",
+    ),
+    (
         "demo_complex_float_agm_debug",
         "az_complex_float",
     ),
@@ -20576,6 +20640,46 @@ const AZURITE_COMPLEX_STAGES_SLOW: &[(&str, &str)] = &[
     ),
     (
         "demo_complex_big_exponent_float_inverse_gudermannian_gaussian_rational_prec_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_prec_round_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_prec_round_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_prec_round_assign_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_prec_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_prec_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_prec_assign_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_gaussian_rational_prec_round_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_gaussian_rational_prec_round_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_gaussian_rational_prec_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_tree_t_gaussian_rational_prec_ref_debug",
         "az_complex_big_exponent_float",
     ),
     (

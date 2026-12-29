@@ -1570,17 +1570,14 @@ fn wright_omega_extreme() {
     let test = |s, rm_re, rm_im, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
         let x = ComplexFloat::from_string_base(16, s).unwrap();
         let (z, o_re, o_im) = x.wright_omega_prec_round(5, 10, rm_re, rm_im);
-        // Azurite takes too long if the imaginary part is huge.
-        if !s.ends_with("E+8000000i") {
-            oracle_row!(
-                "azurite",
-                "az_complex_float",
-                "({:#x}).wright_omega_prec_round(5, 10, {rm_re}, {rm_im}) = ({:#x}, {o_re:?}, \
-                {o_im:?})",
-                ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, s).unwrap()),
-                ComparableComplexFloatRef(&z)
-            );
-        }
+        oracle_row!(
+            "azurite",
+            "az_complex_float",
+            "({:#x}).wright_omega_prec_round(5, 10, {rm_re}, {rm_im}) = ({:#x}, {o_re:?}, \
+            {o_im:?})",
+            ComparableComplexFloatRef(&ComplexFloat::from_string_base(16, s).unwrap()),
+            ComparableComplexFloatRef(&z)
+        );
         assert!(z.is_valid());
         assert_eq!(ComparableComplexFloatRef(&z).to_string_base(16), out);
         assert_eq!(o_re, o_re_out);

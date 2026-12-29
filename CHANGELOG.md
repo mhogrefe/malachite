@@ -646,6 +646,9 @@ documented by git history.
   families, including versions that take a `GaussianRational`. Each part of the result is rounded
   only once, and signed zeros determine the sides of the branch cuts. `ComplexFloat` also implements
   `Gudermannian`, `InverseGudermannian`, and their in-place versions.
+- The tree function of `ComplexFloat`s and `ComplexBigExponentFloat`s: `tree_t_prec_round` and the
+  other members of its family, including versions that take a `GaussianRational`. The branch can be
+  any `Integer`. `ComplexFloat` also implements the new traits `TreeT` and `TreeTAssign`.
 - Powers of `ComplexFloat`s and `ComplexBigExponentFloat`s with exponents of the same type:
   `pow_prec_round` and the other members of its family, for the principal value of $x^y$. Each part
   of the result is rounded only once, and signed zeros determine the side of the branch cut.

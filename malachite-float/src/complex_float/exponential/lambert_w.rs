@@ -18,7 +18,7 @@ use malachite_base::num::exponential::traits::{LambertW, LambertWAssign};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 
-fn lambert_w_helper(
+pub(crate) fn lambert_w_helper(
     x: &ComplexFloat,
     k: &Integer,
     (prec_re, prec_im): (u64, u64),

@@ -15879,6 +15879,63 @@ pub fn gaussian_rational_lambert_w_part_precs_and_rms_gen() -> Generator<(
     )
 }
 
+// Both precisions are positive. The random `Integer`s are small. A rounding mode is `Exact` only if
+// the corresponding part of the result of `ComplexFloat::tree_t_prec_round` is exact.
+pub fn complex_float_tree_t_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, Integer, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_tree_t_part_precs_and_rms_gen,
+        &random_complex_float_tree_t_part_precs_and_rms_gen,
+        &special_random_complex_float_tree_t_part_precs_and_rms_gen,
+    )
+}
+
+// The random `Integer`s are small. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::tree_t_round` is exact.
+pub fn complex_float_tree_t_rms_gen()
+-> Generator<(ComplexFloat, Integer, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_tree_t_rms_gen,
+        &random_complex_float_tree_t_rms_gen,
+        &special_random_complex_float_tree_t_rms_gen,
+    )
+}
+
+// Both precisions are positive. The random `Integer`s are small. A rounding mode is `Exact` only if
+// the corresponding part of the result of `ComplexBigExponentFloat::tree_t_prec_round` is exact.
+pub fn complex_big_exponent_float_tree_t_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    Integer,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_tree_t_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_tree_t_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_tree_t_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. The random `Integer`s are small. A rounding mode is `Exact` only if
+// the corresponding part of the result of
+// `ComplexBigExponentFloat::tree_t_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_tree_t_part_precs_and_rms_gen() -> Generator<(
+    GaussianRational,
+    Integer,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_tree_t_part_precs_and_rms_gen,
+        &random_gaussian_rational_tree_t_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_tree_t_part_precs_and_rms_gen,
+    )
+}
+
 // Both precisions are positive. The random `Integer`s are small.
 pub fn gaussian_rational_pow_integer_part_precs_gen()
 -> Generator<(GaussianRational, Integer, u64, u64)> {

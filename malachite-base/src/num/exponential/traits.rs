@@ -298,6 +298,18 @@ pub trait PowerOf10Assign {
     fn power_of_10_assign(&mut self);
 }
 
+/// Computes $T_k(x)$, the $k$th branch of the tree function $T$.
+pub trait TreeT<K> {
+    type Output;
+
+    fn tree_t(self, k: K) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $T_k(x)$, the $k$th branch of the tree function $T$.
+pub trait TreeTAssign<K> {
+    fn tree_t_assign(&mut self, k: K);
+}
+
 /// Computes $T_0(x)$, the principal branch of the tree function $T$.
 pub trait TreeT0 {
     type Output;
