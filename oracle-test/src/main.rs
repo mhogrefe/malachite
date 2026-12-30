@@ -11850,6 +11850,304 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_float_acoth_rational_prec_round_ref_debug",
         "az_float_acoth_rational",
     ),
+    ("demo_float_ln_beta_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_val_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_ref_val_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_ref_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_assign_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_assign_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_val_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_ref_val_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_ref_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_assign_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_assign_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_round_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_round_val_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_round_ref_val_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_round_ref_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_round_assign_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_round_assign_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_round_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_round_val_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_round_ref_val_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_round_ref_ref_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_round_assign_debug", "az_float_ln_beta"),
+    ("demo_float_ln_beta_prec_round_assign_ref_debug", "az_float_ln_beta"),
+    ("demo_ln_beta_rational_prec_debug", "az_float_ln_beta_rational"),
+    ("demo_ln_beta_rational_prec_val_ref_debug", "az_float_ln_beta_rational"),
+    ("demo_ln_beta_rational_prec_ref_val_debug", "az_float_ln_beta_rational"),
+    ("demo_ln_beta_rational_prec_ref_ref_debug", "az_float_ln_beta_rational"),
+    ("demo_ln_beta_rational_prec_round_debug", "az_float_ln_beta_rational"),
+    (
+        "demo_ln_beta_rational_prec_round_val_ref_debug",
+        "az_float_ln_beta_rational",
+    ),
+    (
+        "demo_ln_beta_rational_prec_round_ref_val_debug",
+        "az_float_ln_beta_rational",
+    ),
+    (
+        "demo_ln_beta_rational_prec_round_ref_ref_debug",
+        "az_float_ln_beta_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_val_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_ref_val_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_ref_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_assign_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_assign_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_val_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_ref_val_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_ref_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_assign_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_assign_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_round_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_round_val_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_round_ref_val_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_round_ref_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_round_assign_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_round_assign_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_round_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_round_val_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_round_ref_val_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_round_ref_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_round_assign_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_beta_float_rational_prec_round_assign_ref_debug",
+        "az_float_ln_beta_float_rational",
+    ),
+    ("demo_float_ln_abs_beta_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_val_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_ref_val_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_ref_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_assign_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_assign_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_prec_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_prec_val_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_prec_ref_val_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_prec_ref_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_prec_assign_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_prec_assign_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_round_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_round_val_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_round_ref_val_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_round_ref_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_round_assign_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_round_assign_ref_debug", "az_float_ln_abs_beta"),
+    ("demo_float_ln_abs_beta_prec_round_debug", "az_float_ln_abs_beta"),
+    (
+        "demo_float_ln_abs_beta_prec_round_val_ref_debug",
+        "az_float_ln_abs_beta",
+    ),
+    (
+        "demo_float_ln_abs_beta_prec_round_ref_val_debug",
+        "az_float_ln_abs_beta",
+    ),
+    (
+        "demo_float_ln_abs_beta_prec_round_ref_ref_debug",
+        "az_float_ln_abs_beta",
+    ),
+    ("demo_float_ln_abs_beta_prec_round_assign_debug", "az_float_ln_abs_beta"),
+    (
+        "demo_float_ln_abs_beta_prec_round_assign_ref_debug",
+        "az_float_ln_abs_beta",
+    ),
+    ("demo_ln_abs_beta_rational_prec_debug", "az_float_ln_abs_beta_rational"),
+    (
+        "demo_ln_abs_beta_rational_prec_val_ref_debug",
+        "az_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_ln_abs_beta_rational_prec_ref_val_debug",
+        "az_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_ln_abs_beta_rational_prec_ref_ref_debug",
+        "az_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_ln_abs_beta_rational_prec_round_debug",
+        "az_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_ln_abs_beta_rational_prec_round_val_ref_debug",
+        "az_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_ln_abs_beta_rational_prec_round_ref_val_debug",
+        "az_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_ln_abs_beta_rational_prec_round_ref_ref_debug",
+        "az_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_val_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_ref_val_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_ref_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_assign_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_assign_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_val_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_ref_val_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_ref_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_assign_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_assign_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_round_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_round_val_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_round_ref_val_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_round_ref_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_round_assign_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_round_assign_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_round_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_round_val_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_round_ref_val_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_round_ref_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_round_assign_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_float_ln_abs_beta_float_rational_prec_round_assign_ref_debug",
+        "az_float_ln_abs_beta_float_rational",
+    ),
 ];
 
 // The line limit for the Natural APR-CL demo on primes, whose lines are slow for Azurite to check.
@@ -29273,6 +29571,134 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_big_exponent_float_const_from_unsigned_debug",
         "az_big_exponent_float_from_unsigned",
     ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_round_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_round_val_ref_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_round_ref_val_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_round_ref_ref_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_round_assign_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_round_assign_ref_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_val_ref_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_ref_val_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_ref_ref_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_assign_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_prec_assign_ref_debug",
+        "az_big_exponent_float_ln_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_rational_prec_round_debug",
+        "az_big_exponent_float_ln_beta_rational",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_rational_prec_debug",
+        "az_big_exponent_float_ln_beta_rational",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_big_exponent_float_rational_prec_round_debug",
+        "az_big_exponent_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_big_exponent_float_ln_beta_big_exponent_float_rational_prec_debug",
+        "az_big_exponent_float_ln_beta_float_rational",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_round_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_round_val_ref_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_round_ref_val_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_round_ref_ref_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_round_assign_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_round_assign_ref_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_val_ref_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_ref_val_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_ref_ref_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_assign_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_prec_assign_ref_debug",
+        "az_big_exponent_float_ln_abs_beta",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_rational_prec_round_debug",
+        "az_big_exponent_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_rational_prec_debug",
+        "az_big_exponent_float_ln_abs_beta_rational",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_big_exponent_float_rational_prec_round_debug",
+        "az_big_exponent_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_big_exponent_float_ln_abs_beta_big_exponent_float_rational_prec_debug",
+        "az_big_exponent_float_ln_abs_beta_float_rational",
+    ),
 ];
 
 // The BigExponentFloat demos whose generators have no `special_random` mode.
@@ -32501,6 +32927,30 @@ fn test_against_flint(build: bool) {
         "demo_big_exponent_float_beta_rational_prec_debug",
         "demo_big_exponent_float_beta_big_exponent_float_rational_prec_round_debug",
         "demo_big_exponent_float_beta_big_exponent_float_rational_prec_debug",
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-float", demo_name, "arf_beta");
+    }
+    // The logarithm of `BigExponentFloat`'s beta function, checked with FLINT's arb ball
+    // arithmetic.
+    for demo_name in [
+        "demo_big_exponent_float_ln_beta_prec_round_debug",
+        "demo_big_exponent_float_ln_beta_prec_debug",
+        "demo_big_exponent_float_ln_beta_rational_prec_round_debug",
+        "demo_big_exponent_float_ln_beta_rational_prec_debug",
+        "demo_big_exponent_float_ln_beta_big_exponent_float_rational_prec_round_debug",
+        "demo_big_exponent_float_ln_beta_big_exponent_float_rational_prec_debug",
+    ] {
+        check_demo_against_flint(&oracle, "../malachite-float", demo_name, "arf_beta");
+    }
+    // The logarithm of the absolute value of `BigExponentFloat`'s beta function, checked with
+    // FLINT's arb ball arithmetic.
+    for demo_name in [
+        "demo_big_exponent_float_ln_abs_beta_prec_round_debug",
+        "demo_big_exponent_float_ln_abs_beta_prec_debug",
+        "demo_big_exponent_float_ln_abs_beta_rational_prec_round_debug",
+        "demo_big_exponent_float_ln_abs_beta_rational_prec_debug",
+        "demo_big_exponent_float_ln_abs_beta_big_exponent_float_rational_prec_round_debug",
+        "demo_big_exponent_float_ln_abs_beta_big_exponent_float_rational_prec_debug",
     ] {
         check_demo_against_flint(&oracle, "../malachite-float", demo_name, "arf_beta");
     }

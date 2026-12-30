@@ -8,17 +8,19 @@
     version 3 of the License, or (at your option) any later version. See
     <https://www.gnu.org/licenses/>.
 
-    Diffs BigExponentFloat's beta function against FLINT's arb ball arithmetic. The mode `arf_beta`
-    accepts lines of the forms
+    Diffs BigExponentFloat's beta function and its logarithms against FLINT's arb ball arithmetic. The
+    mode `arf_beta` accepts lines of the forms
 
     - `X.beta_prec_round(Y, p, rm) = (Z, O)` and `X.beta_prec(Y, p) = (Z, O)`;
     - `BigExponentFloat::beta_rational_prec_round(Q, R, p, rm) = (Z, O)` and
       `BigExponentFloat::beta_rational_prec(Q, R, p) = (Z, O)`;
     - `X.beta_big_exponent_float_rational_prec_round(Q, p, rm) = (Z, O)` and
       `X.beta_big_exponent_float_rational_prec(Q, p) = (Z, O)`;
+    - the same with `ln_beta` instead of `beta`;
+    - the same with `ln_abs_beta` instead of `beta`, and results of the form `(Z, S, O)`;
 
     where X, Y, and Z are BigExponentFloats in Malachite's exact hexadecimal format and Q and R are
-    Rationals written as `a/b` or `a`.
+    Rationals written as `a/b` or `a`. S is `true` or `false`.
 
     The special cases follow Malachite's documentation: B(x, y) is NaN if an argument is NaN, 0,
     -infinity, or a negative integer; if an argument is infinity, B(x, y) is 0 if the other one is
@@ -33,7 +35,17 @@
     are positive, and as gamma(x) gamma(y) rgamma(x + y) if not. The result is rounded by bracketing
     it between consecutive numbers with one more bit than the target precision, each comparison being
     the sign of a ball difference, with the working precision doubling while a comparison is
-    undecided. This never decides if B(x, y) is a number with prec + 1 bits; like Malachite, the
+    undecided.
+
+    `ln_abs_beta` gives the logarithm of |B(x, y)| and whether B(x, y) is positive, and `ln_beta` the
+    logarithm of B(x, y), which is NaN if B(x, y) is negative. The logarithm is infinity if an argument
+    is 0 and the other one is finite and not a negative integer, and -infinity where B(x, y) is 0. Where
+    B(x, y) is NaN, so is the logarithm, and the sign is `true` wherever B(x, y) is NaN, infinite, or 0.
+    The logarithm is the difference of the logarithms of the gamma functions if both arguments are
+    positive, and that of the ball or fraction for |B(x, y)| if not. It is rounded in the same way, and
+    it is exactly 0 if x = y = 1.
+
+    The bracketing never decides if B(x, y) is a number with prec + 1 bits; like Malachite, the
     oracle relies on that being impossible in the remaining cases.
 
     The working precision must exceed the absolute values of the exponents of the arguments, so a
@@ -266,10 +278,10 @@ round_rational(arf_t z, const fmpq_t q, slong prec, arf_rnd_t rnd)
     return c < 0 ? -1 : c > 0;
 }
 
-/* If y is a positive integer n <= MAX_RATIONAL_N and x isn't very large or small, sets z to B(x, n),
-   rounded, and `*o` to its ordering, and returns 1. Otherwise returns 0. */
+/* If y is a positive integer n <= MAX_RATIONAL_N and x isn't very large or small, sets z to B(x, n)
+   and returns 1. Otherwise returns 0. */
 static int
-rational_beta(arf_t z, int * o, const value_t * x, const value_t * y, slong prec, arf_rnd_t rnd)
+rational_beta(fmpq_t z, const value_t * x, const value_t * y)
 {
     fmpq_t a, b;
     fmpq_init(a);
@@ -291,8 +303,7 @@ rational_beta(arf_t z, int * o, const value_t * x, const value_t * y, slong prec
         }
         fmpz_fac_ui(f, n - 1);
         fmpq_inv(p, p);
-        fmpq_mul_fmpz(p, p, f);
-        *o = round_rational(z, p, prec, rnd);
+        fmpq_mul_fmpz(z, p, f);
         fmpq_clear(p);
         fmpz_clear(f);
         ok = 1;
@@ -314,14 +325,10 @@ exponent_bound(const value_t * v)
     return FLINT_ABS(fmpz_get_si(ARF_EXPREF(v->a)));
 }
 
-/* An enclosure of B(x, y) */
+/* Enclosures of x, y, and x + y */
 static void
-beta_ball(arb_t r, const value_t * x, const value_t * y, slong wp)
+argument_balls(arb_t a, arb_t b, arb_t s, const value_t * x, const value_t * y, slong wp)
 {
-    arb_t a, b, s;
-    arb_init(a);
-    arb_init(b);
-    arb_init(s);
     value_ball(a, x, wp);
     value_ball(b, y, wp);
     if (x->rational && y->rational)
@@ -334,17 +341,43 @@ beta_ball(arb_t r, const value_t * x, const value_t * y, slong wp)
     }
     else
         arb_add(s, a, b, wp);
+}
+
+/* An enclosure of ln B(x, y), where x and y are positive */
+static void
+ln_positive_beta_ball(arb_t r, const value_t * x, const value_t * y, slong wp)
+{
+    arb_t a, b, s;
+    arb_init(a);
+    arb_init(b);
+    arb_init(s);
+    argument_balls(a, b, s, x, y, wp);
+    arb_lgamma(a, a, wp);
+    arb_lgamma(b, b, wp);
+    arb_lgamma(s, s, wp);
+    arb_add(a, a, b, wp);
+    arb_sub(r, a, s, wp);
+    arb_clear(a);
+    arb_clear(b);
+    arb_clear(s);
+}
+
+/* An enclosure of B(x, y) */
+static void
+beta_ball(arb_t r, const value_t * x, const value_t * y, slong wp)
+{
+    arb_t a, b, s;
+    arb_init(a);
+    arb_init(b);
+    arb_init(s);
     if (value_sgn(x) > 0 && value_sgn(y) > 0)
     {
-        arb_lgamma(a, a, wp);
-        arb_lgamma(b, b, wp);
-        arb_lgamma(s, s, wp);
-        arb_add(a, a, b, wp);
-        arb_sub(a, a, s, wp);
-        arb_exp(r, a, wp);
+        ln_positive_beta_ball(r, x, y, wp);
+        arb_exp(r, r, wp);
     }
     else
     {
+        argument_balls(a, b, s, x, y, wp);
         arb_gamma(a, a, wp);
         arb_gamma(b, b, wp);
         arb_rgamma(s, s, wp);
@@ -354,6 +387,28 @@ beta_ball(arb_t r, const value_t * x, const value_t * y, slong wp)
     arb_clear(a);
     arb_clear(b);
     arb_clear(s);
+}
+
+/* An enclosure of ln |B(x, y)|, which sets `*positive` to whether B(x, y) is positive if that is known,
+   and otherwise is not finite */
+static void
+ln_abs_beta_ball(arb_t r, int * positive, const value_t * x, const value_t * y, slong wp)
+{
+    if (value_sgn(x) > 0 && value_sgn(y) > 0)
+    {
+        ln_positive_beta_ball(r, x, y, wp);
+        *positive = 1;
+        return;
+    }
+    beta_ball(r, x, y, wp);
+    if (!arb_is_finite(r) || arb_contains_zero(r))
+    {
+        arb_indeterminate(r);
+        return;
+    }
+    *positive = arb_is_positive(r);
+    arb_abs(r, r);
+    arb_log(r, r, wp);
 }
 
 /* The neighbor of the nonzero a, which has at most q bits, among the numbers with q bits: above it
@@ -395,12 +450,15 @@ sign_of_difference(const arb_t m, const arf_t w, slong wp)
     return s;
 }
 
-/* Rounds B(x, y) to `prec` bits, where it is finite and not 0. Consecutive numbers a < b with
-   prec + 1 bits are found such that a < B(x, y) < b; every number strictly between a and b
-   rounds like their midpoint c, and the rounded value is outside (a, b), so its ordering is its
-   comparison with c. Returns the ordering, or 2 if the working precision grew too large. */
+/* Rounds B(x, y), or ln |B(x, y)| if `ln` is set, to `prec` bits, where it is finite and not 0. If `ln`
+   is set, `*positive` is set to whether B(x, y) is positive, and if `exact` is not NULL, B(x, y) is
+   `*exact`. Consecutive numbers a < b with prec + 1 bits are found such that a < the value < b; every
+   number strictly between a and b rounds like their midpoint c, and the rounded value is outside
+   (a, b), so its ordering is its comparison with c. Returns the ordering, or 2 if the working precision
+   grew too large. */
 static int
-round_beta(arf_t z, const value_t * x, const value_t * y, slong prec, arf_rnd_t rnd)
+round_beta(arf_t z, int * positive, const value_t * x, const value_t * y, const fmpq * exact, int ln,
+    slong prec, arf_rnd_t rnd)
 {
     slong q = prec + 1;
     slong ex = exponent_bound(x);
@@ -417,7 +475,17 @@ round_beta(arf_t z, const value_t * x, const value_t * y, slong prec, arf_rnd_t 
     int result = 2;
     for (slong wp = prec + 2 * e + 64; result == 2 && wp <= 8 * MAX_PREC; wp *= 2)
     {
-        beta_ball(m, x, y, wp + 64);
+        if (!ln)
+            beta_ball(m, x, y, wp + 64);
+        else if (exact == NULL)
+            ln_abs_beta_ball(m, positive, x, y, wp + 64);
+        else
+        {
+            arb_set_fmpq(m, exact, wp + 64);
+            *positive = arb_is_positive(m);
+            arb_abs(m, m);
+            arb_log(m, m, wp + 64);
+        }
         if (!arb_is_finite(m) || arb_contains_zero(m))
             continue;
         arf_set_round(a, arb_midref(m), q, ARF_RND_FLOOR);
@@ -454,33 +522,73 @@ round_beta(arf_t z, const value_t * x, const value_t * y, slong prec, arf_rnd_t 
     return result;
 }
 
-/* The expected value of B(x, y), with the special cases described at the top. Returns the ordering, or
-   2 if it could not be determined. */
-static int
-expected(arf_t z, const value_t * x, const value_t * y, slong prec, arf_rnd_t rnd)
+typedef enum
 {
+    FN_BETA,
+    FN_LN,
+    FN_LN_ABS
+} fn_t;
+
+/* The expected value of B(x, y) or of its logarithm, with the special cases described at the top, and
+   whether B(x, y) is positive. Returns the ordering, or 2 if it could not be determined. */
+static int
+expected(arf_t z, int * positive, const value_t * x, const value_t * y, fn_t fn, slong prec,
+    arf_rnd_t rnd)
+{
+    *positive = 1;
     arf_nan(z);
-    if (value_is_nan(x) || value_is_nan(y) || value_sgn(x) == 0 || value_sgn(y) == 0)
+    int ln = fn != FN_BETA;
+    if (value_is_nan(x) || value_is_nan(y))
         return 0;
     if (value_is_inf(x) || value_is_inf(y))
     {
         if (value_sgn(x) > 0 && value_sgn(y) > 0)
-            arf_zero(z);
+        {
+            if (ln)
+                arf_neg_inf(z);
+            else
+                arf_zero(z);
+        }
         return 0;
     }
     int x_int = value_is_int(x);
     int y_int = value_is_int(y);
     if ((x_int && value_sgn(x) < 0) || (y_int && value_sgn(y) < 0))
         return 0;
+    if (value_sgn(x) == 0 || value_sgn(y) == 0)
+    {
+        if (ln)
+            arf_pos_inf(z);
+        return 0;
+    }
     if (!x_int && !y_int && sum_is_nonpositive_int(x, y))
     {
-        arf_zero(z);
+        if (ln)
+            arf_neg_inf(z);
+        else
+            arf_zero(z);
         return 0;
     }
     int o;
-    if (rational_beta(z, &o, x, y, prec, rnd) || rational_beta(z, &o, y, x, prec, rnd))
-        return o;
-    return round_beta(z, x, y, prec, rnd);
+    fmpq_t q;
+    fmpq_init(q);
+    int is_rational = rational_beta(q, x, y) || rational_beta(q, y, x);
+    if (is_rational && !ln)
+        o = round_rational(z, q, prec, rnd);
+    else if (is_rational && fmpz_is_one(fmpq_denref(q)) && fmpz_is_pm1(fmpq_numref(q)))
+    {
+        arf_zero(z);
+        o = 0;
+    }
+    else
+        o = round_beta(z, positive, x, y, is_rational ? q : NULL, ln, prec, rnd);
+    fmpq_clear(q);
+    if (fn == FN_LN && !*positive)
+    {
+        arf_nan(z);
+        o = 0;
+    }
+    return o;
 }
 
 typedef enum
@@ -536,6 +644,17 @@ check_line(char * line, int line_number)
         return report(line_number, "missing precision");
     int with_rm = strcmp(suffix, "_prec_round") == 0;
     *suffix = '\0';
+    fn_t fn = FN_BETA;
+    if (strncmp(name, "ln_beta", 7) == 0)
+    {
+        fn = FN_LN;
+        name += 3;
+    }
+    else if (strncmp(name, "ln_abs_beta", 11) == 0)
+    {
+        fn = FN_LN_ABS;
+        name += 7;
+    }
     op_t op;
     if (strcmp(name, "beta") == 0 && xtext != NULL)
         op = OP_BETA;
@@ -582,9 +701,11 @@ check_line(char * line, int line_number)
         res = report(line_number, "unreadable rounding mode");
     if (res == 0)
     {
-        int o = expected(z, &x, &y, prec, rnd);
-        /* `(Z, O)` */
+        int positive;
+        int o = expected(z, &positive, &x, &y, fn, prec, rnd);
+        /* `(Z, O)` or `(Z, S, O)` */
         char * value = result;
+        char * sign = NULL;
         char * ordering = NULL;
         size_t rl = strlen(value);
         if (rl < 2 || value[0] != '(' || value[rl - 1] != ')')
@@ -594,6 +715,11 @@ check_line(char * line, int line_number)
             value[rl - 1] = '\0';
             value++;
             ordering = split(value, ", ");
+            if (fn == FN_LN_ABS && ordering != NULL)
+            {
+                sign = ordering;
+                ordering = split(sign, ", ");
+            }
         }
         if (res != 0)
             ;
@@ -605,6 +731,8 @@ check_line(char * line, int line_number)
             res = report(line_number, "unreadable result");
         else if (!arf_equal(got, z))
             res = report(line_number, "wrong value");
+        else if (sign != NULL && strcmp(sign, positive ? "true" : "false") != 0)
+            res = report(line_number, "wrong sign");
         else if (strcmp(ordering, ordering_name(o)) != 0)
             res = report(line_number, "wrong ordering");
     }

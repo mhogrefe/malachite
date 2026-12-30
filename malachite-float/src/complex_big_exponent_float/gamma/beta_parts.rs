@@ -100,9 +100,9 @@ const NEAR_EXPONENT: i32 = -16;
 // many factors take time.
 const MIN_INTEGER_LIMIT: u64 = 64;
 
-// The number of terms of the products at first, and the least number later. If a number is an integer plus t, the
-// product of n factors is a polynomial in t with n + 1 terms, and all of them may be greater than a
-// term that is due to another small number. But this seldom matters.
+// The number of terms of the products at first, and the least number later. If a number is an
+// integer plus t, the product of n factors is a polynomial in t with n + 1 terms, and all of them
+// may be greater than a term that is due to another small number. But this seldom matters.
 const FIRST_TERMS: usize = 16;
 const LATER_TERMS: usize = 128;
 
@@ -1460,9 +1460,9 @@ impl ComplexBetaArguments {
     //   `push_gamma_correction`.
     // - `Method::One`, if b is: Gamma(m + y) / Gamma(1 + y), 1 / a, Gamma(a + 1 + y) / Gamma(a + m
     //   + y), and the number from `push_digamma_correction` for a and y.
-    // - `Method::Sum`, if a + b is: pi / sin(pi b), 1 / a, Gamma(1 + z) / Gamma(n + z), Gamma(a + 1
-    //   - z) / Gamma(a + 1 - n - z), and the reciprocal case of `push_digamma_correction` for a and
-    //   -z.
+    // - `Method::Sum`, if a + b is: pi / sin(pi b), 1 / a, Gamma(1 + z) / Gamma(n + z),
+    //   Gamma(a+1-z) / Gamma(a+1-n-z), and the reciprocal case of `push_digamma_correction` for a
+    //   and the negative of z.
     //
     // More than one of them may apply. The first one is more accurate if x and y are about equally
     // small, and the others if one of the numbers is much closer to an integer than the others are.

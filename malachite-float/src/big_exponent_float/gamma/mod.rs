@@ -23,9 +23,16 @@ pub mod gamma;
 /// Functions for computing the local extrema of the gamma function as
 /// [`BigExponentFloat`](super::BigExponentFloat)s.
 pub mod gamma_extremum;
+/// The logarithm of the absolute value of the beta function, along with the sign of the beta
+/// function, of two [`BigExponentFloat`](crate::BigExponentFloat)s, two
+/// [`Rational`](malachite_q::Rational)s, or one of each.
+pub mod ln_abs_beta;
 /// Functions for computing the logarithm of the absolute value of the gamma function of
 /// [`BigExponentFloat`](super::BigExponentFloat)s and [`Rational`](malachite_q::Rational)s.
 pub mod ln_abs_gamma;
+/// The logarithm of the beta function of two [`BigExponentFloat`](crate::BigExponentFloat)s, two
+/// [`Rational`](malachite_q::Rational)s, or one of each.
+pub mod ln_beta;
 /// Functions for computing the logarithm of the gamma function of
 /// [`BigExponentFloat`](super::BigExponentFloat)s and [`Rational`](malachite_q::Rational)s.
 pub mod ln_gamma;

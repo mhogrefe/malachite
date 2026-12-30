@@ -23,10 +23,17 @@ pub mod digamma_zero;
 pub mod gamma;
 /// Functions for computing the local extrema of the gamma function as [`Float`](super::Float)s.
 pub mod gamma_extremum;
+/// The logarithm of the absolute value of the beta function, along with the sign of the beta
+/// function, of two [`Float`](crate::Float)s, two [`Rational`](malachite_q::Rational)s, or one of
+/// each.
+pub mod ln_abs_beta;
 /// Implementations of [`LnAbsGamma`](malachite_base::num::gamma::traits::LnAbsGamma) and
 /// [`LnAbsGammaAssign`](malachite_base::num::gamma::traits::LnAbsGammaAssign), traits for computing
 /// the logarithm of the absolute value of the gamma function of [`Float`](super::Float)s.
 pub mod ln_abs_gamma;
+/// The logarithm of the beta function of two [`Float`](crate::Float)s, two
+/// [`Rational`](malachite_q::Rational)s, or one of each.
+pub mod ln_beta;
 /// Implementations of [`LnGamma`](malachite_base::num::gamma::traits::LnGamma) and
 /// [`LnGammaAssign`](malachite_base::num::gamma::traits::LnGammaAssign), traits for computing the
 /// logarithm of the gamma function of [`Float`](super::Float)s.

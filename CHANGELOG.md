@@ -763,6 +763,12 @@ documented by git history.
   `BigExponentFloat`: `beta_prec_round` and the other members of its family, including versions that
   take one or two `Rational`s. `Float` also implements the new traits `Beta` and `BetaAssign`, and
   `primitive_float_beta` and `primitive_float_beta_rational` return primitive floats.
+- The logarithm of the beta function, correctly rounded, for `Float` and `BigExponentFloat`, with the
+  same forms as the beta function. `ln_beta_prec_round` and the other members of its family return
+  `NaN` if the beta function is negative; `ln_abs_beta_prec_round` and the other members of its family
+  give the logarithm of its absolute value, and its sign. `Float` also implements the new traits
+  `LnBeta`, `LnBetaAssign`, `LnAbsBeta`, and `LnAbsBetaAssign`, and `primitive_float_ln_beta`,
+  `primitive_float_ln_abs_beta`, and their `_rational` versions return primitive floats.
 - `div_prec_round` and the other division functions of `Float` and `BigExponentFloat`, with the rounding
   mode `Nearest`, now round correctly if the quotient is exactly halfway between two numbers, the
   significand of the divisor fits in one limb, that of the dividend has at least two limbs more than

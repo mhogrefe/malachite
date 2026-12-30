@@ -18143,3 +18143,402 @@ pub fn complex_big_exponent_float_gaussian_rational_beta_part_precs_gen_var_1()
         },
     )
 }
+
+// -- inputs of the logarithm of the beta function --
+
+// Valid inputs to `Float::ln_abs_beta_prec_round`, where the precision is small.
+pub fn float_float_ln_beta_prec_and_rm_gen() -> Generator<(Float, Float, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_float_float_unsigned_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_float_unsigned_triple_gen_var_1(
+                    config,
+                )))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_float_float_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Like `float_float_ln_beta_prec_and_rm_gen`, but the `Float`s are extreme.
+pub fn float_float_ln_beta_prec_and_rm_gen_var_1() -> Generator<(Float, Float, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_float_float_unsigned_triple_gen_var_2(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_float_unsigned_triple_gen_var_2(
+                    config,
+                )))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_float_float_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Valid inputs to `Float::ln_abs_beta_round`.
+pub fn float_float_ln_beta_rm_gen() -> Generator<(Float, Float, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(exhaustive_float_pair_gen()))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact || x.ln_abs_beta_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_pair_gen(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact || x.ln_abs_beta_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(special_random_float_pair_gen(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact || x.ln_abs_beta_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+    )
+}
+
+// Like `float_float_ln_beta_rm_gen`, but the `Float`s are extreme.
+pub fn float_float_ln_beta_rm_gen_var_1() -> Generator<(Float, Float, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(exhaustive_float_pair_gen_var_10()))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact || x.ln_abs_beta_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_pair_gen_var_10(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact || x.ln_abs_beta_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(special_random_float_pair_gen_var_10(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact || x.ln_abs_beta_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+    )
+}
+
+// Valid inputs to `Float::ln_abs_beta_float_rational_prec_round`, where the precision is small.
+pub fn float_rational_ln_beta_prec_and_rm_gen() -> Generator<(Float, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_float_rational_unsigned_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_float_rational_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    random_float_rational_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_float_rational_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_float_rational_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_float_rational_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Like `float_rational_beta_prec_and_rm_gen`, but the `Float` is extreme.
+pub fn float_rational_ln_beta_prec_and_rm_gen_var_1()
+-> Generator<(Float, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_float_rational_unsigned_triple_gen_var_2(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_float_rational_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    random_float_rational_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_float_rational_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_float_rational_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.ln_abs_beta_float_rational_prec_ref_ref(y, *prec).2 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Valid inputs to `Float::ln_abs_beta_float_rational_round`.
+pub fn float_rational_ln_beta_rm_gen() -> Generator<(Float, Rational, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(exhaustive_float_rational_pair_gen()))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.ln_abs_beta_float_rational_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_rational_pair_gen(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.ln_abs_beta_float_rational_round_ref_ref(y, Nearest).2 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(special_random_float_rational_pair_gen(
+                    config,
+                )))
+                .map(|((x, y), rm)| (x, y, rm))
+                .filter(|(x, y, rm)| {
+                    *rm != Exact
+                        || x.ln_abs_beta_float_rational_round_ref_ref(y, Nearest).2 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Valid inputs to `Float::ln_abs_beta_rational_prec_round`, where the precision is small.
+pub fn rational_rational_ln_beta_prec_and_rm_gen()
+-> Generator<(Rational, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_rational_rational_primitive_int_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || Float::ln_abs_beta_rational_prec_ref_ref(x, y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    random_rational_rational_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || Float::ln_abs_beta_rational_prec_ref_ref(x, y, *prec).2 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_rational_rational_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || Float::ln_abs_beta_rational_prec_ref_ref(x, y, *prec).2 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Valid inputs to `BigExponentFloat::ln_abs_beta_big_exponent_float_rational_prec_round`, where the
+// precision is small.
+pub fn big_exponent_float_rational_ln_beta_prec_and_rm_gen()
+-> Generator<(BigExponentFloat, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_big_exponent_float_rational_unsigned_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact
+                        || x.ln_abs_beta_big_exponent_float_rational_prec_ref_ref(y, *prec)
+                            .2
+                            == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    random_big_exponent_float_rational_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact
+                        || x.ln_abs_beta_big_exponent_float_rational_prec_ref_ref(y, *prec)
+                            .2
+                            == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_big_exponent_float_rational_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact
+                        || x.ln_abs_beta_big_exponent_float_rational_prec_ref_ref(y, *prec)
+                            .2
+                            == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Valid inputs to `BigExponentFloat::ln_abs_beta_prec_round`, where the precision is small, and at
+// least one of the exponents is not very large.
+pub fn big_exponent_float_pair_ln_beta_prec_and_rm_gen()
+-> Generator<(BigExponentFloat, BigExponentFloat, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    beta_arguments_are_small(x, y)
+                        && (*rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal)
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    random_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    beta_arguments_are_small(x, y)
+                        && (*rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal)
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(
+                        config,
+                    ),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    beta_arguments_are_small(x, y)
+                        && (*rm != Exact || x.ln_abs_beta_prec_ref_ref(y, *prec).2 == Equal)
+                }),
+            )
+        },
+    )
+}

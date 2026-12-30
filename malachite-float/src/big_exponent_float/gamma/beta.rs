@@ -71,22 +71,22 @@ const LARGE_EXPONENT: u32 = 64;
 // The arguments a / d and b / d. d is positive, and a and b are finite, not zero, and such that
 // neither a / d nor b / d is a negative integer. `d` is `None` if it is 1.
 pub(crate) struct BetaArguments {
-    a: BigExponentFloat,
-    b: BigExponentFloat,
-    d: Option<BigExponentFloat>,
+    pub(crate) a: BigExponentFloat,
+    pub(crate) b: BigExponentFloat,
+    pub(crate) d: Option<BigExponentFloat>,
     a_is_integer: bool,
     b_is_integer: bool,
     // Whether a / d + b / d is a nonpositive integer
-    is_zero: bool,
+    pub(crate) is_zero: bool,
 }
 
 // ln|B|, given by B = (-1)^`is_negative` * `factor` * e^(+-`ln`), where the sign is negative if
 // `is_reciprocal`.
-struct BetaParts {
-    is_negative: bool,
-    is_reciprocal: bool,
-    factor: Bracket,
-    ln: Bracket,
+pub(crate) struct BetaParts {
+    pub(crate) is_negative: bool,
+    pub(crate) is_reciprocal: bool,
+    pub(crate) factor: Bracket,
+    pub(crate) ln: Bracket,
 }
 
 // Whether a + b is a nonpositive integer, where a and b are finite. The sum might have too many
@@ -149,12 +149,12 @@ impl BetaArguments {
         }
     }
 
-    fn d(&self) -> BigExponentFloat {
+    pub(crate) fn d(&self) -> BigExponentFloat {
         self.d.clone().unwrap_or(BigExponentFloat::ONE)
     }
 
     // The sum of the terms divided by d
-    fn quotient(&self, terms: &[&BigExponentFloat], prec: u64) -> Bracket {
+    pub(crate) fn quotient(&self, terms: &[&BigExponentFloat], prec: u64) -> Bracket {
         let mut lo = sum_helper(terms.iter().copied(), prec, Floor).0;
         let mut hi = sum_helper(terms.iter().copied(), prec, Ceiling).0;
         if let Some(d) = &self.d {
@@ -546,7 +546,12 @@ impl BetaArguments {
     //   - b)).
     //
     // These follow from Gamma(x)Gamma(1 - x) = pi / sin(pi * x).
-    fn parts(&self, w: u64, is_estimate: bool, state: &LnGammaState) -> Option<BetaParts> {
+    pub(crate) fn parts(
+        &self,
+        w: u64,
+        is_estimate: bool,
+        state: &LnGammaState,
+    ) -> Option<BetaParts> {
         let d = self.d();
         let (mut a, mut b) = (&self.a, &self.b);
         if *a > 0u32 {

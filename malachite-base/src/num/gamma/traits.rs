@@ -42,6 +42,21 @@ pub trait GammaAssign {
     fn gamma_assign(&mut self);
 }
 
+/// Computes $\ln |\mathrm{B}(x,y)|$, the logarithm of the absolute value of the beta function of
+/// two numbers, along with the sign of $\mathrm{B}(x,y)$: `true` if it is positive.
+pub trait LnAbsBeta<RHS = Self> {
+    type Output;
+
+    fn ln_abs_beta(self, other: RHS) -> (Self::Output, bool);
+}
+
+/// Replaces a number $x$ with $\ln |\mathrm{B}(x,y)|$, the logarithm of the absolute value of the
+/// beta function of it and another number, and returns the sign of $\mathrm{B}(x,y)$: `true` if it
+/// is positive.
+pub trait LnAbsBetaAssign<RHS = Self> {
+    fn ln_abs_beta_assign(&mut self, other: RHS) -> bool;
+}
+
 /// Computes $\ln |\Gamma(x)|$, the logarithm of the absolute value of the gamma function of a
 /// number, along with the sign of $\Gamma(x)$: `true` if it is positive.
 pub trait LnAbsGamma {
@@ -54,6 +69,19 @@ pub trait LnAbsGamma {
 /// function, and returns the sign of $\Gamma(x)$: `true` if it is positive.
 pub trait LnAbsGammaAssign {
     fn ln_abs_gamma_assign(&mut self) -> bool;
+}
+
+/// Computes $\ln \mathrm{B}(x,y)$, the logarithm of the beta function of two numbers.
+pub trait LnBeta<RHS = Self> {
+    type Output;
+
+    fn ln_beta(self, other: RHS) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $\ln \mathrm{B}(x,y)$, the logarithm of the beta function of it and
+/// another number.
+pub trait LnBetaAssign<RHS = Self> {
+    fn ln_beta_assign(&mut self, other: RHS);
 }
 
 /// Computes $\ln \Gamma(x)$, the logarithm of the gamma function of a number.

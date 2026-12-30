@@ -582,8 +582,8 @@ fn test_beta_complex_big_exponent_float_gaussian_rational_prec_round() {
     );
 }
 
-// A part of the result is 0 only because of a rational factor. The rows are not recorded for Azurite,
-// which returns NaN for them.
+// A part of the result is 0 only because of a rational factor. The rows are not recorded for
+// Azurite, which returns NaN for them.
 #[test]
 fn test_beta_complex_big_exponent_float_gaussian_rational_zero_part() {
     let test = |s,
