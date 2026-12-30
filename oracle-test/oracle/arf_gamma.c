@@ -18,6 +18,8 @@
       reciprocal_gamma_rational, ln_gamma_rational, and digamma_rational;
     - the same forms with the result `(Z, S, O)`, for the ops ln_abs_gamma and
       ln_abs_gamma_rational;
+    - `BigExponentFloat::digamma_zero_prec_round(N, p, rm) = (Z, O)` and
+      `BigExponentFloat::digamma_zero_prec(N, p) = (Z, O)`, where N is an integer;
 
     where X and Z are BigExponentFloats in Malachite's exact hexadecimal format, Q is a Rational
     written as `a/b` or `a`, and S is `true` or `false`: whether Gamma is positive.
@@ -48,6 +50,10 @@
     The digamma function psi(x) is evaluated with arb_digamma, which takes a rational x as a ball.
     It is NaN at 0, at the negative integers, and at -infinity, and infinity at infinity. It isn't
     known to be dyadic anywhere else, so every other value is rounded by bracketing.
+
+    The zero of psi with the index N is the only one between 1 and 2 if N = 0, and between -N and
+    1 - N otherwise. psi is increasing there, so the zero is enclosed by bisection, with the sign of
+    arb_digamma at every midpoint.
 
     Any other nonempty line is an error, as is an input with no lines at all.
 */
@@ -151,7 +157,8 @@ parse_rational(fmpq_t q, const char * s)
 }
 
 /* `ln` marks the logarithm of Gamma, and `abs` (with `ln`) the logarithm of |Gamma|, whose result
-   comes with a sign. `digamma` marks the digamma function. */
+   comes with a sign. `digamma` marks the digamma function, and `zero` its zeros, whose index is
+   passed like a rational argument. */
 typedef struct
 {
     const char * name;
@@ -160,19 +167,21 @@ typedef struct
     int ln;
     int abs;
     int digamma;
+    int zero;
 } op_t;
 
 static const op_t OPS[] = {
-    {"gamma", 0, 0, 0, 0, 0},
-    {"reciprocal_gamma", 1, 0, 0, 0, 0},
-    {"gamma_rational", 0, 1, 0, 0, 0},
-    {"reciprocal_gamma_rational", 1, 1, 0, 0, 0},
-    {"ln_gamma", 0, 0, 1, 0, 0},
-    {"ln_abs_gamma", 0, 0, 1, 1, 0},
-    {"ln_gamma_rational", 0, 1, 1, 0, 0},
-    {"ln_abs_gamma_rational", 0, 1, 1, 1, 0},
-    {"digamma", 0, 0, 0, 0, 1},
-    {"digamma_rational", 0, 1, 0, 0, 1},
+    {"gamma", 0, 0, 0, 0, 0, 0},
+    {"reciprocal_gamma", 1, 0, 0, 0, 0, 0},
+    {"gamma_rational", 0, 1, 0, 0, 0, 0},
+    {"reciprocal_gamma_rational", 1, 1, 0, 0, 0, 0},
+    {"ln_gamma", 0, 0, 1, 0, 0, 0},
+    {"ln_abs_gamma", 0, 0, 1, 1, 0, 0},
+    {"ln_gamma_rational", 0, 1, 1, 0, 0, 0},
+    {"ln_abs_gamma_rational", 0, 1, 1, 1, 0, 0},
+    {"digamma", 0, 0, 0, 0, 1, 0},
+    {"digamma_rational", 0, 1, 0, 0, 1, 0},
+    {"digamma_zero", 0, 1, 0, 0, 0, 1},
 };
 
 /* Rounds the exact rational v, which is an integer or 1/k for an integer k > 0, to `prec` bits,
@@ -362,11 +371,59 @@ sign_near_zero_ball(arb_t d, const op_t * op, const arf_t x, const arf_t w, slon
     arf_clear(u);
 }
 
+/* Sets y to a ball of radius at most 2^-wp containing the zero of psi with index n. */
+static void
+eval_zero(arb_t y, const fmpz_t n, slong wp)
+{
+    arf_t a, b, m;
+    arb_t x, d;
+    arf_init(a);
+    arf_init(b);
+    arf_init(m);
+    arb_init(x);
+    arb_init(d);
+    if (fmpz_is_zero(n))
+        arf_one(a);
+    else
+    {
+        arf_set_fmpz(a, n);
+        arf_neg(a, a);
+    }
+    arf_add_ui(b, a, 1, ARF_PREC_EXACT, ARF_RND_DOWN);
+    for (slong i = 0; i < wp; i++)
+    {
+        arf_add(m, a, b, ARF_PREC_EXACT, ARF_RND_DOWN);
+        arf_mul_2exp_si(m, m, -1);
+        arb_set_arf(x, m);
+        /* The precision is enough unless the midpoint is extremely close to the zero. */
+        slong dp = i + fmpz_bits(n) + 64;
+        do
+        {
+            arb_digamma(d, x, dp);
+            dp *= 2;
+        } while (arb_contains_zero(d) && dp <= MAX_PREC);
+        if (arb_is_negative(d))
+            arf_swap(a, m);
+        else if (arb_is_positive(d))
+            arf_swap(b, m);
+        else
+            break;
+    }
+    arb_set_interval_arf(y, a, b, wp + fmpz_bits(n) + 8);
+    arf_clear(a);
+    arf_clear(b);
+    arf_clear(m);
+    arb_clear(x);
+    arb_clear(d);
+}
+
 /* Sets y to a ball containing f(x), with working precision wp. */
 static void
 eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
 {
-    if (op->ln)
+    if (op->zero)
+        eval_zero(y, fmpq_numref(xq), wp);
+    else if (op->ln)
         eval_ln(y, xa, xq, wp);
     else if (near_zero(op, xa, wp))
         sign_near_zero_ball(y, op, xa, NULL, wp);
@@ -472,7 +529,7 @@ round_function(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong 
         e = fmpz_bits(t) + 1;
         fmpz_clear(t);
     }
-    if (e < 0 || op->ln || op->digamma)
+    if (e < 0 || op->ln || op->digamma || op->zero)
         e = 0;
     if (e > MAX_PREC)
         return 2;
@@ -590,6 +647,13 @@ expected_ln_special(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq)
 static int
 expected(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong prec, arf_rnd_t rnd)
 {
+    if (op->zero)
+    {
+        /* The zeros are not known to be dyadic. */
+        if (!fmpz_is_one(fmpq_denref(xq)) || fmpq_sgn(xq) < 0)
+            return 2;
+        return round_function(z, op, xa, xq, prec, rnd);
+    }
     if (op->ln)
     {
         int special = expected_ln_special(z, op, xa, xq);

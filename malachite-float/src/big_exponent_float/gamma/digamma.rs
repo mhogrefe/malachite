@@ -224,7 +224,12 @@ fn pi_cot_pi_encl(prec: u64, r: &Bracket) -> Option<Bracket> {
 // This is equivalent to `digammaReflect`, `digammaNegEncl`, and `digammaEncl` from
 // `AzBigExpFloat/DigammaBracket.lean` and `digammaRatFrac` and `digammaRatEncl` from
 // `AzBigExpFloat/DigammaRat.lean`, Azurite.
-fn digamma_encl(target: &GammaTarget, pos: bool, w: u64, state: &LnGammaState) -> Option<Bracket> {
+pub(crate) fn digamma_encl(
+    target: &GammaTarget,
+    pos: bool,
+    w: u64,
+    state: &LnGammaState,
+) -> Option<Bracket> {
     let y = digamma_positive_encl(&target.shifted_encl(pos, w), w, state);
     if pos {
         return Some(y);

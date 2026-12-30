@@ -9,6 +9,8 @@
 /// Functions for computing the digamma function of [`Float`](super::Float)s and
 /// [`Rational`](malachite_q::Rational)s.
 pub mod digamma;
+/// Functions for computing the zeros of the digamma function as [`Float`](super::Float)s.
+pub mod digamma_zero;
 /// Implementations of [`Gamma`](malachite_base::num::gamma::traits::Gamma) and
 /// [`GammaAssign`](malachite_base::num::gamma::traits::GammaAssign), traits for computing the gamma
 /// function of [`Float`](super::Float)s.

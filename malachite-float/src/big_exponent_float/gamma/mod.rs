@@ -9,6 +9,9 @@
 /// Functions for computing the digamma function of [`BigExponentFloat`](super::BigExponentFloat)s
 /// and [`Rational`](malachite_q::Rational)s.
 pub mod digamma;
+/// Functions for computing the zeros of the digamma function as
+/// [`BigExponentFloat`](super::BigExponentFloat)s.
+pub mod digamma_zero;
 /// Functions for computing the gamma function of [`BigExponentFloat`](super::BigExponentFloat)s and
 /// [`Rational`](malachite_q::Rational)s, and the implementation shared by the functions related to
 /// it.

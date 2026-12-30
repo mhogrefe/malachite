@@ -8641,6 +8641,27 @@ pub fn exhaustive_unsigned_unsigned_rounding_mode_triple_gen_var_10() -> It<(u64
     )))
 }
 
+pub fn exhaustive_unsigned_pair_gen_var_57() -> It<(u64, u64)> {
+    Box::new(exhaustive_pairs(
+        exhaustive_unsigneds::<u64>(),
+        exhaustive_positive_primitive_ints::<u64>(),
+    ))
+}
+
+// The name and the return type are both fixed by convention, and rustfmt cannot break the signature
+// anywhere that brings it under the limit.
+#[cfg_attr(dylint_lib = "malachite_lints", expect(long_lines))]
+pub fn exhaustive_unsigned_unsigned_rounding_mode_triple_gen_var_12() -> It<(u64, u64, RoundingMode)>
+{
+    reshape_2_1_to_3(Box::new(lex_pairs(
+        exhaustive_pairs(
+            exhaustive_unsigneds::<u64>(),
+            exhaustive_positive_primitive_ints::<u64>(),
+        ),
+        exhaustive_rounding_modes().filter(|rm| *rm != Exact),
+    )))
+}
+
 // -- (PrimitiveUnsigned, PrimitiveUnsigned, RoundingMode) --
 
 // vars 1 through 5 are in malachite-base.
