@@ -9,6 +9,9 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    beta::register(runner);
+    beta_complex_big_exponent_float_gaussian_rational::register(runner);
+    beta_gaussian_rational::register(runner);
     digamma::register(runner);
     digamma_gaussian_rational::register(runner);
     gamma::register(runner);
@@ -21,6 +24,9 @@ pub(crate) fn register(runner: &mut Runner) {
     reciprocal_gamma_gaussian_rational::register(runner);
 }
 
+mod beta;
+mod beta_complex_big_exponent_float_gaussian_rational;
+mod beta_gaussian_rational;
 mod digamma;
 mod digamma_gaussian_rational;
 #[allow(clippy::module_inception)]

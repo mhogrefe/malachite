@@ -180,6 +180,9 @@ pub(crate) fn encl_raise(prec: u64, (lo, hi): Bracket, r: &BigExponentFloat) -> 
 // relative.
 
 pub(crate) fn atan_encl(prec: u64, x: &Bracket) -> Bracket {
+    if x.1 == 0u32 {
+        return x.clone();
+    }
     encl_raise(
         prec,
         floor_bracket(x.0.atan_prec_round_ref(prec, Floor).0, prec),
@@ -187,8 +190,11 @@ pub(crate) fn atan_encl(prec: u64, x: &Bracket) -> Bracket {
     )
 }
 
-// 1 - e^(-x), where x is positive
+// 1 - e^(-x), where x is nonnegative
 pub(crate) fn one_minus_exp_neg_encl(prec: u64, x: &Bracket) -> Bracket {
+    if x.1 == 0u32 {
+        return x.clone();
+    }
     encl_raise(
         prec,
         floor_bracket(-(-&x.0).exp_x_minus_1_prec_round(prec, Ceiling).0, prec),

@@ -55,16 +55,11 @@ use malachite_q::Rational;
 //   positive integer, it is a nonzero rational multiple of pi / sin(pi * a), and sin(pi * a) is
 //   algebraic. Otherwise it is transcendental by Schneider's theorem.
 // - If b is a positive integer n, B(a, n) = (n - 1)! / (a(a + 1)...(a + n - 1)). If n = 1, this is
-//   a quotient. Let n > 1 and a = N / D in lowest terms. All N + jD are coprime to D, so if B(a, n)
-//   = (n - 1)! * D^n / (N(N + D)...(N + (n - 1)D)) is a dyadic rational, the odd part of the
-//   product divides (n - 1)!. If D = 1, a and n are positive integers greater than 1 (or one of
-//   them is 1), and 1 / B(a, n) = a * C(a + n - 1, a) isn't a power of 2, because binomial
-//   coefficients other than C(m, 1) and C(m, m - 1) aren't prime powers. If D > 1 is even, all the
-//   factors are odd, and their product is greater than (n - 1)! in absolute value, unless a = -1/2
-//   and n = 2. If D > 1 is odd, the odd part of the product is at least the product divided by the
-//   power of 2 in (n - 1)! and by the greatest factor; comparing this with (n - 1)! leaves only n <
-//   20 and |N| < D + (n - 1)!. For B(a, n) to have at most `prec` + 1 bits, D^n must have about
-//   that many. All of these values are covered by `BetaArguments::rational_value`.
+//   a quotient. Let n > 1 and a = N / D in lowest terms. If B(a, n) is a dyadic rational M / 2^k,
+//   then D = N = 1, or a = -1/2 and n = 2, or D >= 3 is odd, n <= 6, D^n divides M, and |N| <= 120
+//   + 5D. This is `beta_int_dyadic_cases` from `Theory/Transcendental/BetaIntDyadic.lean`, Azurite.
+//   So if B(a, n) has at most `prec` + 1 bits, N and D have at most about `prec` bits together, and
+//   the value is covered by `BetaArguments::rational_value`.
 
 // If n is at most this, B(a, n) is computed as a quotient, if a doesn't have too many bits.
 const MAX_RATIONAL_N: u64 = 64;

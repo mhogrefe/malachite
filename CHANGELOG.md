@@ -657,6 +657,9 @@ documented by git history.
 - The digamma function of `ComplexFloat`s and `ComplexBigExponentFloat`s: `digamma_prec_round` and the
   other members of its family, including versions that take a `GaussianRational`. Each part of the
   result is rounded only once. `ComplexFloat` also implements `Digamma` and `DigammaAssign`.
+- The beta function of `ComplexFloat`s and `ComplexBigExponentFloat`s: `beta_prec_round` and the other
+  members of its family, including versions that take one or two `GaussianRational`s. Each part of the
+  result is rounded only once. `ComplexFloat` also implements `Beta` and `BetaAssign`.
 - The Gudermannian function of `ComplexFloat`s and `ComplexBigExponentFloat`s and its inverse:
   `gudermannian_prec_round`, `inverse_gudermannian_prec_round`, and the other members of their
   families, including versions that take a `GaussianRational`. Each part of the result is rounded

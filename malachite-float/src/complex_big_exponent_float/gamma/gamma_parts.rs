@@ -31,7 +31,7 @@ use core::cmp::Ordering::*;
 use core::cmp::max;
 use malachite_base::fail_on_untested_path;
 use malachite_base::num::arithmetic::traits::{Abs, NegAssign, Parity, PowerOf2, Square};
-use malachite_base::num::basic::traits::{One, OneHalf, Two, Zero};
+use malachite_base::num::basic::traits::{Infinity, One, OneHalf, Two, Zero};
 use malachite_base::num::comparison::traits::PartialOrdAbs;
 use malachite_base::num::conversion::traits::{ExactFrom, IsInteger, RoundingFrom, SaturatingFrom};
 use malachite_base::num::exponential::traits::CeilingLogBase2;
@@ -61,7 +61,7 @@ use malachite_q::gaussian_rational::GaussianRational;
 
 // (x + i)(x + i + 1)...(x + j - 1), where i < j. The factors are multiplied in a balanced way,
 // because every complex multiplication may double the relative widths of the enclosures.
-fn rising_product(prec: u64, [a, b]: &ComplexBracket, i: u64, j: u64) -> ComplexBracket {
+pub(crate) fn rising_product(prec: u64, [a, b]: &ComplexBracket, i: u64, j: u64) -> ComplexBracket {
     if j - i == 1 {
         return [encl_add(prec, a, &encl_exact(BigExponentFloat::from(i))), b.clone()];
     }
@@ -74,8 +74,8 @@ fn rising_product(prec: u64, [a, b]: &ComplexBracket, i: u64, j: u64) -> Complex
     )
 }
 
-// An upper bound for U = 2|y| / (|y| + x), where y = x + bi and x is positive. This is the square
-// of the secant of half the argument of y.
+// An upper bound for U = 2|y| / (|y| + x), where y = x + bi and x may be negative. This is the
+// square of the secant of half the argument of y.
 pub(crate) fn secant_squared_bound(
     y: &ComplexBracket,
     y_abs_squared: &Bracket,
@@ -101,16 +101,17 @@ pub(crate) fn complex_abs_bound(x: &ComplexBracket) -> BigExponentFloat {
     abs
 }
 
-// mu(y) = ln Gamma(y) - (y - 1/2) ln y + y - ln(2 pi) / 2, where y = x + bi, x and b are positive,
-// and `abs_squared` encloses |y|^2, by Stirling's series a_1 / y - a_2 / y^3 + a_3 / y^5 - ...,
-// using fewer than `m` terms.
+// mu(y) = ln Gamma(y) - (y - 1/2) ln y + y - ln(2 pi) / 2, where y = x + bi, b is nonnegative and
+// positive unless x is, and `abs_squared` encloses |y|^2, by Stirling's series a_1 / y - a_2 / y^3
+// + a_3 / y^5 - ..., using fewer than `m` terms.
 //
 // Let U = 2|y| / (|y| + x). If the series is ended before the kth term, the absolute value of the
 // remainder is at most U^k * a_k / |y|^(2k - 1), and that of its imaginary part is at most b * U^(k
-// + 1) * (2k - 1) * a_k / x^(2k). So the enclosure is valid for any number of terms.
+// + 1) * (2k - 1) * a_k / x^(2k) if x is positive. So the enclosure is valid for any number of
+// terms.
 //
 // This is equivalent to `cgamMu` from `AzComplexBigExpFloat/GammaBracket.lean`, Azurite.
-fn stirling_mu_encl(
+pub(crate) fn stirling_mu_encl(
     prec: u64,
     w: u64,
     m: u64,
@@ -123,12 +124,15 @@ fn stirling_mu_encl(
     };
     let [x, b] = y;
     let u = secant_squared_bound(y, y_abs_squared);
-    // An upper bound for 1 / x^2
-    let x_inverse_square =
+    // An upper bound for 1 / x^2, or infinity if x isn't positive
+    let x_inverse_square = if x.0 > 0u32 {
         x.0.square_prec_round_ref(BOUND_PREC, Floor)
             .0
             .reciprocal_prec_round(BOUND_PREC, Ceiling)
-            .0;
+            .0
+    } else {
+        BigExponentFloat::INFINITY
+    };
     let tolerance = power_of_2_integer(-Integer::from(w + 16));
     // 1 / y^(2k - 1)
     let mut p = complex_encl_conjugate(y.clone()).map(|z| encl_div_signed(prec, &z, y_abs_squared));
@@ -169,7 +173,7 @@ fn stirling_mu_encl(
 // A lower bound for the absolute value of the logarithm of a number that is so large, or so close
 // to 0, that no `Float` is close to it, even after a multiplication by any other factor that occurs
 // here
-fn huge_logarithm() -> BigExponentFloat {
+pub(crate) fn huge_logarithm() -> BigExponentFloat {
     BigExponentFloat::power_of_2(40i64)
 }
 
@@ -181,7 +185,7 @@ pub(crate) fn shifted_argument(
     threshold: u64,
     [x, b]: &ComplexBracket,
 ) -> Option<(ComplexBracket, u64)> {
-    if x.0 <= 0u32 || b.0 <= 0u32 {
+    if x.0 <= 0u32 || b.0 < 0u32 {
         // Both numbers are positive, and their enclosures have small relative widths.
         fail_on_untested_path("shifted_argument, enclosure not positive");
         return None;

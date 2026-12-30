@@ -6,6 +6,18 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// The beta function of two [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat)s, with each
+/// part rounded only once.
+pub mod beta;
+/// The beta function of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat) and a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding the numbers first.
+pub mod beta_complex_big_exponent_float_gaussian_rational;
+/// The beta function of two
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, computed without
+/// rounding the numbers first.
+pub mod beta_gaussian_rational;
+pub(crate) mod beta_parts;
 /// The digamma function of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
 /// part rounded only once.
 pub mod digamma;

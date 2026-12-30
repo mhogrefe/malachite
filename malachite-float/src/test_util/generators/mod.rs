@@ -50,7 +50,8 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::rounding_modes::exhaustive::exhaustive_rounding_modes;
 use malachite_base::rounding_modes::random::random_rounding_modes;
 use malachite_base::test_util::generators::common::{Generator, It};
-use malachite_base::tuples::exhaustive::lex_pairs;
+use malachite_base::tuples::exhaustive::{exhaustive_pairs_from_single, lex_pairs};
+use malachite_base::tuples::random::random_pairs_from_single;
 use malachite_nz::gaussian_integer::GaussianInteger;
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
@@ -17386,6 +17387,758 @@ pub fn big_exponent_float_pair_beta_prec_gen()
                     config,
                 )
                 .filter(|(x, y, _)| beta_arguments_are_small(x, y)),
+            )
+        },
+    )
+}
+
+// Pairs of rounding modes
+fn exhaustive_rounding_mode_pairs() -> It<(RoundingMode, RoundingMode)> {
+    Box::new(exhaustive_pairs_from_single(exhaustive_rounding_modes()))
+}
+
+fn random_rounding_mode_pairs() -> It<(RoundingMode, RoundingMode)> {
+    Box::new(random_pairs_from_single(random_rounding_modes(
+        EXAMPLE_SEED.fork("rounding_modes"),
+    )))
+}
+
+// Whether every rounding mode that is `Exact` belongs to an `Ordering` that is `Equal`. The
+// `Ordering`s are only computed if they are needed.
+fn exact_modes_are_valid<F: FnOnce() -> (Ordering, Ordering)>(
+    rm_re: RoundingMode,
+    rm_im: RoundingMode,
+    orderings: F,
+) -> bool {
+    if rm_re != Exact && rm_im != Exact {
+        return true;
+    }
+    let (o_re, o_im) = orderings();
+    (rm_re != Exact || o_re == Equal) && (rm_im != Exact || o_im == Equal)
+}
+
+// The beta function takes much time and memory if the numbers are so large that its logarithm is
+// large, too.
+fn complex_beta_part_is_small(x: &BigExponentFloat) -> bool {
+    x.get_exponent().is_none_or(|e| *e <= 1000u32)
+}
+
+fn complex_beta_argument_is_small(x: &ComplexBigExponentFloat) -> bool {
+    complex_beta_part_is_small(&x.real) && complex_beta_part_is_small(&x.imaginary)
+}
+
+// The numbers a, b, and a + b are represented exactly by Azurite, so exponents that differ much are
+// left to other generators.
+fn complex_beta_argument_is_moderate(x: &ComplexBigExponentFloat) -> bool {
+    [&x.real, &x.imaginary]
+        .into_iter()
+        .all(|x| x.get_exponent().is_none_or(|e| *e >= -32i32 && *e <= 32u32))
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::beta_prec_round` is exact.
+pub fn complex_float_beta_part_precs_and_rms_gen() -> Generator<(
+    ComplexFloat,
+    ComplexFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_float_pair_part_precs_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                    (x, y, prec_re, prec_im, rm_re, rm_im)
+                })
+                .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                    exact_modes_are_valid(*rm_re, *rm_im, || {
+                        let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                        (o_re, o_im)
+                    })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_float_pair_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_float_pair_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::beta_round` is exact.
+pub fn complex_float_beta_rms_gen()
+-> Generator<(ComplexFloat, ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_float_pair_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+                .filter(|(x, y, rm_re, rm_im)| {
+                    exact_modes_are_valid(*rm_re, *rm_im, || {
+                        let (_, o_re, o_im) = x.beta_round_ref_ref(y, Nearest, Nearest);
+                        (o_re, o_im)
+                    })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_float_pair_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+                    .filter(|(x, y, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x.beta_round_ref_ref(y, Nearest, Nearest);
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_float_pair_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+                    .filter(|(x, y, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x.beta_round_ref_ref(y, Nearest, Nearest);
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::beta_complex_float_gaussian_rational_prec_round` is exact.
+pub fn complex_float_gaussian_rational_beta_part_precs_and_rms_gen() -> Generator<(
+    ComplexFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_float_gaussian_rational_part_precs_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                    (x, y, prec_re, prec_im, rm_re, rm_im)
+                })
+                .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                    exact_modes_are_valid(*rm_re, *rm_im, || {
+                        let (_, o_re, o_im) = x.beta_complex_float_gaussian_rational_prec_ref_ref(
+                            y, *prec_re, *prec_im,
+                        );
+                        (o_re, o_im)
+                    })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_float_gaussian_rational_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x
+                                .beta_complex_float_gaussian_rational_prec_ref_ref(
+                                    y, *prec_re, *prec_im,
+                                );
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_float_gaussian_rational_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x
+                                .beta_complex_float_gaussian_rational_prec_ref_ref(
+                                    y, *prec_re, *prec_im,
+                                );
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::beta_complex_float_gaussian_rational_round` is exact.
+pub fn complex_float_gaussian_rational_beta_rms_gen()
+-> Generator<(ComplexFloat, GaussianRational, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_float_gaussian_rational_pair_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+                .filter(|(x, y, rm_re, rm_im)| {
+                    exact_modes_are_valid(*rm_re, *rm_im, || {
+                        let (_, o_re, o_im) = x.beta_complex_float_gaussian_rational_round_ref_ref(
+                            y, Nearest, Nearest,
+                        );
+                        (o_re, o_im)
+                    })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_float_gaussian_rational_pair_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+                    .filter(|(x, y, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x
+                                .beta_complex_float_gaussian_rational_round_ref_ref(
+                                    y, Nearest, Nearest,
+                                );
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_float_gaussian_rational_pair_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y), (rm_re, rm_im))| (x, y, rm_re, rm_im))
+                    .filter(|(x, y, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x
+                                .beta_complex_float_gaussian_rational_round_ref_ref(
+                                    y, Nearest, Nearest,
+                                );
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::beta_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_pair_beta_part_precs_and_rms_gen() -> Generator<(
+    GaussianRational,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_gaussian_rational_pair_power_part_precs_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                    (x, y, prec_re, prec_im, rm_re, rm_im)
+                })
+                .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                    exact_modes_are_valid(*rm_re, *rm_im, || {
+                        let (_, o_re, o_im) =
+                            ComplexBigExponentFloat::beta_gaussian_rational_prec_ref(
+                                x, y, *prec_re, *prec_im,
+                            );
+                        (o_re, o_im)
+                    })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_gaussian_rational_pair_power_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) =
+                                ComplexBigExponentFloat::beta_gaussian_rational_prec_ref(
+                                    x, y, *prec_re, *prec_im,
+                                );
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_gaussian_rational_pair_power_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) =
+                                ComplexBigExponentFloat::beta_gaussian_rational_prec_ref(
+                                    x, y, *prec_re, *prec_im,
+                                );
+                            (o_re, o_im)
+                        })
+                    }),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents aren't large in absolute value. A rounding mode is
+// `Exact` only if the corresponding part of the result of
+// `ComplexBigExponentFloat::beta_prec_round` is exact.
+pub fn complex_big_exponent_float_beta_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_big_exponent_float_pair_part_precs_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                    (x, y, prec_re, prec_im, rm_re, rm_im)
+                })
+                .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                    complex_beta_argument_is_moderate(x)
+                        && complex_beta_argument_is_moderate(y)
+                        && exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                            (o_re, o_im)
+                        })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_pair_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_moderate(x)
+                            && complex_beta_argument_is_moderate(y)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_pair_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_moderate(x)
+                            && complex_beta_argument_is_moderate(y)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents may be large in absolute value. A rounding mode is
+// `Exact` only if the corresponding part of the result of
+// `ComplexBigExponentFloat::beta_prec_round` is exact.
+pub fn complex_big_exponent_float_beta_part_precs_and_rms_gen_var_1() -> Generator<(
+    ComplexBigExponentFloat,
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_big_exponent_float_pair_part_precs_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                    (x, y, prec_re, prec_im, rm_re, rm_im)
+                })
+                .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                    complex_beta_argument_is_small(x)
+                        && complex_beta_argument_is_small(y)
+                        && exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                            (o_re, o_im)
+                        })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_pair_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_small(x)
+                            && complex_beta_argument_is_small(y)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_pair_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_small(x)
+                            && complex_beta_argument_is_small(y)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x.beta_prec_ref_ref(y, *prec_re, *prec_im);
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents aren't large in absolute value.
+pub fn complex_big_exponent_float_beta_part_precs_gen()
+-> Generator<(ComplexBigExponentFloat, ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_complex_big_exponent_float_pair_part_precs_gen().filter(
+                    |(x, y, _, _)| {
+                        complex_beta_argument_is_moderate(x) && complex_beta_argument_is_moderate(y)
+                    },
+                ),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_pair_part_precs_gen(config).filter(
+                    |(x, y, _, _)| {
+                        complex_beta_argument_is_moderate(x) && complex_beta_argument_is_moderate(y)
+                    },
+                ),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_pair_part_precs_gen(config).filter(
+                    |(x, y, _, _)| {
+                        complex_beta_argument_is_moderate(x) && complex_beta_argument_is_moderate(y)
+                    },
+                ),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents may be large in absolute value.
+pub fn complex_big_exponent_float_beta_part_precs_gen_var_1()
+-> Generator<(ComplexBigExponentFloat, ComplexBigExponentFloat, u64, u64)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_complex_big_exponent_float_pair_part_precs_gen().filter(
+                    |(x, y, _, _)| {
+                        complex_beta_argument_is_small(x) && complex_beta_argument_is_small(y)
+                    },
+                ),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_pair_part_precs_gen(config).filter(
+                    |(x, y, _, _)| {
+                        complex_beta_argument_is_small(x) && complex_beta_argument_is_small(y)
+                    },
+                ),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_pair_part_precs_gen(config).filter(
+                    |(x, y, _, _)| {
+                        complex_beta_argument_is_small(x) && complex_beta_argument_is_small(y)
+                    },
+                ),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents aren't large in absolute value. A rounding mode is
+// `Exact` only if the corresponding part of the result of
+// `ComplexBigExponentFloat::beta_complex_big_exponent_float_gaussian_rational_prec_round` is exact.
+pub fn complex_big_exponent_float_gaussian_rational_beta_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_big_exponent_float_gaussian_rational_part_precs_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                    (x, y, prec_re, prec_im, rm_re, rm_im)
+                })
+                .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                    complex_beta_argument_is_moderate(x)
+                        && exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x
+                                .beta_complex_big_exponent_float_gaussian_rational_prec_ref_ref(
+                                    y, *prec_re, *prec_im,
+                                );
+                            (o_re, o_im)
+                        })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_moderate(x)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x
+                                    .beta_complex_big_exponent_float_gaussian_rational_prec_ref_ref(
+                                        y, *prec_re, *prec_im,
+                                    );
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_moderate(x)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x
+                                    .beta_complex_big_exponent_float_gaussian_rational_prec_ref_ref(
+                                        y, *prec_re, *prec_im,
+                                    );
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents may be large in absolute value. A rounding mode is
+// `Exact` only if the corresponding part of the result of
+// `ComplexBigExponentFloat::beta_complex_big_exponent_float_gaussian_rational_prec_round` is exact.
+pub fn complex_big_exponent_float_gaussian_rational_beta_part_precs_and_rms_gen_var_1()
+-> Generator<(
+    ComplexBigExponentFloat,
+    GaussianRational,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                lex_pairs(
+                    exhaustive_complex_big_exponent_float_gaussian_rational_part_precs_gen(),
+                    exhaustive_rounding_mode_pairs(),
+                )
+                .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                    (x, y, prec_re, prec_im, rm_re, rm_im)
+                })
+                .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                    complex_beta_argument_is_small(x)
+                        && exact_modes_are_valid(*rm_re, *rm_im, || {
+                            let (_, o_re, o_im) = x
+                                .beta_complex_big_exponent_float_gaussian_rational_prec_ref_ref(
+                                    y, *prec_re, *prec_im,
+                                );
+                            (o_re, o_im)
+                        })
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_small(x)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x
+                                    .beta_complex_big_exponent_float_gaussian_rational_prec_ref_ref(
+                                        y, *prec_re, *prec_im,
+                                    );
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .zip(random_rounding_mode_pairs())
+                    .map(|((x, y, prec_re, prec_im), (rm_re, rm_im))| {
+                        (x, y, prec_re, prec_im, rm_re, rm_im)
+                    })
+                    .filter(|(x, y, prec_re, prec_im, rm_re, rm_im)| {
+                        complex_beta_argument_is_small(x)
+                            && exact_modes_are_valid(*rm_re, *rm_im, || {
+                                let (_, o_re, o_im) = x
+                                    .beta_complex_big_exponent_float_gaussian_rational_prec_ref_ref(
+                                        y, *prec_re, *prec_im,
+                                    );
+                                (o_re, o_im)
+                            })
+                    }),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents aren't large in absolute value.
+pub fn complex_big_exponent_float_gaussian_rational_beta_part_precs_gen()
+-> Generator<(ComplexBigExponentFloat, GaussianRational, u64, u64)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_complex_big_exponent_float_gaussian_rational_part_precs_gen()
+                    .filter(|(x, _, _, _)| complex_beta_argument_is_moderate(x)),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .filter(|(x, _, _, _)| complex_beta_argument_is_moderate(x)),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .filter(|(x, _, _, _)| complex_beta_argument_is_moderate(x)),
+            )
+        },
+    )
+}
+
+// Both precisions are positive. The exponents may be large in absolute value.
+pub fn complex_big_exponent_float_gaussian_rational_beta_part_precs_gen_var_1()
+-> Generator<(ComplexBigExponentFloat, GaussianRational, u64, u64)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_complex_big_exponent_float_gaussian_rational_part_precs_gen()
+                    .filter(|(x, _, _, _)| complex_beta_argument_is_small(x)),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .filter(|(x, _, _, _)| complex_beta_argument_is_small(x)),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_complex_big_exponent_float_gaussian_rational_part_precs_gen(config)
+                    .filter(|(x, _, _, _)| complex_beta_argument_is_small(x)),
             )
         },
     )

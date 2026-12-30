@@ -126,7 +126,7 @@ fn digamma_nu_encl(
 //
 // This is equivalent to `cpsiDirect` from `AzComplexBigExpFloat/DigammaBracket.lean`, Azurite,
 // except that the threshold need not be a power of 2.
-fn digamma_right_encl(
+pub(crate) fn digamma_right_encl(
     prec: u64,
     w: u64,
     threshold: u64,
