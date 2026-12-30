@@ -654,6 +654,9 @@ documented by git history.
   logarithm of the gamma function. `ComplexFloat` also implements `ReciprocalGamma`, `LnGamma`, and
   their `Assign` versions. `ln_abs_gamma_prec_round` and the other members of its family compute only
   the real part, $\ln|\Gamma(x)|$, and return a `Float` or a `BigExponentFloat`.
+- The digamma function of `ComplexFloat`s and `ComplexBigExponentFloat`s: `digamma_prec_round` and the
+  other members of its family, including versions that take a `GaussianRational`. Each part of the
+  result is rounded only once. `ComplexFloat` also implements `Digamma` and `DigammaAssign`.
 - The Gudermannian function of `ComplexFloat`s and `ComplexBigExponentFloat`s and its inverse:
   `gudermannian_prec_round`, `inverse_gudermannian_prec_round`, and the other members of their
   families, including versions that take a `GaussianRational`. Each part of the result is rounded

@@ -56,8 +56,8 @@ use malachite_q::gaussian_rational::GaussianRational;
 // b may be extremely small. A few cases where a part is extremely close to a number with few bits
 // are treated separately.
 //
-// The reciprocal and the logarithm of the gamma function are computed from the same quantities, in
-// `reciprocal_gamma_parts.rs` and `ln_gamma_parts.rs`.
+// The reciprocal and the logarithm of the gamma function and the digamma function are computed from
+// the same quantities, in `reciprocal_gamma_parts.rs`, `ln_gamma_parts.rs`, and `digamma_parts.rs`.
 
 // (x + i)(x + i + 1)...(x + j - 1), where i < j. The factors are multiplied in a balanced way,
 // because every complex multiplication may double the relative widths of the enclosures.
@@ -72,6 +72,33 @@ fn rising_product(prec: u64, [a, b]: &ComplexBracket, i: u64, j: u64) -> Complex
         &rising_product(prec, &x, i, mid),
         &rising_product(prec, &x, mid, j),
     )
+}
+
+// An upper bound for U = 2|y| / (|y| + x), where y = x + bi and x is positive. This is the square
+// of the secant of half the argument of y.
+pub(crate) fn secant_squared_bound(
+    y: &ComplexBracket,
+    y_abs_squared: &Bracket,
+) -> BigExponentFloat {
+    // U is an increasing function of |y|.
+    let abs = y_abs_squared.1.sqrt_prec_round_ref(BOUND_PREC, Ceiling).0;
+    (&abs << 1u32)
+        .div_prec_round(
+            abs.add_prec_round_ref_ref(&y[0].0, BOUND_PREC, Floor).0,
+            BOUND_PREC,
+            Ceiling,
+        )
+        .0
+}
+
+// An upper bound for the sum of the absolute values of the parts of an enclosed number
+pub(crate) fn complex_abs_bound(x: &ComplexBracket) -> BigExponentFloat {
+    let mut abs = BigExponentFloat::ZERO;
+    for (lo, hi) in x {
+        let end = if hi.ge_abs(lo) { hi } else { lo };
+        abs.add_prec_round_assign(end.abs(), BOUND_PREC, Ceiling);
+    }
+    abs
 }
 
 // mu(y) = ln Gamma(y) - (y - 1/2) ln y + y - ln(2 pi) / 2, where y = x + bi, x and b are positive,
@@ -95,15 +122,7 @@ fn stirling_mu_encl(
         x.mul_prec_round_ref_ref(y, BOUND_PREC, Ceiling).0
     };
     let [x, b] = y;
-    // An upper bound for U, which is an increasing function of |y|
-    let abs = y_abs_squared.1.sqrt_prec_round_ref(BOUND_PREC, Ceiling).0;
-    let u = (&abs << 1u32)
-        .div_prec_round(
-            abs.add_prec_round_ref_ref(&x.0, BOUND_PREC, Floor).0,
-            BOUND_PREC,
-            Ceiling,
-        )
-        .0;
+    let u = secant_squared_bound(y, y_abs_squared);
     // An upper bound for 1 / x^2
     let x_inverse_square =
         x.0.square_prec_round_ref(BOUND_PREC, Floor)
@@ -121,12 +140,7 @@ fn stirling_mu_encl(
     loop {
         let a = state.stirling_coefficient(k, prec);
         let term = p.each_ref().map(|p| encl_mul_signed(prec, p, &a));
-        let mut abs = BigExponentFloat::ZERO;
-        for (lo, hi) in &term {
-            let end = if hi.ge_abs(lo) { hi } else { lo };
-            abs.add_prec_round_assign(end.abs(), BOUND_PREC, Ceiling);
-        }
-        let remainder = mul_up(&u_power, &abs);
+        let remainder = mul_up(&u_power, &complex_abs_bound(&term));
         if k >= m || remainder <= tolerance {
             let imaginary_remainder =
                 [&u_power, &u, &x_power, &BigExponentFloat::from((k << 1) - 1)]
@@ -159,6 +173,41 @@ fn huge_logarithm() -> BigExponentFloat {
     BigExponentFloat::power_of_2(40i64)
 }
 
+// y = x + bi + n and n, where x is at least about 1/2, b > 0, and n is so large that Stirling's
+// series for y, and its derivative, converge fast. The result is `None` if the enclosures are too
+// wide.
+pub(crate) fn shifted_argument(
+    prec: u64,
+    threshold: u64,
+    [x, b]: &ComplexBracket,
+) -> Option<(ComplexBracket, u64)> {
+    if x.0 <= 0u32 || b.0 <= 0u32 {
+        // Both numbers are positive, and their enclosures have small relative widths.
+        fail_on_untested_path("shifted_argument, enclosure not positive");
+        return None;
+    }
+    // The series converge fast if |x + bi| is large and the argument isn't close to pi / 2, or if b
+    // is even larger.
+    let shift = if x.0 >= threshold || b.0 >= threshold << 1 {
+        0
+    } else {
+        threshold - u64::rounding_from(&x.0, Floor).0
+    };
+    let y = if shift == 0 {
+        x.clone()
+    } else {
+        encl_add(prec, x, &encl_exact(BigExponentFloat::from(shift)))
+    };
+    Some(([y, b.clone()], shift))
+}
+
+// The number of terms of Stirling's series for y, given an enclosure of |y|^2
+pub(crate) fn stirling_terms(w: u64, threshold: u64, y_abs_squared: &Bracket) -> u64 {
+    // y is at least about 2^(e - 1).
+    let e = u64::saturating_from(&(y_abs_squared.0.get_exponent().unwrap() >> 1u32));
+    ln_gamma_terms(w, max(threshold.significant_bits(), e))
+}
+
 // S for x + bi, where x is at least about 1/2 and b > 0, and the number n of factors of P. The
 // result is `None` if the enclosures are too wide.
 //
@@ -169,36 +218,15 @@ pub(crate) fn stirling_encl(
     prec: u64,
     w: u64,
     threshold: u64,
-    [x, b]: &ComplexBracket,
+    x: &ComplexBracket,
     state: &LnGammaState,
 ) -> Option<(ComplexBracket, u64)> {
-    if x.0 <= 0u32 || b.0 <= 0u32 {
-        // Both numbers are positive, and their enclosures have small relative widths.
-        fail_on_untested_path("stirling_encl, enclosure not positive");
-        return None;
-    }
-    // Stirling's series converges fast if |x + bi| is large and the argument isn't close to pi / 2,
-    // or if b is even larger.
-    let shift = if x.0 >= threshold || b.0 >= threshold << 1 {
-        0
-    } else {
-        threshold - u64::rounding_from(&x.0, Floor).0
-    };
-    let y = [
-        if shift == 0 {
-            x.clone()
-        } else {
-            encl_add(prec, x, &encl_exact(BigExponentFloat::from(shift)))
-        },
-        b.clone(),
-    ];
+    let (y, shift) = shifted_argument(prec, threshold, x)?;
     let norm = complex_encl_abs_squared(prec, &y);
     let (ln_lo, ln_hi) = ln_of_encl(&norm, prec);
     let ln = (ln_lo >> 1u32, ln_hi >> 1u32);
     let arg = atan_encl(prec, &encl_div(prec, &y[1], &y[0]));
-    // y is at least about 2^(e - 1).
-    let e = u64::saturating_from(&(norm.0.get_exponent().unwrap() >> 1u32));
-    let terms = ln_gamma_terms(w, max(threshold.significant_bits(), e));
+    let terms = stirling_terms(w, threshold, &norm);
     let mu = stirling_mu_encl(prec, w, terms, &y, &norm, state);
     let h = encl_sub(prec, &y[0], &encl_exact(BigExponentFloat::ONE_HALF));
     // (x - 1/2) ln|y| - b * arg(y) - x
@@ -311,15 +339,9 @@ impl GammaArgument {
         })
     }
 
-    // sin(pi(|r| + bi)) * e^(-pi b), where b is the imaginary part of this number, whose real part
-    // is k + r, and k is the integer from `reflection`; and whether r is negative. The result is
-    //
-    // sin(pi |r|) * (1 + q) / 2 + i * cos(pi r) * (1 - q) / 2, where q = e^(-2 pi b).
-    pub(crate) fn scaled_sin_pi_abs(
-        &self,
-        prec: u64,
-        pi_b: &Bracket,
-    ) -> Option<(ComplexBracket, bool)> {
+    // cos(pi r) and sin(pi |r|), where the real part of this number is k + r, and k is the integer
+    // from `reflection`; and whether r is negative
+    pub(crate) fn cos_sin_pi_abs(&self, prec: u64) -> Option<([Bracket; 2], bool)> {
         let kd = &self.reflection.as_ref().unwrap().kd;
         let is_negative = self.a < *kd;
         let (x, y) = if is_negative {
@@ -330,7 +352,7 @@ impl GammaArgument {
         let pi = pi_encl(prec);
         // The sine and cosine are only computed between 0 and about pi / 4.
         let abs_r = self.quotient(&[&x, &y], prec);
-        let [cos, sin] = if abs_r.1 <= 0.25f64 {
+        let cos_sin = if abs_r.1 <= 0.25f64 {
             cos_sin_encl(prec, &encl_mul(prec, &abs_r, &pi))?
         } else {
             let half = self.d() >> 1u32;
@@ -340,6 +362,19 @@ impl GammaArgument {
             )?;
             [c, s]
         };
+        Some((cos_sin, is_negative))
+    }
+
+    // sin(pi(|r| + bi)) * e^(-pi b), where b is the imaginary part of this number, whose real part
+    // is k + r, and k is the integer from `reflection`; and whether r is negative. The result is
+    //
+    // sin(pi |r|) * (1 + q) / 2 + i * cos(pi r) * (1 - q) / 2, where q = e^(-2 pi b).
+    pub(crate) fn scaled_sin_pi_abs(
+        &self,
+        prec: u64,
+        pi_b: &Bracket,
+    ) -> Option<(ComplexBracket, bool)> {
+        let ([cos, sin], is_negative) = self.cos_sin_pi_abs(prec)?;
         // (1 - q) / 2
         let (sinh_lo, sinh_hi) = one_minus_exp_neg_encl(prec, &(&pi_b.0 << 1u32, &pi_b.1 << 1u32));
         let sinh = (sinh_lo >> 1u32, sinh_hi >> 1u32);

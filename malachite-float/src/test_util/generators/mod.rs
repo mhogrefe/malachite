@@ -16720,6 +16720,70 @@ pub fn gaussian_rational_gamma_part_precs_and_rms_gen()
 }
 
 // Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexFloat::digamma_prec_round` is exact.
+pub fn complex_float_digamma_part_precs_and_rms_gen()
+-> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_digamma_part_precs_and_rms_gen,
+        &random_complex_float_digamma_part_precs_and_rms_gen,
+        &special_random_complex_float_digamma_part_precs_and_rms_gen,
+    )
+}
+
+// A rounding mode is `Exact` only if the corresponding part of the result of
+// `ComplexFloat::digamma_round` is exact.
+pub fn complex_float_digamma_rms_gen() -> Generator<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_complex_float_digamma_rms_gen,
+        &random_complex_float_digamma_rms_gen,
+        &special_random_complex_float_digamma_rms_gen,
+    )
+}
+
+// Both precisions are positive. The exponents are small. A rounding mode is `Exact` only if the
+// corresponding part of the result of `ComplexBigExponentFloat::digamma_prec_round` is exact.
+pub fn complex_big_exponent_float_digamma_part_precs_and_rms_gen() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_digamma_part_precs_and_rms_gen,
+        &random_complex_big_exponent_float_digamma_part_precs_and_rms_gen,
+        &special_random_complex_big_exponent_float_digamma_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. The exponents may be very large. A rounding mode is `Exact` only if
+// the corresponding part of the result of `ComplexBigExponentFloat::digamma_prec_round` is exact.
+pub fn complex_big_exponent_float_digamma_part_precs_and_rms_gen_var_1() -> Generator<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Generator::new(
+        &exhaustive_complex_big_exponent_float_digamma_part_precs_and_rms_gen_var_1,
+        &random_complex_big_exponent_float_digamma_part_precs_and_rms_gen_var_1,
+        &special_random_complex_big_exponent_float_digamma_part_precs_and_rms_gen_var_1,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
+// result of `ComplexBigExponentFloat::digamma_gaussian_rational_prec_round` is exact.
+pub fn gaussian_rational_digamma_part_precs_and_rms_gen()
+-> Generator<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Generator::new(
+        &exhaustive_gaussian_rational_digamma_part_precs_and_rms_gen,
+        &random_gaussian_rational_digamma_part_precs_and_rms_gen,
+        &special_random_gaussian_rational_digamma_part_precs_and_rms_gen,
+    )
+}
+
+// Both precisions are positive. A rounding mode is `Exact` only if the corresponding part of the
 // result of `ComplexFloat::ln_gamma_prec_round` is exact.
 pub fn complex_float_ln_gamma_part_precs_and_rms_gen()
 -> Generator<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {

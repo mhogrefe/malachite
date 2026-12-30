@@ -554,6 +554,8 @@ pub mod complex_big_exponent_float {
         pub mod wright_omega_gaussian_rational;
     }
     pub mod gamma {
+        pub mod digamma;
+        pub mod digamma_gaussian_rational;
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod gamma_gaussian_rational;
@@ -846,6 +848,8 @@ pub mod complex_float {
         pub mod wright_omega_gaussian_rational;
     }
     pub mod gamma {
+        pub mod digamma;
+        pub mod digamma_gaussian_rational;
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod gamma_gaussian_rational;

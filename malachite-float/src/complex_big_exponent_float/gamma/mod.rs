@@ -6,6 +6,14 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// The digamma function of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
+/// part rounded only once.
+pub mod digamma;
+/// The digamma function of a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding the number first.
+pub mod digamma_gaussian_rational;
+pub(crate) mod digamma_parts;
 /// The gamma function of a [`ComplexBigExponentFloat`](crate::ComplexBigExponentFloat), with each
 /// part rounded only once.
 #[allow(clippy::module_inception)]

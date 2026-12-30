@@ -18957,6 +18957,70 @@ const AZURITE_COMPLEX_STAGES_SLOW: &[(&str, &str)] = &[
         "az_complex_float",
     ),
     (
+        "demo_complex_float_digamma_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_prec_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_prec_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_prec_round_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_prec_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_prec_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_prec_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_round_assign_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_gaussian_rational_prec_round_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_gaussian_rational_prec_round_ref_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_gaussian_rational_prec_debug",
+        "az_complex_float",
+    ),
+    (
+        "demo_complex_float_digamma_gaussian_rational_prec_ref_debug",
+        "az_complex_float",
+    ),
+    (
         "demo_complex_float_ln_gamma_debug",
         "az_complex_float",
     ),
@@ -23146,6 +23210,46 @@ const AZURITE_COMPLEX_STAGES_SLOW: &[(&str, &str)] = &[
     ),
     (
         "demo_complex_big_exponent_float_reciprocal_gamma_gaussian_rational_prec_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_prec_round_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_prec_round_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_prec_round_assign_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_prec_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_prec_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_prec_assign_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_gaussian_rational_prec_round_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_gaussian_rational_prec_round_ref_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_gaussian_rational_prec_debug",
+        "az_complex_big_exponent_float",
+    ),
+    (
+        "demo_complex_big_exponent_float_digamma_gaussian_rational_prec_ref_debug",
         "az_complex_big_exponent_float",
     ),
     (
