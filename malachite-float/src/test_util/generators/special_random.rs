@@ -15138,52 +15138,6 @@ pub fn special_random_unsigned_unsigned_rounding_mode_triple_gen_var_10(
     )
 }
 
-pub fn special_random_unsigned_pair_gen_var_57(config: &GenConfig) -> It<(u64, u64)> {
-    Box::new(random_pairs(
-        EXAMPLE_SEED,
-        &|seed| {
-            striped_random_unsigneds(
-                seed,
-                config.get_or("mean_stripe_n", 16),
-                config.get_or("mean_stripe_d", 1),
-            )
-        },
-        &|seed| {
-            geometric_random_positive_unsigneds(
-                seed,
-                config.get_or("mean_small_n", 64),
-                config.get_or("mean_small_d", 1),
-            )
-        },
-    ))
-}
-
-pub fn special_random_unsigned_unsigned_rounding_mode_triple_gen_var_12(
-    config: &GenConfig,
-) -> It<(u64, u64, RoundingMode)> {
-    Box::new(
-        random_triples(
-            EXAMPLE_SEED,
-            &|seed| {
-                striped_random_unsigneds(
-                    seed,
-                    config.get_or("mean_stripe_n", 16),
-                    config.get_or("mean_stripe_d", 1),
-                )
-            },
-            &|seed| {
-                geometric_random_positive_unsigneds(
-                    seed,
-                    config.get_or("mean_small_n", 64),
-                    config.get_or("mean_small_d", 1),
-                )
-            },
-            &random_rounding_modes,
-        )
-        .filter(|(_, _, rm)| *rm != Exact),
-    )
-}
-
 pub fn special_random_unsigned_unsigned_rounding_mode_triple_gen_var_11(
     config: &GenConfig,
 ) -> It<(u64, u64, RoundingMode)> {

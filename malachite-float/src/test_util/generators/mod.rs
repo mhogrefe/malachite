@@ -8268,25 +8268,6 @@ pub fn unsigned_unsigned_rounding_mode_triple_gen_var_10() -> Generator<(u64, u6
     )
 }
 
-// All `(n, prec)` pairs with `prec` positive and small.
-pub fn unsigned_pair_gen_var_57() -> Generator<(u64, u64)> {
-    Generator::new(
-        &exhaustive_unsigned_pair_gen_var_57,
-        &random_unsigned_pair_gen_var_57,
-        &special_random_unsigned_pair_gen_var_57,
-    )
-}
-
-// All `(n, prec, RoundingMode)` triples with `prec` positive and small and the rounding mode not
-// `Exact`.
-pub fn unsigned_unsigned_rounding_mode_triple_gen_var_12() -> Generator<(u64, u64, RoundingMode)> {
-    Generator::new(
-        &exhaustive_unsigned_unsigned_rounding_mode_triple_gen_var_12,
-        &random_unsigned_unsigned_rounding_mode_triple_gen_var_12,
-        &special_random_unsigned_unsigned_rounding_mode_triple_gen_var_12,
-    )
-}
-
 // All `(u64, u64, RoundingMode)` that are valid inputs to `Float::factorial_prec_round`, with the
 // first element small.
 pub fn unsigned_unsigned_rounding_mode_triple_gen_var_11() -> Generator<(u64, u64, RoundingMode)> {

@@ -751,7 +751,8 @@ documented by git history.
   that take a `Rational`. `Float` also implements `Digamma` and `DigammaAssign`, and
   `primitive_float_digamma` and `primitive_float_digamma_rational` return primitive floats.
 - The zeros of the digamma function, correctly rounded: `digamma_zero_prec_round` and
-  `digamma_zero_prec` for `Float` and `BigExponentFloat`, and `primitive_float_digamma_zero`.
+  `digamma_zero_prec` for `Float` and `BigExponentFloat`, and `primitive_float_digamma_zero`. The
+  index of the zero is a `Natural`.
 - `BigExponentFloat::exp_x_minus_1_prec_round`, `power_of_2_x_minus_1_prec_round`, and
   `power_of_10_x_minus_1_prec_round`, with their other forms, no longer panic or run out of memory
   if $x$ is negative and its exponent is about $2^{64}$ or greater.
