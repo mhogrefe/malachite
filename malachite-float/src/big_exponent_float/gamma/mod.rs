@@ -17,6 +17,9 @@ pub mod digamma_zero;
 /// it.
 #[allow(clippy::module_inception)]
 pub mod gamma;
+/// Functions for computing the local extrema of the gamma function as
+/// [`BigExponentFloat`](super::BigExponentFloat)s.
+pub mod gamma_extremum;
 /// Functions for computing the logarithm of the absolute value of the gamma function of
 /// [`BigExponentFloat`](super::BigExponentFloat)s and [`Rational`](malachite_q::Rational)s.
 pub mod ln_abs_gamma;

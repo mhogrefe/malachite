@@ -12,6 +12,7 @@ pub(crate) fn register(runner: &mut Runner) {
     digamma::register(runner);
     digamma_zero::register(runner);
     gamma::register(runner);
+    gamma_extremum::register(runner);
     ln_abs_gamma::register(runner);
     ln_gamma::register(runner);
     reciprocal_gamma::register(runner);
@@ -21,6 +22,7 @@ mod digamma;
 mod digamma_zero;
 #[allow(clippy::module_inception)]
 mod gamma;
+mod gamma_extremum;
 mod ln_abs_gamma;
 mod ln_gamma;
 mod reciprocal_gamma;

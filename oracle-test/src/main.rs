@@ -7553,9 +7553,13 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
     ),
     ("demo_float_digamma_ref_debug", "az_float_digamma"),
     ("demo_float_digamma_zero_prec_round_debug", "az_float_digamma_zero"),
+    ("demo_float_gamma_extremum_prec_round_debug", "az_float_gamma_extremum"),
     ("demo_float_digamma_zero_prec_round_ref_debug", "az_float_digamma_zero"),
+    ("demo_float_gamma_extremum_prec_round_ref_debug", "az_float_gamma_extremum"),
     ("demo_float_digamma_zero_prec_debug", "az_float_digamma_zero"),
+    ("demo_float_gamma_extremum_prec_debug", "az_float_gamma_extremum"),
     ("demo_float_digamma_zero_prec_ref_debug", "az_float_digamma_zero"),
+    ("demo_float_gamma_extremum_prec_ref_debug", "az_float_gamma_extremum"),
     ("demo_float_digamma_round_debug", "az_float_digamma"),
     (
         "demo_float_reciprocal_gamma_assign_debug",
@@ -26553,16 +26557,32 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "az_big_exponent_float_digamma_zero",
     ),
     (
+        "demo_big_exponent_float_gamma_extremum_prec_round_debug",
+        "az_big_exponent_float_gamma_extremum",
+    ),
+    (
         "demo_big_exponent_float_digamma_zero_prec_round_ref_debug",
         "az_big_exponent_float_digamma_zero",
+    ),
+    (
+        "demo_big_exponent_float_gamma_extremum_prec_round_ref_debug",
+        "az_big_exponent_float_gamma_extremum",
     ),
     (
         "demo_big_exponent_float_digamma_zero_prec_debug",
         "az_big_exponent_float_digamma_zero",
     ),
     (
+        "demo_big_exponent_float_gamma_extremum_prec_debug",
+        "az_big_exponent_float_gamma_extremum",
+    ),
+    (
         "demo_big_exponent_float_digamma_zero_prec_ref_debug",
         "az_big_exponent_float_digamma_zero",
+    ),
+    (
+        "demo_big_exponent_float_gamma_extremum_prec_ref_debug",
+        "az_big_exponent_float_gamma_extremum",
     ),
     (
         "demo_big_exponent_float_digamma_prec_debug",
@@ -31627,6 +31647,8 @@ fn test_against_flint(build: bool) {
         "demo_big_exponent_float_digamma_rational_prec_debug",
         "demo_big_exponent_float_digamma_zero_prec_round_debug",
         "demo_big_exponent_float_digamma_zero_prec_debug",
+        "demo_big_exponent_float_gamma_extremum_prec_round_debug",
+        "demo_big_exponent_float_gamma_extremum_prec_debug",
     ] {
         check_demo_against_flint(&oracle, "../malachite-float", demo_name, "arf_gamma");
     }

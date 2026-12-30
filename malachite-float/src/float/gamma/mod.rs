@@ -16,6 +16,8 @@ pub mod digamma_zero;
 /// function of [`Float`](super::Float)s.
 #[allow(clippy::module_inception)]
 pub mod gamma;
+/// Functions for computing the local extrema of the gamma function as [`Float`](super::Float)s.
+pub mod gamma_extremum;
 /// Implementations of [`LnAbsGamma`](malachite_base::num::gamma::traits::LnAbsGamma) and
 /// [`LnAbsGammaAssign`](malachite_base::num::gamma::traits::LnAbsGammaAssign), traits for computing
 /// the logarithm of the absolute value of the gamma function of [`Float`](super::Float)s.

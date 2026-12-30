@@ -19,7 +19,8 @@
     - the same forms with the result `(Z, S, O)`, for the ops ln_abs_gamma and
       ln_abs_gamma_rational;
     - `BigExponentFloat::digamma_zero_prec_round(N, p, rm) = (Z, O)` and
-      `BigExponentFloat::digamma_zero_prec(N, p) = (Z, O)`, where N is an integer;
+      `BigExponentFloat::digamma_zero_prec(N, p) = (Z, O)`, where N is an integer, and the same with
+      gamma_extremum;
 
     where X and Z are BigExponentFloats in Malachite's exact hexadecimal format, Q is a Rational
     written as `a/b` or `a`, and S is `true` or `false`: whether Gamma is positive.
@@ -53,7 +54,8 @@
 
     The zero of psi with the index N is the only one between 1 and 2 if N = 0, and between -N and
     1 - N otherwise. psi is increasing there, so the zero is enclosed by bisection, with the sign of
-    arb_digamma at every midpoint.
+    arb_digamma at every midpoint. The extremum of Gamma with the index N is arb_gamma of a ball that
+    contains this zero.
 
     Any other nonempty line is an error, as is an input with no lines at all.
 */
@@ -158,7 +160,7 @@ parse_rational(fmpq_t q, const char * s)
 
 /* `ln` marks the logarithm of Gamma, and `abs` (with `ln`) the logarithm of |Gamma|, whose result
    comes with a sign. `digamma` marks the digamma function, and `zero` its zeros, whose index is
-   passed like a rational argument. */
+   passed like a rational argument. With `zero` but not `digamma`, Gamma is evaluated there. */
 typedef struct
 {
     const char * name;
@@ -181,7 +183,8 @@ static const op_t OPS[] = {
     {"ln_abs_gamma_rational", 0, 1, 1, 1, 0, 0},
     {"digamma", 0, 0, 0, 0, 1, 0},
     {"digamma_rational", 0, 1, 0, 0, 1, 0},
-    {"digamma_zero", 0, 1, 0, 0, 0, 1},
+    {"digamma_zero", 0, 1, 0, 0, 1, 1},
+    {"gamma_extremum", 0, 1, 0, 0, 0, 1},
 };
 
 /* Rounds the exact rational v, which is an integer or 1/k for an integer k > 0, to `prec` bits,
@@ -422,7 +425,11 @@ static void
 eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
 {
     if (op->zero)
+    {
         eval_zero(y, fmpq_numref(xq), wp);
+        if (!op->digamma)
+            arb_gamma(y, y, wp + 2 * fmpz_bits(fmpq_numref(xq)));
+    }
     else if (op->ln)
         eval_ln(y, xa, xq, wp);
     else if (near_zero(op, xa, wp))
@@ -649,7 +656,7 @@ expected(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong prec, 
 {
     if (op->zero)
     {
-        /* The zeros are not known to be dyadic. */
+        /* The zeros and the extrema are not known to be dyadic. */
         if (!fmpz_is_one(fmpq_denref(xq)) || fmpq_sgn(xq) < 0)
             return 2;
         return round_function(z, op, xa, xq, prec, rnd);

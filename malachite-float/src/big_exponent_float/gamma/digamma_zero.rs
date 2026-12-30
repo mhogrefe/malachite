@@ -32,7 +32,7 @@ const SEED_PREC: u64 = 64;
 // + 1/2), which is about ln m + 1 / (24m^2). This is solved for u by iteration. The derivative is
 // (pi / sin(pi * u))^2 - psi'(m + 1/2), which is about pi^2 + (pi * cot(pi * u))^2 - 1 / m. These
 // approximations are good even if n is 1, and nothing depends on their being so.
-fn digamma_zero_seed(n: &Natural) -> (BigExponentFloat, BigExponentFloat, u64) {
+pub(crate) fn digamma_zero_seed(n: &Natural) -> (BigExponentFloat, BigExponentFloat, u64) {
     if *n == 0u32 {
         return (
             BigExponentFloat::exact_from(1.4616321449683623f64),
@@ -77,8 +77,8 @@ fn bits_after_point(x: &BigExponentFloat) -> u64 {
     u64::saturating_from(&-x.get_exponent().unwrap())
 }
 
-// An enclosure of the nth zero of the digamma function psi. Its ends are at most about 2^(1 - `w`)
-// apart.
+// A number x that is close to the nth zero of the digamma function psi, and in the same interval
+// (see below), and an r <= 2^-`w` such that |psi(x)| <= r and x is at most r away from the zero.
 //
 // The zero with n = 0 is between 1 and 2, and for n > 0 the nth zero is between -n and 1 - n. psi
 // is increasing on each of these intervals. If c is in the interval, the zero is at most |psi(c)|
@@ -94,12 +94,12 @@ fn bits_after_point(x: &BigExponentFloat) -> u64 {
 // The bounds are proven in `Theory/Transcendental/PsiZero.lean`, Azurite. This replaces
 // `psiZeroFast` and `psiZeroFallback` from `AzBigExpFloat/PsiZero.lean`, Azurite, where the
 // bisection is separate.
-fn digamma_zero_encl(
+pub(crate) fn digamma_zero_approximation(
     n: &Natural,
     (mut x, mut slope, mut slope_bits): (BigExponentFloat, BigExponentFloat, u64),
     w: u64,
     state: &LnGammaState,
-) -> Bracket {
+) -> (BigExponentFloat, BigExponentFloat) {
     let n_bits = n.significant_bits();
     let is_first = *n == 0u32;
     let (mut lo, mut hi) = if is_first {
@@ -127,10 +127,7 @@ fn digamma_zero_encl(
             radius <<= 2u32;
         }
         if radius <= tolerance {
-            return (
-                x.sub_prec_round_ref_ref(&radius, prec, Floor).0,
-                x.add_prec_round(radius, prec, Ceiling).0,
-            );
+            return (x, radius);
         }
         if d_lo > 0u32 {
             hi = x.clone();
@@ -163,6 +160,22 @@ fn digamma_zero_encl(
         previous = Some((x, f));
         x = next;
     }
+}
+
+// An enclosure of the nth zero of the digamma function, found from `seed`. Its ends are at most
+// about 2^(1 - `w`) apart.
+fn digamma_zero_encl(
+    n: &Natural,
+    seed: (BigExponentFloat, BigExponentFloat, u64),
+    w: u64,
+    state: &LnGammaState,
+) -> Bracket {
+    let (x, radius) = digamma_zero_approximation(n, seed, w, state);
+    let prec = n.significant_bits() + w + 64;
+    (
+        x.sub_prec_round_ref_ref(&radius, prec, Floor).0,
+        x.add_prec_round(radius, prec, Ceiling).0,
+    )
 }
 
 crate_test_fn! {
