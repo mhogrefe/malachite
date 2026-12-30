@@ -552,6 +552,17 @@ pub mod complex_big_exponent_float {
         pub mod wright_omega;
         pub mod wright_omega_gaussian_rational;
     }
+    pub mod gamma {
+        #[allow(clippy::module_inception)]
+        pub mod gamma;
+        pub mod gamma_gaussian_rational;
+        pub mod ln_abs_gamma;
+        pub mod ln_abs_gamma_gaussian_rational;
+        pub mod ln_gamma;
+        pub mod ln_gamma_gaussian_rational;
+        pub mod reciprocal_gamma;
+        pub mod reciprocal_gamma_gaussian_rational;
+    }
     pub mod hyperbolic {
         pub mod acosh;
         pub mod acosh_gaussian_rational;
@@ -832,6 +843,17 @@ pub mod complex_float {
         pub mod unsigned_pow_x_minus_1_gaussian_rational;
         pub mod wright_omega;
         pub mod wright_omega_gaussian_rational;
+    }
+    pub mod gamma {
+        #[allow(clippy::module_inception)]
+        pub mod gamma;
+        pub mod gamma_gaussian_rational;
+        pub mod ln_abs_gamma;
+        pub mod ln_abs_gamma_gaussian_rational;
+        pub mod ln_gamma;
+        pub mod ln_gamma_gaussian_rational;
+        pub mod reciprocal_gamma;
+        pub mod reciprocal_gamma_gaussian_rational;
     }
     pub mod hyperbolic {
         pub mod acosh;

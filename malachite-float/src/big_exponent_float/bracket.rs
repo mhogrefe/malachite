@@ -12,8 +12,10 @@
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use core::cmp::Ordering;
+use malachite_base::fail_on_untested_path;
 use malachite_base::num::arithmetic::traits::Abs;
 use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
+use malachite_base::num::comparison::traits::PartialOrdAbs;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
@@ -77,6 +79,156 @@ pub(crate) fn encl_div(prec: u64, a: &Bracket, b: &Bracket) -> Bracket {
         a.0.div_prec_round_ref_ref(&b.1, prec, Floor).0,
         a.1.div_prec_round_ref_ref(&b.0, prec, Ceiling).0,
     )
+}
+
+// The precision of bounds that don't need to be tight.
+pub(crate) const BOUND_PREC: u64 = 64;
+
+pub(crate) fn lesser(x: BigExponentFloat, y: BigExponentFloat) -> BigExponentFloat {
+    if x <= y { x } else { y }
+}
+
+pub(crate) fn greater(x: BigExponentFloat, y: BigExponentFloat) -> BigExponentFloat {
+    if x >= y { x } else { y }
+}
+
+pub(crate) fn encl_exact(x: BigExponentFloat) -> Bracket {
+    (x.clone(), x)
+}
+
+pub(crate) fn encl_neg(x: &Bracket) -> Bracket {
+    (-&x.1, -&x.0)
+}
+
+// The enclosure x with its ends moved outward by d.
+pub(crate) fn encl_widen(prec: u64, x: &Bracket, d: &BigExponentFloat) -> Bracket {
+    (
+        x.0.sub_prec_round_ref_ref(d, prec, Floor).0,
+        x.1.add_prec_round_ref_ref(d, prec, Ceiling).0,
+    )
+}
+
+// The product of two enclosures of numbers with any signs, rounded outward at precision `prec`.
+pub(crate) fn encl_mul_signed(prec: u64, x: &Bracket, y: &Bracket) -> Bracket {
+    if x.0 < 0u32 && x.1 <= 0u32 {
+        return encl_neg(&encl_mul_signed(prec, &encl_neg(x), y));
+    } else if y.0 < 0u32 && y.1 <= 0u32 {
+        return encl_neg(&encl_mul_signed(prec, x, &encl_neg(y)));
+    }
+    let down = |x: &BigExponentFloat, y| x.mul_prec_round_ref_ref(y, prec, Floor).0;
+    let up = |x: &BigExponentFloat, y| x.mul_prec_round_ref_ref(y, prec, Ceiling).0;
+    match (x.0 >= 0u32, y.0 >= 0u32) {
+        (true, true) => encl_mul(prec, x, y),
+        (false, true) => (down(&x.0, &y.1), up(&x.1, &y.1)),
+        (true, false) => (down(&x.1, &y.0), up(&x.1, &y.1)),
+        (false, false) => (
+            lesser(down(&x.0, &y.1), down(&x.1, &y.0)),
+            greater(up(&x.0, &y.0), up(&x.1, &y.1)),
+        ),
+    }
+}
+
+// The quotient of an enclosure of a number with any sign by one of a positive number, rounded
+// outward at precision `prec`.
+pub(crate) fn encl_div_signed(prec: u64, x: &Bracket, y: &Bracket) -> Bracket {
+    if x.0 >= 0u32 {
+        encl_div(prec, x, y)
+    } else if x.1 <= 0u32 {
+        encl_neg(&encl_div(prec, &encl_neg(x), y))
+    } else {
+        (
+            x.0.div_prec_round_ref_ref(&y.0, prec, Floor).0,
+            x.1.div_prec_round_ref_ref(&y.0, prec, Ceiling).0,
+        )
+    }
+}
+
+pub(crate) fn encl_square_signed(prec: u64, x: &Bracket) -> Bracket {
+    let (lo, hi) = if x.0 >= 0u32 {
+        (&x.0, &x.1)
+    } else if x.1 <= 0u32 {
+        (&x.1, &x.0)
+    } else {
+        let hi = if x.1.ge_abs(&x.0) { &x.1 } else { &x.0 };
+        return (
+            BigExponentFloat::ZERO,
+            hi.square_prec_round_ref(prec, Ceiling).0,
+        );
+    };
+    (
+        lo.square_prec_round_ref(prec, Floor).0,
+        hi.square_prec_round_ref(prec, Ceiling).0,
+    )
+}
+
+// Upper bounds for the width d of an enclosure and for d / lo, where the lower end lo is positive
+pub(crate) fn encl_widths(x: &Bracket) -> (BigExponentFloat, BigExponentFloat) {
+    let d = x.1.sub_prec_round_ref_ref(&x.0, BOUND_PREC, Ceiling).0;
+    let r = d.div_prec_round_ref_ref(&x.0, BOUND_PREC, Ceiling).0;
+    (d, r)
+}
+
+// The enclosure x of a positive number, with its upper end multiplied by 1 + r.
+pub(crate) fn encl_raise(prec: u64, (lo, hi): Bracket, r: &BigExponentFloat) -> Bracket {
+    let excess = hi.mul_prec_round_ref_ref(r, BOUND_PREC, Ceiling).0;
+    (lo, hi.add_prec_round(excess, prec, Ceiling).0)
+}
+
+// If f is concave on the nonnegative numbers and f(0) = 0, f(x(1 + r)) <= f(x)(1 + r) for x, r >=
+// 0. This applies to the arctangent, to the sine between 0 and pi, and to 1 - e^(-x). So these
+// functions are evaluated at the lower end of the enclosure of a positive number, and the error is
+// relative.
+
+pub(crate) fn atan_encl(prec: u64, x: &Bracket) -> Bracket {
+    encl_raise(
+        prec,
+        floor_bracket(x.0.atan_prec_round_ref(prec, Floor).0, prec),
+        &encl_widths(x).1,
+    )
+}
+
+// 1 - e^(-x), where x is positive
+pub(crate) fn one_minus_exp_neg_encl(prec: u64, x: &Bracket) -> Bracket {
+    encl_raise(
+        prec,
+        floor_bracket(-(-&x.0).exp_x_minus_1_prec_round(prec, Ceiling).0, prec),
+        &encl_widths(x).1,
+    )
+}
+
+// The cosine and sine of x, or `None` if its enclosure is too wide. If the enclosure is between 0
+// and 1, the errors are relative, and otherwise they are absolute.
+pub(crate) fn cos_sin_encl(prec: u64, x: &Bracket) -> Option<[Bracket; 2]> {
+    if x.1 == 0u32 && x.0 == 0u32 {
+        return Some([encl_exact(BigExponentFloat::ONE), encl_exact(BigExponentFloat::ZERO)]);
+    }
+    let (s, c, _, _) = x.0.sin_cos_prec_round_ref(prec, Floor);
+    let (s, c) = (floor_bracket(s, prec), floor_bracket(c, prec));
+    if x.0 > 0u32 && x.1 <= 1u32 {
+        let (d, r) = encl_widths(x);
+        let c_lo = c.0.sub_prec_round_ref_ref(&d, prec, Floor).0;
+        Some([(c_lo, c.1), encl_raise(prec, s, &r)])
+    } else {
+        let d = x.1.sub_prec_round_ref_ref(&x.0, BOUND_PREC, Ceiling).0;
+        // Both functions change by at most d.
+        (d <= 1u32).then(|| [encl_widen(prec, &c, &d), encl_widen(prec, &s, &d)])
+    }
+}
+
+// e^x, or `None` if the enclosure of x is too wide. If d <= 1, e^d <= 1 + 2d.
+pub(crate) fn exp_encl(prec: u64, x: &Bracket) -> Option<Bracket> {
+    let d = x.1.sub_prec_round_ref_ref(&x.0, BOUND_PREC, Ceiling).0;
+    if d > 1u32 {
+        // The working precision accounts for the size of x.
+        fail_on_untested_path("exp_encl, enclosure wider than 1");
+        return None;
+    }
+    let e = floor_bracket(x.0.exp_prec_round_ref(prec, Floor).0, prec);
+    Some(encl_raise(prec, e, &(d << 1u32)))
+}
+
+pub(crate) fn pi_encl(prec: u64) -> Bracket {
+    floor_bracket(BigExponentFloat::pi_prec_round(prec, Floor).0, prec)
 }
 
 // A bracket at Ziv level `w` made strict on both sides: each end is moved outward by a 2^(-2w)-th

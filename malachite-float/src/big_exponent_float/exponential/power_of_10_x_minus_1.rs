@@ -107,7 +107,9 @@ pub(crate) fn power_of_10_x_minus_1_helper(
         return (y, o);
     }
     let integer = finite_is_integer(&x);
+    // If x is negative, it may be too large to be converted to an `Integer`.
     if integer
+        && sign
         && let Some(result) =
             power_of_10_x_minus_1_integer_exact(&Integer::try_from(&*x).unwrap(), prec, rm)
     {

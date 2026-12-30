@@ -23167,3 +23167,463 @@ pub fn exhaustive_gaussian_rational_unsigned_pow_x_minus_1_part_precs_and_rms_ge
         .filter(gaussian_rational_unsigned_pow_x_minus_1_prec_round_valid),
     )
 }
+
+pub(crate) fn complex_float_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(ComplexFloat, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.gamma_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_gamma_part_precs_and_rms_gen()
+-> It<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_float_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_gamma_round_valid(
+    (x, rm_re, rm_im): &(ComplexFloat, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.gamma_round_ref(Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_gamma_rms_gen() -> It<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|(x, (rm_re, rm_im))| (x, rm_re, rm_im))
+        .filter(complex_float_gamma_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if !complex_big_exponent_float_hyperbolic_argument_is_small(x) {
+        return false;
+    }
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.gamma_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_gamma_part_precs_and_rms_gen() -> It<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_big_exponent_float_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn gaussian_rational_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexBigExponentFloat::gamma_gaussian_rational_prec_ref(x, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_gamma_part_precs_and_rms_gen()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(gaussian_rational_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_ln_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(ComplexFloat, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.ln_gamma_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_ln_gamma_part_precs_and_rms_gen()
+-> It<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_float_ln_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_ln_gamma_round_valid(
+    (x, rm_re, rm_im): &(ComplexFloat, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.ln_gamma_round_ref(Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_ln_gamma_rms_gen() -> It<(ComplexFloat, RoundingMode, RoundingMode)>
+{
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|(x, (rm_re, rm_im))| (x, rm_re, rm_im))
+        .filter(complex_float_ln_gamma_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_ln_gamma_prec_round_valid_2(
+    (x, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.ln_gamma_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub(crate) fn complex_big_exponent_float_ln_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    complex_big_exponent_float_hyperbolic_argument_is_small(x)
+        && complex_big_exponent_float_ln_gamma_prec_round_valid_2(&(
+            x.clone(),
+            *prec_re,
+            *prec_im,
+            *rm_re,
+            *rm_im,
+        ))
+}
+
+pub fn exhaustive_complex_big_exponent_float_ln_gamma_part_precs_and_rms_gen() -> It<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_big_exponent_float_ln_gamma_prec_round_valid),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_ln_gamma_part_precs_and_rms_gen_var_1() -> It<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_big_exponent_float_ln_gamma_prec_round_valid_2),
+    )
+}
+
+pub(crate) fn gaussian_rational_ln_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexBigExponentFloat::ln_gamma_gaussian_rational_prec_ref(x, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_ln_gamma_part_precs_and_rms_gen()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(gaussian_rational_ln_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_reciprocal_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(ComplexFloat, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.reciprocal_gamma_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_reciprocal_gamma_part_precs_and_rms_gen()
+-> It<(ComplexFloat, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_float_reciprocal_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_reciprocal_gamma_round_valid(
+    (x, rm_re, rm_im): &(ComplexFloat, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.reciprocal_gamma_round_ref(Nearest, Nearest);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_float_reciprocal_gamma_rms_gen()
+-> It<(ComplexFloat, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+        )
+        .map(|(x, (rm_re, rm_im))| (x, rm_re, rm_im))
+        .filter(complex_float_reciprocal_gamma_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_reciprocal_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) -> bool {
+    if !complex_big_exponent_float_hyperbolic_argument_is_small(x) {
+        return false;
+    }
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) = x.reciprocal_gamma_prec_ref(*prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_reciprocal_gamma_part_precs_and_rms_gen() -> It<(
+    ComplexBigExponentFloat,
+    u64,
+    u64,
+    RoundingMode,
+    RoundingMode,
+)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(complex_big_exponent_float_reciprocal_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn gaussian_rational_reciprocal_gamma_prec_round_valid(
+    (x, prec_re, prec_im, rm_re, rm_im): &(GaussianRational, u64, u64, RoundingMode, RoundingMode),
+) -> bool {
+    if *rm_re != Exact && *rm_im != Exact {
+        return true;
+    }
+    let (_, o_re, o_im) =
+        ComplexBigExponentFloat::reciprocal_gamma_gaussian_rational_prec_ref(x, *prec_re, *prec_im);
+    (*rm_re != Exact || o_re == Equal) && (*rm_im != Exact || o_im == Equal)
+}
+
+pub fn exhaustive_gaussian_rational_reciprocal_gamma_part_precs_and_rms_gen()
+-> It<(GaussianRational, u64, u64, RoundingMode, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_pairs_from_single(exhaustive_positive_primitive_ints()),
+                exhaustive_pairs_from_single(exhaustive_rounding_modes()),
+            ),
+        )
+        .map(|(x, ((prec_re, prec_im), (rm_re, rm_im)))| (x, prec_re, prec_im, rm_re, rm_im))
+        .filter(gaussian_rational_reciprocal_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_ln_abs_gamma_prec_round_valid(
+    (x, prec, rm): &(ComplexFloat, u64, RoundingMode),
+) -> bool {
+    *rm != Exact || x.ln_abs_gamma_prec_ref(*prec).1 == Equal
+}
+
+pub fn exhaustive_complex_float_ln_abs_gamma_prec_and_rm_gen()
+-> It<(ComplexFloat, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_floats(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(complex_float_ln_abs_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn complex_float_ln_abs_gamma_round_valid(
+    (x, rm): &(ComplexFloat, RoundingMode),
+) -> bool {
+    *rm != Exact || x.ln_abs_gamma_round_ref(Nearest).1 == Equal
+}
+
+pub fn exhaustive_complex_float_ln_abs_gamma_rm_gen() -> It<(ComplexFloat, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(exhaustive_complex_floats(), exhaustive_rounding_modes())
+            .filter(complex_float_ln_abs_gamma_round_valid),
+    )
+}
+
+pub(crate) fn complex_big_exponent_float_ln_abs_gamma_prec_round_valid(
+    (x, prec, rm): &(ComplexBigExponentFloat, u64, RoundingMode),
+) -> bool {
+    complex_big_exponent_float_hyperbolic_argument_is_small(x)
+        && (*rm != Exact || x.ln_abs_gamma_prec_ref(*prec).1 == Equal)
+}
+
+pub fn exhaustive_complex_big_exponent_float_ln_abs_gamma_prec_and_rm_gen()
+-> It<(ComplexBigExponentFloat, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(complex_big_exponent_float_ln_abs_gamma_prec_round_valid),
+    )
+}
+
+pub(crate) fn ln_abs_gamma_gaussian_rational_prec_round_valid(
+    (x, prec, rm): &(GaussianRational, u64, RoundingMode),
+) -> bool {
+    *rm != Exact
+        || ComplexBigExponentFloat::ln_abs_gamma_gaussian_rational_prec_ref(x, *prec).1 == Equal
+}
+
+pub fn exhaustive_gaussian_rational_ln_abs_gamma_prec_and_rm_gen()
+-> It<(GaussianRational, u64, RoundingMode)> {
+    Box::new(
+        exhaustive_pairs(
+            exhaustive_gaussian_rationals(),
+            exhaustive_pairs(
+                exhaustive_positive_primitive_ints(),
+                exhaustive_rounding_modes(),
+            ),
+        )
+        .map(|(x, (prec, rm))| (x, prec, rm))
+        .filter(ln_abs_gamma_gaussian_rational_prec_round_valid),
+    )
+}
+
+pub fn exhaustive_complex_big_exponent_float_unsigned_pair_gen_var_4()
+-> It<(ComplexBigExponentFloat, u64)> {
+    Box::new(
+        exhaustive_pairs_big_tiny(
+            exhaustive_complex_big_exponent_floats(),
+            exhaustive_positive_primitive_ints(),
+        )
+        .filter(|(x, _)| complex_big_exponent_float_hyperbolic_argument_is_small(x)),
+    )
+}

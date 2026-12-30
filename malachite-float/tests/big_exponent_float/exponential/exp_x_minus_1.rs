@@ -918,6 +918,28 @@ fn test_exp_x_minus_1_prec_round() {
     test("-1.3e9", "-0x5.0E+7", 100, Nearest, "-1.0", "-0x1.0", Less);
 }
 
+// The exponent of x is close to 2^64, or greater than that.
+#[test]
+fn test_exp_x_minus_1_prec_round_huge_negative() {
+    let test = |s, rm, out: &str, o_out: Ordering| {
+        let (y, o) = exp_x_minus_1_prec_round_all(&hex(s), 10, rm);
+        assert_eq!(y.to_string(), out);
+        assert_eq!(o, o_out);
+    };
+    for s in [
+        "-1.0E+4611686018427387903",
+        "-1.0E+4611686018427387904",
+        "-1.8E+5000000000000000000",
+        "-1.0E+10000000000000000000000",
+    ] {
+        test(s, Floor, "-1.0", Less);
+        test(s, Up, "-1.0", Less);
+        test(s, Nearest, "-1.0", Less);
+        test(s, Ceiling, "-0.99902", Greater);
+        test(s, Down, "-0.99902", Greater);
+    }
+}
+
 #[test]
 fn test_exp_x_minus_1_rational_prec_round() {
     for rm in exhaustive_rounding_modes() {

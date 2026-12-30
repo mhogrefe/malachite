@@ -219,6 +219,8 @@ pub mod elliptic;
 pub mod exhaustive;
 /// Functions related to exponentiation of [`ComplexFloat`]s.
 pub mod exponential;
+/// The gamma function of [`ComplexFloat`]s.
+pub mod gamma;
 /// Hyperbolic functions of [`ComplexFloat`]s.
 pub mod hyperbolic;
 #[cfg(feature = "random")]

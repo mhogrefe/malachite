@@ -221,6 +221,7 @@ impl Deref for PolarComparableComplexBigExponentFloatRef<'_> {
 pub mod arithmetic;
 /// Basic constants of [`ComplexBigExponentFloat`]s.
 pub mod basic;
+pub(crate) mod bracket;
 /// Traits for comparing [`ComplexBigExponentFloat`]s for equality, with each other and with other
 /// numeric types, and for hashing and ordering them.
 pub mod comparison;
@@ -233,6 +234,8 @@ pub mod elliptic;
 pub mod exhaustive;
 /// Functions related to exponentiation of [`ComplexBigExponentFloat`]s.
 pub mod exponential;
+/// The gamma function of [`ComplexBigExponentFloat`]s.
+pub mod gamma;
 /// Hyperbolic functions of [`ComplexBigExponentFloat`]s.
 pub mod hyperbolic;
 #[cfg(feature = "random")]

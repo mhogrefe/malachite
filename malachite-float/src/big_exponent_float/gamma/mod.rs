@@ -6,6 +6,7 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+pub(crate) mod digamma;
 /// Functions for computing the gamma function of [`BigExponentFloat`](super::BigExponentFloat)s and
 /// [`Rational`](malachite_q::Rational)s, and the implementation shared by the functions related to
 /// it.

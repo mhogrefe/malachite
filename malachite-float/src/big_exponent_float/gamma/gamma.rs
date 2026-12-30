@@ -48,7 +48,7 @@ use malachite_q::Rational;
 //
 // This replaces `lnGammaShiftExp` from `AzFloat/LnGammaBracket.lean`, Azurite, where the threshold
 // is the power of 2 in (w / 4, w / 2].
-const fn ln_gamma_shift_threshold(w: u64, x_bits: u64) -> u64 {
+pub(crate) const fn ln_gamma_shift_threshold(w: u64, x_bits: u64) -> u64 {
     let c = if w < 1280 {
         6
     } else {
@@ -99,7 +99,7 @@ fn ln_gamma_shift(x_lo: &BigExponentFloat, e: &Integer, t: u64) -> u64 {
 //
 // This is equivalent to `lnGammaTerms` and `lnGammaTermsGo` from `AzFloat/LnGammaBracket.lean`,
 // Azurite.
-fn ln_gamma_terms(w: u64, e: u64) -> u64 {
+pub(crate) fn ln_gamma_terms(w: u64, e: u64) -> u64 {
     let target = w.saturating_add(24).saturating_mul(2);
     let bits = e.saturating_mul(4).saturating_add(7);
     let candidates = w >> 1;
@@ -131,22 +131,26 @@ fn rising_encl(prec: u64, x: &Bracket, n: u64) -> Bracket {
     product
 }
 
-// The enclosure of a_k / y^(2k - 1), where a_k = T_k / ((2k - 1) * (4^(2k) - 2^(2k))), from the
-// tangent number T_k and an enclosure `p` of y^(-(2k - 1)).
-//
-// This is equivalent to `stirlingTermEncl` from `AzFloat/LnGammaBracket.lean`, Azurite.
-fn stirling_term_encl(prec: u64, t: &Natural, k: u64, p: &Bracket) -> Bracket {
+// The enclosure of a_k = T_k / ((2k - 1) * (4^(2k) - 2^(2k))), from the tangent number T_k.
+fn stirling_coefficient_encl(prec: u64, t: &Natural, k: u64) -> Bracket {
     let numerator = BigExponentFloat::from(t);
     let denominator = BigExponentFloat::from(
         (Natural::power_of_2(k << 2) - Natural::power_of_2(k << 1)) * Natural::from((k << 1) - 1),
     );
-    let coefficient = (
+    (
         numerator
             .div_prec_round_ref_ref(&denominator, prec, Floor)
             .0,
         numerator.div_prec_round(denominator, prec, Ceiling).0,
-    );
-    encl_mul(prec, &coefficient, p)
+    )
+}
+
+// The enclosure of a_k / y^(2k - 1), where a_k is as in `stirling_coefficient_encl`, from the
+// tangent number T_k and an enclosure `p` of y^(-(2k - 1)).
+//
+// This is equivalent to `stirlingTermEncl` from `AzFloat/LnGammaBracket.lean`, Azurite.
+fn stirling_term_encl(prec: u64, t: &Natural, k: u64, p: &Bracket) -> Bracket {
+    encl_mul(prec, &stirling_coefficient_encl(prec, t, k), p)
 }
 
 // The enclosure of mu(y) = ln Gamma(y) - (y - 1/2) ln y + y - ln(2 pi) / 2 from an enclosure `y` of
@@ -809,6 +813,12 @@ impl LnGammaState {
             enclosures,
             tangents: RefCell::new(take_cached_tangent_numbers()),
         }
+    }
+
+    // The enclosure of the coefficient a_k, for k >= 1, of Stirling's series a_1 / y - a_2 / y^3 +
+    // a_3 / y^5 - ...
+    pub(crate) fn stirling_coefficient(&self, k: u64, prec: u64) -> Bracket {
+        stirling_coefficient_encl(prec, self.tangents.borrow_mut().get(k), k)
     }
 
     // The enclosure of Gamma(x), or of 1 / Gamma(x) if `recip` is set, at Ziv level `w`, from an

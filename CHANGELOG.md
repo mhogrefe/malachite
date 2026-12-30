@@ -641,6 +641,18 @@ documented by git history.
   `wright_omega_prec_round` and the other members of its family, including versions that take a
   `GaussianRational`. Each part of the result is rounded only once, and is accurate even if it is
   extremely small. `ComplexFloat` also implements `WrightOmega` and `WrightOmegaAssign`.
+- The gamma function of `ComplexFloat`s and `ComplexBigExponentFloat`s: `gamma_prec_round` and the
+  other members of its family, including versions that take a `GaussianRational`. Each part is
+  correctly rounded, even if it is extremely small or extremely close to a number with few bits.
+  `ComplexFloat` also implements `Gamma` and `GammaAssign`.
+- The reciprocal gamma function of `ComplexFloat`s and `ComplexBigExponentFloat`s, and the logarithm
+  of their gamma function: `reciprocal_gamma_prec_round`, `ln_gamma_prec_round`, and the other
+  members of their families, including versions that take a `GaussianRational`. Each part is
+  correctly rounded, even if it is extremely small or extremely close to a number with few bits.
+  `ln_gamma` is the branch that is analytic except on the nonpositive real axis, not the principal
+  logarithm of the gamma function. `ComplexFloat` also implements `ReciprocalGamma`, `LnGamma`, and
+  their `Assign` versions. `ln_abs_gamma_prec_round` and the other members of its family compute only
+  the real part, $\ln|\Gamma(x)|$, and return a `Float` or a `BigExponentFloat`.
 - The Gudermannian function of `ComplexFloat`s and `ComplexBigExponentFloat`s and its inverse:
   `gudermannian_prec_round`, `inverse_gudermannian_prec_round`, and the other members of their
   families, including versions that take a `GaussianRational`. Each part of the result is rounded
@@ -730,6 +742,9 @@ documented by git history.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.
+- `BigExponentFloat::exp_x_minus_1_prec_round`, `power_of_2_x_minus_1_prec_round`, and
+  `power_of_10_x_minus_1_prec_round`, with their other forms, no longer panic or run out of memory
+  if $x$ is negative and its exponent is about $2^{64}$ or greater.
 
 ## 0.15.0 — 2026-11-22
 

@@ -74,7 +74,10 @@ pub(crate) fn power_of_2_x_minus_1_helper(
         BigExponentFloat(Zero) => return (BigExponentFloat::ZERO, Equal),
         BigExponentFloat(Finite { sign, exponent, .. }) => (*sign, exponent),
     };
-    if finite_is_integer(&x) {
+    let far_below = !sign && far_below_minus_one(exponent, prec);
+    // If x is an integer that is far below 0, 2^x - 1 has more than `prec` bits. x may be too large
+    // to be converted to an `Integer`.
+    if !far_below && finite_is_integer(&x) {
         // 2^n - 1 is computed by a single rounded subtraction, which also decides whether it is
         // exact.
         return power_of_2_integer(Integer::try_from(&*x).unwrap()).sub_prec_round(
@@ -99,7 +102,7 @@ pub(crate) fn power_of_2_x_minus_1_helper(
         // x is near or below the bottom of `Float`'s exponent range.
         return ziv_loop(prec, rm, |wp| power_of_2_x_minus_1_tiny_approx(&x, wp));
     }
-    if !sign && far_below_minus_one(exponent, prec) {
+    if far_below {
         return round_nudged(&BigExponentFloat::NEGATIVE_ONE, true, prec, rm);
     }
     let n = Integer::rounding_from(&*x, Floor).0;

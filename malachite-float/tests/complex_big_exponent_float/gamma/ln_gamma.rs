@@ -1,0 +1,3300 @@
+// Copyright © 2026 Mikhail Hogrefe
+//
+// This file is part of Malachite.
+//
+// Malachite is free software: you can redistribute it and/or modify it under the terms of the GNU
+// Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
+// 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
+
+use core::str::FromStr;
+use malachite_base::num::arithmetic::traits::Conjugate;
+use malachite_base::num::conversion::traits::{FromStringBase, ToStringBase};
+use malachite_base::oracle_row;
+use malachite_base::rounding_modes::RoundingMode::{self, *};
+use malachite_float::ComplexBigExponentFloat;
+use malachite_float::complex_big_exponent_float::ComparableComplexBigExponentFloatRef;
+use malachite_float::test_util::generators::{
+    complex_big_exponent_float_ln_gamma_part_precs_and_rms_gen,
+    complex_big_exponent_float_ln_gamma_part_precs_and_rms_gen_var_1,
+    complex_big_exponent_float_part_precs_gen_var_2,
+};
+use std::cmp::Ordering::{self, *};
+
+#[test]
+fn test_ln_gamma_prec_round() {
+    let test = |s,
+                prec_re: u64,
+                prec_im: u64,
+                rm_re,
+                rm_im,
+                out: &str,
+                o_re_out: Ordering,
+                o_im_out: Ordering| {
+        let x = ComplexBigExponentFloat::from_str(s).unwrap();
+        let mut z_1 = x.clone();
+        let (o_re_1, o_im_1) = z_1.ln_gamma_prec_round_assign(prec_re, prec_im, rm_re, rm_im);
+        for (z, o_re, o_im) in [
+            x.clone()
+                .ln_gamma_prec_round(prec_re, prec_im, rm_re, rm_im),
+            x.ln_gamma_prec_round_ref(prec_re, prec_im, rm_re, rm_im),
+            (z_1, o_re_1, o_im_1),
+        ] {
+            assert!(z.is_valid());
+            assert_eq!(z.to_string(), out);
+            assert_eq!(o_re, o_re_out);
+            assert_eq!(o_im, o_im_out);
+        }
+    };
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        1,
+        Floor,
+        Ceiling,
+        "-4.0+0.50i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        1,
+        Ceiling,
+        Floor,
+        "-2.0+0.25i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        1,
+        Down,
+        Up,
+        "-2.0+0.50i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        1,
+        Up,
+        Down,
+        "-4.0+0.25i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        1,
+        Nearest,
+        Nearest,
+        "-4.0+0.25i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        100,
+        Floor,
+        Ceiling,
+        "-4.0+0.251510925094059543288121318041i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        100,
+        Ceiling,
+        Floor,
+        "-2.0+0.25151092509405954328812131804080i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        100,
+        Down,
+        Up,
+        "-2.0+0.251510925094059543288121318041i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        100,
+        Up,
+        Down,
+        "-4.0+0.25151092509405954328812131804080i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        100,
+        Nearest,
+        Nearest,
+        "-4.0+0.25151092509405954328812131804080i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        100,
+        1,
+        Floor,
+        Ceiling,
+        "-3.516739379420071498594518447936+0.50i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        100,
+        1,
+        Ceiling,
+        Floor,
+        "-3.5167393794200714985945184479325+0.25i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        100,
+        1,
+        Down,
+        Up,
+        "-3.5167393794200714985945184479325+0.50i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        100,
+        1,
+        Up,
+        Down,
+        "-3.516739379420071498594518447936+0.25i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        100,
+        1,
+        Nearest,
+        Nearest,
+        "-3.516739379420071498594518447936+0.25i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        20,
+        53,
+        Floor,
+        Ceiling,
+        "-3.5167427+0.25151092509405959i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        20,
+        53,
+        Ceiling,
+        Floor,
+        "-3.516739+0.25151092509405953i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        20,
+        53,
+        Down,
+        Up,
+        "-3.516739+0.25151092509405959i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        20,
+        53,
+        Up,
+        Down,
+        "-3.5167427+0.25151092509405953i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        20,
+        53,
+        Nearest,
+        Nearest,
+        "-3.516739+0.25151092509405953i",
+        Greater,
+        Less,
+    );
+    test("NaN", 10, 5, Nearest, Floor, "NaN+NaN*i", Equal, Equal);
+    test("NaN-0.0i", 10, 5, Nearest, Floor, "NaN+NaN*i", Equal, Equal);
+    test(
+        "NaN+NaN*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "1.0+NaN*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("NaN+1.0i", 10, 5, Nearest, Floor, "NaN+NaN*i", Equal, Equal);
+    test(
+        "1.0+Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "NaN-Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("Infinity", 10, 5, Nearest, Floor, "Infinity", Equal, Equal);
+    test(
+        "Infinity-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity",
+        Equal,
+        Equal,
+    );
+    test(
+        "Infinity-2.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "Infinity+Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "Infinity+NaN*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity+1.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity-Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("0.0", 10, 5, Nearest, Floor, "Infinity+NaN*i", Equal, Equal);
+    test(
+        "-0.0",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-0.0-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("1.0", 10, 5, Nearest, Floor, "0.0", Equal, Equal);
+    test("1.0-0.0i", 10, 5, Nearest, Floor, "0.0", Equal, Equal);
+    test(
+        "-1.0",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-1.0-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("1.0i", 10, 5, Nearest, Floor, "-0.65137-1.88i", Less, Less);
+    test("-1.0i", 10, 5, Nearest, Floor, "-0.65137+1.81i", Less, Less);
+    test(
+        "-1.0+1.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-0.99707-4.25i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.0-1.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-0.99707+4.0i",
+        Greater,
+        Less,
+    );
+    test(
+        "-2.0",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-2.0-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-3.0-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-2.0+1.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-1.8027-7.0i",
+        Less,
+        Less,
+    );
+    test("2.0", 10, 5, Nearest, Floor, "0.0", Equal, Equal);
+    test(
+        "0.5-0.5i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "0.11243+0.75i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0e-30-1.0e-30i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "68.75+0.781i",
+        Greater,
+        Less,
+    );
+    test("-0.5", 10, 5, Nearest, Floor, "1.266-3.25i", Greater, Less);
+    test(
+        "3.0+4.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-1.7559+4.50i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.6+0.8i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-0.39502-0.75i",
+        Less,
+        Less,
+    );
+    test(
+        "-0.4+0.8i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-0.29053-2.88i",
+        Greater,
+        Less,
+    );
+    test(
+        "2.0-2.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-1.0723-1.2i",
+        Less,
+        Less,
+    );
+    test(
+        "-1.5-1.5i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-2.648+5.0i",
+        Less,
+        Less,
+    );
+    test(
+        "2.5i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-3.4648-1.06i",
+        Greater,
+        Less,
+    );
+    test(
+        "-0.0-3.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-4.344+0.50i",
+        Less,
+        Less,
+    );
+    test(
+        "Infinity+1.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity-1.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "2.0+Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-2.0-Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity+Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("2.0i", 10, 5, Nearest, Floor, "-2.570-1.5i", Less, Less);
+    test("-2.0i", 10, 5, Nearest, Floor, "-2.570+1.44i", Less, Less);
+    test(
+        "0.5+3.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-3.7930+0.297i",
+        Greater,
+        Less,
+    );
+    test(
+        "-0.5-3.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-4.906+1.38i",
+        Less,
+        Less,
+    );
+    test("1.0+0.0i", 10, 5, Nearest, Floor, "0.0", Equal, Equal);
+    test(
+        "1.4375-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-0.12122",
+        Less,
+        Equal,
+    );
+    test(
+        "1.46875-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-0.12146",
+        Greater,
+        Equal,
+    );
+    test(
+        "1.453125+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-0.12146",
+        Less,
+        Equal,
+    );
+    test("2.0-0.0i", 10, 5, Nearest, Floor, "0.0", Equal, Equal);
+    test(
+        "3.0+1.0e-10i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "0.6934+9.09e-11i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.0+1.0e-10i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "23.031-4.75i",
+        Greater,
+        Less,
+    );
+    test(
+        "-7.0-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-0.5+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "1.266-3.25i",
+        Greater,
+        Less,
+    );
+    test(
+        "-0.5-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "1.266-3.25i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.5+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "0.86035-6.50i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.625+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "0.8477-6.50i",
+        Greater,
+        Less,
+    );
+    test(
+        "-2.25-0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "0.55566-9.50i",
+        Greater,
+        Less,
+    );
+    test(
+        "-2.75+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "0.004486-9.50i",
+        Less,
+        Less,
+    );
+    test(
+        "-10.0+5.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-27.81-22.0i",
+        Greater,
+        Less,
+    );
+    test(
+        "30.0+4.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "71.00+13.5i",
+        Greater,
+        Less,
+    );
+    test(
+        "-30.25+0.125i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-74.125-100.0i",
+        Greater,
+        Less,
+    );
+    test(
+        "4.0+30.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-34.312+76.0i",
+        Less,
+        Less,
+    );
+    test(
+        "200.0-100.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "834.0-544.0i",
+        Greater,
+        Less,
+    );
+    test(
+        "-Infinity+4.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "4.0-Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "Infinity-Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "2.0+NaN*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "NaN+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("NaN+0.0i", 10, 5, Nearest, Floor, "NaN+NaN*i", Equal, Equal);
+    test(
+        "Infinity+4.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "Infinity-4.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-2.0+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-7.0+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-10.0-5.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-27.81+21.0i",
+        Greater,
+        Less,
+    );
+    test(
+        "4.0+Infinity*i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity-4.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity+0.0i",
+        10,
+        5,
+        Nearest,
+        Floor,
+        "Infinity+NaN*i",
+        Equal,
+        Equal,
+    );
+    test("3.0-0.0i", 10, 5, Nearest, Floor, "0.6934", Greater, Equal);
+    test("20.0-0.0i", 10, 5, Nearest, Floor, "39.312", Less, Equal);
+    test("0.25-0.0i", 10, 5, Nearest, Floor, "1.2871", Less, Equal);
+    test("1.0", 20, 20, Exact, Exact, "0.0", Equal, Equal);
+    test("NaN", 20, 20, Exact, Exact, "NaN+NaN*i", Equal, Equal);
+    test("-1.0", 20, 20, Exact, Exact, "Infinity+NaN*i", Equal, Equal);
+    test(
+        "2.0+Infinity*i",
+        20,
+        20,
+        Exact,
+        Exact,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+}
+
+#[test]
+fn test_ln_gamma_prec() {
+    let test =
+        |s, prec_re: u64, prec_im: u64, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
+            let x = ComplexBigExponentFloat::from_str(s).unwrap();
+            let mut z_1 = x.clone();
+            let (o_re_1, o_im_1) = z_1.ln_gamma_prec_assign(prec_re, prec_im);
+            for (z, o_re, o_im) in [
+                x.clone().ln_gamma_prec(prec_re, prec_im),
+                x.ln_gamma_prec_ref(prec_re, prec_im),
+                (z_1, o_re_1, o_im_1),
+            ] {
+                assert!(z.is_valid());
+                assert_eq!(z.to_string(), out);
+                assert_eq!(o_re, o_re_out);
+                assert_eq!(o_im, o_im_out);
+            }
+        };
+    test("0.33333333-2.7182818i", 1, 1, "-4.0+0.25i", Less, Less);
+    test(
+        "0.33333333-2.7182818i",
+        1,
+        100,
+        "-4.0+0.25151092509405954328812131804080i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        100,
+        1,
+        "-3.516739379420071498594518447936+0.25i",
+        Less,
+        Less,
+    );
+    test(
+        "0.33333333-2.7182818i",
+        20,
+        53,
+        "-3.516739+0.25151092509405953i",
+        Greater,
+        Less,
+    );
+    test("NaN", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("NaN-0.0i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("NaN+NaN*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("1.0+NaN*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("NaN+1.0i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test(
+        "1.0+Infinity*i",
+        10,
+        5,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test("NaN-Infinity*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("Infinity", 10, 5, "Infinity", Equal, Equal);
+    test("Infinity-0.0i", 10, 5, "Infinity", Equal, Equal);
+    test("Infinity-2.0i", 10, 5, "Infinity-Infinity*i", Equal, Equal);
+    test("Infinity+Infinity*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("Infinity+NaN*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("-Infinity", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-Infinity-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test(
+        "-Infinity+1.0i",
+        10,
+        5,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test("-Infinity-Infinity*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("0.0", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-0.0", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-0.0-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("1.0", 10, 5, "0.0", Equal, Equal);
+    test("1.0-0.0i", 10, 5, "0.0", Equal, Equal);
+    test("-1.0", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-1.0-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("1.0i", 10, 5, "-0.65137-1.88i", Less, Less);
+    test("-1.0i", 10, 5, "-0.65137+1.88i", Less, Greater);
+    test("-1.0+1.0i", 10, 5, "-0.99707-4.25i", Greater, Less);
+    test("-1.0-1.0i", 10, 5, "-0.99707+4.25i", Greater, Greater);
+    test("-2.0", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-2.0-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-3.0-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-2.0+1.0i", 10, 5, "-1.8027-7.0i", Less, Less);
+    test("2.0", 10, 5, "0.0", Equal, Equal);
+    test("0.5-0.5i", 10, 5, "0.11243+0.75i", Greater, Less);
+    test("1.0e-30-1.0e-30i", 10, 5, "68.75+0.781i", Greater, Less);
+    test("-0.5", 10, 5, "1.266-3.12i", Greater, Greater);
+    test("3.0+4.0i", 10, 5, "-1.7559+4.75i", Greater, Greater);
+    test("0.6+0.8i", 10, 5, "-0.39502-0.75i", Less, Less);
+    test("-0.4+0.8i", 10, 5, "-0.29053-2.88i", Greater, Less);
+    test("2.0-2.0i", 10, 5, "-1.0723-1.2i", Less, Less);
+    test("-1.5-1.5i", 10, 5, "-2.648+5.0i", Less, Less);
+    test("2.5i", 10, 5, "-3.4648-1.0i", Greater, Greater);
+    test("-0.0-3.0i", 10, 5, "-4.344+0.531i", Less, Greater);
+    test("Infinity+1.0i", 10, 5, "Infinity+Infinity*i", Equal, Equal);
+    test(
+        "-Infinity-1.0i",
+        10,
+        5,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "2.0+Infinity*i",
+        10,
+        5,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-2.0-Infinity*i",
+        10,
+        5,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test("-Infinity+Infinity*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("2.0i", 10, 5, "-2.570-1.44i", Less, Greater);
+    test("-2.0i", 10, 5, "-2.570+1.44i", Less, Less);
+    test("0.5+3.0i", 10, 5, "-3.7930+0.31i", Greater, Greater);
+    test("-0.5-3.0i", 10, 5, "-4.906+1.44i", Less, Greater);
+    test("1.0+0.0i", 10, 5, "0.0", Equal, Equal);
+    test("1.4375-0.0i", 10, 5, "-0.12122", Less, Equal);
+    test("1.46875-0.0i", 10, 5, "-0.12146", Greater, Equal);
+    test("1.453125+0.0i", 10, 5, "-0.12146", Less, Equal);
+    test("2.0-0.0i", 10, 5, "0.0", Equal, Equal);
+    test("3.0+1.0e-10i", 10, 5, "0.6934+9.09e-11i", Greater, Less);
+    test("-1.0+1.0e-10i", 10, 5, "23.031-4.75i", Greater, Less);
+    test("-7.0-0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-0.5+0.0i", 10, 5, "1.266-3.12i", Greater, Greater);
+    test("-0.5-0.0i", 10, 5, "1.266-3.12i", Greater, Greater);
+    test("-1.5+0.0i", 10, 5, "0.86035-6.25i", Greater, Greater);
+    test("-1.625+0.0i", 10, 5, "0.8477-6.25i", Greater, Greater);
+    test("-2.25-0.0i", 10, 5, "0.55566-9.50i", Greater, Less);
+    test("-2.75+0.0i", 10, 5, "0.004486-9.50i", Less, Less);
+    test("-10.0+5.0i", 10, 5, "-27.81-21.0i", Greater, Greater);
+    test("30.0+4.0i", 10, 5, "71.00+13.5i", Greater, Less);
+    test("-30.25+0.125i", 10, 5, "-74.125-96.0i", Greater, Greater);
+    test("4.0+30.0i", 10, 5, "-34.312+76.0i", Less, Less);
+    test("200.0-100.0i", 10, 5, "834.0-544.0i", Greater, Less);
+    test(
+        "-Infinity+4.0i",
+        10,
+        5,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "4.0-Infinity*i",
+        10,
+        5,
+        "-Infinity-Infinity*i",
+        Equal,
+        Equal,
+    );
+    test("Infinity-Infinity*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("2.0+NaN*i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("NaN+0.0i", 10, 5, "NaN+NaN*i", Equal, Equal);
+    test("Infinity+4.0i", 10, 5, "Infinity+Infinity*i", Equal, Equal);
+    test("Infinity-4.0i", 10, 5, "Infinity-Infinity*i", Equal, Equal);
+    test("-2.0+0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-7.0+0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("-10.0-5.0i", 10, 5, "-27.81+21.0i", Greater, Less);
+    test(
+        "4.0+Infinity*i",
+        10,
+        5,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test(
+        "-Infinity-4.0i",
+        10,
+        5,
+        "-Infinity+Infinity*i",
+        Equal,
+        Equal,
+    );
+    test("-Infinity+0.0i", 10, 5, "Infinity+NaN*i", Equal, Equal);
+    test("3.0-0.0i", 10, 5, "0.6934", Greater, Equal);
+    test("20.0-0.0i", 10, 5, "39.312", Less, Equal);
+    test("0.25-0.0i", 10, 5, "1.2871", Less, Equal);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_fail_1() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round(0, 10, Floor, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_ref_fail_1() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_ref(0, 10, Floor, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_assign_fail_1() {
+    let mut x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_assign(0, 10, Floor, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_fail_2() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round(10, 0, Floor, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_ref_fail_2() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_ref(10, 0, Floor, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_assign_fail_2() {
+    let mut x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_assign(10, 0, Floor, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_fail_3() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round(5, 5, Exact, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_ref_fail_3() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_ref(5, 5, Exact, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_assign_fail_3() {
+    let mut x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_assign(5, 5, Exact, Floor);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_fail_4() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round(5, 5, Floor, Exact);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_ref_fail_4() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_ref(5, 5, Floor, Exact);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_round_assign_fail_4() {
+    let mut x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_round_assign(5, 5, Floor, Exact);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_fail_1() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec(0, 10);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_ref_fail_1() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_ref(0, 10);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_assign_fail_1() {
+    let mut x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_assign(0, 10);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_fail_2() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec(10, 0);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_ref_fail_2() {
+    let x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_ref(10, 0);
+}
+
+#[test]
+#[should_panic]
+fn ln_gamma_prec_assign_fail_2() {
+    let mut x = ComplexBigExponentFloat::from_str("0.33333333-2.7182818i").unwrap();
+    x.ln_gamma_prec_assign(10, 0);
+}
+
+#[allow(clippy::needless_pass_by_value)]
+fn ln_gamma_prec_round_helper(
+    (x, prec_re, prec_im, rm_re, rm_im): (
+        ComplexBigExponentFloat,
+        u64,
+        u64,
+        RoundingMode,
+        RoundingMode,
+    ),
+) {
+    let (z, o_re, o_im) = x.ln_gamma_prec_round_ref(prec_re, prec_im, rm_re, rm_im);
+    assert!(z.is_valid());
+    let mut z_1 = x.clone();
+    let (o_re_1, o_im_1) = z_1.ln_gamma_prec_round_assign(prec_re, prec_im, rm_re, rm_im);
+    for (z_alt, o_re_alt, o_im_alt) in [
+        x.clone()
+            .ln_gamma_prec_round(prec_re, prec_im, rm_re, rm_im),
+        (z_1, o_re_1, o_im_1),
+    ] {
+        assert_eq!(
+            ComparableComplexBigExponentFloatRef(&z_alt),
+            ComparableComplexBigExponentFloatRef(&z)
+        );
+        assert_eq!(o_re_alt, o_re);
+        assert_eq!(o_im_alt, o_im);
+    }
+    if !z.imaginary.is_nan() && (x.imaginary != 0u32 || x.real > 0u32) {
+        // - f(conj(x)) = conj(f(x))
+        let (z_alt, o_re_alt, o_im_alt) = (&x)
+            .conjugate()
+            .ln_gamma_prec_round(prec_re, prec_im, rm_re, -rm_im);
+        assert_eq!(
+            ComparableComplexBigExponentFloatRef(&z_alt),
+            ComparableComplexBigExponentFloatRef(&(&z).conjugate())
+        );
+        assert_eq!(o_re_alt, o_re);
+        assert_eq!(o_im_alt, o_im.reverse());
+    }
+    if x.imaginary == 0u32 {
+        // - the real part agrees with the real function on the real axis
+        let (y, _, o) = x.real.ln_abs_gamma_prec_round_ref(prec_re, rm_re);
+        assert_eq!(o_re, o);
+        assert_eq!(z.real.is_nan(), y.is_nan());
+        if !y.is_nan() {
+            assert_eq!(z.real, y);
+        }
+        if x.real > 0u32 {
+            assert_eq!(z.imaginary, 0u32);
+            assert_eq!(o_im, Equal);
+        }
+    }
+}
+
+#[test]
+fn ln_gamma_prec_round_properties() {
+    complex_big_exponent_float_ln_gamma_part_precs_and_rms_gen()
+        .test_properties(ln_gamma_prec_round_helper);
+    complex_big_exponent_float_ln_gamma_part_precs_and_rms_gen_var_1()
+        .test_properties(ln_gamma_prec_round_helper);
+}
+
+#[allow(clippy::needless_pass_by_value)]
+fn ln_gamma_prec_helper((x, prec_re, prec_im): (ComplexBigExponentFloat, u64, u64)) {
+    let (z, o_re, o_im) = x.ln_gamma_prec_ref(prec_re, prec_im);
+    assert!(z.is_valid());
+    let mut z_1 = x.clone();
+    let (o_re_1, o_im_1) = z_1.ln_gamma_prec_assign(prec_re, prec_im);
+    for (z_alt, o_re_alt, o_im_alt) in
+        [x.clone().ln_gamma_prec(prec_re, prec_im), (z_1, o_re_1, o_im_1)]
+    {
+        assert_eq!(
+            ComparableComplexBigExponentFloatRef(&z_alt),
+            ComparableComplexBigExponentFloatRef(&z)
+        );
+        assert_eq!(o_re_alt, o_re);
+        assert_eq!(o_im_alt, o_im);
+    }
+    let (z_alt, o_re_alt, o_im_alt) = x.ln_gamma_prec_round_ref(prec_re, prec_im, Nearest, Nearest);
+    assert_eq!(
+        ComparableComplexBigExponentFloatRef(&z_alt),
+        ComparableComplexBigExponentFloatRef(&z)
+    );
+    assert_eq!(o_re_alt, o_re);
+    assert_eq!(o_im_alt, o_im);
+}
+
+#[test]
+fn ln_gamma_prec_properties() {
+    complex_big_exponent_float_part_precs_gen_var_2().test_properties(ln_gamma_prec_helper);
+}
+
+// Inputs whose parts are huge or tiny, or have very different sizes, so that a part of the result
+// may be extremely close to a number with few bits.
+#[test]
+fn ln_gamma_extreme() {
+    let test = |s, rm_re, rm_im, out: &str, o_re_out: Ordering, o_im_out: Ordering| {
+        let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
+        let (z, o_re, o_im) = x.ln_gamma_prec_round(5, 10, rm_re, rm_im);
+        // Azurite takes too long for some of the inputs that are very large, or that are extremely
+        // close to 0 with a much smaller imaginary part.
+        if !s.contains("E+") && !s.starts_with("1.0E-4000000") && !s.starts_with("1.0E-5000") {
+            oracle_row!(
+                "azurite",
+                "az_complex_big_exponent_float",
+                "({:#x}).ln_gamma_prec_round(5, 10, {rm_re}, {rm_im}) = ({z:#x}, {o_re:?}, \
+                {o_im:?})",
+                ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+            );
+        }
+        assert!(z.is_valid());
+        assert_eq!(z.to_string_base(16), out);
+        assert_eq!(o_re, o_re_out);
+        assert_eq!(o_im, o_im_out);
+    };
+    test(
+        "1.0E-10000000000000000000000",
+        Floor,
+        Ceiling,
+        "5.cE+18",
+        Less,
+        Equal,
+    );
+    test(
+        "1.0E-10000000000000000000000",
+        Ceiling,
+        Floor,
+        "6.0E+18",
+        Greater,
+        Equal,
+    );
+    test(
+        "1.0E-10000000000000000000000",
+        Down,
+        Up,
+        "5.cE+18",
+        Less,
+        Equal,
+    );
+    test(
+        "1.0E-10000000000000000000000",
+        Up,
+        Down,
+        "6.0E+18",
+        Greater,
+        Equal,
+    );
+    test(
+        "1.0E-10000000000000000000000",
+        Nearest,
+        Nearest,
+        "5.cE+18",
+        Less,
+        Equal,
+    );
+    test(
+        "-1.0E-10000000000000000000000",
+        Floor,
+        Ceiling,
+        "5.cE+18-3.24i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1.0E-10000000000000000000000",
+        Ceiling,
+        Floor,
+        "6.0E+18-3.25i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.0E-10000000000000000000000",
+        Down,
+        Up,
+        "5.cE+18-3.25i",
+        Less,
+        Less,
+    );
+    test(
+        "-1.0E-10000000000000000000000",
+        Up,
+        Down,
+        "6.0E+18-3.24i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1.0E-10000000000000000000000",
+        Nearest,
+        Nearest,
+        "5.cE+18-3.24i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18-1.92i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18-1.928i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18-1.928i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18-1.92i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18-1.92i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18-0.c9i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18-0.c94i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18-0.c94i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18-0.c9i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18-0.c9i",
+        Less,
+        Greater,
+    );
+    test(
+        "-3.0E-10000000000000000000000+1.0E-10000000000000000000001i",
+        Floor,
+        Ceiling,
+        "5.cE+18-3.1ei",
+        Less,
+        Greater,
+    );
+    test(
+        "-3.0E-10000000000000000000000+1.0E-10000000000000000000001i",
+        Ceiling,
+        Floor,
+        "6.0E+18-3.1fi",
+        Greater,
+        Less,
+    );
+    test(
+        "-3.0E-10000000000000000000000+1.0E-10000000000000000000001i",
+        Down,
+        Up,
+        "5.cE+18-3.1fi",
+        Less,
+        Less,
+    );
+    test(
+        "-3.0E-10000000000000000000000+1.0E-10000000000000000000001i",
+        Up,
+        Down,
+        "6.0E+18-3.1ei",
+        Greater,
+        Greater,
+    );
+    test(
+        "-3.0E-10000000000000000000000+1.0E-10000000000000000000001i",
+        Nearest,
+        Nearest,
+        "5.cE+18-3.1fi",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000001-7.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18+1.9i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000001-7.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18+1.8f8i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000001-7.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18+1.9i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000001-7.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18+1.8f8i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000001-7.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18+1.9i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "-d.8E-20000000000000000000001-9.3cE-10000000000000000000001i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "-d.0E-20000000000000000000001-9.4E-10000000000000000000001i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "-d.0E-20000000000000000000001-9.4E-10000000000000000000001i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "-d.8E-20000000000000000000001-9.3cE-10000000000000000000001i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "-d.0E-20000000000000000000001-9.3cE-10000000000000000000001i",
+        Greater,
+        Greater,
+    );
+    test(
+        "2.0+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "-5.4E-20000000000000000000001+6.c4E-10000000000000000000001i",
+        Less,
+        Greater,
+    );
+    test(
+        "2.0+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "-5.0E-20000000000000000000001+6.c2E-10000000000000000000001i",
+        Greater,
+        Less,
+    );
+    test(
+        "2.0+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "-5.0E-20000000000000000000001+6.c4E-10000000000000000000001i",
+        Greater,
+        Greater,
+    );
+    test(
+        "2.0+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "-5.4E-20000000000000000000001+6.c2E-10000000000000000000001i",
+        Less,
+        Less,
+    );
+    test(
+        "2.0+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "-5.4E-20000000000000000000001+6.c4E-10000000000000000000001i",
+        Less,
+        Greater,
+    );
+    test(
+        "7.0-1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "6.8-1.dfE-10000000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "7.0-1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.c-1.df8E-10000000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "7.0-1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "6.8-1.df8E-10000000000000000000000i",
+        Less,
+        Less,
+    );
+    test(
+        "7.0-1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.c-1.dfE-10000000000000000000000i",
+        Greater,
+        Greater,
+    );
+    test(
+        "7.0-1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "6.8-1.df8E-10000000000000000000000i",
+        Less,
+        Less,
+    );
+    test(
+        "-1.0+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18-4.b6i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1.0+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18-4.b8i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.0+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18-4.b8i",
+        Less,
+        Less,
+    );
+    test(
+        "-1.0+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18-4.b6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1.0+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18-4.b6i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1.0+3.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18-4.b6i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1.0+3.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18-4.b8i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.0+3.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18-4.b8i",
+        Less,
+        Less,
+    );
+    test(
+        "-1.0+3.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18-4.b6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-1.0+3.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18-4.b6i",
+        Less,
+        Greater,
+    );
+    test(
+        "-2.0-1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18+7.dci",
+        Less,
+        Greater,
+    );
+    test(
+        "-2.0-1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18+7.dai",
+        Greater,
+        Less,
+    );
+    test(
+        "-2.0-1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18+7.dci",
+        Less,
+        Greater,
+    );
+    test(
+        "-2.0-1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18+7.dai",
+        Greater,
+        Less,
+    );
+    test(
+        "-2.0-1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18+7.dai",
+        Less,
+        Less,
+    );
+    test(
+        "-3.0+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18-a.fci",
+        Less,
+        Greater,
+    );
+    test(
+        "-3.0+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18-b.0i",
+        Greater,
+        Less,
+    );
+    test(
+        "-3.0+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18-b.0i",
+        Less,
+        Less,
+    );
+    test(
+        "-3.0+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18-a.fci",
+        Greater,
+        Greater,
+    );
+    test(
+        "-3.0+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18-b.0i",
+        Less,
+        Less,
+    );
+    test(
+        "0.8+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "0.9-1.f68E-10000000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.8+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "0.98-1.f7E-10000000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.8+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "0.9-1.f7E-10000000000000000000000i",
+        Less,
+        Less,
+    );
+    test(
+        "0.8+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "0.98-1.f68E-10000000000000000000000i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.8+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "0.9-1.f68E-10000000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "-0.8+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "1.4-3.24i",
+        Less,
+        Greater,
+    );
+    test(
+        "-0.8+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "1.5-3.25i",
+        Greater,
+        Less,
+    );
+    test(
+        "-0.8+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "1.4-3.25i",
+        Less,
+        Less,
+    );
+    test(
+        "-0.8+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "1.5-3.24i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-0.8+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "1.4-3.24i",
+        Less,
+        Greater,
+    );
+    test(
+        "-7.8-1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "-8.8+19.28i",
+        Less,
+        Greater,
+    );
+    test(
+        "-7.8-1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "-8.0+19.2i",
+        Greater,
+        Less,
+    );
+    test(
+        "-7.8-1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "-8.0+19.28i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-7.8-1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "-8.8+19.2i",
+        Less,
+        Less,
+    );
+    test(
+        "-7.8-1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "-8.8+19.2i",
+        Less,
+        Less,
+    );
+    test(
+        "1.762d86356be3f-1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "-0.2+6.aaE-10000000000000000000014i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.762d86356be3f-1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "-0.1f+6.a8E-10000000000000000000014i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.762d86356be3f-1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "-0.1f+6.aaE-10000000000000000000014i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.762d86356be3f-1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "-0.2+6.a8E-10000000000000000000014i",
+        Less,
+        Less,
+    );
+    test(
+        "1.762d86356be3f-1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "-0.1f+6.a8E-10000000000000000000014i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.762d86356be4-1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "-0.2-8.dE-10000000000000000000014i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.762d86356be4-1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "-0.1f-8.d4E-10000000000000000000014i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.762d86356be4-1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "-0.1f-8.d4E-10000000000000000000014i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.762d86356be4-1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "-0.2-8.dE-10000000000000000000014i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.762d86356be4-1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "-0.1f-8.d4E-10000000000000000000014i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0i",
+        Floor,
+        Ceiling,
+        "-0.a8-1.dfi",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0i",
+        Ceiling,
+        Floor,
+        "-0.a-1.df8i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0i",
+        Down,
+        Up,
+        "-0.a-1.df8i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0i",
+        Up,
+        Down,
+        "-0.a8-1.dfi",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10000000000000000000000+1.0i",
+        Nearest,
+        Nearest,
+        "-0.a8-1.df8i",
+        Less,
+        Less,
+    );
+    test(
+        "0.000004+0.000004i",
+        Floor,
+        Ceiling,
+        "e.8-0.c9i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.000004+0.000004i",
+        Ceiling,
+        Floor,
+        "f.0-0.c94i",
+        Greater,
+        Less,
+    );
+    test("0.000004+0.000004i", Down, Up, "e.8-0.c94i", Less, Less);
+    test(
+        "0.000004+0.000004i",
+        Up,
+        Down,
+        "f.0-0.c9i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.000004+0.000004i",
+        Nearest,
+        Nearest,
+        "f.0-0.c9i",
+        Greater,
+        Greater,
+    );
+    test("0.000004i", Floor, Ceiling, "f.0-1.92i", Less, Greater);
+    test("0.000004i", Ceiling, Floor, "f.8-1.928i", Greater, Less);
+    test("0.000004i", Down, Up, "f.0-1.928i", Less, Less);
+    test("0.000004i", Up, Down, "f.8-1.92i", Greater, Greater);
+    test("0.000004i", Nearest, Nearest, "f.0-1.92i", Less, Greater);
+    test("1.0E-10+1.0i", Floor, Ceiling, "-0.a8-1.dfi", Less, Greater);
+    test("1.0E-10+1.0i", Ceiling, Floor, "-0.a-1.df8i", Greater, Less);
+    test("1.0E-10+1.0i", Down, Up, "-0.a-1.df8i", Greater, Less);
+    test("1.0E-10+1.0i", Up, Down, "-0.a8-1.dfi", Less, Greater);
+    test("1.0E-10+1.0i", Nearest, Nearest, "-0.a8-1.df8i", Less, Less);
+    test(
+        "1.0E+20+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "3.6E+21+3.78E-9999999999999999999999i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E+20+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "3.8E+21+3.77E-9999999999999999999999i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E+20+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "3.6E+21+3.78E-9999999999999999999999i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E+20+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "3.8E+21+3.77E-9999999999999999999999i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E+20+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "3.6E+21+3.77E-9999999999999999999999i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E+20+1.0E+16i",
+        Floor,
+        Ceiling,
+        "3.6E+21+3.78E+17i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E+20+1.0E+16i",
+        Ceiling,
+        Floor,
+        "3.8E+21+3.77E+17i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E+20+1.0E+16i",
+        Down,
+        Up,
+        "3.6E+21+3.78E+17i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E+20+1.0E+16i",
+        Up,
+        Down,
+        "3.8E+21+3.77E+17i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E+20+1.0E+16i",
+        Nearest,
+        Nearest,
+        "3.6E+21+3.77E+17i",
+        Less,
+        Less,
+    );
+    test(
+        "-1.0E+20+3.0E+16i",
+        Floor,
+        Ceiling,
+        "-3.8E+21-3.23E+20i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1.0E+20+3.0E+16i",
+        Ceiling,
+        Floor,
+        "-3.6E+21-3.24E+20i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.0E+20+3.0E+16i",
+        Down,
+        Up,
+        "-3.6E+21-3.24E+20i",
+        Greater,
+        Less,
+    );
+    test(
+        "-1.0E+20+3.0E+16i",
+        Up,
+        Down,
+        "-3.8E+21-3.23E+20i",
+        Less,
+        Greater,
+    );
+    test(
+        "-1.0E+20+3.0E+16i",
+        Nearest,
+        Nearest,
+        "-3.6E+21-3.24E+20i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0+1.0E+20i",
+        Floor,
+        Ceiling,
+        "-1.aE+20+3.68E+21i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0+1.0E+20i",
+        Ceiling,
+        Floor,
+        "-1.9E+20+3.67E+21i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0+1.0E+20i",
+        Down,
+        Up,
+        "-1.9E+20+3.68E+21i",
+        Greater,
+        Greater,
+    );
+    test("1.0+1.0E+20i", Up, Down, "-1.aE+20+3.67E+21i", Less, Less);
+    test(
+        "1.0+1.0E+20i",
+        Nearest,
+        Nearest,
+        "-1.9E+20+3.67E+21i",
+        Greater,
+        Less,
+    );
+    test(
+        "a.0E+20+3.0i",
+        Floor,
+        Ceiling,
+        "2.2E+22+ad.8i",
+        Less,
+        Greater,
+    );
+    test(
+        "a.0E+20+3.0i",
+        Ceiling,
+        Floor,
+        "2.4E+22+ad.4i",
+        Greater,
+        Less,
+    );
+    test("a.0E+20+3.0i", Down, Up, "2.2E+22+ad.8i", Less, Greater);
+    test("a.0E+20+3.0i", Up, Down, "2.4E+22+ad.4i", Greater, Less);
+    test(
+        "a.0E+20+3.0i",
+        Nearest,
+        Nearest,
+        "2.4E+22+ad.4i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E+7+1.0E+8i",
+        Floor,
+        Ceiling,
+        "-3.0E+7+1.548E+9i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E+7+1.0E+8i",
+        Ceiling,
+        Floor,
+        "-2.eE+7+1.54E+9i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E+7+1.0E+8i",
+        Down,
+        Up,
+        "-2.eE+7+1.548E+9i",
+        Greater,
+        Greater,
+    );
+    test("1.0E+7+1.0E+8i", Up, Down, "-3.0E+7+1.54E+9i", Less, Less);
+    test(
+        "1.0E+7+1.0E+8i",
+        Nearest,
+        Nearest,
+        "-3.0E+7+1.548E+9i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "2.eE+18-1.0E-5000000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "3.0E+18-1.008E-5000000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "2.eE+18-1.008E-5000000000000000000000i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "3.0E+18-1.0E-5000000000000000000000i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "2.eE+18-1.0E-5000000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000-7.0E-10000000000000000000003i",
+        Floor,
+        Ceiling,
+        "2.eE+18+7.02E-5000000000000000000003i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000-7.0E-10000000000000000000003i",
+        Ceiling,
+        Floor,
+        "3.0E+18+7.0E-5000000000000000000003i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000-7.0E-10000000000000000000003i",
+        Down,
+        Up,
+        "2.eE+18+7.02E-5000000000000000000003i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000-7.0E-10000000000000000000003i",
+        Up,
+        Down,
+        "3.0E+18+7.0E-5000000000000000000003i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000-7.0E-10000000000000000000003i",
+        Nearest,
+        Nearest,
+        "2.eE+18+7.0E-5000000000000000000003i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-7500000000000000000000i",
+        Floor,
+        Ceiling,
+        "2.eE+18-1.0E-2500000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-7500000000000000000000i",
+        Ceiling,
+        Floor,
+        "3.0E+18-1.008E-2500000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-7500000000000000000000i",
+        Down,
+        Up,
+        "2.eE+18-1.008E-2500000000000000000000i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-7500000000000000000000i",
+        Up,
+        Down,
+        "3.0E+18-1.0E-2500000000000000000000i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-7500000000000000000000i",
+        Nearest,
+        Nearest,
+        "2.eE+18-1.0E-2500000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10+1.0E-20i",
+        Floor,
+        Ceiling,
+        "1b.0-1.0E-10i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10+1.0E-20i",
+        Ceiling,
+        Floor,
+        "1c.0-1.008E-10i",
+        Greater,
+        Less,
+    );
+    test("1.0E-10+1.0E-20i", Down, Up, "1b.0-1.008E-10i", Less, Less);
+    test(
+        "1.0E-10+1.0E-20i",
+        Up,
+        Down,
+        "1c.0-1.0E-10i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-10+1.0E-20i",
+        Nearest,
+        Nearest,
+        "1c.0-1.0E-10i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-10+1.0E-18i",
+        Floor,
+        Ceiling,
+        "1b.0-1.0E-8i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-10+1.0E-18i",
+        Ceiling,
+        Floor,
+        "1c.0-1.008E-8i",
+        Greater,
+        Less,
+    );
+    test("1.0E-10+1.0E-18i", Down, Up, "1b.0-1.008E-8i", Less, Less);
+    test(
+        "1.0E-10+1.0E-18i",
+        Up,
+        Down,
+        "1c.0-1.0E-8i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-10+1.0E-18i",
+        Nearest,
+        Nearest,
+        "1c.0-1.0E-8i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3.0-1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "0.b-e.cE-10000000000000000000001i",
+        Less,
+        Greater,
+    );
+    test(
+        "3.0-1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "0.b8-e.c4E-10000000000000000000001i",
+        Greater,
+        Less,
+    );
+    test(
+        "3.0-1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "0.b-e.c4E-10000000000000000000001i",
+        Less,
+        Less,
+    );
+    test(
+        "3.0-1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "0.b8-e.cE-10000000000000000000001i",
+        Greater,
+        Greater,
+    );
+    test(
+        "3.0-1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "0.b-e.c4E-10000000000000000000001i",
+        Less,
+        Less,
+    );
+    test(
+        "4.0+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "1.c+1.42E-10000000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "4.0+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "1.d+1.418E-10000000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "4.0+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "1.c+1.42E-10000000000000000000000i",
+        Less,
+        Greater,
+    );
+    test(
+        "4.0+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "1.d+1.418E-10000000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "4.0+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "1.d+1.418E-10000000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "-6.0+1.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18-14.68i",
+        Less,
+        Greater,
+    );
+    test(
+        "-6.0+1.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18-14.7i",
+        Greater,
+        Less,
+    );
+    test(
+        "-6.0+1.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18-14.7i",
+        Less,
+        Less,
+    );
+    test(
+        "-6.0+1.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18-14.68i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-6.0+1.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18-14.68i",
+        Less,
+        Greater,
+    );
+    test(
+        "-5.0+3.0E-10000000000000000000000i",
+        Floor,
+        Ceiling,
+        "5.cE+18-11.4i",
+        Less,
+        Greater,
+    );
+    test(
+        "-5.0+3.0E-10000000000000000000000i",
+        Ceiling,
+        Floor,
+        "6.0E+18-11.48i",
+        Greater,
+        Less,
+    );
+    test(
+        "-5.0+3.0E-10000000000000000000000i",
+        Down,
+        Up,
+        "5.cE+18-11.48i",
+        Less,
+        Less,
+    );
+    test(
+        "-5.0+3.0E-10000000000000000000000i",
+        Up,
+        Down,
+        "6.0E+18-11.4i",
+        Greater,
+        Greater,
+    );
+    test(
+        "-5.0+3.0E-10000000000000000000000i",
+        Nearest,
+        Nearest,
+        "5.cE+18-11.48i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-6000000000000000000000i",
+        Floor,
+        Ceiling,
+        "2.eE+18-f.fcE-1000000000000000000001i",
+        Less,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-6000000000000000000000i",
+        Ceiling,
+        Floor,
+        "3.0E+18-1.0E-1000000000000000000000i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-6000000000000000000000i",
+        Down,
+        Up,
+        "2.eE+18-1.0E-1000000000000000000000i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-6000000000000000000000i",
+        Up,
+        Down,
+        "3.0E+18-f.fcE-1000000000000000000001i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0E-5000000000000000000000+1.0E-6000000000000000000000i",
+        Nearest,
+        Nearest,
+        "2.eE+18-1.0E-1000000000000000000000i",
+        Less,
+        Less,
+    );
+}
+
+// Inputs that reach each branch of the computation.
+#[test]
+fn ln_gamma_branches() {
+    let test = |s,
+                prec_re: u64,
+                prec_im: u64,
+                rm_re,
+                rm_im,
+                out: &str,
+                o_re_out: Ordering,
+                o_im_out: Ordering| {
+        let x = ComplexBigExponentFloat::from_string_base(16, s).unwrap();
+        let (z, o_re, o_im) = x.ln_gamma_prec_round(prec_re, prec_im, rm_re, rm_im);
+        oracle_row!(
+            "azurite",
+            "az_complex_big_exponent_float",
+            "({:#x}).ln_gamma_prec_round({prec_re}, {prec_im}, {rm_re}, {rm_im}) = ({z:#x}, \
+            {o_re:?}, {o_im:?})",
+            ComplexBigExponentFloat::from_string_base(16, s).unwrap()
+        );
+        assert!(z.is_valid());
+        assert_eq!(z.to_string_base(16), out);
+        assert_eq!(o_re, o_re_out);
+        assert_eq!(o_im, o_im_out);
+    };
+    // - the argument is close to 0 and its imaginary part is much smaller, but the precision is
+    //   high
+    test(
+        "0.00001+0.0000000002i",
+        10,
+        10,
+        Floor,
+        Floor,
+        "d.dc-0.0000201i",
+        Less,
+        Less,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        10,
+        10,
+        Ceiling,
+        Ceiling,
+        "d.e-0.00002i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        10,
+        10,
+        Nearest,
+        Nearest,
+        "d.dc-0.00002i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        30,
+        30,
+        Floor,
+        Floor,
+        "d.dce9d6-0.000020000128i",
+        Less,
+        Less,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        30,
+        30,
+        Ceiling,
+        Ceiling,
+        "d.dce9d64-0.000020000127i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        30,
+        30,
+        Nearest,
+        Nearest,
+        "d.dce9d64-0.000020000128i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        60,
+        60,
+        Floor,
+        Floor,
+        "d.dce9d6201c89d6-0.00002000012788707908i",
+        Less,
+        Less,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        60,
+        60,
+        Ceiling,
+        Ceiling,
+        "d.dce9d6201c89d7-0.00002000012788707904i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        60,
+        60,
+        Nearest,
+        Nearest,
+        "d.dce9d6201c89d7-0.00002000012788707908i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        100,
+        100,
+        Floor,
+        Floor,
+        "d.dce9d6201c89d6bd62b39d73-0.0000200001278870790659b2d3b49i",
+        Less,
+        Less,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        100,
+        100,
+        Ceiling,
+        Ceiling,
+        "d.dce9d6201c89d6bd62b39d74-0.0000200001278870790659b2d3b48ci",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000000002i",
+        100,
+        100,
+        Nearest,
+        Nearest,
+        "d.dce9d6201c89d6bd62b39d73-0.0000200001278870790659b2d3b48ci",
+        Less,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000001i",
+        30,
+        30,
+        Floor,
+        Floor,
+        "d.dce956-0.00ffffb3e8i",
+        Less,
+        Less,
+    );
+    test(
+        "0.00001+0.0000001i",
+        30,
+        30,
+        Ceiling,
+        Ceiling,
+        "d.dce9564-0.00ffffb3e4i",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000001i",
+        30,
+        30,
+        Nearest,
+        Nearest,
+        "d.dce9564-0.00ffffb3e8i",
+        Greater,
+        Less,
+    );
+    test(
+        "0.00001+0.0000001i",
+        60,
+        60,
+        Floor,
+        Floor,
+        "d.dce956205e89ab-0.00ffffb3e722b6d6ei",
+        Less,
+        Less,
+    );
+    test(
+        "0.00001+0.0000001i",
+        60,
+        60,
+        Ceiling,
+        Ceiling,
+        "d.dce956205e89ac-0.00ffffb3e722b6d6di",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000001i",
+        60,
+        60,
+        Nearest,
+        Nearest,
+        "d.dce956205e89ab-0.00ffffb3e722b6d6di",
+        Less,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000001i",
+        100,
+        100,
+        Floor,
+        Floor,
+        "d.dce956205e89ab404ae84c69-0.00ffffb3e722b6d6d3d40d51fdei",
+        Less,
+        Less,
+    );
+    test(
+        "0.00001+0.0000001i",
+        100,
+        100,
+        Ceiling,
+        Ceiling,
+        "d.dce956205e89ab404ae84c6a-0.00ffffb3e722b6d6d3d40d51fddi",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.00001+0.0000001i",
+        100,
+        100,
+        Nearest,
+        Nearest,
+        "d.dce956205e89ab404ae84c6a-0.00ffffb3e722b6d6d3d40d51fddi",
+        Greater,
+        Greater,
+    );
+    // - the real part of the argument is 1 or 2, and the precision is high
+    test(
+        "1.0+0.00001i",
+        20,
+        20,
+        Floor,
+        Floor,
+        "-d.28d4E-11-9.3c47E-6i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0+0.00001i",
+        20,
+        20,
+        Ceiling,
+        Ceiling,
+        "-d.28d3E-11-9.3c46E-6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0+0.00001i",
+        20,
+        20,
+        Nearest,
+        Nearest,
+        "-d.28d3E-11-9.3c46E-6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0+0.00001i",
+        50,
+        50,
+        Floor,
+        Floor,
+        "-d.28d331297f98E-11-9.3c467e37d4a4E-6i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0+0.00001i",
+        50,
+        50,
+        Ceiling,
+        Ceiling,
+        "-d.28d331297f94E-11-9.3c467e37d4aE-6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0+0.00001i",
+        50,
+        50,
+        Nearest,
+        Nearest,
+        "-d.28d331297f94E-11-9.3c467e37d4a4E-6i",
+        Greater,
+        Less,
+    );
+    test(
+        "1.0+0.00001i",
+        100,
+        100,
+        Floor,
+        Floor,
+        "-d.28d331297f9544fc8b95b694E-11-9.3c467e37d4a344f6213a93c7E-6i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0+0.00001i",
+        100,
+        100,
+        Ceiling,
+        Ceiling,
+        "-d.28d331297f9544fc8b95b693E-11-9.3c467e37d4a344f6213a93c6E-6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0+0.00001i",
+        100,
+        100,
+        Nearest,
+        Nearest,
+        "-d.28d331297f9544fc8b95b694E-11-9.3c467e37d4a344f6213a93c6E-6i",
+        Less,
+        Greater,
+    );
+    test(
+        "2.0+0.00001i",
+        20,
+        20,
+        Floor,
+        Floor,
+        "-5.28d38E-11+6.c3b98E-6i",
+        Less,
+        Less,
+    );
+    test(
+        "2.0+0.00001i",
+        20,
+        20,
+        Ceiling,
+        Ceiling,
+        "-5.28d3E-11+6.c3baE-6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "2.0+0.00001i",
+        20,
+        20,
+        Nearest,
+        Nearest,
+        "-5.28d3E-11+6.c3b98E-6i",
+        Greater,
+        Less,
+    );
+    test(
+        "2.0+0.00001i",
+        50,
+        50,
+        Floor,
+        Floor,
+        "-5.28d331298396E-11+6.c3b981c82606E-6i",
+        Less,
+        Less,
+    );
+    test(
+        "2.0+0.00001i",
+        50,
+        50,
+        Ceiling,
+        Ceiling,
+        "-5.28d331298394E-11+6.c3b981c82608E-6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "2.0+0.00001i",
+        50,
+        50,
+        Nearest,
+        Nearest,
+        "-5.28d331298396E-11+6.c3b981c82608E-6i",
+        Less,
+        Greater,
+    );
+    test(
+        "2.0+0.00001i",
+        100,
+        100,
+        Floor,
+        Floor,
+        "-5.28d33129839544fc8b930be98E-11+6.c3b981c8260765b489734a178E-6i",
+        Less,
+        Less,
+    );
+    test(
+        "2.0+0.00001i",
+        100,
+        100,
+        Ceiling,
+        Ceiling,
+        "-5.28d33129839544fc8b930be9E-11+6.c3b981c8260765b489734a18E-6i",
+        Greater,
+        Greater,
+    );
+    test(
+        "2.0+0.00001i",
+        100,
+        100,
+        Nearest,
+        Nearest,
+        "-5.28d33129839544fc8b930be98E-11+6.c3b981c8260765b489734a178E-6i",
+        Less,
+        Less,
+    );
+    // - the sum of the arguments of the factors is more than a full turn
+    test("1.0+20.0i", 10, 10, Floor, Floor, "-2f.a+4f.ai", Less, Less);
+    test(
+        "1.0+20.0i",
+        10,
+        10,
+        Ceiling,
+        Ceiling,
+        "-2f.9+4f.ci",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0+20.0i",
+        10,
+        10,
+        Nearest,
+        Nearest,
+        "-2f.a+4f.ai",
+        Less,
+        Less,
+    );
+    test(
+        "1.0+20.0i",
+        100,
+        100,
+        Floor,
+        Floor,
+        "-2f.9d19de59a7b437cf2422d1e4+4f.afb4296e67a234af32743f1i",
+        Less,
+        Less,
+    );
+    test(
+        "1.0+20.0i",
+        100,
+        100,
+        Ceiling,
+        Ceiling,
+        "-2f.9d19de59a7b437cf2422d1e+4f.afb4296e67a234af32743f18i",
+        Greater,
+        Greater,
+    );
+    test(
+        "1.0+20.0i",
+        100,
+        100,
+        Nearest,
+        Nearest,
+        "-2f.9d19de59a7b437cf2422d1e4+4f.afb4296e67a234af32743f18i",
+        Less,
+        Greater,
+    );
+    test(
+        "0.8+4.0i",
+        100,
+        100,
+        Floor,
+        Floor,
+        "-5.5d3f46cdec0002b3a54e094b+1.8e3df4d5007d675803ff476cai",
+        Less,
+        Less,
+    );
+    test(
+        "0.8+4.0i",
+        100,
+        100,
+        Ceiling,
+        Ceiling,
+        "-5.5d3f46cdec0002b3a54e094a8+1.8e3df4d5007d675803ff476cci",
+        Greater,
+        Greater,
+    );
+    test(
+        "0.8+4.0i",
+        100,
+        100,
+        Nearest,
+        Nearest,
+        "-5.5d3f46cdec0002b3a54e094a8+1.8e3df4d5007d675803ff476cci",
+        Greater,
+        Greater,
+    );
+}

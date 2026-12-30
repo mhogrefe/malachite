@@ -257,7 +257,8 @@ pub(crate) fn exp_huge(
 pub(crate) fn far_below_minus_one(e: &Integer, prec: u64) -> bool {
     match u64::try_from(&(e - Integer::ONE)) {
         Ok(k) => k >= u64::WIDTH || u64::power_of_2(k) >= prec + 3,
-        Err(_) => false,
+        // e - 1 is negative or doesn't fit in a `u64`.
+        Err(_) => *e > 0u32,
     }
 }
 
