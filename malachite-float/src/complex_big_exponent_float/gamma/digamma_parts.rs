@@ -15,7 +15,7 @@ use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::digamma::digamma_helper;
 use crate::big_exponent_float::gamma::gamma::{LnGammaState, ln_gamma_shift_threshold, ln_of_encl};
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
-use crate::complex_big_exponent_float::arithmetic::sparse::{EXACT, SparseReal};
+use crate::complex_big_exponent_float::arithmetic::sparse::{EXACT, SparseReal, common_value};
 use crate::complex_big_exponent_float::bracket::{
     ComplexBracket, complex_encl_abs_squared, complex_encl_conjugate, complex_encl_mul,
 };
@@ -346,12 +346,6 @@ impl GammaArgument {
             |w| self.digamma_enclosure(w, &state),
         )
     }
-}
-
-// If x and y are the results of `SparseReal::unrounded_quotient` for the ends of an interval, and
-// they are equal, every number in the interval rounds in the same way as they do.
-fn common_value([x, y]: [Option<BigExponentFloat>; 2]) -> Option<BigExponentFloat> {
-    if x == y { x } else { None }
 }
 
 // The parts of psi(z), not yet rounded: rounding either part of the result to the corresponding

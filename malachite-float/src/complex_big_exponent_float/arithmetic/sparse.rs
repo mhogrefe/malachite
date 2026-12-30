@@ -438,6 +438,12 @@ impl SparseReal {
     }
 }
 
+// If x and y are the results of `SparseReal::unrounded_quotient` for the ends of an interval, and
+// they are equal, every number in the interval rounds in the same way as they do.
+pub(crate) fn common_value([x, y]: [Option<BigExponentFloat>; 2]) -> Option<BigExponentFloat> {
+    if x == y { x } else { None }
+}
+
 // A complex number whose parts are `SparseReal`s.
 #[derive(Clone)]
 pub(crate) struct SparseComplex {

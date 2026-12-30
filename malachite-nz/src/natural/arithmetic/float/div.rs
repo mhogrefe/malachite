@@ -43,7 +43,6 @@ use crate::natural::{
 use crate::platform::{DoubleLimb, Limb};
 use alloc::vec::Vec;
 use core::cmp::Ordering::{self, *};
-use malachite_base::fail_on_untested_path;
 use malachite_base::num::arithmetic::traits::{
     OverflowingAddAssign, OverflowingNegAssign, Parity, PowerOf2, WrappingAddAssign,
     WrappingNegAssign, WrappingSubAssign, XMulYToZZ, XXSubYYToZZ,
@@ -824,9 +823,10 @@ fn div_float_significands_long_by_short_to_out(
                 // If round_bit is set, we need to recompute sticky_bit, since it might have taken
                 // into account the most-significant bit of xs[-diff - 1].
                 if round_bit != 0 {
-                    fail_on_untested_path("div_float_significands_long_by_short, round_bit != 0");
-                    sticky_bit = xdm1 << 1; // discard the most significant bit
-                    if sticky_bit == 0 && !slice_test_zero(&xs[..diff]) {
+                    // Discard the most significant bit, which is the round bit. The other bits of
+                    // the limb and the lower limbs remain.
+                    sticky_bit = xdm1 << 1;
+                    if sticky_bit == 0 && !slice_test_zero(&xs[..diff - 1]) {
                         sticky_bit = 1;
                     }
                 } else {
@@ -908,6 +908,7 @@ fn div_float_significands_long_by_short_in_place(
     let out_ge_xs = out_len + 1 >= xs_len;
     let diff = (out_len + 1).abs_diff(xs_len);
     let x_lo_nonzero = diff < xs_len && !slice_test_zero(&xs[..diff]);
+    let below_xdm1_nonzero = !out_ge_xs && !slice_test_zero(&xs[..diff - 1]);
     let xdm1 = if diff == 0 {
         0
     } else {
@@ -974,9 +975,10 @@ fn div_float_significands_long_by_short_in_place(
                 // If round_bit is set, we need to recompute sticky_bit, since it might have taken
                 // into account the most-significant bit of xs[-diff - 1].
                 if round_bit != 0 {
-                    fail_on_untested_path("div_float_significands_long_by_short, round_bit != 0");
-                    sticky_bit = xdm1 << 1; // discard the most significant bit
-                    if sticky_bit == 0 && x_lo_nonzero {
+                    // Discard the most significant bit, which is the round bit. The other bits of
+                    // the limb and the lower limbs remain.
+                    sticky_bit = xdm1 << 1;
+                    if sticky_bit == 0 && below_xdm1_nonzero {
                         sticky_bit = 1;
                     }
                 } else {

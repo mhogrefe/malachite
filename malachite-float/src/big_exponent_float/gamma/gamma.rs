@@ -160,7 +160,7 @@ fn stirling_term_encl(prec: u64, t: &Natural, k: u64, p: &Bracket) -> Bracket {
 //
 // This is equivalent to `stirlingMuEncl` and `stirlingSumLoop` from `AzFloat/LnGammaBracket.lean`,
 // Azurite.
-fn stirling_mu_encl(prec: u64, m: u64, y: &Bracket, tol: &BigExponentFloat) -> Bracket {
+pub(crate) fn stirling_mu_encl(prec: u64, m: u64, y: &Bracket, tol: &BigExponentFloat) -> Bracket {
     let ts: Vec<Natural> = tangent_numbers_prefix(m);
     let one = (BigExponentFloat::ONE, BigExponentFloat::ONE);
     let mut p = encl_div(prec, &one, y);
@@ -891,7 +891,7 @@ crate_test_fn! {
 // The bits of |ln Gamma(y)| for y < 2^e: about e + lg e for a large y, lg |e| for a tiny one.
 //
 // This is equivalent to `gammaLnBits` from `AzFloat/GammaBracket.lean`, Azurite.
-fn gamma_ln_bits(e: &Integer) -> u64 {
+pub(crate) fn gamma_ln_bits(e: &Integer) -> u64 {
     match e.sign() {
         Greater => {
             let e = u64::exact_from(e);
@@ -908,7 +908,7 @@ fn gamma_ln_bits(e: &Integer) -> u64 {
 //
 // This is equivalent to `gammaExpEncl` and `expEnclPos?` from `AzFloat/GammaBracket.lean`, Azurite,
 // with the correctly rounded exponential in place of Azurite's bracket.
-fn gamma_exp_encl(neg: bool, m: Bracket, w: u64) -> Option<Bracket> {
+pub(crate) fn gamma_exp_encl(neg: bool, m: Bracket, w: u64) -> Option<Bracket> {
     let m = if neg { (-m.1, -m.0) } else { m };
     let width = m.1.sub_prec_round_ref_ref(&m.0, 64, Ceiling).0;
     if width > 1u32 {

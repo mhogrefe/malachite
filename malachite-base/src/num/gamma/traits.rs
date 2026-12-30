@@ -6,6 +6,18 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Computes the beta function $\mathrm{B}(x,y) = \Gamma(x)\Gamma(y)/\Gamma(x+y)$ of two numbers.
+pub trait Beta<RHS = Self> {
+    type Output;
+
+    fn beta(self, other: RHS) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $\mathrm{B}(x,y)$, the beta function of it and another number.
+pub trait BetaAssign<RHS = Self> {
+    fn beta_assign(&mut self, other: RHS);
+}
+
 /// Computes the digamma function $\psi(x) = \Gamma'(x)/\Gamma(x)$ of a number.
 pub trait Digamma {
     type Output;

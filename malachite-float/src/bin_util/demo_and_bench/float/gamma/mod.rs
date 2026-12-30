@@ -9,6 +9,7 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    beta::register(runner);
     digamma::register(runner);
     digamma_zero::register(runner);
     gamma::register(runner);
@@ -18,6 +19,7 @@ pub(crate) fn register(runner: &mut Runner) {
     reciprocal_gamma::register(runner);
 }
 
+mod beta;
 mod digamma;
 mod digamma_zero;
 #[allow(clippy::module_inception)]

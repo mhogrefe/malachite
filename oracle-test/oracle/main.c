@@ -136,6 +136,7 @@ static const oracle_mode modes[] = {
     {"arf_misc_rational", run_arf_misc_rational},
     {"arf_agm", run_arf_agm},
     {"arf_atrig", run_arf_atrig},
+    {"arf_beta", run_arf_beta},
     {"arf_exponential", run_arf_exponential},
     {"arf_gamma", run_arf_gamma},
     {"arf_hyp", run_arf_hyp},

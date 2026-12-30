@@ -251,6 +251,7 @@ int run_arf_misc(const char * arg);
 int run_arf_misc_rational(const char * arg);
 int run_arf_agm(const char * arg);
 int run_arf_atrig(const char * arg);
+int run_arf_beta(const char * arg);
 int run_arf_exponential(const char * arg);
 int run_arf_gamma(const char * arg);
 int run_arf_hyp(const char * arg);

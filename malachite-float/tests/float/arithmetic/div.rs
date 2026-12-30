@@ -8,7 +8,7 @@
 
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
-use malachite_base::num::arithmetic::traits::NegAssign;
+use malachite_base::num::arithmetic::traits::{NegAssign, PowerOf2};
 use malachite_base::num::basic::floats::PrimitiveFloat;
 use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{
@@ -63,7 +63,8 @@ use malachite_float::test_util::generators::{
     float_unsigned_rounding_mode_triple_gen_var_1, rational_rounding_mode_pair_gen_var_6,
     rational_unsigned_rounding_mode_triple_gen_var_1,
 };
-use malachite_float::{ComparableFloat, ComparableFloatRef, Float};
+use malachite_float::{BigExponentFloat, ComparableFloat, ComparableFloatRef, Float};
+use malachite_nz::integer::Integer;
 use malachite_nz::platform::Limb;
 use malachite_q::Rational;
 use malachite_q::test_util::generators::{rational_gen, rational_unsigned_pair_gen_var_3};
@@ -8933,6 +8934,62 @@ fn test_div_prec_round() {
         0000000000000000000000000000000000000000000000000E-74#2337",
         Greater,
     );
+}
+
+// The divisor has one limb, the precision is a multiple of the limb width, and the quotient is
+// halfway between two numbers with that precision, or almost.
+#[test]
+fn test_div_prec_round_halfway_one_limb_divisor() {
+    for width in [32, 64] {
+        for i in 0u64..64 {
+            let (limbs, d, e) = (i >> 4, (i >> 2) & 3, i & 3);
+            let prec = width * (limbs + 1);
+            let q = Integer::power_of_2(prec) - Integer::from(d + 2);
+            let y = Integer::power_of_2(width) - Integer::from((e << 1) + 1);
+            // x / y = q + 1 / 2
+            let x = ((q << 1u32) + Integer::ONE) * &y;
+            for shift in [0, width, (width << 1) + 5] {
+                for c in [-1i32, 0, 1] {
+                    let x = (&x << shift) + Integer::from(c);
+                    let x_prec = x.significant_bits();
+                    let x = Float::from_integer_prec(x, x_prec).0;
+                    let y = Float::from_integer_prec_ref(&y, width).0;
+                    let rug_x = rug::Float::exact_from(&x);
+                    let rug_y = rug::Float::exact_from(&y);
+                    for rm in [Floor, Ceiling, Down, Up, Nearest] {
+                        let (z, o) = x.div_prec_round_ref_ref(&y, prec, rm);
+                        assert!(z.is_valid());
+                        let (rug_z, rug_o) = rug_div_prec_round(
+                            &rug_x,
+                            &rug_y,
+                            prec,
+                            rug_round_try_from_rounding_mode(rm).unwrap(),
+                        );
+                        assert_eq!(
+                            ComparableFloatRef(&Float::exact_from(&rug_z)),
+                            ComparableFloatRef(&z)
+                        );
+                        assert_eq!(rug_o, o);
+                        for (z_alt, o_alt) in [
+                            x.clone().div_prec_round(y.clone(), prec, rm),
+                            x.clone().div_prec_round_val_ref(&y, prec, rm),
+                            x.div_prec_round_ref_val(y.clone(), prec, rm),
+                        ] {
+                            assert_eq!(ComparableFloatRef(&z_alt), ComparableFloatRef(&z));
+                            assert_eq!(o_alt, o);
+                        }
+                        let (z_alt, o_alt) = BigExponentFloat::from(&x).div_prec_round(
+                            BigExponentFloat::from(&y),
+                            prec,
+                            rm,
+                        );
+                        assert_eq!(z_alt, BigExponentFloat::from(&z));
+                        assert_eq!(o_alt, o);
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[test]

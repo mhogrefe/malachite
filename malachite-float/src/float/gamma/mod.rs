@@ -6,6 +6,11 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Implementations of [`Beta`](malachite_base::num::gamma::traits::Beta) and
+/// [`BetaAssign`](malachite_base::num::gamma::traits::BetaAssign), traits for computing the beta
+/// function of two [`Float`](super::Float)s, or of a [`Float`](super::Float) and a
+/// [`Rational`](malachite_q::Rational).
+pub mod beta;
 /// Functions for computing the digamma function of [`Float`](super::Float)s and
 /// [`Rational`](malachite_q::Rational)s.
 pub mod digamma;

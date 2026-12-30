@@ -756,6 +756,15 @@ documented by git history.
 - The values of the gamma function at these zeros, which are its local extrema, correctly rounded:
   `gamma_extremum_prec_round`, `gamma_extremum_prec`, and `primitive_float_gamma_extremum`, with the
   same forms.
+- The beta function $\mathrm{B}(x,y) = \Gamma(x)\Gamma(y)/\Gamma(x+y)$, correctly rounded, for `Float` and
+  `BigExponentFloat`: `beta_prec_round` and the other members of its family, including versions that
+  take one or two `Rational`s. `Float` also implements the new traits `Beta` and `BetaAssign`, and
+  `primitive_float_beta` and `primitive_float_beta_rational` return primitive floats.
+- `div_prec_round` and the other division functions of `Float` and `BigExponentFloat`, with the rounding
+  mode `Nearest`, now round correctly if the quotient is exactly halfway between two numbers, the
+  significand of the divisor fits in one limb, that of the dividend has at least two limbs more than
+  the result, and the precision is a multiple of the limb width. The result was always rounded away
+  from zero.
 - `BigExponentFloat::exp_x_minus_1_prec_round`, `power_of_2_x_minus_1_prec_round`, and
   `power_of_10_x_minus_1_prec_round`, with their other forms, no longer panic or run out of memory
   if $x$ is negative and its exponent is about $2^{64}$ or greater.
