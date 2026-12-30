@@ -235,6 +235,7 @@ pub mod big_exponent_float {
         pub mod agm;
     }
     pub mod gamma {
+        pub mod digamma;
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod ln_abs_gamma;
@@ -1140,6 +1141,7 @@ pub mod float {
         pub mod wright_omega;
     }
     pub mod gamma {
+        pub mod digamma;
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod ln_abs_gamma;

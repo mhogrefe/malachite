@@ -7531,6 +7531,28 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
     ),
     ("demo_float_gamma_ref_debug", "az_float_gamma"),
     ("demo_float_gamma_round_debug", "az_float_gamma"),
+    ("demo_float_digamma_assign_debug", "az_float_digamma"),
+    ("demo_float_digamma_debug", "az_float_digamma"),
+    ("demo_float_digamma_prec_debug", "az_float_digamma"),
+    ("demo_float_digamma_prec_round_debug", "az_float_digamma"),
+    (
+        "demo_float_digamma_rational_prec_debug",
+        "az_float_digamma_rational",
+    ),
+    (
+        "demo_float_digamma_rational_prec_ref_debug",
+        "az_float_digamma_rational",
+    ),
+    (
+        "demo_float_digamma_rational_prec_round_debug",
+        "az_float_digamma_rational",
+    ),
+    (
+        "demo_float_digamma_rational_prec_round_ref_debug",
+        "az_float_digamma_rational",
+    ),
+    ("demo_float_digamma_ref_debug", "az_float_digamma"),
+    ("demo_float_digamma_round_debug", "az_float_digamma"),
     (
         "demo_float_reciprocal_gamma_assign_debug",
         "az_float_reciprocal_gamma",
@@ -26417,6 +26439,22 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
     (
         "demo_big_exponent_float_gamma_rational_prec_round_debug",
         "az_big_exponent_float_gamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_digamma_prec_debug",
+        "az_big_exponent_float_digamma",
+    ),
+    (
+        "demo_big_exponent_float_digamma_prec_round_debug",
+        "az_big_exponent_float_digamma",
+    ),
+    (
+        "demo_big_exponent_float_digamma_rational_prec_debug",
+        "az_big_exponent_float_digamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_digamma_rational_prec_round_debug",
+        "az_big_exponent_float_digamma_rational",
     ),
     (
         "demo_big_exponent_float_reciprocal_gamma_prec_debug",

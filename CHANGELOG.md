@@ -271,6 +271,7 @@ documented by git history.
   `format!("{:e}", BaseFmtWrapper::new(x, base))` writes `x` in scientific notation in any base
   from 2 to 62, as `BaseFmtWrapper<&Natural>` already did: precision rounds to nearest with ties to
   even, `#` selects uppercase digits, and in bases 15 and up the exponent always has a `+`.
+- The `Digamma` and `DigammaAssign` traits, in `num::gamma::traits`, for the digamma function.
 
 ### malachite-nz
 
@@ -742,6 +743,10 @@ documented by git history.
 - Comparing the absolute values of a `Float` and a `GaussianInteger` or `GaussianRational` no longer
   squares the `Float` exactly when its exponent alone decides, which could take a large amount of
   time and memory.
+- The digamma function $\psi(x) = \Gamma'(x)/\Gamma(x)$, correctly rounded, for `Float` and
+  `BigExponentFloat`: `digamma_prec_round` and the other members of its family, including versions
+  that take a `Rational`. `Float` also implements `Digamma` and `DigammaAssign`, and
+  `primitive_float_digamma` and `primitive_float_digamma_rational` return primitive floats.
 - `BigExponentFloat::exp_x_minus_1_prec_round`, `power_of_2_x_minus_1_prec_round`, and
   `power_of_10_x_minus_1_prec_round`, with their other forms, no longer panic or run out of memory
   if $x$ is negative and its exponent is about $2^{64}$ or greater.

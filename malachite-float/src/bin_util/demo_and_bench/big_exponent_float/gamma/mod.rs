@@ -9,12 +9,14 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    digamma::register(runner);
     gamma::register(runner);
     ln_abs_gamma::register(runner);
     ln_gamma::register(runner);
     reciprocal_gamma::register(runner);
 }
 
+mod digamma;
 #[allow(clippy::module_inception)]
 mod gamma;
 mod ln_abs_gamma;

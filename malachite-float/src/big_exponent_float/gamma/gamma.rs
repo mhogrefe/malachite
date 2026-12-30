@@ -974,7 +974,7 @@ impl GammaTarget<'_> {
     //
     // This is equivalent to `gammaNearInt` and `gammaFracEncl` from `AzFloat/GammaBracket.lean` and
     // the first part of `gammaRatSinEncl` from `AzFloat/GammaRatBracket.lean`, Azurite.
-    fn fractional_encl(&self, prec: u64) -> (bool, bool, Bracket) {
+    pub(crate) fn fractional_encl(&self, prec: u64) -> (bool, bool, Bracket) {
         match self {
             Self::BigExponentFloat(x) => {
                 let k = Integer::rounding_from(*x, Nearest).0;
@@ -1147,7 +1147,7 @@ fn gamma_of_small_integer(
 // |e| bits to see on which side of it the value lies. `None` when the test fails.
 //
 // This is equivalent to `gammaTiny?` from `AzFloat/GammaBracket.lean`, Azurite.
-fn gamma_tiny(
+pub(crate) fn gamma_tiny(
     x: &BigExponentFloat,
     x_prec: u64,
     prec: u64,
@@ -1306,7 +1306,7 @@ crate_test_fn! {
 // Whether q is tiny at precision `prec`: |q| < 2^e with e <= -(`prec` + 72).
 //
 // This is equivalent to `gammaRatIsTiny` from `AzFloat/GammaRat.lean`, Azurite.
-fn gamma_rational_is_tiny(e: &Integer, prec: u64) -> bool {
+pub(crate) fn gamma_rational_is_tiny(e: &Integer, prec: u64) -> bool {
     *e <= -Integer::from(prec + ZIV_GUARD_BITS + 8)
 }
 
@@ -1317,7 +1317,7 @@ fn gamma_rational_is_tiny(e: &Integer, prec: u64) -> bool {
 //
 // This is equivalent to `gammaRatTiny?` and `reciprocalGammaRatTiny?` from `AzFloat/GammaRat.lean`,
 // Azurite.
-fn gamma_rational_tiny(
+pub(crate) fn gamma_rational_tiny(
     recip: bool,
     q: &Rational,
     prec: u64,

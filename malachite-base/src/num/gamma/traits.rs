@@ -6,6 +6,18 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Computes the digamma function $\psi(x) = \Gamma'(x)/\Gamma(x)$ of a number.
+pub trait Digamma {
+    type Output;
+
+    fn digamma(self) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $\psi(x)$, its digamma function.
+pub trait DigammaAssign {
+    fn digamma_assign(&mut self);
+}
+
 /// Computes the gamma function $\Gamma(x)$ of a number.
 pub trait Gamma {
     type Output;
