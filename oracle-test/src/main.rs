@@ -31497,6 +31497,10 @@ fn test_against_flint(build: bool) {
         "demo_big_exponent_float_ln_gamma_prec_debug",
         "demo_big_exponent_float_ln_gamma_rational_prec_round_debug",
         "demo_big_exponent_float_ln_gamma_rational_prec_debug",
+        "demo_big_exponent_float_digamma_prec_round_debug",
+        "demo_big_exponent_float_digamma_prec_debug",
+        "demo_big_exponent_float_digamma_rational_prec_round_debug",
+        "demo_big_exponent_float_digamma_rational_prec_debug",
     ] {
         check_demo_against_flint(&oracle, "../malachite-float", demo_name, "arf_gamma");
     }

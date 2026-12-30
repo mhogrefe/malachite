@@ -12,10 +12,10 @@
     `arf_gamma` accepts lines of the forms
 
     - `X.op_prec_round(p, rm) = (Z, O)` and `X.op_prec(p) = (Z, O)`, for op one of gamma,
-      reciprocal_gamma, and ln_gamma;
+      reciprocal_gamma, ln_gamma, and digamma;
     - `BigExponentFloat::op_prec_round(Q, p, rm) = (Z, O)` and
       `BigExponentFloat::op_prec(Q, p) = (Z, O)`, for op one of gamma_rational,
-      reciprocal_gamma_rational, and ln_gamma_rational;
+      reciprocal_gamma_rational, ln_gamma_rational, and digamma_rational;
     - the same forms with the result `(Z, S, O)`, for the ops ln_abs_gamma and
       ln_abs_gamma_rational;
 
@@ -44,6 +44,10 @@
     reflection formula, as ln(pi / |sin(pi x)|) - ln Gamma(1 - x), with arb_sin_pi or
     arb_sin_pi_fmpq, which reduce their arguments exactly. Its sign S is `false` for a negative x
     that is not an integer and whose truncation is even, and `true` otherwise.
+
+    The digamma function psi(x) is evaluated with arb_digamma, which takes a rational x as a ball.
+    It is NaN at 0, at the negative integers, and at -infinity, and infinity at infinity. It isn't
+    known to be dyadic anywhere else, so every other value is rounded by bracketing.
 
     Any other nonempty line is an error, as is an input with no lines at all.
 */
@@ -147,7 +151,7 @@ parse_rational(fmpq_t q, const char * s)
 }
 
 /* `ln` marks the logarithm of Gamma, and `abs` (with `ln`) the logarithm of |Gamma|, whose result
-   comes with a sign. */
+   comes with a sign. `digamma` marks the digamma function. */
 typedef struct
 {
     const char * name;
@@ -155,17 +159,20 @@ typedef struct
     int rational;
     int ln;
     int abs;
+    int digamma;
 } op_t;
 
 static const op_t OPS[] = {
-    {"gamma", 0, 0, 0, 0},
-    {"reciprocal_gamma", 1, 0, 0, 0},
-    {"gamma_rational", 0, 1, 0, 0},
-    {"reciprocal_gamma_rational", 1, 1, 0, 0},
-    {"ln_gamma", 0, 0, 1, 0},
-    {"ln_abs_gamma", 0, 0, 1, 1},
-    {"ln_gamma_rational", 0, 1, 1, 0},
-    {"ln_abs_gamma_rational", 0, 1, 1, 1},
+    {"gamma", 0, 0, 0, 0, 0},
+    {"reciprocal_gamma", 1, 0, 0, 0, 0},
+    {"gamma_rational", 0, 1, 0, 0, 0},
+    {"reciprocal_gamma_rational", 1, 1, 0, 0, 0},
+    {"ln_gamma", 0, 0, 1, 0, 0},
+    {"ln_abs_gamma", 0, 0, 1, 1, 0},
+    {"ln_gamma_rational", 0, 1, 1, 0, 0},
+    {"ln_abs_gamma_rational", 0, 1, 1, 1, 0},
+    {"digamma", 0, 0, 0, 0, 1},
+    {"digamma_rational", 0, 1, 0, 0, 1},
 };
 
 /* Rounds the exact rational v, which is an integer or 1/k for an integer k > 0, to `prec` bits,
@@ -292,8 +299,10 @@ add_error_power(arb_t y, const arf_t x, int k, int c)
    (Euler's constant) and later Taylor coefficients below 1 in absolute value, so Gamma(x) - w =
    (1 - wx)/x - gamma + e with |e| <= |x| / (1 - |x|) <= 2|x|; 1 - wx is exact. Likewise 1/Gamma(x)
    = x + gamma x^2 + ... is entire with later coefficients below 1, so 1/Gamma(x) - w = (x - w) +
-   gamma x^2 + e with |e| <= 2|x|^3; x - w is exact. When w is null, f(x) itself is enclosed.
-   arb_gamma would need a working precision of about the size of x's exponent to decide these
+   gamma x^2 + e with |e| <= 2|x|^3; x - w is exact. And psi(x) = -1/x - gamma + zeta(2) x - zeta(3)
+   x^2 + ..., where zeta(k) <= zeta(2) < 1.65, so psi(x) - w = -(1 + wx)/x - gamma + e with |e| <=
+   1.65|x| / (1 - |x|) <= 3|x|; 1 + wx is exact. When w is null, f(x) itself is enclosed. arb_gamma
+   and arb_digamma would need a working precision of about the size of x's exponent to decide these
    comparisons. */
 static void
 sign_near_zero_ball(arb_t d, const op_t * op, const arf_t x, const arf_t w, slong wp)
@@ -304,7 +313,22 @@ sign_near_zero_ball(arb_t d, const op_t * op, const arf_t x, const arf_t w, slon
     arb_init(g);
     arf_init(u);
     arb_const_euler(g, wp);
-    if (!op->reciprocal)
+    if (op->digamma)
+    {
+        /* -(1 + wx) / x - gamma */
+        if (w != NULL)
+            arf_mul(u, w, x, ARF_PREC_EXACT, ARF_RND_DOWN);
+        else
+            arf_zero(u);
+        arf_add_ui(u, u, 1, ARF_PREC_EXACT, ARF_RND_DOWN);
+        arf_neg(u, u);
+        arb_set_arf(d, u);
+        arb_set_arf(t, x);
+        arb_div(d, d, t, wp);
+        arb_sub(d, d, g, wp);
+        add_error_power(d, x, 1, 3);
+    }
+    else if (!op->reciprocal)
     {
         /* (1 - wx) / x - gamma */
         if (w != NULL)
@@ -346,6 +370,17 @@ eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
         eval_ln(y, xa, xq, wp);
     else if (near_zero(op, xa, wp))
         sign_near_zero_ball(y, op, xa, NULL, wp);
+    else if (op->digamma)
+    {
+        arb_t x;
+        arb_init(x);
+        if (xa != NULL)
+            arb_set_arf(x, xa);
+        else
+            arb_set_fmpq(x, xq, wp);
+        arb_digamma(y, x, wp);
+        arb_clear(x);
+    }
     else if (xa != NULL)
     {
         arb_t x;
@@ -417,8 +452,8 @@ neighbor(arf_t r, const arf_t a, slong q, int up)
    between a and b rounds like their midpoint c, and the rounded value is outside (a, b), so its
    ordering is its comparison with c. The working precision starts at the target precision plus
    twice the size of x's integer part plus 64 bits, since an absolute error in log Gamma(x), which
-   is about x log x, becomes a relative error in Gamma(x) (the logarithms themselves need no such
-   allowance); it doubles while the comparisons are undecided. Returns the ordering, or 2 if the
+   is about x log x, becomes a relative error in Gamma(x) (the logarithms themselves and psi(x) need
+   no such allowance); it doubles while the comparisons are undecided. Returns the ordering, or 2 if the
    working precision grew too large. */
 static int
 round_function(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong prec,
@@ -437,7 +472,7 @@ round_function(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong 
         e = fmpz_bits(t) + 1;
         fmpz_clear(t);
     }
-    if (e < 0 || op->ln)
+    if (e < 0 || op->ln || op->digamma)
         e = 0;
     if (e > MAX_PREC)
         return 2;
@@ -583,31 +618,24 @@ expected(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong prec, 
     }
     fmpz_t n;
     fmpz_init(n);
-    int integer;
-    if (xa != NULL)
-    {
-        integer = arf_is_int(xa);
-        if (integer)
-            arf_get_fmpz(n, xa, ARF_RND_DOWN);
-    }
-    else
-    {
-        integer = fmpz_is_one(fmpq_denref(xq));
-        if (integer)
-            fmpz_set(n, fmpq_numref(xq));
-    }
+    int integer = xa != NULL ? arf_is_int(xa) : fmpz_is_one(fmpq_denref(xq));
+    int sign = xa != NULL ? arf_sgn(xa) : fmpq_sgn(xq);
     int result = 2;
-    if (integer && fmpz_sgn(n) <= 0)
+    if (integer && sign <= 0)
     {
-        /* a pole of Gamma */
+        /* a pole of Gamma and of psi */
         if (op->reciprocal)
             arf_zero(z);
         else
             arf_nan(z);
         result = 0;
     }
-    else if (integer)
+    else if (integer && !op->digamma)
     {
+        if (xa != NULL)
+            arf_get_fmpz(n, xa, ARF_RND_DOWN);
+        else
+            fmpz_set(n, fmpq_numref(xq));
         fmpq_t v;
         fmpq_init(v);
         if (exact_at_positive_integer(v, op, n))

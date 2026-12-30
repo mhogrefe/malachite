@@ -142,6 +142,11 @@ fn test_digamma_prec_round() {
                 out_hex: &str,
                 o: Ordering| {
         oracle_row!(
+            "flint",
+            "arf_gamma",
+            "({x_hex}).digamma_prec_round({prec}, {rm}) = ({out_hex}, {o:?})"
+        );
+        oracle_row!(
             "azurite",
             "az_big_exponent_float_digamma",
             "({x_hex}).digamma_prec_round({prec}, {rm}) = ({out_hex}, {o:?})"
@@ -1854,6 +1859,11 @@ fn test_digamma_prec_round() {
 fn test_digamma_rational_prec_round() {
     let test = |x: &str, prec: u64, rm: RoundingMode, out: &str, out_hex: &str, o: Ordering| {
         oracle_row!(
+            "flint",
+            "arf_gamma",
+            "BigExponentFloat::digamma_rational_prec_round({x}, {prec}, {rm}) = ({out_hex}, {o:?})"
+        );
+        oracle_row!(
             "azurite",
             "az_big_exponent_float_digamma_rational",
             "BigExponentFloat::digamma_rational_prec_round({x}, {prec}, {rm}) = ({out_hex}, {o:?})"
@@ -2634,6 +2644,11 @@ fn test_digamma_prec_round_extreme() {
         oracle_row!(
             "azurite",
             "az_big_exponent_float_digamma",
+            "({x:?}).digamma_prec_round(10, {rm}) = ({out}, {o:?})"
+        );
+        oracle_row!(
+            "flint",
+            "arf_gamma",
             "({x:?}).digamma_prec_round(10, {rm}) = ({out}, {o:?})"
         );
         assert_eq!(format!("{y:?}"), out);
