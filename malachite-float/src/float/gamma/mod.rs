@@ -38,6 +38,11 @@ pub mod ln_beta;
 /// [`LnGammaAssign`](malachite_base::num::gamma::traits::LnGammaAssign), traits for computing the
 /// logarithm of the gamma function of [`Float`](super::Float)s.
 pub mod ln_gamma;
+/// Implementations of [`Pochhammer`](malachite_base::num::gamma::traits::Pochhammer) and
+/// [`PochhammerAssign`](malachite_base::num::gamma::traits::PochhammerAssign), traits for computing
+/// Pochhammer's symbol, also called the rising factorial, of a [`Float`](super::Float) and a
+/// [`Natural`](malachite_nz::natural::Natural).
+pub mod pochhammer;
 /// Implementations of [`ReciprocalGamma`](malachite_base::num::gamma::traits::ReciprocalGamma) and
 /// [`ReciprocalGammaAssign`](malachite_base::num::gamma::traits::ReciprocalGammaAssign), traits for
 /// computing the reciprocal gamma function of [`Float`](super::Float)s.

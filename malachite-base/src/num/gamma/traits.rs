@@ -96,6 +96,20 @@ pub trait LnGammaAssign {
     fn ln_gamma_assign(&mut self);
 }
 
+/// Computes Pochhammer's symbol, also called the rising factorial, $(x)_n = x(x+1)\cdots(x+n-1)$,
+/// of two numbers.
+pub trait Pochhammer<RHS = Self> {
+    type Output;
+
+    fn pochhammer(self, n: RHS) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $(x)_n = x(x+1)\cdots(x+n-1)$, Pochhammer's symbol of it and another
+/// number.
+pub trait PochhammerAssign<RHS = Self> {
+    fn pochhammer_assign(&mut self, n: RHS);
+}
+
 /// Computes the reciprocal gamma function $1/\Gamma(x)$ of a number.
 pub trait ReciprocalGamma {
     type Output;

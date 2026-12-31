@@ -744,14 +744,53 @@ fn ln_gamma_bracket_approx(
     ))
 }
 
+// Enclosures of S and P, in the notation of `StirlingParts`, which are taken at the level `w_ln`,
+// from an enclosure `x` of x > 0, with a positive lower end, where x < 2^e. There is no P if the
+// argument isn't shifted. S is enclosed by its computed value and its error bound, and P, at
+// precision `prec`, by its computed value P' and its count k: P' * (1 - k * u) <= P <= P' * (1 + k
+// * u).
+//
+// `None` when a count gets too large, which does not happen.
+fn stirling_enclosures(
+    x: &Bracket,
+    e: &Integer,
+    w_ln: u64,
+    prec: u64,
+    tangents: &RefCell<TangentNumbers>,
+) -> Option<(Bracket, Option<Bracket>)> {
+    let StirlingParts {
+        prec: prec_ln,
+        sum,
+        errors,
+        product,
+    } = stirling_parts(x, e, w_ln, tangents)?;
+    let error = errors.total();
+    Some((
+        (
+            sum.sub_prec_round_ref_ref(&error, prec_ln, Floor).0,
+            sum.add_prec_round(error, prec_ln, Ceiling).0,
+        ),
+        product.map(|p| {
+            // k * u * P', rounded up
+            let margin =
+                p.x.mul_prec_round_ref_val(BigExponentFloat::from(p.k), 64, Ceiling)
+                    .0
+                    >> prec_ln;
+            (
+                p.x.sub_prec_round_ref_ref(&margin, prec, Floor).0,
+                p.x.add_prec_round(margin, prec, Ceiling).0,
+            )
+        }),
+    ))
+}
+
 // The enclosure of Gamma(x), or of 1 / Gamma(x) if `recip` is set, at Ziv level `w`, from an
 // enclosure `x` of x > 0, with a positive lower end, where x < 2^e. In the notation of
 // `StirlingParts`, which are taken at the level `w_ln`,
 //
 // Gamma(x) = e^S * sqrt(2 pi) / P.
 //
-// S is enclosed by its computed value and its error bound, e^S or e^(-S) by `gamma_exp_encl`, and P
-// by its computed value P' and its count k: P' * (1 - k * u) <= P <= P' * (1 + k * u). Compared
+// S and P are enclosed by `stirling_enclosures`, and e^S or e^(-S) by `gamma_exp_encl`. Compared
 // with the exponential of the bracket of ln Gamma, this takes one logarithm fewer; |S| is larger
 // than |ln Gamma(x)| for a shifted argument, but the bracket of ln Gamma is formed from S too, so
 // it is no more accurate.
@@ -765,37 +804,15 @@ fn gamma_positive_approx(
     w: u64,
     tangents: &RefCell<TangentNumbers>,
 ) -> Option<Bracket> {
-    let StirlingParts {
-        prec: prec_ln,
-        sum,
-        errors,
-        product,
-    } = stirling_parts(x, e, w_ln, tangents)?;
-    let error = errors.total();
-    let exp = gamma_exp_encl(
-        recip,
-        (
-            sum.sub_prec_round_ref_ref(&error, prec_ln, Floor).0,
-            sum.add_prec_round(error, prec_ln, Ceiling).0,
-        ),
-        w,
-    )?;
     let prec = w + 16;
+    let (sum, product) = stirling_enclosures(x, e, w_ln, prec, tangents)?;
+    let exp = gamma_exp_encl(recip, sum, w)?;
     // P / sqrt(2 pi)
     let mut divisor = floor_bracket(
         BigExponentFloat::one_over_sqrt_tau_prec_round(prec, Floor).0,
         prec,
     );
     if let Some(p) = product {
-        // k * u * P', rounded up
-        let margin =
-            p.x.mul_prec_round_ref_val(BigExponentFloat::from(p.k), 64, Ceiling)
-                .0
-                >> prec_ln;
-        let p = (
-            p.x.sub_prec_round_ref_ref(&margin, prec, Floor).0,
-            p.x.add_prec_round(margin, prec, Ceiling).0,
-        );
         divisor = encl_mul(prec, &divisor, &p);
     }
     Some(if recip {
@@ -846,6 +863,18 @@ impl LnGammaState {
         } else {
             gamma_positive_approx(recip, x, e, w_ln, w, &self.tangents)
         }
+    }
+
+    // Enclosures of an S and a P such that Gamma(x) = e^S * sqrt(2 pi) / P, where P is 1 if there
+    // is none. See `stirling_enclosures`.
+    pub(crate) fn stirling_enclosures(
+        &self,
+        x: &Bracket,
+        e: &Integer,
+        w_ln: u64,
+        prec: u64,
+    ) -> Option<(Bracket, Option<Bracket>)> {
+        stirling_enclosures(x, e, w_ln, prec, &self.tangents)
     }
 
     // The bracket of ln Gamma(x) at Ziv level `w` >= 64, from an enclosure `x` of x > 0, with a

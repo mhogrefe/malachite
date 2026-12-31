@@ -36,6 +36,9 @@ pub mod ln_beta;
 /// Functions for computing the logarithm of the gamma function of
 /// [`BigExponentFloat`](super::BigExponentFloat)s and [`Rational`](malachite_q::Rational)s.
 pub mod ln_gamma;
+/// Functions for computing Pochhammer's symbol, also called the rising factorial, of
+/// [`BigExponentFloat`](super::BigExponentFloat)s and [`Rational`](malachite_q::Rational)s.
+pub mod pochhammer;
 /// Functions for computing the reciprocal gamma function of
 /// [`BigExponentFloat`](super::BigExponentFloat)s and [`Rational`](malachite_q::Rational)s.
 pub mod reciprocal_gamma;

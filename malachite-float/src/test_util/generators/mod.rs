@@ -45,21 +45,38 @@ use malachite_base::num::basic::signeds::PrimitiveSigned;
 use malachite_base::num::basic::unsigneds::PrimitiveUnsigned;
 use malachite_base::num::conversion::string::options::{FromSciStringOptions, ToSciOptions};
 use malachite_base::num::conversion::traits::ConvertibleFrom;
+use malachite_base::num::exhaustive::primitive_int_increasing_inclusive_range;
+use malachite_base::num::random::geometric::{
+    geometric_random_positive_unsigneds, geometric_random_unsigneds,
+};
 use malachite_base::random::EXAMPLE_SEED;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::rounding_modes::exhaustive::exhaustive_rounding_modes;
 use malachite_base::rounding_modes::random::random_rounding_modes;
-use malachite_base::test_util::generators::common::{Generator, It};
-use malachite_base::tuples::exhaustive::{exhaustive_pairs_from_single, lex_pairs};
+use malachite_base::test_util::generators::common::{GenConfig, Generator, It};
+use malachite_base::test_util::generators::exhaustive::exhaustive_primitive_float_gen;
+use malachite_base::test_util::generators::random::random_primitive_float_gen;
+use malachite_base::test_util::generators::special_random::special_random_primitive_float_gen;
+use malachite_base::tuples::exhaustive::{
+    exhaustive_pairs, exhaustive_pairs_from_single, lex_pairs,
+};
 use malachite_base::tuples::random::random_pairs_from_single;
 use malachite_nz::gaussian_integer::GaussianInteger;
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
+use malachite_nz::natural::exhaustive::exhaustive_naturals;
+use malachite_nz::natural::random::striped_random_naturals;
 use malachite_q::Rational;
 use malachite_q::gaussian_rational::GaussianRational;
-use malachite_q::test_util::generators::exhaustive::exhaustive_rational_rational_primitive_int_triple_gen_var_1;
-use malachite_q::test_util::generators::random::random_rational_rational_unsigned_triple_gen_var_2;
-use malachite_q::test_util::generators::special_random::special_random_rational_rational_unsigned_triple_gen_var_2;
+use malachite_q::test_util::generators::exhaustive::{
+    exhaustive_rational_gen, exhaustive_rational_rational_primitive_int_triple_gen_var_1,
+};
+use malachite_q::test_util::generators::random::{
+    random_rational_gen, random_rational_rational_unsigned_triple_gen_var_2,
+};
+use malachite_q::test_util::generators::special_random::{
+    special_random_rational_gen, special_random_rational_rational_unsigned_triple_gen_var_2,
+};
 use std::cmp::Ordering;
 
 // -- BigExponentFloat --
@@ -17389,6 +17406,421 @@ pub fn big_exponent_float_pair_beta_prec_gen()
                 .filter(|(x, y, _)| beta_arguments_are_small(x, y)),
             )
         },
+    )
+}
+
+// -- inputs of Pochhammer's symbol --
+
+// The elements of an iterator, each with a `Natural`. If the `Natural`s were as large as usual,
+// most of the results would be too large for a `Float`.
+fn exhaustive_with_naturals<T: Clone + 'static>(xs: It<T>) -> It<(T, Natural)> {
+    Box::new(exhaustive_pairs(xs, exhaustive_naturals()))
+}
+
+fn random_with_naturals<T: 'static>(xs: It<T>, config: &GenConfig) -> It<(T, Natural)> {
+    Box::new(
+        xs.zip(
+            geometric_random_unsigneds::<u64>(
+                EXAMPLE_SEED.fork("ns"),
+                config.get_or("mean_small_n", 32),
+                config.get_or("mean_small_d", 1),
+            )
+            .map(Natural::from),
+        ),
+    )
+}
+
+fn special_random_with_naturals<T: 'static>(xs: It<T>, config: &GenConfig) -> It<(T, Natural)> {
+    Box::new(xs.zip(striped_random_naturals(
+        EXAMPLE_SEED.fork("ns"),
+        config.get_or("mean_stripe_n", 32),
+        config.get_or("mean_stripe_d", 1),
+        config.get_or("mean_n_bits_n", 10),
+        config.get_or("mean_n_bits_d", 1),
+    )))
+}
+
+// The elements of an iterator, each with a small precision
+fn exhaustive_with_precs<T: Clone + 'static>(xs: It<(T, Natural)>) -> It<(T, Natural, u64)> {
+    Box::new(
+        exhaustive_pairs(xs, primitive_int_increasing_inclusive_range(1, u64::MAX))
+            .map(|((x, n), prec)| (x, n, prec)),
+    )
+}
+
+fn random_with_precs<T: 'static>(
+    xs: It<(T, Natural)>,
+    config: &GenConfig,
+) -> It<(T, Natural, u64)> {
+    Box::new(
+        xs.zip(geometric_random_positive_unsigneds(
+            EXAMPLE_SEED.fork("precs"),
+            config.get_or("mean_small_n", 64),
+            config.get_or("mean_small_d", 1),
+        ))
+        .map(|((x, n), prec)| (x, n, prec)),
+    )
+}
+
+// All pairs of `Float`s and `Natural`s, which are usually small
+pub fn float_natural_pochhammer_gen() -> Generator<(Float, Natural)> {
+    Generator::new(
+        &|| exhaustive_with_naturals(exhaustive_float_gen()),
+        &|config| random_with_naturals(random_float_gen(config), config),
+        &|config| special_random_with_naturals(special_random_float_gen(config), config),
+    )
+}
+
+// The same, with a small positive precision
+pub fn float_natural_pochhammer_prec_gen() -> Generator<(Float, Natural, u64)> {
+    Generator::new(
+        &|| exhaustive_with_precs(exhaustive_with_naturals(exhaustive_float_gen())),
+        &|config| {
+            random_with_precs(
+                random_with_naturals(random_float_gen(config), config),
+                config,
+            )
+        },
+        &|config| {
+            random_with_precs(
+                special_random_with_naturals(special_random_float_gen(config), config),
+                config,
+            )
+        },
+    )
+}
+
+// The same, with a rounding mode that is valid for the `prec_round` functions
+pub fn float_natural_pochhammer_prec_and_rm_gen() -> Generator<(Float, Natural, u64, RoundingMode)>
+{
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_float_gen(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_float_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(special_random_float_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::pochhammer_round`, where the `Natural` is usually small
+pub fn float_natural_pochhammer_rm_gen() -> Generator<(Float, Natural, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_naturals(exhaustive_float_gen()))
+                    .map(|((x, n), rm)| (x, n, rm))
+                    .filter(|(x, n, rm)| {
+                        *rm != Exact || x.pochhammer_round_ref_ref(n, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_naturals(random_float_gen(config), config))
+                    .map(|((x, n), rm)| (x, n, rm))
+                    .filter(|(x, n, rm)| {
+                        *rm != Exact || x.pochhammer_round_ref_ref(n, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(special_random_with_naturals(
+                    special_random_float_gen(config),
+                    config,
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.pochhammer_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All pairs of extreme `Float`s and `Natural`s, which are usually small
+pub fn float_natural_pochhammer_gen_var_1() -> Generator<(Float, Natural)> {
+    Generator::new(
+        &|| exhaustive_with_naturals(exhaustive_float_gen_var_12()),
+        &|config| random_with_naturals(random_float_gen_var_12(config), config),
+        &|config| special_random_with_naturals(special_random_float_gen_var_12(config), config),
+    )
+}
+
+// The same, with a small positive precision
+pub fn float_natural_pochhammer_prec_gen_var_1() -> Generator<(Float, Natural, u64)> {
+    Generator::new(
+        &|| exhaustive_with_precs(exhaustive_with_naturals(exhaustive_float_gen_var_12())),
+        &|config| {
+            random_with_precs(
+                random_with_naturals(random_float_gen_var_12(config), config),
+                config,
+            )
+        },
+        &|config| {
+            random_with_precs(
+                special_random_with_naturals(special_random_float_gen_var_12(config), config),
+                config,
+            )
+        },
+    )
+}
+
+// The same, with a rounding mode that is valid for the `prec_round` functions
+pub fn float_natural_pochhammer_prec_and_rm_gen_var_1()
+-> Generator<(Float, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_float_gen_var_12(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_float_gen_var_12(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(special_random_float_gen_var_12(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::pochhammer_round`, where the `Natural` is usually small
+pub fn float_natural_pochhammer_rm_gen_var_1() -> Generator<(Float, Natural, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_naturals(
+                    exhaustive_float_gen_var_12(),
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.pochhammer_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_naturals(
+                    random_float_gen_var_12(config),
+                    config,
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.pochhammer_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(special_random_with_naturals(
+                    special_random_float_gen_var_12(config),
+                    config,
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.pochhammer_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All triples of `BigExponentFloat`s, `Natural`s, which are usually small, and small positive
+// precisions
+pub fn big_exponent_float_natural_pochhammer_prec_gen()
+-> Generator<(BigExponentFloat, Natural, u64)> {
+    Generator::new(
+        &|| exhaustive_with_precs(exhaustive_with_naturals(exhaustive_big_exponent_float_gen())),
+        &|config| {
+            random_with_precs(
+                random_with_naturals(random_big_exponent_float_gen(config), config),
+                config,
+            )
+        },
+        &|config| {
+            random_with_precs(
+                special_random_with_naturals(special_random_big_exponent_float_gen(config), config),
+                config,
+            )
+        },
+    )
+}
+
+// The same, with a rounding mode that is valid for the `prec_round` functions
+pub fn big_exponent_float_natural_pochhammer_prec_and_rm_gen()
+-> Generator<(BigExponentFloat, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_big_exponent_float_gen(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_big_exponent_float_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(
+                        special_random_big_exponent_float_gen(config),
+                        config,
+                    ),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.pochhammer_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All pairs of `Rational`s and `Natural`s, which are usually small
+pub fn rational_natural_pochhammer_gen() -> Generator<(Rational, Natural)> {
+    Generator::new(
+        &|| exhaustive_with_naturals(exhaustive_rational_gen()),
+        &|config| random_with_naturals(random_rational_gen(config), config),
+        &|config| special_random_with_naturals(special_random_rational_gen(config), config),
+    )
+}
+
+// The same, with a small positive precision
+pub fn rational_natural_pochhammer_prec_gen() -> Generator<(Rational, Natural, u64)> {
+    Generator::new(
+        &|| exhaustive_with_precs(exhaustive_with_naturals(exhaustive_rational_gen())),
+        &|config| {
+            random_with_precs(
+                random_with_naturals(random_rational_gen(config), config),
+                config,
+            )
+        },
+        &|config| {
+            random_with_precs(
+                special_random_with_naturals(special_random_rational_gen(config), config),
+                config,
+            )
+        },
+    )
+}
+
+// The same, with a rounding mode that is valid for the `prec_round` functions
+pub fn rational_natural_pochhammer_prec_and_rm_gen()
+-> Generator<(Rational, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_rational_gen(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || Float::pochhammer_rational_prec_ref_ref(x, n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_rational_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || Float::pochhammer_rational_prec_ref_ref(x, n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(special_random_rational_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || Float::pochhammer_rational_prec_ref_ref(x, n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All pairs of primitive floats and `Natural`s, which are usually small
+pub fn primitive_float_natural_pochhammer_gen<T: PrimitiveFloat>() -> Generator<(T, Natural)> {
+    Generator::new(
+        &|| exhaustive_with_naturals(exhaustive_primitive_float_gen()),
+        &|config| random_with_naturals(random_primitive_float_gen(config), config),
+        &|config| special_random_with_naturals(special_random_primitive_float_gen(config), config),
     )
 }
 

@@ -778,6 +778,11 @@ documented by git history.
   give the logarithm of its absolute value, and its sign. `Float` also implements the new traits
   `LnBeta`, `LnBetaAssign`, `LnAbsBeta`, and `LnAbsBetaAssign`, and `primitive_float_ln_beta`,
   `primitive_float_ln_abs_beta`, and their `_rational` versions return primitive floats.
+- Pochhammer's symbol, or the rising factorial, $(x)_n = x(x+1)\cdots(x+n-1)$, correctly rounded, for
+  `Float` and `BigExponentFloat`: `pochhammer_prec_round` and the other members of its family,
+  including versions that take a `Rational`. $n$ is a `Natural`, and may be very large. `Float` also
+  implements the new traits `Pochhammer` and `PochhammerAssign`, and `primitive_float_pochhammer` and
+  `primitive_float_pochhammer_rational` return primitive floats.
 - `div_prec_round` and the other division functions of `Float` and `BigExponentFloat`, with the rounding
   mode `Nearest`, now round correctly if the quotient is exactly halfway between two numbers, the
   significand of the divisor fits in one limb, that of the dividend has at least two limbs more than

@@ -67,7 +67,7 @@ const MAX_RATIONAL_N: u64 = 64;
 
 // If the greater of two positive arguments has a larger exponent than this, the logarithms of the
 // gamma functions are combined.
-const LARGE_EXPONENT: u32 = 64;
+pub(crate) const LARGE_EXPONENT: u32 = 64;
 
 // The arguments a / d and b / d. d is positive, and a and b are finite, not zero, and such that
 // neither a / d nor b / d is a negative integer. `d` is `None` if it is 1.
@@ -88,6 +88,39 @@ pub(crate) struct BetaParts {
     pub(crate) is_reciprocal: bool,
     pub(crate) factor: Bracket,
     pub(crate) ln: Bracket,
+}
+
+// The sum of the terms, divided by d, or by 1 if there is no d. d is positive.
+pub(crate) fn quotient_encl(
+    terms: &[&BigExponentFloat],
+    d: Option<&BigExponentFloat>,
+    prec: u64,
+) -> Bracket {
+    let mut lo = sum_helper(terms.iter().copied(), prec, Floor).0;
+    let mut hi = sum_helper(terms.iter().copied(), prec, Ceiling).0;
+    if let Some(d) = d {
+        lo.div_prec_round_assign_ref(d, prec, Floor);
+        hi.div_prec_round_assign_ref(d, prec, Ceiling);
+    }
+    (lo, hi)
+}
+
+// mu(x), the rest of Stirling's formula (see `stirling_mu_encl`), with an error of about 2^-w, for
+// an x that is so large that it needn't be shifted, where x < 2^e.
+pub(crate) fn large_stirling_mu_encl(x: &Bracket, e: &Integer, w: u64, prec: u64) -> Bracket {
+    let tolerance = power_of_2_integer(-Integer::from(w + 16));
+    let terms = ln_gamma_terms(w, u64::saturating_from(e));
+    stirling_mu_encl(prec, terms, x, &tolerance)
+}
+
+// ln(1 + x / y). If q is at most q_0 + d and at most q_0(1 + r), ln(1 + q) is at most ln(1 + q_0)
+// plus the lesser of d and r.
+pub(crate) fn ln_1_plus_quotient_encl(prec: u64, x: &Bracket, y: &Bracket) -> Bracket {
+    let q = encl_div(prec, x, y);
+    let (d, r) = encl_widths(&q);
+    let (lo, mut hi) = floor_bracket(q.0.ln_1_plus_x_prec_round_ref(prec, Floor).0, prec);
+    hi.add_prec_round_assign(lesser(d, r), prec, Ceiling);
+    (lo, hi)
 }
 
 // Whether a + b is a nonpositive integer, where a and b are finite. The sum might have too many
@@ -156,13 +189,7 @@ impl BetaArguments {
 
     // The sum of the terms divided by d
     pub(crate) fn quotient(&self, terms: &[&BigExponentFloat], prec: u64) -> Bracket {
-        let mut lo = sum_helper(terms.iter().copied(), prec, Floor).0;
-        let mut hi = sum_helper(terms.iter().copied(), prec, Ceiling).0;
-        if let Some(d) = &self.d {
-            lo.div_prec_round_assign_ref(d, prec, Floor);
-            hi.div_prec_round_assign_ref(d, prec, Ceiling);
-        }
-        (lo, hi)
+        quotient_encl(terms, self.d.as_ref(), prec)
     }
 
     // An e such that |x / d| < 2^e, where x is not 0. |x / d| is at least 2^(e - 2).
@@ -457,20 +484,7 @@ impl BetaArguments {
             prec += u64::saturating_from(&size);
         }
         let [x, y_encl, s] = [x, y, s].map(|x| self.quotient(x, prec));
-        let mu = |x: &Bracket, e: &Integer| {
-            let tolerance = power_of_2_integer(-Integer::from(w + 16));
-            let terms = ln_gamma_terms(w, u64::saturating_from(e));
-            stirling_mu_encl(prec, terms, x, &tolerance)
-        };
-        // ln(1 + x / y). If q is at most q_0 + d and at most q_0(1 + r), ln(1 + q) is at most ln(1
-        // + q_0) plus the lesser of d and r.
-        let ln_1_plus_quotient = |x: &Bracket, y: &Bracket| {
-            let q = encl_div(prec, x, y);
-            let (d, r) = encl_widths(&q);
-            let (lo, mut hi) = floor_bracket(q.0.ln_1_plus_x_prec_round_ref(prec, Floor).0, prec);
-            hi.add_prec_round_assign(lesser(d, r), prec, Ceiling);
-            (lo, hi)
-        };
+        let mu = |x: &Bracket, e: &Integer| large_stirling_mu_encl(x, e, w, prec);
         let half = encl_exact(BigExponentFloat::ONE_HALF);
         // (x - 1/2) ln(1 + u) + mu(s)
         let minus_sum = encl_add(
@@ -478,7 +492,7 @@ impl BetaArguments {
             &encl_mul(
                 prec,
                 &encl_sub(prec, &x, &half),
-                &ln_1_plus_quotient(&y_encl, &x),
+                &ln_1_plus_quotient_encl(prec, &y_encl, &x),
             ),
             &mu(&s, &e_s),
         );
@@ -505,7 +519,7 @@ impl BetaArguments {
                 encl_add(
                     prec,
                     &minus_sum,
-                    &encl_mul(prec, &y_encl, &ln_1_plus_quotient(&x, &y_encl)),
+                    &encl_mul(prec, &y_encl, &ln_1_plus_quotient_encl(prec, &x, &y_encl)),
                 ),
             )
         };

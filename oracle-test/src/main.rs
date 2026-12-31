@@ -12238,6 +12238,113 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_float_ln_abs_beta_float_rational_prec_round_assign_ref_debug",
         "az_float_ln_abs_beta_float_rational",
     ),
+    ("demo_float_pochhammer_debug", "az_float_pochhammer"),
+    ("demo_float_pochhammer_val_ref_debug", "az_float_pochhammer"),
+    ("demo_float_pochhammer_ref_val_debug", "az_float_pochhammer"),
+    ("demo_float_pochhammer_ref_ref_debug", "az_float_pochhammer"),
+    ("demo_float_pochhammer_assign_debug", "az_float_pochhammer"),
+    (
+        "demo_float_pochhammer_assign_ref_debug",
+        "az_float_pochhammer",
+    ),
+    ("demo_float_pochhammer_prec_debug", "az_float_pochhammer"),
+    (
+        "demo_float_pochhammer_prec_val_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_ref_val_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_ref_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_assign_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_assign_ref_debug",
+        "az_float_pochhammer",
+    ),
+    ("demo_float_pochhammer_round_debug", "az_float_pochhammer"),
+    (
+        "demo_float_pochhammer_round_val_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_round_ref_val_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_round_ref_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_round_assign_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_round_assign_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_round_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_round_val_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_round_ref_val_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_round_ref_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_round_assign_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_float_pochhammer_prec_round_assign_ref_debug",
+        "az_float_pochhammer",
+    ),
+    (
+        "demo_pochhammer_rational_prec_debug",
+        "az_float_pochhammer_rational",
+    ),
+    (
+        "demo_pochhammer_rational_prec_val_ref_debug",
+        "az_float_pochhammer_rational",
+    ),
+    (
+        "demo_pochhammer_rational_prec_ref_val_debug",
+        "az_float_pochhammer_rational",
+    ),
+    (
+        "demo_pochhammer_rational_prec_ref_ref_debug",
+        "az_float_pochhammer_rational",
+    ),
+    (
+        "demo_pochhammer_rational_prec_round_debug",
+        "az_float_pochhammer_rational",
+    ),
+    (
+        "demo_pochhammer_rational_prec_round_val_ref_debug",
+        "az_float_pochhammer_rational",
+    ),
+    (
+        "demo_pochhammer_rational_prec_round_ref_val_debug",
+        "az_float_pochhammer_rational",
+    ),
+    (
+        "demo_pochhammer_rational_prec_round_ref_ref_debug",
+        "az_float_pochhammer_rational",
+    ),
 ];
 
 // The line limit for the Natural APR-CL demo on primes, whose lines are slow for Azurite to check.
@@ -30276,6 +30383,86 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
     (
         "demo_big_exponent_float_ln_abs_beta_big_exponent_float_rational_prec_debug",
         "az_big_exponent_float_ln_abs_beta_float_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_round_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_round_val_ref_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_round_ref_val_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_round_ref_ref_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_round_assign_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_round_assign_ref_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_val_ref_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_ref_val_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_ref_ref_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_assign_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_prec_assign_ref_debug",
+        "az_big_exponent_float_pochhammer",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_debug",
+        "az_big_exponent_float_pochhammer_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_val_ref_debug",
+        "az_big_exponent_float_pochhammer_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_ref_val_debug",
+        "az_big_exponent_float_pochhammer_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_ref_ref_debug",
+        "az_big_exponent_float_pochhammer_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_round_debug",
+        "az_big_exponent_float_pochhammer_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_round_val_ref_debug",
+        "az_big_exponent_float_pochhammer_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_round_ref_val_debug",
+        "az_big_exponent_float_pochhammer_rational",
+    ),
+    (
+        "demo_big_exponent_float_pochhammer_rational_prec_round_ref_ref_debug",
+        "az_big_exponent_float_pochhammer_rational",
     ),
 ];
 
