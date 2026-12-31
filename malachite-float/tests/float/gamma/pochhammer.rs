@@ -1941,8 +1941,7 @@ fn pochhammer_prec_round_helper(x: Float, n: Natural, prec: u64, rm: RoundingMod
     }
 
     // - the result agrees with that of the function of `BigExponentFloat`s, if it is in the range
-    //   of
-    //   `Float`
+    //   of `Float`
     let (y_alt, o_alt) = BigExponentFloat::from(&x).pochhammer_prec_round_ref_ref(&n, prec, rm);
     if y_alt
         .get_exponent()

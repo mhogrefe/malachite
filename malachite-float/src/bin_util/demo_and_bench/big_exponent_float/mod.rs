@@ -18,6 +18,7 @@ pub(crate) fn register(runner: &mut Runner) {
     exponential::register(runner);
     gamma::register(runner);
     hyperbolic::register(runner);
+    number_theory::register(runner);
     trigonometric::register(runner);
 }
 
@@ -30,4 +31,5 @@ mod elliptic;
 mod exponential;
 mod gamma;
 mod hyperbolic;
+mod number_theory;
 mod trigonometric;

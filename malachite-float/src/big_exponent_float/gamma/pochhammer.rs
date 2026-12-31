@@ -108,8 +108,8 @@ pub(crate) struct PochhammerArguments<'a> {
 
 impl<'a> PochhammerArguments<'a> {
     pub(crate) fn from_float(x: BigExponentFloat, n: &'a Natural) -> Self {
-        // This is equivalent to `pochHasZero` and `pochSplit` from
-        // `AzBigExpFloat/Pochhammer.lean`, Azurite.
+        // This is equivalent to `pochHasZero` and `pochSplit` from `AzBigExpFloat/Pochhammer.lean`,
+        // Azurite.
         let k = if x > 0u32 {
             Some(Natural::ZERO)
         } else if x <= -BigExponentFloat::from(n) {
@@ -435,7 +435,7 @@ crate_test_fn! {
 
 // This is equivalent to `pochhammerPrecRound` from `AzBigExpFloat/Pochhammer.lean`, Azurite, except
 // that it has no fuel.
-fn pochhammer_prec_round_helper(
+pub(crate) fn pochhammer_prec_round_helper(
     x: &BigExponentFloat,
     n: &Natural,
     prec: u64,
@@ -464,7 +464,7 @@ fn pochhammer_prec_round_helper(
 
 // This is equivalent to `pochhammerRatPrecRound` from `AzBigExpFloat/PochhammerRat.lean`, Azurite,
 // except that it has no fuel.
-fn pochhammer_rational_prec_round_helper(
+pub(crate) fn pochhammer_rational_prec_round_helper(
     x: &Rational,
     n: &Natural,
     prec: u64,

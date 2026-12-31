@@ -309,6 +309,10 @@ pub mod big_exponent_float {
         pub mod unsigned_pow_x_minus_1;
         pub mod wright_omega;
     }
+    pub mod number_theory {
+        pub mod factorial;
+        pub mod falling_factorial;
+    }
     pub mod trigonometric {
         pub mod acos;
         pub mod acot;
@@ -1201,6 +1205,7 @@ pub mod float {
     }
     pub mod number_theory {
         pub mod factorial;
+        pub mod falling_factorial;
     }
     pub mod random {
         pub mod exponential_random_floats;

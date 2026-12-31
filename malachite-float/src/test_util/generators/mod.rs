@@ -53,7 +53,7 @@ use malachite_base::random::EXAMPLE_SEED;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::rounding_modes::exhaustive::exhaustive_rounding_modes;
 use malachite_base::rounding_modes::random::random_rounding_modes;
-use malachite_base::test_util::generators::common::{GenConfig, Generator, It};
+use malachite_base::test_util::generators::common::{GenConfig, GenMode, Generator, It};
 use malachite_base::test_util::generators::exhaustive::exhaustive_primitive_float_gen;
 use malachite_base::test_util::generators::random::random_primitive_float_gen;
 use malachite_base::test_util::generators::special_random::special_random_primitive_float_gen;
@@ -8291,16 +8291,6 @@ pub fn unsigned_unsigned_rounding_mode_triple_gen_var_10() -> Generator<(u64, u6
         &exhaustive_unsigned_unsigned_rounding_mode_triple_gen_var_10,
         &random_unsigned_unsigned_rounding_mode_triple_gen_var_10,
         &special_random_unsigned_unsigned_rounding_mode_triple_gen_var_10,
-    )
-}
-
-// All `(u64, u64, RoundingMode)` that are valid inputs to `Float::factorial_prec_round`, with the
-// first element small.
-pub fn unsigned_unsigned_rounding_mode_triple_gen_var_11() -> Generator<(u64, u64, RoundingMode)> {
-    Generator::new(
-        &exhaustive_unsigned_unsigned_rounding_mode_triple_gen_var_11,
-        &random_unsigned_unsigned_rounding_mode_triple_gen_var_11,
-        &special_random_unsigned_unsigned_rounding_mode_triple_gen_var_11,
     )
 }
 
@@ -17821,6 +17811,241 @@ pub fn primitive_float_natural_pochhammer_gen<T: PrimitiveFloat>() -> Generator<
         &|| exhaustive_with_naturals(exhaustive_primitive_float_gen()),
         &|config| random_with_naturals(random_primitive_float_gen(config), config),
         &|config| special_random_with_naturals(special_random_primitive_float_gen(config), config),
+    )
+}
+
+// -- inputs of the falling factorial and the factorial --
+
+// The falling factorial of x and n is (-1)^n * (-x)_n, so it is exact whenever Pochhammer's symbol
+// of -x and n is.
+
+// All valid inputs to `Float::falling_factorial_prec_round`, where the `Natural` is usually small
+pub fn float_natural_falling_factorial_prec_and_rm_gen()
+-> Generator<(Float, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                float_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::Exhaustive, &GenConfig::new())
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::Random, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::SpecialRandom, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::falling_factorial_round`, where the `Natural` is usually small
+pub fn float_natural_falling_factorial_rm_gen() -> Generator<(Float, Natural, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                float_natural_pochhammer_rm_gen()
+                    .get(GenMode::Exhaustive, &GenConfig::new())
+                    .map(|(x, n, rm)| (-x, n, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_rm_gen()
+                    .get(GenMode::Random, config)
+                    .map(|(x, n, rm)| (-x, n, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_rm_gen()
+                    .get(GenMode::SpecialRandom, config)
+                    .map(|(x, n, rm)| (-x, n, rm)),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::falling_factorial_prec_round`, where the `Natural` is usually small
+// and the `Float` is extreme
+pub fn float_natural_falling_factorial_prec_and_rm_gen_var_1()
+-> Generator<(Float, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                float_natural_pochhammer_prec_and_rm_gen_var_1()
+                    .get(GenMode::Exhaustive, &GenConfig::new())
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_prec_and_rm_gen_var_1()
+                    .get(GenMode::Random, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_prec_and_rm_gen_var_1()
+                    .get(GenMode::SpecialRandom, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::falling_factorial_round`, where the `Natural` is usually small and
+// the `Float` is extreme
+pub fn float_natural_falling_factorial_rm_gen_var_1() -> Generator<(Float, Natural, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                float_natural_pochhammer_rm_gen_var_1()
+                    .get(GenMode::Exhaustive, &GenConfig::new())
+                    .map(|(x, n, rm)| (-x, n, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_rm_gen_var_1()
+                    .get(GenMode::Random, config)
+                    .map(|(x, n, rm)| (-x, n, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                float_natural_pochhammer_rm_gen_var_1()
+                    .get(GenMode::SpecialRandom, config)
+                    .map(|(x, n, rm)| (-x, n, rm)),
+            )
+        },
+    )
+}
+
+// All valid inputs to `BigExponentFloat::falling_factorial_prec_round`, where the `Natural` is
+// usually small
+pub fn big_exponent_float_natural_falling_factorial_prec_and_rm_gen()
+-> Generator<(BigExponentFloat, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                big_exponent_float_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::Exhaustive, &GenConfig::new())
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                big_exponent_float_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::Random, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                big_exponent_float_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::SpecialRandom, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::falling_factorial_rational_prec_round`, where the `Natural` is
+// usually small
+pub fn rational_natural_falling_factorial_prec_and_rm_gen()
+-> Generator<(Rational, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                rational_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::Exhaustive, &GenConfig::new())
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                rational_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::Random, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+        &|config| {
+            Box::new(
+                rational_natural_pochhammer_prec_and_rm_gen()
+                    .get(GenMode::SpecialRandom, config)
+                    .map(|(x, n, prec, rm)| (-x, n, prec, rm)),
+            )
+        },
+    )
+}
+
+// All pairs of `Natural`s, which are usually small, and small positive precisions
+pub fn natural_factorial_prec_gen() -> Generator<(Natural, u64)> {
+    Generator::new(
+        &|| {
+            Box::new(exhaustive_pairs(
+                exhaustive_naturals(),
+                primitive_int_increasing_inclusive_range(1, u64::MAX),
+            ))
+        },
+        &|config| {
+            Box::new(
+                random_with_precs(
+                    random_with_naturals(Box::new(core::iter::repeat(())), config),
+                    config,
+                )
+                .map(|((), n, prec)| (n, prec)),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_precs(
+                    special_random_with_naturals(Box::new(core::iter::repeat(())), config),
+                    config,
+                )
+                .map(|((), n, prec)| (n, prec)),
+            )
+        },
+    )
+}
+
+fn with_valid_factorial_rounding_modes(
+    xs: It<((Natural, u64), RoundingMode)>,
+) -> It<(Natural, u64, RoundingMode)> {
+    Box::new(
+        xs.map(|((n, prec), rm)| (n, prec, rm))
+            .filter(|(n, prec, rm)| *rm != Exact || Float::factorial_prec_ref(n, *prec).1 == Equal),
+    )
+}
+
+// All valid inputs to `Float::factorial_prec_round`, where the `Natural` is usually small
+pub fn natural_factorial_prec_and_rm_gen() -> Generator<(Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            with_valid_factorial_rounding_modes(exhaustive_with_rounding_modes(
+                natural_factorial_prec_gen().get(GenMode::Exhaustive, &GenConfig::new()),
+            ))
+        },
+        &|config| {
+            with_valid_factorial_rounding_modes(random_with_rounding_modes(
+                natural_factorial_prec_gen().get(GenMode::Random, config),
+            ))
+        },
+        &|config| {
+            with_valid_factorial_rounding_modes(random_with_rounding_modes(
+                natural_factorial_prec_gen().get(GenMode::SpecialRandom, config),
+            ))
+        },
     )
 }
 

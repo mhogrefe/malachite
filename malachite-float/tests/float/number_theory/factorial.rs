@@ -6,180 +6,430 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-use core::cmp::Ordering::{self, *};
-use malachite_base::assert_panic;
-use malachite_base::num::basic::traits::Infinity;
+use core::str::FromStr;
+use malachite_base::num::arithmetic::traits::PowerOf2;
+use malachite_base::num::conversion::traits::{RoundingFrom, ToStringBase};
+use malachite_base::num::float::NiceFloat;
 use malachite_base::num::number_theory::traits::Factorial;
+use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
-use malachite_base::rounding_modes::exhaustive::exhaustive_rounding_modes;
 use malachite_float::test_util::common::{
-    assert_rounding_ordering_consistent, rug_round_try_from_rounding_mode, to_hex_string,
+    assert_rounding_ordering_consistent, rug_round_try_from_rounding_mode,
 };
 use malachite_float::test_util::float::number_theory::factorial::rug_factorial_prec_round;
-use malachite_float::test_util::generators::unsigned_unsigned_rounding_mode_triple_gen_var_11;
-use malachite_float::{ComparableFloat, ComparableFloatRef, Float};
+use malachite_float::test_util::generators::{
+    natural_factorial_prec_and_rm_gen, natural_factorial_prec_gen,
+    natural_unsigned_rounding_mode_triple_gen_var_3,
+};
+use malachite_float::{BigExponentFloat, ComparableFloatRef, Float};
 use malachite_nz::natural::Natural;
-use std::panic::catch_unwind;
+use malachite_nz::test_util::generators::natural_unsigned_pair_gen_var_7;
+use std::cmp::Ordering::{self, *};
 
-// Together with the property suite, these rows were chosen to cover every branch of
-// factorial_prec_round:
-// - n <= 1
-// - an exact accumulated product (the loop's o1 == Equal fast path), both fitting the target
-//   precision and needing a re-round
-// - an inexact product that can_round accepts, under every rounding mode and with the Ziv retry
-//   exercised by the property generator's precision spread
-// - the Exact rounding mode, delegated to the exact composition
-// - both overflow paths: the upfront exact bound (test_factorial_overflow) and the in-loop exponent
-//   bound (factorial_overflow_window_high, release-only)
-// The symmetric-rounding restart (opposite signs from the two rounding stages) was not observed;
-// MPFR's own comment questions whether it is reachable, and it is kept as translated.
-#[test]
-fn test_factorial() {
-    let test = |n: u64, prec, rm: RoundingMode, out: &str, out_hex: &str, o_out: Ordering| {
-        let (f, o) = Float::factorial_prec_round(n, prec, rm);
-        assert!(f.is_valid());
-        assert_eq!(f.to_string(), out);
-        assert_eq!(to_hex_string(&f), out_hex);
-        assert_eq!(o, o_out);
-
-        // the exact composition computes every bit of n! and rounds once; the dedicated
-        // implementation must match it exactly
+// Computes the factorial in both ways, and compares it with the exact one, rounded, if n isn't too
+// large.
+#[allow(clippy::needless_pass_by_value)]
+fn factorial_prec_round_all(n: Natural, prec: u64, rm: RoundingMode) -> (Float, Ordering) {
+    let (f, o) = Float::factorial_prec_round_ref(&n, prec, rm);
+    assert!(f.is_valid());
+    let (f_alt, o_alt) = Float::factorial_prec_round(n.clone(), prec, rm);
+    assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
+    assert_eq!(o_alt, o);
+    if let Ok(n) = u64::try_from(&n)
+        && n <= 20000
+    {
         let (f_alt, o_alt) = Float::from_natural_prec_round(Natural::factorial(n), prec, rm);
         assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
         assert_eq!(o_alt, o);
-
-        if rm == Nearest {
-            let (f_alt, o_alt) = Float::factorial_prec(n, prec);
-            assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
-            assert_eq!(o_alt, o);
-        }
-
-        if let Ok(rug_rm) = rug_round_try_from_rounding_mode(rm) {
-            let (rug_f, rug_o) = rug_factorial_prec_round(u32::try_from(n).unwrap(), prec, rug_rm);
-            assert_eq!(
-                ComparableFloatRef(&Float::from(&rug_f)),
-                ComparableFloatRef(&f)
-            );
-            assert_eq!(rug_o, o);
-        }
-    };
-    test(0, 10, Nearest, "1.0000", "0x1.000#10", Equal);
-    test(1, 10, Nearest, "1.0000", "0x1.000#10", Equal);
-    test(2, 10, Nearest, "2.0000", "0x2.00#10", Equal);
-    test(3, 1, Nearest, "8.0", "0x8.0#1", Greater);
-    test(4, 10, Nearest, "24.000", "0x18.00#10", Equal);
-    test(5, 4, Floor, "120.0", "0x78.0#4", Equal);
-    test(5, 4, Ceiling, "120.0", "0x78.0#4", Equal);
-    test(5, 4, Nearest, "120.0", "0x78.0#4", Equal);
-    test(5, 4, Down, "120.0", "0x78.0#4", Equal);
-    test(5, 4, Up, "120.0", "0x78.0#4", Equal);
-    test(5, 5, Exact, "120.0", "0x78.0#5", Equal);
-    test(10, 20, Nearest, "3628800.0", "0x375f00.0#20", Equal);
-    test(
-        20,
-        30,
-        Nearest,
-        "2.4329020103e18",
-        "0x2.1c3677dE+15#30",
-        Greater,
-    );
-    test(100, 10, Floor, "9.3318e157", "0x1.b30E+131#10", Less);
-    test(100, 10, Ceiling, "9.3426e157", "0x1.b38E+131#10", Greater);
-    test(
-        100,
-        100,
-        Nearest,
-        "9.3326215443944152681699238856278e157",
-        "0x1.b30964ec395dc24069528d54cE+131#100",
-        Greater,
-    );
-    test(1000, 2, Floor, "3.1e2567", "0x2.0E+2132#2", Less);
-    test(1000, 2, Ceiling, "4.6e2567", "0x3.0E+2132#2", Greater);
-}
-
-// The upfront exact overflow bound: n = u64::MAX is rejected without iteration, with
-// mpfr_overflow's per-mode results.
-#[test]
-fn test_factorial_overflow() {
-    for (rm, inf) in [(Nearest, true), (Up, true), (Ceiling, true), (Floor, false), (Down, false)] {
-        let (f, o) = Float::factorial_prec_round(u64::MAX, 10, rm);
-        if inf {
-            assert_eq!(ComparableFloat(f), ComparableFloat(Float::INFINITY));
-            assert_eq!(o, Greater);
-        } else {
-            assert_eq!(
-                ComparableFloat(f),
-                ComparableFloat(Float::max_finite_value_with_prec(10))
-            );
-            assert_eq!(o, Less);
-        }
     }
+    if let Ok(rug_rm) = rug_round_try_from_rounding_mode(rm)
+        && let Ok(n) = u32::try_from(&n)
+        && n <= 100000
+    {
+        let (rug_f, rug_o) = rug_factorial_prec_round(n, prec, rug_rm);
+        assert_eq!(
+            ComparableFloatRef(&Float::from(&rug_f)),
+            ComparableFloatRef(&f)
+        );
+        assert_eq!(rug_o, o);
+    }
+    (f, o)
 }
 
-// The in-loop exponent bound: 60000000! overflows, but the upfront bound cannot tell, so the loop
-// runs until the accumulated exponent passes the limit. Release-only; this iterates tens of
-// millions of small multiplications.
 #[test]
-fn factorial_overflow_window_high() {
-    let (f, o) = Float::factorial_prec_round(60_000_000, 10, Nearest);
-    assert_eq!(ComparableFloat(f), ComparableFloat(Float::INFINITY));
-    assert_eq!(o, Greater);
-    let (f, o) = Float::factorial_prec_round(60_000_000, 10, Down);
-    assert_eq!(
-        ComparableFloat(f),
-        ComparableFloat(Float::max_finite_value_with_prec(10))
+fn test_factorial_prec_round() {
+    let test = |s, prec, rm: RoundingMode, out: &str, o_out: Ordering| {
+        let n = Natural::from_str(s).unwrap();
+        let (f, o) = factorial_prec_round_all(n, prec, rm);
+        oracle_row!(
+            "azurite",
+            "az_float_factorial",
+            "Float::factorial_prec_round({s}, {prec}, {rm}) = ({:#x}, {o:?})",
+            ComparableFloatRef(&f)
+        );
+        assert_eq!(ComparableFloatRef(&f).to_string_base(16), out);
+        assert_eq!(o, o_out);
+    };
+    // - the exact factorial is rounded
+    test("0", 1, Nearest, "1.0", Equal);
+    test("0", 20, Floor, "1.00000", Equal);
+    test("0", 20, Ceiling, "1.00000", Equal);
+    test("0", 20, Down, "1.00000", Equal);
+    test("0", 20, Up, "1.00000", Equal);
+    test("0", 20, Nearest, "1.00000", Equal);
+    test("0", 53, Nearest, "1.0000000000000", Equal);
+    test("1", 1, Nearest, "1.0", Equal);
+    test("1", 20, Floor, "1.00000", Equal);
+    test("1", 20, Ceiling, "1.00000", Equal);
+    test("1", 20, Down, "1.00000", Equal);
+    test("1", 20, Up, "1.00000", Equal);
+    test("1", 20, Nearest, "1.00000", Equal);
+    test("1", 53, Nearest, "1.0000000000000", Equal);
+    test("2", 1, Nearest, "2.0", Equal);
+    test("2", 20, Floor, "2.00000", Equal);
+    test("2", 20, Ceiling, "2.00000", Equal);
+    test("2", 20, Down, "2.00000", Equal);
+    test("2", 20, Up, "2.00000", Equal);
+    test("2", 20, Nearest, "2.00000", Equal);
+    test("2", 53, Nearest, "2.0000000000000", Equal);
+    test("3", 1, Nearest, "8.0", Greater);
+    test("3", 20, Floor, "6.00000", Equal);
+    test("3", 20, Ceiling, "6.00000", Equal);
+    test("3", 20, Down, "6.00000", Equal);
+    test("3", 20, Up, "6.00000", Equal);
+    test("3", 20, Nearest, "6.00000", Equal);
+    test("3", 53, Nearest, "6.0000000000000", Equal);
+    test("5", 1, Nearest, "8.0E+1", Greater);
+    test("5", 20, Floor, "78.0000", Equal);
+    test("5", 20, Ceiling, "78.0000", Equal);
+    test("5", 20, Down, "78.0000", Equal);
+    test("5", 20, Up, "78.0000", Equal);
+    test("5", 20, Nearest, "78.0000", Equal);
+    test("5", 53, Nearest, "78.000000000000", Equal);
+    test("10", 1, Nearest, "4.0E+5", Greater);
+    test("10", 20, Floor, "375f00.0", Equal);
+    test("10", 20, Ceiling, "375f00.0", Equal);
+    test("10", 20, Down, "375f00.0", Equal);
+    test("10", 20, Up, "375f00.0", Equal);
+    test("10", 20, Nearest, "375f00.0", Equal);
+    test("10", 53, Nearest, "375f00.00000000", Equal);
+    test("20", 1, Nearest, "2.0E+15", Less);
+    test("20", 20, Floor, "2.1c364E+15", Less);
+    test("20", 20, Ceiling, "2.1c368E+15", Greater);
+    test("20", 20, Down, "2.1c364E+15", Less);
+    test("20", 20, Up, "2.1c368E+15", Greater);
+    test("20", 20, Nearest, "2.1c368E+15", Greater);
+    test("20", 53, Nearest, "2.1c3677c82b400E+15", Equal);
+    test("100", 1, Nearest, "2.0E+131", Greater);
+    test("100", 20, Floor, "1.b3096E+131", Less);
+    test("100", 20, Ceiling, "1.b3098E+131", Greater);
+    test("100", 20, Down, "1.b3096E+131", Less);
+    test("100", 20, Up, "1.b3098E+131", Greater);
+    test("100", 20, Nearest, "1.b3096E+131", Less);
+    test("100", 53, Nearest, "1.b30964ec395dcE+131", Less);
+    test("1000", 1, Nearest, "2.0E+2132", Less);
+    test("1000", 20, Floor, "2.a2a74E+2132", Less);
+    test("1000", 20, Ceiling, "2.a2a78E+2132", Greater);
+    test("1000", 20, Down, "2.a2a74E+2132", Less);
+    test("1000", 20, Up, "2.a2a78E+2132", Greater);
+    test("1000", 20, Nearest, "2.a2a78E+2132", Greater);
+    test("1000", 53, Nearest, "2.a2a773338969cE+2132", Greater);
+    test("1712", 1, Nearest, "4.0E+3981", Less);
+    test("1712", 20, Floor, "4.937c0E+3981", Less);
+    test("1712", 20, Ceiling, "4.937c8E+3981", Greater);
+    test("1712", 20, Down, "4.937c0E+3981", Less);
+    test("1712", 20, Up, "4.937c8E+3981", Greater);
+    test("1712", 20, Nearest, "4.937c0E+3981", Less);
+    test("1712", 53, Nearest, "4.937c1ac1afc94E+3981", Greater);
+    test("5", 4, Exact, "78.0", Equal);
+    test("20", 100, Exact, "21c3677c82b40000.0000000000", Equal);
+    // - the gamma function is used
+    test("1713", 1, Nearest, "2.0E+3984", Greater);
+    test("1713", 20, Floor, "1.e9ee0E+3984", Less);
+    test("1713", 20, Ceiling, "1.e9ee2E+3984", Greater);
+    test("1713", 20, Down, "1.e9ee0E+3984", Less);
+    test("1713", 20, Up, "1.e9ee2E+3984", Greater);
+    test("1713", 20, Nearest, "1.e9ee2E+3984", Greater);
+    test("1713", 53, Nearest, "1.e9ee16f0a0941E+3984", Less);
+    test(
+        "1713",
+        100,
+        Nearest,
+        "1.e9ee16f0a0941436c2f49e5a2E+3984",
+        Greater,
     );
-    assert_eq!(o, Less);
+    test("10000", 1, Nearest, "4.0E+29614", Less);
+    test("10000", 20, Floor, "4.6ab38E+29614", Less);
+    test("10000", 20, Ceiling, "4.6ab40E+29614", Greater);
+    test("10000", 20, Down, "4.6ab38E+29614", Less);
+    test("10000", 20, Up, "4.6ab40E+29614", Greater);
+    test("10000", 20, Nearest, "4.6ab38E+29614", Less);
+    test("10000", 53, Nearest, "4.6ab3ae4896620E+29614", Less);
+    test(
+        "10000",
+        100,
+        Nearest,
+        "4.6ab3ae48966202d0fde097bf8E+29614",
+        Less,
+    );
+    test("123456", 1, Nearest, "4.0E+477497", Less);
+    test("123456", 20, Floor, "5.72df0E+477497", Less);
+    test("123456", 20, Ceiling, "5.72df8E+477497", Greater);
+    test("123456", 20, Down, "5.72df0E+477497", Less);
+    test("123456", 20, Up, "5.72df8E+477497", Greater);
+    test("123456", 20, Nearest, "5.72df0E+477497", Less);
+    test("123456", 53, Nearest, "5.72df39861d0e4E+477497", Greater);
+    test(
+        "123456",
+        100,
+        Nearest,
+        "5.72df39861d0e360f06ed40b40E+477497",
+        Less,
+    );
+    test("10000000", 1, Nearest, "2.0E+54527007", Less);
+    test("10000000", 20, Floor, "2.46574E+54527007", Less);
+    test("10000000", 20, Ceiling, "2.46578E+54527007", Greater);
+    test("10000000", 20, Down, "2.46574E+54527007", Less);
+    test("10000000", 20, Up, "2.46578E+54527007", Greater);
+    test("10000000", 20, Nearest, "2.46578E+54527007", Greater);
+    test(
+        "10000000",
+        53,
+        Nearest,
+        "2.46577a28ae69cE+54527007",
+        Greater,
+    );
+    test(
+        "10000000",
+        100,
+        Nearest,
+        "2.46577a28ae69bbe6223663170E+54527007",
+        Greater,
+    );
+    test("44787927", 1, Nearest, "2.0E+268435453", Greater);
+    test("44787927", 20, Floor, "1.e6b22E+268435453", Less);
+    test("44787927", 20, Ceiling, "1.e6b24E+268435453", Greater);
+    test("44787927", 20, Down, "1.e6b22E+268435453", Less);
+    test("44787927", 20, Up, "1.e6b24E+268435453", Greater);
+    test("44787927", 20, Nearest, "1.e6b24E+268435453", Greater);
+    test("44787927", 53, Nearest, "1.e6b2307c9c5beE+268435453", Less);
+    test(
+        "44787927",
+        100,
+        Nearest,
+        "1.e6b2307c9c5be506f5c36550cE+268435453",
+        Greater,
+    );
+}
+
+#[test]
+fn test_factorial_prec_round_overflow() {
+    let test = |s, prec, rm: RoundingMode, out: &str, o_out: Ordering| {
+        let n = Natural::from_str(s).unwrap();
+        let (f, o) = factorial_prec_round_all(n, prec, rm);
+        oracle_row!(
+            "azurite",
+            "az_float_factorial",
+            "Float::factorial_prec_round({s}, {prec}, {rm}) = ({:#x}, {o:?})",
+            ComparableFloatRef(&f)
+        );
+        assert_eq!(ComparableFloatRef(&f).to_string_base(16), out);
+        assert_eq!(o, o_out);
+    };
+    test("44787928", 20, Floor, "7.ffff8E+268435455", Less);
+    test("44787928", 20, Ceiling, "Infinity", Greater);
+    test("44787928", 20, Down, "7.ffff8E+268435455", Less);
+    test("44787928", 20, Up, "Infinity", Greater);
+    test("44787928", 20, Nearest, "Infinity", Greater);
+    test("60000000", 20, Floor, "7.ffff8E+268435455", Less);
+    test("60000000", 20, Ceiling, "Infinity", Greater);
+    test("60000000", 20, Down, "7.ffff8E+268435455", Less);
+    test("60000000", 20, Up, "Infinity", Greater);
+    test("60000000", 20, Nearest, "Infinity", Greater);
+    test("134217727", 20, Floor, "7.ffff8E+268435455", Less);
+    test("134217727", 20, Ceiling, "Infinity", Greater);
+    test("134217727", 20, Down, "7.ffff8E+268435455", Less);
+    test("134217727", 20, Up, "Infinity", Greater);
+    test("134217727", 20, Nearest, "Infinity", Greater);
+    test("134217728", 20, Floor, "7.ffff8E+268435455", Less);
+    test("134217728", 20, Ceiling, "Infinity", Greater);
+    test("134217728", 20, Down, "7.ffff8E+268435455", Less);
+    test("134217728", 20, Up, "Infinity", Greater);
+    test("134217728", 20, Nearest, "Infinity", Greater);
+    test(
+        "18446744073709551615",
+        20,
+        Floor,
+        "7.ffff8E+268435455",
+        Less,
+    );
+    test("18446744073709551615", 20, Ceiling, "Infinity", Greater);
+    test("18446744073709551615", 20, Down, "7.ffff8E+268435455", Less);
+    test("18446744073709551615", 20, Up, "Infinity", Greater);
+    test("18446744073709551615", 20, Nearest, "Infinity", Greater);
+    test(
+        "1000000000000000000000000000000",
+        20,
+        Floor,
+        "7.ffff8E+268435455",
+        Less,
+    );
+    test(
+        "1000000000000000000000000000000",
+        20,
+        Ceiling,
+        "Infinity",
+        Greater,
+    );
+    test(
+        "1000000000000000000000000000000",
+        20,
+        Down,
+        "7.ffff8E+268435455",
+        Less,
+    );
+    test(
+        "1000000000000000000000000000000",
+        20,
+        Up,
+        "Infinity",
+        Greater,
+    );
+    test(
+        "1000000000000000000000000000000",
+        20,
+        Nearest,
+        "Infinity",
+        Greater,
+    );
+    test(
+        "100000000000000000000000000000000000000000000000000",
+        20,
+        Floor,
+        "7.ffff8E+268435455",
+        Less,
+    );
+    test(
+        "100000000000000000000000000000000000000000000000000",
+        20,
+        Ceiling,
+        "Infinity",
+        Greater,
+    );
+    test(
+        "100000000000000000000000000000000000000000000000000",
+        20,
+        Down,
+        "7.ffff8E+268435455",
+        Less,
+    );
+    test(
+        "100000000000000000000000000000000000000000000000000",
+        20,
+        Up,
+        "Infinity",
+        Greater,
+    );
+    test(
+        "100000000000000000000000000000000000000000000000000",
+        20,
+        Nearest,
+        "Infinity",
+        Greater,
+    );
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_round_fail_1() {
+    Float::factorial_prec_round(Natural::from(5u32), 0, Nearest);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_round_fail_2() {
+    Float::factorial_prec_round(Natural::from(5u32), 3, Exact);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_round_ref_fail_1() {
+    Float::factorial_prec_round_ref(&Natural::from(5u32), 0, Nearest);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_round_ref_fail_2() {
+    Float::factorial_prec_round_ref(&Natural::from(5u32), 3, Exact);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_round_fail_3() {
+    Float::factorial_prec_round(Natural::from(1000000u32), 20, Exact);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_round_ref_fail_3() {
+    Float::factorial_prec_round_ref(&Natural::from(1000000u32), 20, Exact);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_fail_1() {
+    Float::factorial_prec(Natural::from(5u32), 0);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_ref_fail_1() {
+    Float::factorial_prec_ref(&Natural::from(5u32), 0);
+}
+
+#[test]
+#[should_panic]
+fn factorial_prec_round_fail_4() {
+    Float::factorial_prec_round(Natural::power_of_2(100), 20, Exact);
+}
+
+#[allow(clippy::needless_pass_by_value)]
+fn factorial_prec_round_helper(n: Natural, prec: u64, rm: RoundingMode) {
+    let (f, o) = factorial_prec_round_all(n.clone(), prec, rm);
+    assert_rounding_ordering_consistent(&f, rm, o);
+    assert!(f > 0u32);
+
+    // - the result agrees with that of the function of `BigExponentFloat`s, if it is in the range
+    //   of `Float`
+    let (f_alt, o_alt) = BigExponentFloat::factorial_prec_round_ref(&n, prec, rm);
+    if *f_alt.get_exponent().unwrap() <= Float::MAX_EXPONENT {
+        assert_eq!(BigExponentFloat::from(&f), f_alt);
+        assert_eq!(o_alt, o);
+    }
 }
 
 #[test]
 fn factorial_prec_round_properties() {
-    unsigned_unsigned_rounding_mode_triple_gen_var_11().test_properties(|(n, prec, rm)| {
-        let (f, o) = Float::factorial_prec_round(n, prec, rm);
-        assert!(f.is_valid());
-        assert_rounding_ordering_consistent(&f, rm, o);
-
-        let (f_alt, o_alt) = Float::from_natural_prec_round(Natural::factorial(n), prec, rm);
-        assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
-        assert_eq!(o_alt, o);
-
-        if f.is_normal() {
-            assert_eq!(f.get_prec(), Some(prec));
-        }
-        assert!(f > 0u32);
-
-        if let (Ok(rug_rm), Ok(n32)) = (rug_round_try_from_rounding_mode(rm), u32::try_from(n)) {
-            let (rug_f, rug_o) = rug_factorial_prec_round(n32, prec, rug_rm);
-            assert_eq!(
-                ComparableFloatRef(&Float::from(&rug_f)),
-                ComparableFloatRef(&f)
-            );
-            assert_eq!(rug_o, o);
-        }
-
-        if rm == Nearest {
-            let (f_alt, o_alt) = Float::factorial_prec(n, prec);
-            assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
-            assert_eq!(o_alt, o);
-        }
-
-        if o == Equal {
-            for rm2 in exhaustive_rounding_modes() {
-                let (f_alt, o_alt) = Float::factorial_prec_round(n, prec, rm2);
-                assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
-                assert_eq!(o_alt, Equal);
-            }
-        } else {
-            assert_panic!(Float::factorial_prec_round(n, prec, Exact));
-        }
-    });
+    natural_factorial_prec_and_rm_gen()
+        .test_properties(|(n, prec, rm)| factorial_prec_round_helper(n, prec, rm));
+    natural_unsigned_rounding_mode_triple_gen_var_3()
+        .test_properties(|(n, prec, rm)| factorial_prec_round_helper(n, prec, rm));
 }
 
 #[test]
-fn factorial_fail() {
-    assert_panic!(Float::factorial_prec_round(5, 0, Nearest));
-    assert_panic!(Float::factorial_prec(5, 0));
-    assert_panic!(Float::factorial_prec_round(5, 3, Exact));
+fn factorial_prec_properties() {
+    for g in [natural_factorial_prec_gen(), natural_unsigned_pair_gen_var_7()] {
+        g.test_properties(|(n, prec)| {
+            let (f, o) = Float::factorial_prec_ref(&n, prec);
+            assert!(f.is_valid());
+            let (f_alt, o_alt) = Float::factorial_prec(n.clone(), prec);
+            assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
+            assert_eq!(o_alt, o);
+            let (f_alt, o_alt) = Float::factorial_prec_round(n, prec, Nearest);
+            assert_eq!(ComparableFloatRef(&f_alt), ComparableFloatRef(&f));
+            assert_eq!(o_alt, o);
+        });
+    }
 }
 
 // The hardcoded primitive-float factorial tables in malachite-base, verified against the exact
@@ -187,8 +437,6 @@ fn factorial_fail() {
 // really overflows.
 #[test]
 fn test_primitive_float_factorial_tables() {
-    use malachite_base::num::conversion::traits::RoundingFrom;
-    use malachite_base::num::float::NiceFloat;
     for n in 0u64..=200 {
         assert_eq!(
             NiceFloat(f64::factorial(n)),

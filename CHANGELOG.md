@@ -37,6 +37,9 @@ documented by git history.
   odd exponent, as it already did for the signed primitive types, instead of the smallest odd prime
   one: `-512` gives $(-2, 9)$ rather than $(-8, 3)$. The root is therefore never itself a perfect
   power, except for $-1 = (-1)^3$.
+- `Float::factorial_prec_round` and `Float::factorial_prec` now take $n$ as a `Natural` instead of a
+  `u64`, and there are `factorial_prec_round_ref` and `factorial_prec_ref` for a `&Natural`. The
+  results are the same.
 - `Float::compound_prec_round` and the other `compound` functions now round correctly to nearest
   when the result lies strictly between half the smallest positive `Float` and the smallest
   positive `Float`: the result is then always the smallest positive `Float`, as in MPFR.
@@ -783,6 +786,15 @@ documented by git history.
   including versions that take a `Rational`. $n$ is a `Natural`, and may be very large. `Float` also
   implements the new traits `Pochhammer` and `PochhammerAssign`, and `primitive_float_pochhammer` and
   `primitive_float_pochhammer_rational` return primitive floats.
+- The falling factorial $x^{\underline{n}} = x(x-1)\cdots(x-n+1)$, correctly rounded, for `Float` and
+  `BigExponentFloat`, with the same forms as Pochhammer's symbol: `falling_factorial_prec_round` and
+  the other members of its family. The trait `FallingFactorial` now has a type parameter for $n$,
+  which is `u64` by default, and `Float` implements it, and the new trait `FallingFactorialAssign`,
+  for `Natural`s. `primitive_float_falling_factorial` and
+  `primitive_float_falling_factorial_rational` return primitive floats.
+- `BigExponentFloat::factorial_prec_round` and `factorial_prec`, for correctly rounded factorials. They
+  and the `Float` versions compute the gamma function if $n$ is large, so the time that they take
+  hardly depends on how large $n$ is.
 - `div_prec_round` and the other division functions of `Float` and `BigExponentFloat`, with the rounding
   mode `Nearest`, now round correctly if the quotient is exactly halfway between two numbers, the
   significand of the divisor fits in one limb, that of the dividend has at least two limbs more than

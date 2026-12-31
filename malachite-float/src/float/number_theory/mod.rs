@@ -6,6 +6,12 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
-/// [`factorial_prec_round`](super::Float::factorial_prec_round) and
-/// [`factorial_prec`](super::Float::factorial_prec), for computing correctly-rounded factorials.
+/// Functions for computing factorials of [`Natural`](malachite_nz::natural::Natural)s, rounded to
+/// [`Float`](super::Float)s.
 pub mod factorial;
+/// Implementations of
+/// [`FallingFactorial`](malachite_base::num::number_theory::traits::FallingFactorial) and
+/// [`FallingFactorialAssign`](malachite_base::num::number_theory::traits::FallingFactorialAssign),
+/// traits for computing the falling factorial of a [`Float`](super::Float) and a
+/// [`Natural`](malachite_nz::natural::Natural).
+pub mod falling_factorial;

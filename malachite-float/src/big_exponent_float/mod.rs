@@ -235,6 +235,8 @@ pub mod exponential;
 pub mod gamma;
 /// Hyperbolic functions of [`BigExponentFloat`]s and [`Rational`](malachite_q::Rational)s.
 pub mod hyperbolic;
+/// Factorials and falling factorials as [`BigExponentFloat`]s.
+pub mod number_theory;
 #[cfg(feature = "random")]
 /// Iterators that generate [`BigExponentFloat`]s randomly.
 pub mod random;

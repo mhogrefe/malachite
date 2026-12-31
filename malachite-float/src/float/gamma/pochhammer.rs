@@ -32,7 +32,7 @@ fn pochhammer_of_arguments(
 
 // This is equivalent to `pochhammerPrecRound` from `AzFloat/Special.lean`, Azurite, except that it
 // has no fuel.
-fn pochhammer_prec_round_helper(
+pub(crate) fn pochhammer_prec_round_helper(
     x: &Float,
     n: &Natural,
     prec: u64,
@@ -61,7 +61,7 @@ fn pochhammer_prec_round_helper(
 
 // This is equivalent to `pochhammerRatPrecRound` from `AzFloat/Special.lean`, Azurite, except that
 // it has no fuel.
-fn pochhammer_rational_prec_round_helper(
+pub(crate) fn pochhammer_rational_prec_round_helper(
     x: &Rational,
     n: &Natural,
     prec: u64,

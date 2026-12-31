@@ -170,10 +170,16 @@ pub trait CheckedRisingFactorial: Sized {
 
 /// Computes the falling factorial of a number: the product of the `n` consecutive numbers counting
 /// down from `self`, or 1 when `n` is 0.
-pub trait FallingFactorial {
+pub trait FallingFactorial<N = u64> {
     type Output;
 
-    fn falling_factorial(self, n: u64) -> Self::Output;
+    fn falling_factorial(self, n: N) -> Self::Output;
+}
+
+/// Replaces a number with its falling factorial: the product of the `n` consecutive numbers
+/// counting down from `self`, or 1 when `n` is 0.
+pub trait FallingFactorialAssign<N = u64> {
+    fn falling_factorial_assign(&mut self, n: N);
 }
 
 /// Computes the falling factorial of a number, returning `None` if the result cannot be
