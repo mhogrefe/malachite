@@ -30,6 +30,18 @@ pub mod gamma;
 /// The gamma function of a [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational),
 /// computed without rounding the number first.
 pub mod gamma_gaussian_rational;
+/// The logarithm of the absolute value of the beta function of two
+/// [`ComplexFloat`](crate::ComplexFloat)s.
+pub mod ln_abs_beta;
+/// The logarithm of the absolute value of the beta function of a
+/// [`ComplexFloat`](crate::ComplexFloat) and a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding the numbers first.
+pub mod ln_abs_beta_complex_float_gaussian_rational;
+/// The logarithm of the absolute value of the beta function of two
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, computed without
+/// rounding the numbers first.
+pub mod ln_abs_beta_gaussian_rational;
 /// The logarithm of the absolute value of the gamma function of a
 /// [`ComplexFloat`](crate::ComplexFloat).
 pub mod ln_abs_gamma;
@@ -37,6 +49,17 @@ pub mod ln_abs_gamma;
 /// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
 /// rounding the number first.
 pub mod ln_abs_gamma_gaussian_rational;
+/// The logarithm of the beta function of two [`ComplexFloat`](crate::ComplexFloat)s, with each part
+/// rounded only once.
+pub mod ln_beta;
+/// The logarithm of the beta function of a [`ComplexFloat`](crate::ComplexFloat) and a
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational), computed without
+/// rounding the numbers first.
+pub mod ln_beta_complex_float_gaussian_rational;
+/// The logarithm of the beta function of two
+/// [`GaussianRational`](malachite_q::gaussian_rational::GaussianRational)s, computed without
+/// rounding the numbers first.
+pub mod ln_beta_gaussian_rational;
 /// The logarithm of the gamma function of a [`ComplexFloat`](crate::ComplexFloat), with each part
 /// rounded only once.
 pub mod ln_gamma;

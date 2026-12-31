@@ -58,6 +58,14 @@ pub(crate) const fn ln_gamma_shift_threshold(w: u64, x_bits: u64) -> u64 {
     (w * c) >> 4
 }
 
+// The precision of the enclosure of an argument that isn't exact, at Ziv level `w`. It is about the
+// precision that `stirling_parts` works with, so that the count of the argument (see `Rel`) is
+// small. If it were w + 32, the counts of the products would be too large if w is about 2^17 or
+// more, at every level.
+pub(crate) const fn gamma_argument_prec(w: u64) -> u64 {
+    w + 32 + ((w.ilog2() as u64) << 2)
+}
+
 // The number of significant bits of the lower end of an enclosure, if the enclosure is a single
 // number, and otherwise as many as the Ziv level `w`: what `ln_gamma_shift_threshold` goes by.
 fn enclosure_bits(x: &Bracket, w: u64) -> u64 {
@@ -936,7 +944,7 @@ impl GammaTarget<'_> {
     // This is equivalent to `lnGammaRatEncl` from `AzFloat/LnGammaBracket.lean`, Azurite, for a
     // `Rational`.
     pub(crate) fn shifted_encl(&self, pos: bool, w: u64) -> Bracket {
-        let prec = w + 32;
+        let prec = gamma_argument_prec(w);
         match self {
             Self::BigExponentFloat(x) => {
                 if pos {

@@ -40,7 +40,7 @@ use malachite_q::gaussian_rational::GaussianRational;
 //   - ln(sin(pi(r + bi))) - conj(ln Gamma(1 - conj(z))), with the principal logarithm of the sine.
 
 // An enclosure of the arctangent of y / x, where x is positive
-fn arctan_quotient_encl(prec: u64, x: &Bracket, y: &Bracket) -> Bracket {
+pub(crate) fn arctan_quotient_encl(prec: u64, x: &Bracket, y: &Bracket) -> Bracket {
     if y.0 > 0u32 {
         atan_encl(prec, &encl_div(prec, y, x))
     } else if y.1 < 0u32 {
@@ -69,7 +69,7 @@ fn arctan_quotient_encl(prec: u64, x: &Bracket, y: &Bracket) -> Bracket {
 // that differs by a multiple of 2 * pi.
 //
 // This replaces `clgamRising` from `AzComplexBigExpFloat/LnGammaBracket.lean`, Azurite.
-fn rising_product_with_turns(
+pub(crate) fn rising_product_with_turns(
     prec: u64,
     z: &ComplexBracket,
     i: u64,

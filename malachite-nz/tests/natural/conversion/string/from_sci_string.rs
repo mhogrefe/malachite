@@ -388,6 +388,18 @@ pub fn test_from_sci_string_with_options() {
     test("-0.04", options, Some("0"));
     options.set_rounding_mode(Exact);
     test("-0.04", options, None);
+
+    // In an odd base, a digit after the point that isn't less than the base is rejected with
+    // `Nearest` too
+    options = FromSciStringOptions::default();
+    options.set_base(3);
+    test("122.1", options, Some("17"));
+    test("122.2", options, Some("18"));
+    test("122.5", options, None);
+    test("122.15", options, None);
+    test("-0.5", options, None);
+    options.set_rounding_mode(Floor);
+    test("122.5", options, None);
 }
 
 fn from_sci_string_helper(s: &str) {

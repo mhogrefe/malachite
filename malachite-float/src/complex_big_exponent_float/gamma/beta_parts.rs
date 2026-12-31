@@ -20,7 +20,7 @@ use crate::big_exponent_float::gamma::gamma::{
 };
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::arithmetic::sparse::{
-    EXACT, SparseComplex, SparseLimits, SparseReal,
+    EXACT, SparseComplex, SparseLimits, SparseReal, lowest_bit,
 };
 use crate::complex_big_exponent_float::bracket::{
     ComplexBracket, complex_encl_abs_squared, complex_encl_conjugate, complex_encl_div,
@@ -38,12 +38,13 @@ use core::cmp::max;
 use core::mem::swap;
 use malachite_base::fail_on_untested_path;
 use malachite_base::num::arithmetic::traits::{
-    AddMul, DivExact, IsPowerOf2, NegAssign, Parity, Pow, PowerOf2,
+    AddMul, DivExact, IsPowerOf2, NegAssign, Parity, Pow, PowerOf2, UnsignedAbs,
 };
 use malachite_base::num::basic::traits::{NaN, One, OneHalf, Two, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, IsInteger, RoundingFrom, SaturatingFrom};
 use malachite_base::num::exponential::traits::CeilingLogBase2;
 use malachite_base::num::logic::traits::{NotAssign, SignificantBits};
+use malachite_base::num::modular::traits::{Mod, ModPow};
 use malachite_base::num::number_theory::traits::Lcm;
 use malachite_base::rounding_modes::RoundingMode::*;
 use malachite_nz::integer::Integer;
@@ -91,10 +92,10 @@ use malachite_q::gaussian_rational::GaussianRational;
 
 // If a part of a or b has a larger exponent than this, the logarithms of the gamma functions are
 // combined.
-const LARGE_EXPONENT: u64 = 64;
+pub(crate) const LARGE_EXPONENT: u64 = 64;
 
 // The distance to an integer is less than 2^`NEAR_EXPONENT` if the special cases are used.
-const NEAR_EXPONENT: i32 = -16;
+pub(crate) const NEAR_EXPONENT: i32 = -16;
 
 // At first, only integers up to this are considered in the special cases, because the products of
 // many factors take time.
@@ -108,23 +109,23 @@ const LATER_TERMS: usize = 128;
 
 // Limits for the special cases, which depend on the working precision
 #[derive(Clone, Copy)]
-struct Limits {
+pub(crate) struct Limits {
     // The greatest number of factors
     factors: u64,
     // The limits for the products
-    products: SparseLimits,
+    pub(crate) products: SparseLimits,
 }
 
 // A complex number, whose parts are the sums of these terms divided by a common denominator
 #[derive(Clone)]
-struct Point {
-    re: Vec<BigExponentFloat>,
-    im: Vec<BigExponentFloat>,
+pub(crate) struct Point {
+    pub(crate) re: Vec<BigExponentFloat>,
+    pub(crate) im: Vec<BigExponentFloat>,
 }
 
 // The sum of an integer k and a number `zeta` whose parts are less than 2^`NEAR_EXPONENT` in
 // absolute value. `zeta` is multiplied by the common denominator.
-struct NearInteger {
+pub(crate) struct NearInteger {
     // `None` if k is too large
     k: Option<i64>,
     k_is_odd: bool,
@@ -141,7 +142,7 @@ struct Correction {
 
 // A product and quotient of numbers. The factors in `numerator` and `denominator` are multiplied by
 // the common denominator d.
-struct Quotient {
+pub(crate) struct Quotient {
     limits: SparseLimits,
     is_negative: bool,
     numerator: Vec<SparseComplex>,
@@ -152,7 +153,7 @@ struct Quotient {
 // A way to compute B(a, b) if some of the numbers a, b, and a + b are close to integers. See
 // `ComplexBetaArguments::parts_near_integers`.
 #[derive(Clone, Copy)]
-enum Method {
+pub(crate) enum Method {
     Both,
     One,
     Sum,
@@ -181,7 +182,7 @@ impl Scaled {
 }
 
 // This is like `unrounded_from_bracket`, but an exact 0 is allowed.
-fn unrounded_part(x: &Bracket, prec: u64) -> Option<BigExponentFloat> {
+pub(crate) fn unrounded_part(x: &Bracket, prec: u64) -> Option<BigExponentFloat> {
     if x.0 == 0u32 && x.1 == 0u32 {
         Some(BigExponentFloat::ZERO)
     } else {
@@ -190,7 +191,10 @@ fn unrounded_part(x: &Bracket, prec: u64) -> Option<BigExponentFloat> {
 }
 
 // Adds the parts that have not been found yet.
-fn fill_parts(found: &mut [Option<BigExponentFloat>; 2], parts: [Option<BigExponentFloat>; 2]) {
+pub(crate) fn fill_parts(
+    found: &mut [Option<BigExponentFloat>; 2],
+    parts: [Option<BigExponentFloat>; 2],
+) {
     for (found, part) in found.iter_mut().zip(parts) {
         if found.is_none() {
             *found = part;
@@ -198,7 +202,7 @@ fn fill_parts(found: &mut [Option<BigExponentFloat>; 2], parts: [Option<BigExpon
     }
 }
 
-fn conjugate_if(x: ComplexBracket, b: bool) -> ComplexBracket {
+pub(crate) fn conjugate_if(x: ComplexBracket, b: bool) -> ComplexBracket {
     if b { complex_encl_conjugate(x) } else { x }
 }
 
@@ -206,7 +210,7 @@ fn scale_encl(prec: u64, x: &ComplexBracket, y: &Bracket) -> ComplexBracket {
     x.each_ref().map(|x| encl_mul_signed(prec, x, y))
 }
 
-fn abs_encl(x: &Bracket) -> Bracket {
+pub(crate) fn abs_encl(x: &Bracket) -> Bracket {
     if x.1 <= 0u32 { encl_neg(x) } else { x.clone() }
 }
 
@@ -226,7 +230,7 @@ fn atan_signed_encl(prec: u64, x: &Bracket) -> Bracket {
 
 // The argument of a number that isn't a negative number or close to one, or `None` if the enclosure
 // is too wide.
-fn arg_encl(prec: u64, [x, y]: &ComplexBracket) -> Option<Bracket> {
+pub(crate) fn arg_encl(prec: u64, [x, y]: &ComplexBracket) -> Option<Bracket> {
     let abs_y = abs_encl(y);
     if x.0 > 0u32 && x.0 >= abs_y.1 {
         return Some(atan_signed_encl(prec, &encl_div_signed(prec, y, x)));
@@ -353,7 +357,7 @@ fn trigamma_right_encl(prec: u64, x: &ComplexBracket) -> Option<ComplexBracket> 
 }
 
 // A number in the enclosure, with the width of the enclosure as the error
-fn sparse_from_encl(x: &Bracket) -> SparseReal {
+pub(crate) fn sparse_from_encl(x: &Bracket) -> SparseReal {
     let mut out = SparseReal::new(&x.0);
     let width = x.1.sub_prec_round_ref_ref(&x.0, BOUND_PREC, Ceiling).0;
     if let Some(e) = width.get_exponent() {
@@ -399,7 +403,7 @@ fn sparse_product(factors: &[SparseComplex], limits: SparseLimits) -> SparseComp
 }
 
 // An enclosure of a `SparseReal`
-fn encl_from_sparse(x: &SparseReal, prec: u64) -> Bracket {
+pub(crate) fn encl_from_sparse(x: &SparseReal, prec: u64) -> Bracket {
     let (x, e) = x.rounded(prec);
     let x = encl_exact(x);
     if let Some(e) = e {
@@ -442,7 +446,7 @@ impl Quotient {
     // The exact numbers are multiplied first. Otherwise, the errors of the parts of a product like
     // (1 / t)(1 + tc) would be greater than necessary: its imaginary part would depend on the error
     // of the real part of c.
-    fn evaluate(&self, d: Option<&BigExponentFloat>) -> (SparseComplex, SparseReal) {
+    pub(crate) fn evaluate(&self, d: Option<&BigExponentFloat>) -> (SparseComplex, SparseReal) {
         let denominator = sparse_product(&self.denominator, self.limits);
         let mut numerator = sparse_product(&self.numerator, self.limits)
             .mul(&denominator.clone().conjugate(), self.limits);
@@ -481,18 +485,65 @@ impl Quotient {
 
 // The arguments (a[0] + a[1] * i) / d and (b[0] + b[1] * i) / d. d is positive. The arguments are
 // finite and not both real, and neither of them is a nonpositive integer. `d` is `None` if it is 1.
-struct ComplexBetaArguments {
-    a: [BigExponentFloat; 2],
-    b: [BigExponentFloat; 2],
-    d: Option<BigExponentFloat>,
+pub(crate) struct ComplexBetaArguments {
+    pub(crate) a: [BigExponentFloat; 2],
+    pub(crate) b: [BigExponentFloat; 2],
+    pub(crate) d: Option<BigExponentFloat>,
 }
 
 impl ComplexBetaArguments {
-    fn d(&self) -> BigExponentFloat {
+    pub(crate) fn from_floats(a: ComplexBigExponentFloat, b: ComplexBigExponentFloat) -> Self {
+        Self {
+            a: [a.real, a.imaginary],
+            b: [b.real, b.imaginary],
+            d: None,
+        }
+    }
+
+    pub(crate) fn from_float_and_rational(
+        a: ComplexBigExponentFloat,
+        b: &GaussianRational,
+    ) -> Self {
+        let numerator = b.numerator_ref();
+        let d = b.denominator_ref();
+        let b = [&numerator.real, &numerator.imaginary].map(BigExponentFloat::from);
+        let a = [a.real, a.imaginary];
+        let d = BigExponentFloat::from(d);
+        if d.is_power_of_2() {
+            Self {
+                a,
+                // The quotients are exact.
+                b: b.map(|x| x.div_prec_ref_ref(&d, x.get_prec().unwrap_or(1)).0),
+                d: None,
+            }
+        } else {
+            Self {
+                a: a.map(|x| x * &d),
+                b,
+                d: Some(d),
+            }
+        }
+    }
+
+    pub(crate) fn from_rationals(a: &GaussianRational, b: &GaussianRational) -> Self {
+        let d = a.denominator_ref().lcm(b.denominator_ref());
+        let [a, b] = [a, b].map(|z| {
+            let factor = Integer::from((&d).div_exact(z.denominator_ref()));
+            let numerator = z.numerator_ref();
+            [&numerator.real, &numerator.imaginary].map(|x| BigExponentFloat::from(x * &factor))
+        });
+        Self {
+            a,
+            b,
+            d: (d != 1u32).then(|| BigExponentFloat::from(d)),
+        }
+    }
+
+    pub(crate) fn d(&self) -> BigExponentFloat {
         self.d.clone().unwrap_or(BigExponentFloat::ONE)
     }
 
-    fn a_point(&self) -> Point {
+    pub(crate) fn a_point(&self) -> Point {
         let [x, y] = self.a.clone();
         Point {
             re: vec![x],
@@ -500,7 +551,7 @@ impl ComplexBetaArguments {
         }
     }
 
-    fn b_point(&self) -> Point {
+    pub(crate) fn b_point(&self) -> Point {
         let [x, y] = self.b.clone();
         Point {
             re: vec![x],
@@ -509,7 +560,7 @@ impl ComplexBetaArguments {
     }
 
     // a + b
-    fn sum_point(&self) -> Point {
+    pub(crate) fn sum_point(&self) -> Point {
         let mut sum = self.a_point();
         let [x, y] = self.b.clone();
         sum.re.push(x);
@@ -518,7 +569,7 @@ impl ComplexBetaArguments {
     }
 
     // 1 - z
-    fn complement(&self, z: &Point) -> Point {
+    pub(crate) fn complement(&self, z: &Point) -> Point {
         let mut z = z.clone();
         z.re.iter_mut().for_each(NegAssign::neg_assign);
         z.im.iter_mut().for_each(NegAssign::neg_assign);
@@ -529,7 +580,7 @@ impl ComplexBetaArguments {
     // The sum of the terms divided by d. The error is relative.
     //
     // This is like `BetaArguments::quotient`.
-    fn quotient(&self, terms: &[BigExponentFloat], prec: u64) -> Bracket {
+    pub(crate) fn quotient(&self, terms: &[BigExponentFloat], prec: u64) -> Bracket {
         let mut lo = sum_helper(terms.iter(), prec, Floor).0;
         let mut hi = sum_helper(terms.iter(), prec, Ceiling).0;
         if let Some(d) = &self.d {
@@ -539,13 +590,13 @@ impl ComplexBetaArguments {
         (lo, hi)
     }
 
-    fn enclose(&self, z: &Point, prec: u64) -> ComplexBracket {
+    pub(crate) fn enclose(&self, z: &Point, prec: u64) -> ComplexBracket {
         [self.quotient(&z.re, prec), self.quotient(&z.im, prec)]
     }
 
     // An e such that the absolute value of the sum of the terms, divided by d, is less than 2^e, or
     // `None` if the sum is 0. The absolute value is at least 2^(e - 2).
-    fn exponent(&self, terms: &[BigExponentFloat]) -> Option<Integer> {
+    pub(crate) fn exponent(&self, terms: &[BigExponentFloat]) -> Option<Integer> {
         let x = self.quotient(terms, BOUND_PREC);
         abs_encl(&x).1.get_exponent().cloned()
     }
@@ -557,14 +608,14 @@ impl ComplexBetaArguments {
     }
 
     // An e >= 0 such that both parts of z are less than 2^e in absolute value
-    fn size(&self, z: &Point) -> u64 {
+    pub(crate) fn size(&self, z: &Point) -> u64 {
         max(self.real_size(&z.re), self.real_size(&z.im))
     }
 
     // Integers k and numbers r such that the sum of the terms, divided by d, is k + r / d, where |r
     // / d| is at most a little more than 1/2. The results are terms whose sum is kd, whether k is
     // odd, and terms whose sum is r.
-    fn reduce(
+    pub(crate) fn reduce(
         &self,
         terms: &[BigExponentFloat],
     ) -> (Vec<BigExponentFloat>, bool, Vec<BigExponentFloat>) {
@@ -583,7 +634,29 @@ impl ComplexBetaArguments {
             if o == Equal && q.is_integer() {
                 is_odd ^= !(q >> 1u32).is_integer();
                 kd.push(x.clone());
+            } else if let Some(d) = &self.d
+                && x.is_integer()
+            {
+                // The exponent of x may be so large that the quotient has too many bits to fit in
+                // memory, so only the remainder is computed: x = kd + t, where t is x mod 2d or
+                // that minus d.
+                let d = Natural::exact_from(&Integer::rounding_from(d, Exact).0);
+                let modulus = &d << 1u32;
+                let e = lowest_bit(x);
+                let odd = Integer::rounding_from(&(x * power_of_2_integer(-&e)), Exact).0;
+                let mut t = odd.mod_op(&Integer::from(&modulus)).unsigned_abs()
+                    * Natural::TWO.mod_pow(Natural::exact_from(&e), &modulus)
+                    % modulus;
+                if t >= d {
+                    t -= d;
+                    is_odd.not_assign();
+                }
+                let t = BigExponentFloat::from(t);
+                kd.push(x.clone());
+                kd.push(-&t);
+                r.push(t);
             } else {
+                // The number of bits of x is at least about its exponent.
                 let one = [x.clone()];
                 let prec = u64::saturating_from(&self.exponent(&one).unwrap()) + BOUND_PREC;
                 let k = Integer::rounding_from(&self.quotient(&one, prec).0, Nearest).0;
@@ -609,7 +682,7 @@ impl ComplexBetaArguments {
     }
 
     // Whether z is an integer, and if so, whether it is positive
-    fn integer_sign(&self, z: &Point) -> Option<bool> {
+    pub(crate) fn integer_sign(&self, z: &Point) -> Option<bool> {
         if self.exponent(&z.im).is_some() {
             return None;
         }
@@ -623,7 +696,7 @@ impl ComplexBetaArguments {
     // factors is limited so that the products don't have too many bits, but both limits grow with
     // the working precision `p`. So if the exact value is a rational function of the arguments, it
     // is found eventually. `level` is the number of times that the working precision was doubled.
-    fn limits(&self, p: u64, level: u64) -> Limits {
+    pub(crate) fn limits(&self, p: u64, level: u64) -> Limits {
         let bits = [&self.a[0], &self.a[1], &self.b[0], &self.b[1], &self.d()]
             .into_iter()
             .map(|x| x.get_prec().unwrap_or(1))
@@ -716,7 +789,11 @@ impl ComplexBetaArguments {
     // sin(pi z) = sin(pi x)cosh(pi y) + i * cos(pi x)sinh(pi y), and
     //
     // cos(pi z) = cos(pi x)cosh(pi y) - i * sin(pi x)sinh(pi y).
-    fn sin_cos_pi(&self, z: &Point, prec: u64) -> Option<([ComplexBracket; 2], Bracket)> {
+    pub(crate) fn sin_cos_pi(
+        &self,
+        z: &Point,
+        prec: u64,
+    ) -> Option<([ComplexBracket; 2], Bracket)> {
         let [c, s] = self.cos_sin_pi(&z.re, prec)?;
         let y = self.quotient(&z.im, prec);
         let is_negative = y.1 < 0u32;
@@ -744,7 +821,7 @@ impl ComplexBetaArguments {
     }
 
     // Whether the real part of z is less than 1/2. This need not be exact.
-    fn is_left(&self, z: &Point) -> bool {
+    pub(crate) fn is_left(&self, z: &Point) -> bool {
         self.quotient(&z.re, BOUND_PREC).0 < 0.5f64
     }
 
@@ -818,7 +895,7 @@ impl ComplexBetaArguments {
     //
     // The angle between x and t is at most pi / 3, so the principal values of the logarithms are
     // the right ones.
-    fn ln_gamma_quotient(
+    pub(crate) fn ln_gamma_quotient(
         &self,
         [x, y, t]: [&Point; 3],
         w: u64,
@@ -914,7 +991,7 @@ impl ComplexBetaArguments {
         // The size of the logarithm of the gamma function of a number that is less than 2^e is at
         // most about 2^e * e.
         let e = max(self.size(&a), self.size(&b));
-        let extra = (u64::from((e + 4).ilog2()) << 1)
+        let extra = (u64::from(e.saturating_add(4).ilog2()) << 1)
             + if is_estimate {
                 LARGE_EXPONENT
             } else if c_is_least {
@@ -975,7 +1052,7 @@ impl ComplexBetaArguments {
     // Gamma(b)Gamma(conj(b)) / Gamma(a + b) is real. The other case is symmetric.
     //
     // The result is multiplied by a power of d, and it is `None` if |n| is greater than the limit.
-    fn conjugate_product(&self, limits: Limits) -> Option<SparseComplex> {
+    pub(crate) fn conjugate_product(&self, limits: Limits) -> Option<SparseComplex> {
         if self.exponent(&self.sum_point().im).is_some() {
             return None;
         }
@@ -985,7 +1062,7 @@ impl ComplexBetaArguments {
         };
         let is_positive = self.integer_sign(&difference)?;
         let n = self.quotient(&difference.re, BOUND_PREC).0;
-        if *n.get_exponent()? > 62u32 {
+        if n.get_exponent().is_some_and(|e| *e > 62u32) {
             return None;
         }
         let n = i64::exact_from(&Integer::rounding_from(&n, Exact).0);
@@ -1449,8 +1526,8 @@ impl ComplexBetaArguments {
         Some(())
     }
 
-    // The parts of B(a, b), not yet rounded, if a, b, or a + b is close to an integer, or is one. A
-    // part isn't always found. `p` is the working precision.
+    // B(a, b), if a, b, or a + b is close to an integer, or is one. `p` is the working precision.
+    // For `Method::Sum`, the factor pi / sin(pi b) isn't part of the quotient, but b is given.
     //
     // The formulas are B(a, b) = the product of these numbers. The integers are k, m, and n, and
     // the differences are x, y, and z.
@@ -1466,15 +1543,13 @@ impl ComplexBetaArguments {
     //
     // More than one of them may apply. The first one is more accurate if x and y are about equally
     // small, and the others if one of the numbers is much closer to an integer than the others are.
-    fn parts_near_integers(
+    pub(crate) fn near_integer_quotient(
         &self,
         method: Method,
-        precs: [u64; 2],
         p: u64,
         limits: Limits,
-        for_float: bool,
         state: &LnGammaState,
-    ) -> Option<[Option<BigExponentFloat>; 2]> {
+    ) -> Option<(Quotient, Option<(Point, Option<NearInteger>)>)> {
         let (mut a, mut b) = (self.a_point(), self.b_point());
         let mut near_a = self.near_integer(&a, limits.factors);
         let mut near_b = self.near_integer(&b, limits.factors);
@@ -1548,23 +1623,41 @@ impl ComplexBetaArguments {
                 out.mul_gamma_quotient(1 - n, true, |j| self.shifted(&difference, j));
                 out.denominator.push(a_sparse);
                 self.push_digamma_correction(&mut out, &a, &z.neg(), true, p, state)?;
-                let parts = self.mul_pi_over_sin(&out, &b, precs, p, for_float);
-                let Some(NearInteger { k_is_odd, zeta, .. }) = &near_b else {
-                    return parts;
-                };
-                if let Some([Some(_), Some(_)]) = parts {
-                    return parts;
-                }
-                // pi / sin(pi(m + y)) = (-1)^m / y * (pi y / sin(pi y))
-                out.is_negative = *k_is_odd;
-                self.push_sin_correction(&mut out, zeta, p);
-                out.denominator.push(zeta.clone());
-                let mut found = parts.unwrap_or([None, None]);
-                fill_parts(&mut found, self.quotient_parts(&out, precs));
-                return Some(found);
+                return Some((out, Some((b, near_b))));
             }
         }
-        Some(self.quotient_parts(&out, precs))
+        Some((out, None))
+    }
+
+    // The parts of B(a, b), not yet rounded, from `near_integer_quotient`. A part isn't always
+    // found.
+    fn parts_near_integers(
+        &self,
+        method: Method,
+        precs: [u64; 2],
+        p: u64,
+        limits: Limits,
+        for_float: bool,
+        state: &LnGammaState,
+    ) -> Option<[Option<BigExponentFloat>; 2]> {
+        let (mut out, sine) = self.near_integer_quotient(method, p, limits, state)?;
+        let Some((b, near_b)) = sine else {
+            return Some(self.quotient_parts(&out, precs));
+        };
+        let parts = self.mul_pi_over_sin(&out, &b, precs, p, for_float);
+        let Some(NearInteger { k_is_odd, zeta, .. }) = near_b else {
+            return parts;
+        };
+        if let Some([Some(_), Some(_)]) = parts {
+            return parts;
+        }
+        // pi / sin(pi(m + y)) = (-1)^m / y * (pi y / sin(pi y))
+        out.is_negative = k_is_odd;
+        self.push_sin_correction(&mut out, &zeta, p);
+        out.denominator.push(zeta);
+        let mut found = parts.unwrap_or([None, None]);
+        fill_parts(&mut found, self.quotient_parts(&out, precs));
+        Some(found)
     }
 
     // The parts of `quotient`, not yet rounded
@@ -1610,6 +1703,25 @@ impl ComplexBetaArguments {
         self.push_digamma_correction(out, a, y, false, p, state)
     }
 
+    // The product of `quotient` and pi / sin(pi b), multiplied by e^(pi |Im(b)|), and an enclosure
+    // of pi |Im(b)|
+    pub(crate) fn pi_over_sin_factor(
+        &self,
+        quotient: &Quotient,
+        b: &Point,
+        p: u64,
+    ) -> Option<(ComplexBracket, Bracket)> {
+        let (numerator, denominator) = quotient.evaluate(self.d.as_ref());
+        let denominator = encl_from_sparse(&denominator, p);
+        let quotient = [&numerator.real, &numerator.imaginary]
+            .map(|x| encl_div_signed(p, &encl_from_sparse(x, p), &denominator));
+        let Scaled { scale, factor } = self.sin_pi(b, p)?;
+        Some((
+            complex_encl_div(p, &scale_encl(p, &quotient, &pi_encl(p)), factor)?,
+            scale,
+        ))
+    }
+
     // The parts of the product of `quotient` and pi / sin(pi b), not yet rounded
     fn mul_pi_over_sin(
         &self,
@@ -1619,12 +1731,7 @@ impl ComplexBetaArguments {
         p: u64,
         for_float: bool,
     ) -> Option<[Option<BigExponentFloat>; 2]> {
-        let (numerator, denominator) = quotient.evaluate(self.d.as_ref());
-        let denominator = encl_from_sparse(&denominator, p);
-        let quotient = [&numerator.real, &numerator.imaginary]
-            .map(|x| encl_div_signed(p, &encl_from_sparse(x, p), &denominator));
-        let Scaled { scale, factor } = self.sin_pi(b, p)?;
-        let factor = complex_encl_div(p, &scale_encl(p, &quotient, &pi_encl(p)), factor)?;
+        let (factor, scale) = self.pi_over_sin_factor(quotient, b, p)?;
         // The value of the scale doesn't matter if e^(-`scale`) is far out of the range of
         // `Float`s.
         let huge = huge_logarithm();
@@ -1726,19 +1833,19 @@ impl ComplexBetaArguments {
     }
 }
 
-const NAN_PARTS: [BigExponentFloat; 2] = [BigExponentFloat::NAN, BigExponentFloat::NAN];
+pub(crate) const NAN_PARTS: [BigExponentFloat; 2] = [BigExponentFloat::NAN, BigExponentFloat::NAN];
 
-const fn is_finite(z: &ComplexBigExponentFloat) -> bool {
+pub(crate) const fn is_finite(z: &ComplexBigExponentFloat) -> bool {
     z.real.is_finite() && z.imaginary.is_finite()
 }
 
 // Whether z is 0 or a negative integer
-fn is_pole(z: &ComplexBigExponentFloat) -> bool {
+pub(crate) fn is_pole(z: &ComplexBigExponentFloat) -> bool {
     z.imaginary == 0u32 && z.real <= 0u32 && z.real.is_integer()
 }
 
 // This is `is_pole` for `GaussianRational`s.
-fn is_rational_pole(z: &GaussianRational) -> bool {
+pub(crate) fn is_rational_pole(z: &GaussianRational) -> bool {
     let numerator = z.numerator_ref();
     numerator.imaginary == 0u32 && numerator.real <= 0u32 && *z.denominator_ref() == 1u32
 }
@@ -1774,12 +1881,7 @@ pub(crate) fn unrounded_beta(
             for_float,
         )
     } else {
-        ComplexBetaArguments {
-            a: [a.real, a.imaginary],
-            b: [b.real, b.imaginary],
-            d: None,
-        }
-        .unrounded(precs, for_float)
+        ComplexBetaArguments::from_floats(a, b).unrounded(precs, for_float)
     }
 }
 
@@ -1795,7 +1897,6 @@ pub(crate) fn unrounded_beta_float_rational(
     for_float: bool,
 ) -> [BigExponentFloat; 2] {
     let numerator = b.numerator_ref();
-    let d = b.denominator_ref();
     if !is_finite(&a) || is_pole(&a) || is_rational_pole(b) {
         NAN_PARTS
     } else if a.imaginary == 0u32 && numerator.imaginary == 0u32 {
@@ -1805,24 +1906,7 @@ pub(crate) fn unrounded_beta_float_rational(
             for_float,
         )
     } else {
-        let b = [&numerator.real, &numerator.imaginary].map(BigExponentFloat::from);
-        let a = [a.real, a.imaginary];
-        let d = BigExponentFloat::from(d);
-        if d.is_power_of_2() {
-            ComplexBetaArguments {
-                a,
-                // The quotients are exact.
-                b: b.map(|x| x.div_prec_ref_ref(&d, x.get_prec().unwrap_or(1)).0),
-                d: None,
-            }
-        } else {
-            ComplexBetaArguments {
-                a: a.map(|x| x * &d),
-                b,
-                d: Some(d),
-            }
-        }
-        .unrounded(precs, for_float)
+        ComplexBetaArguments::from_float_and_rational(a, b).unrounded(precs, for_float)
     }
 }
 
@@ -1846,16 +1930,5 @@ pub(crate) fn unrounded_beta_rational(
             for_float,
         );
     }
-    let d = a.denominator_ref().lcm(b.denominator_ref());
-    let [a, b] = [a, b].map(|z| {
-        let factor = Integer::from((&d).div_exact(z.denominator_ref()));
-        let numerator = z.numerator_ref();
-        [&numerator.real, &numerator.imaginary].map(|x| BigExponentFloat::from(x * &factor))
-    });
-    ComplexBetaArguments {
-        a,
-        b,
-        d: (d != 1u32).then(|| BigExponentFloat::from(d)),
-    }
-    .unrounded(precs, for_float)
+    ComplexBetaArguments::from_rationals(a, b).unrounded(precs, for_float)
 }

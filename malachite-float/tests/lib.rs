@@ -567,8 +567,14 @@ pub mod complex_big_exponent_float {
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod gamma_gaussian_rational;
+        pub mod ln_abs_beta;
+        pub mod ln_abs_beta_complex_big_exponent_float_gaussian_rational;
+        pub mod ln_abs_beta_gaussian_rational;
         pub mod ln_abs_gamma;
         pub mod ln_abs_gamma_gaussian_rational;
+        pub mod ln_beta;
+        pub mod ln_beta_complex_big_exponent_float_gaussian_rational;
+        pub mod ln_beta_gaussian_rational;
         pub mod ln_gamma;
         pub mod ln_gamma_gaussian_rational;
         pub mod reciprocal_gamma;
@@ -864,8 +870,14 @@ pub mod complex_float {
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod gamma_gaussian_rational;
+        pub mod ln_abs_beta;
+        pub mod ln_abs_beta_complex_float_gaussian_rational;
+        pub mod ln_abs_beta_gaussian_rational;
         pub mod ln_abs_gamma;
         pub mod ln_abs_gamma_gaussian_rational;
+        pub mod ln_beta;
+        pub mod ln_beta_complex_float_gaussian_rational;
+        pub mod ln_beta_gaussian_rational;
         pub mod ln_gamma;
         pub mod ln_gamma_gaussian_rational;
         pub mod reciprocal_gamma;

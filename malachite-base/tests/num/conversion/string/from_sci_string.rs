@@ -736,6 +736,19 @@ pub fn test_from_sci_string_with_options() {
     test::<i8>("1.9999999999999999999999999999", options, None);
     test::<i8>("-1.5", options, None);
     test::<i8>("-1.9999999999999999999999999999", options, None);
+
+    // In an odd base, a digit after the point that isn't less than the base is rejected with
+    // `Nearest` too
+    options = FromSciStringOptions::default();
+    options.set_base(3);
+    test::<u8>("122.1", options, Some(17));
+    test::<u8>("122.2", options, Some(18));
+    test::<u8>("122.5", options, None);
+    test::<u8>("122.15", options, None);
+    test::<i8>("-122.5", options, None);
+    test::<i8>("-0.5", options, None);
+    options.set_rounding_mode(Floor);
+    test::<u8>("122.5", options, None);
 }
 
 fn from_sci_string_helper_helper<T: PrimitiveInt>(s: &str) {

@@ -84,6 +84,9 @@ pub fn cmp_half_helper(s: &[u8], base: u8) -> Option<Ordering> {
         result = Less;
         for &c in s {
             let d = digit_from_display_byte(c)?;
+            if d >= base {
+                return None;
+            }
             if done {
                 continue;
             }

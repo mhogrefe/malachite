@@ -15,7 +15,8 @@ use crate::big_exponent_float::bracket::{
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::digamma::digamma_helper;
 use crate::big_exponent_float::gamma::gamma::{
-    LnGammaState, gamma_exp_encl, gamma_ln_bits, ln_gamma_terms, ln_of_encl, stirling_mu_encl,
+    LnGammaState, gamma_argument_prec, gamma_exp_encl, gamma_ln_bits, ln_gamma_terms, ln_of_encl,
+    stirling_mu_encl,
 };
 use crate::complex_big_exponent_float::arithmetic::sparse::{
     EXACT, SparseReal, common_value, lowest_bit,
@@ -434,7 +435,7 @@ impl BetaArguments {
         let [e_x, e_y, e_s] = bounds.each_ref().map(exponent);
         let ln_gamma = |x: &[&BigExponentFloat], e: &Integer, w: u64| {
             let w = w + gamma_ln_bits(e) + 4;
-            let prec = w + 32 + if *e > 0u32 { u64::exact_from(e) } else { 0 };
+            let prec = gamma_argument_prec(w) + if *e > 0u32 { u64::exact_from(e) } else { 0 };
             state.ln_gamma_bracket(&self.quotient(x, prec), e, w)
         };
         if e_x <= LARGE_EXPONENT {

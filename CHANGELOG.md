@@ -481,6 +481,8 @@ documented by git history.
 - `Float::sin_prec_round`, `Float::cos_prec_round`, and the related functions, including those of
   `BigExponentFloat`, no longer run forever if the result is tiny and also extremely close to a
   number with few bits: for example, for $\cos x$, when $x$ is $\pi/2+2^{-104}$ rounded to 300 bits.
+- `gamma_rational_prec_round`, `ln_gamma_rational_prec_round`, and the related functions, for
+  `Float`s and `BigExponentFloat`s, no longer run forever at precisions above about 100,000 bits.
 - `BigExponentFloat::atan2_prec_round` and the related functions no longer take an extremely long
   time, and a lot of memory, when $y/x$ is tiny and can be represented exactly but $x$ is not a
   power of 2: for example, when $y=15\cdot 2^{-10^{11}}$ and $x=3$.
@@ -660,6 +662,13 @@ documented by git history.
 - The beta function of `ComplexFloat`s and `ComplexBigExponentFloat`s: `beta_prec_round` and the other
   members of its family, including versions that take one or two `GaussianRational`s. Each part of the
   result is rounded only once. `ComplexFloat` also implements `Beta` and `BetaAssign`.
+- The logarithm of the beta function of `ComplexFloat`s and `ComplexBigExponentFloat`s:
+  `ln_beta_prec_round` and the other members of its family, including versions that take one or two
+  `GaussianRational`s. It is the combination of the logarithms of the gamma function that `ln_gamma`
+  computes, not the principal logarithm of the beta function. Each part of the result is rounded
+  only once. `ComplexFloat` also implements `LnBeta` and `LnBetaAssign`. `ln_abs_beta_prec_round`
+  and the other members of its family compute only the real part, $\ln|\mathrm{B}(x,y)|$, and return
+  a `Float` or a `BigExponentFloat`.
 - The Gudermannian function of `ComplexFloat`s and `ComplexBigExponentFloat`s and its inverse:
   `gudermannian_prec_round`, `inverse_gudermannian_prec_round`, and the other members of their
   families, including versions that take a `GaussianRational`. Each part of the result is rounded
