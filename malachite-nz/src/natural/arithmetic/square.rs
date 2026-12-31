@@ -1062,9 +1062,9 @@ private_test_fn! {limbs_square_to_out_toom_8(out: &mut [Limb], xs: &[Limb], scra
 // dispatches to under the same conditions, so the two functions must be kept in lockstep; the
 // basecase and FFT bands use no caller scratch. See the note above
 // `limbs_square_to_out_toom_2_scratch_len`.
-crate_test_const_fn! {
+#[doc(hidden)]
 #[allow(clippy::absurd_extreme_comparisons)]
-limbs_square_to_out_scratch_len(n: usize) -> usize {
+pub const fn limbs_square_to_out_scratch_len(n: usize) -> usize {
     if n < SQR_BASECASE_THRESHOLD || n < SQR_TOOM2_THRESHOLD {
         0
     } else if n < SQR_TOOM3_THRESHOLD {
@@ -1080,7 +1080,7 @@ limbs_square_to_out_scratch_len(n: usize) -> usize {
     } else {
         0
     }
-}}
+}
 
 // # Worst-case complexity
 // $T(n) = O(n \log n \log\log n)$
@@ -1090,9 +1090,9 @@ limbs_square_to_out_scratch_len(n: usize) -> usize {
 // where $T$ is time, $M$ is additional memory, and $n$ is `xs.len()`.
 //
 // This is equivalent to `mpn_sqr` from `mpn/generic/sqr.c`, GMP 6.2.1.
-crate_test_fn! {
+#[doc(hidden)]
 #[allow(clippy::absurd_extreme_comparisons)]
-limbs_square_to_out(out: &mut [Limb], xs: &[Limb], scratch: &mut [Limb]) {
+pub fn limbs_square_to_out(out: &mut [Limb], xs: &[Limb], scratch: &mut [Limb]) {
     let n = xs.len();
     assert!(n >= 1);
     if n < SQR_BASECASE_THRESHOLD {
@@ -1114,7 +1114,7 @@ limbs_square_to_out(out: &mut [Limb], xs: &[Limb], scratch: &mut [Limb]) {
     } else {
         mpn_square_default_mpn_ctx(out, xs);
     }
-}}
+}
 
 crate_test_fn! {limbs_square(xs: &[Limb]) -> Vec<Limb> {
     let out_len = xs.len() << 1;

@@ -176,7 +176,8 @@ private_test_fn! {limbs_div_limb_mod(ns: &[Limb], d: Limb) -> (Vec<Limb>, Limb) 
 // This is equivalent to `mpn_divrem_1` from `mpn/generic/divrem_1.c`, GMP 6.2.1, where `qxn == 0`
 // and `un > 1`. Experiments show that `DIVREM_1_NORM_THRESHOLD` and `DIVREM_1_UNNORM_THRESHOLD` are
 // unnecessary (they would always be 0).
-crate_test_fn! {limbs_div_limb_to_out_mod(out: &mut [Limb], ns: &[Limb], d: Limb) -> Limb {
+#[doc(hidden)]
+pub fn limbs_div_limb_to_out_mod(out: &mut [Limb], ns: &[Limb], d: Limb) -> Limb {
     assert_ne!(d, 0);
     let len = ns.len();
     assert!(len > 1);
@@ -225,7 +226,7 @@ crate_test_fn! {limbs_div_limb_to_out_mod(out: &mut [Limb], ns: &[Limb], d: Limb
         (*out_head, out_r) = div_mod_by_preinversion(r, previous_n << bits, d, d_inv);
         out_r >> bits
     }
-}}
+}
 
 // Interpreting a slice of `Limb`s as the limbs (in ascending order) of a `Natural`, writes the
 // limbs of the quotient of the `Natural` and a `Limb` to the input slice and returns the remainder.
@@ -1954,7 +1955,8 @@ limbs_div_mod(ns: &[Limb], ds: &[Limb]) -> (Vec<Limb>, Vec<Limb>) {
 // the most-significant limb of `ds` is zero.
 //
 // This is equivalent to `mpn_tdiv_qr` from `mpn/generic/tdiv_qr.c`, GMP 6.2.1, where `dn > 1`.
-crate_test_fn! {limbs_div_mod_to_out(qs: &mut [Limb], rs: &mut [Limb], ns: &[Limb], ds: &[Limb]) {
+#[doc(hidden)]
+pub fn limbs_div_mod_to_out(qs: &mut [Limb], rs: &mut [Limb], ns: &[Limb], ds: &[Limb]) {
     let n_len = ns.len();
     let d_len = ds.len();
     assert!(d_len > 1);
@@ -1975,7 +1977,7 @@ crate_test_fn! {limbs_div_mod_to_out(qs: &mut [Limb], rs: &mut [Limb], ns: &[Lim
             limbs_div_mod_unbalanced(qs, rs, ns, ds, adjusted_n_len);
         }
     }
-}}
+}
 
 // # Worst-case complexity
 // $T(n) = O(n \log n \log\log n)$
