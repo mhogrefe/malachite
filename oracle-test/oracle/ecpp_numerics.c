@@ -1,5 +1,5 @@
 /*
-    Copyright © 2026 Mikhail Hogrefe
+    Copyright © 2027 Mikhail Hogrefe
 
     Uses code adapted from the FLINT Library (_nsystem_entry and _weber_value, which are static in
     ecpp/tower.c, FLINT 3.7.0-dev).

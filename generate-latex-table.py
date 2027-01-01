@@ -65,7 +65,7 @@ def rust_str(s):
 
 n_math = sum(1 for e in entries if e[1])
 out = []
-out.append(f'''// Copyright © 2026 Mikhail Hogrefe
+out.append(f'''// Copyright © 2027 Mikhail Hogrefe
 //
 // The character table below is adapted from pylatexenc, which in turn adapted it from latexcodec.
 //

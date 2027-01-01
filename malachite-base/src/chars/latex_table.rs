@@ -1,4 +1,4 @@
-// Copyright © 2026 Mikhail Hogrefe
+// Copyright © 2027 Mikhail Hogrefe
 //
 // The character table below is adapted from pylatexenc, which in turn adapted it from latexcodec.
 //

@@ -1,4 +1,4 @@
-// Copyright © 2026 William Youmans
+// Copyright © 2027 William Youmans
 //
 // Uses code adapted from the GNU MP Library.
 //

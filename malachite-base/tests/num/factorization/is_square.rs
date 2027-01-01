@@ -1,4 +1,4 @@
-// Copyright © 2026 William Youmans
+// Copyright © 2027 William Youmans
 //
 // This file is part of Malachite.
 //

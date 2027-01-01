@@ -1,4 +1,4 @@
-# Copyright © 2026 Mikhail Hogrefe
+# Copyright © 2027 Mikhail Hogrefe
 #
 # This file is part of Malachite.
 #

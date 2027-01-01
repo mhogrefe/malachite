@@ -1,5 +1,5 @@
 /*
-    Copyright © 2026 Mikhail Hogrefe
+    Copyright © 2027 Mikhail Hogrefe
 
     Uses code adapted from the FLINT Library (_hecke_tree, _level_size, _kummer_values,
     _acb_poly_get_K_poly, _acb_poly_get_fmpz_poly, _weber_ok, _weber_factor, and the numerical part

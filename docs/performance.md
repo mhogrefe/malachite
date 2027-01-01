@@ -91,4 +91,4 @@ For numbers of up to 1000 bits, all three libraries are about equally fast:
 Addition of natural numbers is fast for all three libraries, being a straightforward and
 linear-time affair. Here, `rug` is a bit slower than `num` or Malachite.
 
-Copyright © 2026 Mikhail Hogrefe
+Copyright © 2027 Mikhail Hogrefe
