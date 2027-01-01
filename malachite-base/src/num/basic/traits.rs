@@ -260,6 +260,16 @@ pub trait DottieNumber {
     const DOTTIE_NUMBER: Self;
 }
 
+/// Provides $\Gamma(1/4)$, where $\Gamma$ is the gamma function.
+pub trait GammaOneQuarter {
+    const GAMMA_ONE_QUARTER: Self;
+}
+
+/// Provides $\Gamma(1/3)$, where $\Gamma$ is the gamma function.
+pub trait GammaOneThird {
+    const GAMMA_ONE_THIRD: Self;
+}
+
 /// Provides Gelfond's constant, $e^\pi$.
 pub trait GelfondsConstant {
     const GELFONDS_CONSTANT: Self;

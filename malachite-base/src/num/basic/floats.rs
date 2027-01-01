@@ -18,12 +18,12 @@ use crate::num::arithmetic::traits::{
 };
 use crate::num::basic::traits::{
     CatalansConstant, ChampernowneConstant, CopelandErdosConstant, DottieNumber, EulersConstant,
-    GaussConstant, GelfondSchneiderConstant, GelfondsConstant, Infinity, LemniscateConstant,
-    LiouvillesConstant, Ln2, Ln10, Log2E, Log10E, Log102, Log210, NaN, NegativeInfinity,
-    NegativeOne, NegativeZero, One, OneHalf, OneOverPi, OneOverSqrtPi, OneOverSqrtTau, Phi, Pi,
-    PiOver2, PiOver3, PiOver4, PiOver6, PiOver8, PrimeConstant, ProuhetThueMorseConstant,
-    RamanujansConstant, Sqrt2, Sqrt2Over2, Sqrt3, Sqrt3Over3, Sqrt5, Sqrt5Over5, SqrtPi, Tau, Two,
-    TwoOverPi, TwoOverSqrtPi, Zero,
+    GammaOneQuarter, GammaOneThird, GaussConstant, GelfondSchneiderConstant, GelfondsConstant,
+    Infinity, LemniscateConstant, LiouvillesConstant, Ln2, Ln10, Log2E, Log10E, Log102, Log210,
+    NaN, NegativeInfinity, NegativeOne, NegativeZero, One, OneHalf, OneOverPi, OneOverSqrtPi,
+    OneOverSqrtTau, Phi, Pi, PiOver2, PiOver3, PiOver4, PiOver6, PiOver8, PrimeConstant,
+    ProuhetThueMorseConstant, RamanujansConstant, Sqrt2, Sqrt2Over2, Sqrt3, Sqrt3Over3, Sqrt5,
+    Sqrt5Over5, SqrtPi, Tau, Two, TwoOverPi, TwoOverSqrtPi, Zero,
 };
 use crate::num::comparison::traits::{EqAbs, PartialOrdAbs};
 use crate::num::conversion::traits::{
@@ -148,6 +148,8 @@ pub trait PrimitiveFloat:
     + From<f32>
     + FromStr
     + DottieNumber
+    + GammaOneQuarter
+    + GammaOneThird
     + GaussConstant
     + GelfondSchneiderConstant
     + GelfondsConstant
@@ -665,6 +667,8 @@ macro_rules! impl_basic_traits_primitive_float {
         $one_over_sqrt_tau: expr,
         $gauss_constant: expr,
         $dottie_number: expr,
+        $gamma_one_quarter: expr,
+        $gamma_one_third: expr,
         $gelfonds_constant: expr,
         $gelfond_schneider_constant: expr,
         $lemniscate_constant: expr,
@@ -941,6 +945,16 @@ macro_rules! impl_basic_traits_primitive_float {
             const DOTTIE_NUMBER: $t = $dottie_number;
         }
 
+        /// $\Gamma(1/4)$.
+        impl GammaOneQuarter for $t {
+            const GAMMA_ONE_QUARTER: $t = $gamma_one_quarter;
+        }
+
+        /// $\Gamma(1/3)$.
+        impl GammaOneThird for $t {
+            const GAMMA_ONE_THIRD: $t = $gamma_one_third;
+        }
+
         /// $e^\pi$.
         impl GelfondsConstant for $t {
             const GELFONDS_CONSTANT: $t = $gelfonds_constant;
@@ -1004,6 +1018,8 @@ impl_basic_traits_primitive_float!(
     0.3989423,
     0.83462685,
     0.73908514,
+    3.6256099,
+    2.6789386,
     23.140692,
     2.6651442,
     2.6220574,
@@ -1030,6 +1046,8 @@ impl_basic_traits_primitive_float!(
     0.3989422804014327,
     0.8346268416740732,
     0.7390851332151607,
+    3.625609908221908,
+    2.6789385347077475,
     23.14069263277927,
     2.665144142690225,
     2.6220575542921196,

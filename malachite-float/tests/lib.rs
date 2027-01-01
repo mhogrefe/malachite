@@ -162,6 +162,8 @@ pub mod big_exponent_float {
         pub mod dottie_number;
         pub mod e;
         pub mod eulers_constant;
+        pub mod gamma_one_quarter;
+        pub mod gamma_one_third;
         pub mod gauss_constant;
         pub mod gelfond_schneider_constant;
         pub mod gelfonds_constant;
@@ -1057,6 +1059,8 @@ pub mod float {
         pub mod dottie_number;
         pub mod e;
         pub mod eulers_constant;
+        pub mod gamma_one_quarter;
+        pub mod gamma_one_third;
         pub mod gauss_constant;
         pub mod gelfond_schneider_constant;
         pub mod gelfonds_constant;

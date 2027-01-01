@@ -12925,6 +12925,22 @@ const AZURITE_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     ),
     ("demo_float_e_prec_debug", "az_float_irrational_constant"),
     (
+        "demo_float_gamma_one_quarter_prec_round_debug",
+        "az_float_irrational_constant",
+    ),
+    (
+        "demo_float_gamma_one_quarter_prec_debug",
+        "az_float_irrational_constant",
+    ),
+    (
+        "demo_float_gamma_one_third_prec_round_debug",
+        "az_float_irrational_constant",
+    ),
+    (
+        "demo_float_gamma_one_third_prec_debug",
+        "az_float_irrational_constant",
+    ),
+    (
         "demo_float_gauss_constant_prec_round_debug",
         "az_float_irrational_constant",
     ),
@@ -31085,6 +31101,22 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     ),
     (
         "demo_big_exponent_float_eulers_constant_prec_round_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_gamma_one_quarter_prec_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_gamma_one_quarter_prec_round_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_gamma_one_third_prec_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_gamma_one_third_prec_round_debug",
         "az_big_exponent_float_irrational_constant",
     ),
     (

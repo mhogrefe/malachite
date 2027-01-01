@@ -16,6 +16,8 @@ pub(crate) fn register(runner: &mut Runner) {
     e::register(runner);
     eulers_constant::register(runner);
     dottie_number::register(runner);
+    gamma_one_quarter::register(runner);
+    gamma_one_third::register(runner);
     gauss_constant::register(runner);
     gelfond_schneider_constant::register(runner);
     gelfonds_constant::register(runner);
@@ -59,6 +61,8 @@ mod copeland_erdos_constant;
 mod dottie_number;
 mod e;
 mod eulers_constant;
+mod gamma_one_quarter;
+mod gamma_one_third;
 mod gauss_constant;
 mod gelfond_schneider_constant;
 mod gelfonds_constant;

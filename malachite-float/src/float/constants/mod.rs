@@ -23,6 +23,10 @@ pub mod e;
 /// Functions for approximating Euler's constant (the Euler–Mascheroni constant),
 /// $\gamma=\lim_{n\to\infty}\left(\sum_{k=1}^n \frac{1}{k}-\log n\right)$.
 pub mod eulers_constant;
+/// Functions for approximating $\Gamma(1/4)$.
+pub mod gamma_one_quarter;
+/// Functions for approximating $\Gamma(1/3)$.
+pub mod gamma_one_third;
 /// Functions for approximating Gauss's constant, $G=1/\mathrm{AGM}(1,\sqrt{2})$.
 pub mod gauss_constant;
 /// Functions for approximating the Gelfond–Schneider constant, $2^{\sqrt 2}$.

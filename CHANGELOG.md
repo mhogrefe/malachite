@@ -798,6 +798,11 @@ documented by git history.
   new traits `GeneralizedPochhammer` and `GeneralizedPochhammerAssign`, and
   `primitive_float_generalized_pochhammer` and `primitive_float_generalized_pochhammer_rational`
   return primitive floats.
+- The constants $\Gamma(1/4)$ and $\Gamma(1/3)$, correctly rounded to any precision, for `Float` and
+  `BigExponentFloat`: `gamma_one_quarter_prec_round`, `gamma_one_quarter_prec`,
+  `gamma_one_third_prec_round`, and `gamma_one_third_prec`. The new traits `GammaOneQuarter` and
+  `GammaOneThird` in `malachite_base::num::basic::traits` provide them for `f32` and `f64`, and are
+  supertraits of `PrimitiveFloat`, like those of the other constants.
 - The polygamma functions $\psi^{(n)}(x)$, the derivatives of the digamma function, correctly rounded, for
   `Float` and `BigExponentFloat`: `polygamma_prec_round` and the other members of its family, including
   versions that take a `Rational`. $n$ is a `Natural`, and may be very large. `trigamma_prec_round` and
