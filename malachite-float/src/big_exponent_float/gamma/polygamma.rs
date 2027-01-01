@@ -10,7 +10,7 @@ use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::InnerBigExponentFloat::{Finite, Infinity, NaN, Zero};
 use crate::big_exponent_float::bracket::{
     Bracket, encl_add, encl_div, encl_exact, encl_mul, encl_neg, encl_sub, floor_bracket,
-    strict_bracket, ziv_loop_certified_from,
+    natural_encl, strict_bracket, ziv_loop_certified_from,
 };
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::digamma::{digamma_helper, digamma_rational_helper};
@@ -157,8 +157,8 @@ fn asymptotic_encl(
     n: &Natural,
     state: &LnGammaState,
 ) -> Option<Bracket> {
-    let natural_encl = |x: Natural| floor_bracket_of_natural(&x, prec);
-    let n_encl = natural_encl(n.clone());
+    let encl = |x: Natural| natural_encl(&x, prec);
+    let n_encl = encl(n.clone());
     let inverse = encl_div(prec, &encl_exact(BigExponentFloat::ONE), y);
     let inverse_square = encl_mul(prec, &inverse, &inverse);
     let tolerance = power_of_2_integer(-Integer::from(w + 16));
@@ -169,7 +169,7 @@ fn asymptotic_encl(
         &(lo >> 1u32, hi >> 1u32),
     );
     // n(n + 1)...(n + 2k - 1) / ((2k - 1)! * y^(2k))
-    let mut factor = encl_mul(prec, &inverse_square, &natural_encl(n * (n + Natural::ONE)));
+    let mut factor = encl_mul(prec, &inverse_square, &encl(n * (n + Natural::ONE)));
     let mut k = 1u64;
     loop {
         let odd = encl_exact(BigExponentFloat::from((k << 1) - 1));
@@ -193,8 +193,8 @@ fn asymptotic_encl(
         };
         let two_k = Natural::from(k) << 1u32;
         let n_2_k = n + &two_k;
-        let numerator = natural_encl(&n_2_k * (&n_2_k + Natural::ONE));
-        let denominator = natural_encl(&two_k * (&two_k + Natural::ONE));
+        let numerator = encl(&n_2_k * (&n_2_k + Natural::ONE));
+        let denominator = encl(&two_k * (&two_k + Natural::ONE));
         factor = encl_div(
             prec,
             &encl_mul(prec, &encl_mul(prec, &factor, &inverse_square), &numerator),
@@ -210,15 +210,6 @@ fn asymptotic_encl(
         &encl_mul(prec, &sum, &encl_power(prec, &inverse, n)),
         &n_encl,
     ))
-}
-
-fn floor_bracket_of_natural(x: &Natural, prec: u64) -> Bracket {
-    let (lo, o) = BigExponentFloat::from_natural_prec_round_ref(x, prec, Floor);
-    if o == Equal {
-        encl_exact(lo)
-    } else {
-        floor_bracket(lo, prec)
-    }
 }
 
 // The number from which the asymptotic series of the digamma function is used at the Ziv level `w`,

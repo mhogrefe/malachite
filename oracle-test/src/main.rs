@@ -12949,6 +12949,14 @@ const AZURITE_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
         "az_float_irrational_constant",
     ),
     (
+        "demo_float_glaisher_kinkelin_constant_prec_round_debug",
+        "az_float_irrational_constant",
+    ),
+    (
+        "demo_float_glaisher_kinkelin_constant_prec_debug",
+        "az_float_irrational_constant",
+    ),
+    (
         "demo_float_lemniscate_constant_prec_round_debug",
         "az_float_irrational_constant",
     ),
@@ -12994,6 +13002,14 @@ const AZURITE_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     ),
     (
         "demo_float_pi_over_8_prec_debug",
+        "az_float_irrational_constant",
+    ),
+    (
+        "demo_float_omega_constant_prec_round_debug",
+        "az_float_irrational_constant",
+    ),
+    (
+        "demo_float_omega_constant_prec_debug",
         "az_float_irrational_constant",
     ),
     (
@@ -31144,6 +31160,14 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
         "az_big_exponent_float_irrational_constant",
     ),
     (
+        "demo_big_exponent_float_glaisher_kinkelin_constant_prec_round_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_glaisher_kinkelin_constant_prec_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
         "demo_big_exponent_float_lemniscate_constant_prec_debug",
         "az_big_exponent_float_irrational_constant",
     ),
@@ -31197,6 +31221,14 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     ),
     (
         "demo_big_exponent_float_log_2_e_prec_round_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_omega_constant_prec_round_debug",
+        "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_omega_constant_prec_debug",
         "az_big_exponent_float_irrational_constant",
     ),
     (

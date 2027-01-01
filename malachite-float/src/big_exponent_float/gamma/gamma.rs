@@ -14,6 +14,9 @@ use crate::big_exponent_float::bracket::{
     rounding_possible, strict_bracket, ziv_loop_certified_from,
 };
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
+use crate::big_exponent_float::gamma::gamma_special::{
+    gamma_special_float, gamma_special_rational,
+};
 use alloc::vec::Vec;
 use core::cell::RefCell;
 use core::cmp::Ordering::{self, *};
@@ -1239,9 +1242,9 @@ fn reciprocal_gamma_tiny(
 // Gamma(x), or 1 / Gamma(x) if `recip` is set, rounded to `prec` bits with `rm`.
 //
 // This is equivalent to `gammaPrecRound` and `reciprocalGammaPrecRound` from `AzFloat/Gamma.lean`,
-// Azurite, except that Gamma(0) is NaN, that there is no shortcut through sqrt(pi) and Gamma(1/4)
-// at the quarter-integers, and that Ziv's loop has no fuel. With `enclosures`, the gamma function
-// of a positive number is enclosed through `ln_gamma_bracket_enclosures`; the result is the same.
+// Azurite, except that Gamma(0) is NaN and that Ziv's loop has no fuel. With `enclosures`, the
+// gamma function of a positive number is enclosed through `ln_gamma_bracket_enclosures`, and there
+// is no shortcut at the multiples of 1/4; the result is the same.
 fn gamma_helper_with(
     enclosures: bool,
     recip: bool,
@@ -1293,6 +1296,9 @@ fn gamma_helper_with(
                 assert_ne!(rm, Exact, "Inexact reciprocal gamma function");
             } else {
                 assert_ne!(rm, Exact, "Inexact gamma function");
+            }
+            if !enclosures && let Some(r) = gamma_special_float(recip, x, prec, rm) {
+                return r;
             }
             let x_prec = significand_prec(significand);
             let tiny = if recip {
@@ -1389,10 +1395,9 @@ pub(crate) fn gamma_rational_tiny(
 //
 // This is equivalent to `gammaRatPrecRound`, `reciprocalGammaRatPrecRound`, and `gammaRatStart`
 // from `AzFloat/GammaRat.lean` and `gammaRatExp` from `AzFloat/GammaRatBracket.lean`, Azurite,
-// except that Gamma(0) is NaN, that there is no shortcut through sqrt(pi), Gamma(1/4), and
-// Gamma(1/3) for the denominators 2, 3, 4, and 6, and that Ziv's loop has no fuel. With
-// `enclosures`, the gamma function of a positive number is enclosed through
-// `ln_gamma_bracket_enclosures`; the result is the same.
+// except that Gamma(0) is NaN and that Ziv's loop has no fuel. With `enclosures`, the gamma
+// function of a positive number is enclosed through `ln_gamma_bracket_enclosures`, and there is no
+// shortcut for the denominators 2, 3, 4, and 6; the result is the same.
 fn gamma_rational_helper_with(
     enclosures: bool,
     recip: bool,
@@ -1420,6 +1425,9 @@ fn gamma_rational_helper_with(
         assert_ne!(rm, Exact, "Inexact reciprocal gamma function");
     } else {
         assert_ne!(rm, Exact, "Inexact gamma function");
+    }
+    if !enclosures && let Some(r) = gamma_special_rational(recip, q, prec, rm) {
+        return r;
     }
     // |q| < 2^e, from the rounding of q away from zero.
     let e = BigExponentFloat::from_rational_prec_round_ref(q, 32, Up)

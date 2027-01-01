@@ -11,11 +11,12 @@ use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::test_util::generators::{
     unsigned_gen_var_11, unsigned_rounding_mode_pair_gen_var_4,
 };
+use malachite_float::big_exponent_float::gamma::gamma::gamma_rational_prec_round_enclosures;
 use malachite_float::test_util::common::{
     assert_rounding_ordering_consistent, test_constant, to_hex_string,
 };
 use malachite_float::test_util::float::constants::gamma_one_quarter::*;
-use malachite_float::{ComparableFloat, ComparableFloatRef, Float};
+use malachite_float::{BigExponentFloat, ComparableFloat, ComparableFloatRef, Float};
 use malachite_q::Rational;
 use std::cmp::Ordering::{self, *};
 use std::panic::catch_unwind;
@@ -375,11 +376,16 @@ fn gamma_one_quarter_prec_round_properties() {
         );
         assert_eq!(o_alt, o);
 
-        let (gamma_one_quarter_alt, o_alt) =
-            Float::gamma_rational_prec_round(Rational::from_unsigneds(1u32, 4), prec, rm);
+        // the general method, without the shortcut through this constant
+        let (gamma_one_quarter_alt, o_alt) = gamma_rational_prec_round_enclosures(
+            false,
+            &Rational::from_unsigneds(1u32, 4),
+            prec,
+            rm,
+        );
         assert_eq!(
-            ComparableFloatRef(&gamma_one_quarter_alt),
-            ComparableFloatRef(&gamma_one_quarter)
+            gamma_one_quarter_alt,
+            BigExponentFloat::from(gamma_one_quarter)
         );
         assert_eq!(o_alt, o);
     });

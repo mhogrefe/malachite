@@ -10,7 +10,7 @@ use core::str::FromStr;
 use malachite_base::num::basic::traits::{
     Infinity, NaN, NegativeInfinity, NegativeOne, One, Two, Zero,
 };
-use malachite_base::num::conversion::traits::{ExactFrom, FromStringBase};
+use malachite_base::num::conversion::traits::{ExactFrom, FromStringBase, IsInteger};
 use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::rounding_modes::exhaustive::exhaustive_rounding_modes;
@@ -2980,7 +2980,48 @@ fn test_tangent_numbers_one_at_a_time() {
 }
 
 // The gamma function encloses the gamma function of a positive number with single values and error
-// bounds. Computing with enclosures throughout, as in Azurite, gives the same results.
+// bounds. Computing with enclosures throughout, as in Azurite, gives the same results. The values
+// that are computed by means of pi, Gamma(1/4), and Gamma(1/3) are compared with the general
+// method.
+#[test]
+fn test_gamma_special() {
+    let test = |q: Rational, prec, rm| {
+        for recip in [false, true] {
+            let out = gamma_rational_prec_round_enclosures(recip, &q, prec, rm);
+            let f = if recip {
+                BigExponentFloat::reciprocal_gamma_rational_prec_round_ref
+            } else {
+                BigExponentFloat::gamma_rational_prec_round_ref
+            };
+            assert!(same_pair(&f(&q, prec, rm), &out));
+            if let Ok(x) = BigExponentFloat::try_from(&q) {
+                let f = if recip {
+                    BigExponentFloat::reciprocal_gamma_prec_round_ref
+                } else {
+                    BigExponentFloat::gamma_prec_round_ref
+                };
+                assert!(same_pair(&f(&x, prec, rm), &out));
+            }
+        }
+    };
+    for d in [2, 3, 4, 6] {
+        for n in -40..=40 {
+            let q = Rational::from_signeds(n, d);
+            if !q.is_integer() {
+                for prec in [1, 2, 53, 100] {
+                    for rm in [Floor, Ceiling, Down, Up, Nearest] {
+                        test(q.clone(), prec, rm);
+                    }
+                }
+            }
+        }
+    }
+    // - q > gamma_special_bound(prec) in gamma_special
+    for q in ["1978/3", "1981/3", "-1978/3", "-1981/3", "2637/4", "2641/4", "-1319/2", "-1321/2"] {
+        test(Rational::from_str(q).unwrap(), 53, Nearest);
+    }
+}
+
 #[test]
 fn gamma_prec_round_enclosures_properties() {
     big_exponent_float_unsigned_rounding_mode_triple_gen_var_9().test_properties(

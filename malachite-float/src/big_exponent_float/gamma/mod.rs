@@ -23,6 +23,7 @@ pub mod gamma;
 /// Functions for computing the local extrema of the gamma function as
 /// [`BigExponentFloat`](super::BigExponentFloat)s.
 pub mod gamma_extremum;
+pub(crate) mod gamma_special;
 /// Functions for computing the generalized Pochhammer symbol of two
 /// [`BigExponentFloat`](super::BigExponentFloat)s or two [`Rational`](malachite_q::Rational)s.
 pub mod generalized_pochhammer;

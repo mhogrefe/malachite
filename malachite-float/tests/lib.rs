@@ -167,6 +167,7 @@ pub mod big_exponent_float {
         pub mod gauss_constant;
         pub mod gelfond_schneider_constant;
         pub mod gelfonds_constant;
+        pub mod glaisher_kinkelin_constant;
         pub mod lemniscate_constant;
         pub mod liouvilles_constant;
         pub mod ln_10;
@@ -175,6 +176,7 @@ pub mod big_exponent_float {
         pub mod log_10_e;
         pub mod log_2_10;
         pub mod log_2_e;
+        pub mod omega_constant;
         pub mod one_over_pi;
         pub mod one_over_sqrt_pi;
         pub mod one_over_sqrt_tau;
@@ -1064,6 +1066,7 @@ pub mod float {
         pub mod gauss_constant;
         pub mod gelfond_schneider_constant;
         pub mod gelfonds_constant;
+        pub mod glaisher_kinkelin_constant;
         pub mod lemniscate_constant;
         pub mod liouvilles_constant;
         pub mod ln_10;
@@ -1072,6 +1075,7 @@ pub mod float {
         pub mod log_10_e;
         pub mod log_2_10;
         pub mod log_2_e;
+        pub mod omega_constant;
         pub mod one_over_pi;
         pub mod one_over_sqrt_pi;
         pub mod one_over_sqrt_tau;

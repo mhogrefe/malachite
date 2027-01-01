@@ -798,6 +798,15 @@ documented by git history.
   new traits `GeneralizedPochhammer` and `GeneralizedPochhammerAssign`, and
   `primitive_float_generalized_pochhammer` and `primitive_float_generalized_pochhammer_rational`
   return primitive floats.
+- The Glaisher–Kinkelin constant $A \approx 1.282$ and the omega constant $\Omega \approx 0.567$,
+  correctly rounded to any precision, for `Float` and `BigExponentFloat`:
+  `glaisher_kinkelin_constant_prec_round`, `glaisher_kinkelin_constant_prec`,
+  `omega_constant_prec_round`, and `omega_constant_prec`. The new traits `GlaisherKinkelinConstant`
+  and `OmegaConstant` in `malachite_base::num::basic::traits` provide them for `f32` and `f64`, and
+  are supertraits of `PrimitiveFloat`.
+- The gamma function and its reciprocal use $\sqrt\pi$, $\Gamma(1/4)$, and $\Gamma(1/3)$ when the
+  argument is a multiple of $1/4$, or a `Rational` whose denominator is 3 or 6, and isn't too large.
+  The results are the same.
 - The constants $\Gamma(1/4)$ and $\Gamma(1/3)$, correctly rounded to any precision, for `Float` and
   `BigExponentFloat`: `gamma_one_quarter_prec_round`, `gamma_one_quarter_prec`,
   `gamma_one_third_prec_round`, and `gamma_one_third_prec`. The new traits `GammaOneQuarter` and

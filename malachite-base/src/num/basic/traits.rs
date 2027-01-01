@@ -280,6 +280,12 @@ pub trait GelfondSchneiderConstant {
     const GELFOND_SCHNEIDER_CONSTANT: Self;
 }
 
+/// Provides the Glaisher–Kinkelin constant, $A=\lim_{n\to\infty}\frac{1^1 2^2\cdots
+/// n^n}{n^{n^2/2+n/2+1/12}e^{-n^2/4}}$.
+pub trait GlaisherKinkelinConstant {
+    const GLAISHER_KINKELIN_CONSTANT: Self;
+}
+
 /// Provides the lemniscate constant $\varpi=\pi G$, where $G$ is Gauss's constant.
 pub trait LemniscateConstant {
     const LEMNISCATE_CONSTANT: Self;
@@ -289,6 +295,11 @@ pub trait LemniscateConstant {
 /// expansion has a 1 at every position that is a factorial and a 0 everywhere else.
 pub trait LiouvillesConstant {
     const LIOUVILLES_CONSTANT: Self;
+}
+
+/// Provides the omega constant $\Omega$, the real solution of $\Omega e^\Omega = 1$.
+pub trait OmegaConstant {
+    const OMEGA_CONSTANT: Self;
 }
 
 /// Provides Ramanujan's constant, $e^{\pi\sqrt{163}}$.

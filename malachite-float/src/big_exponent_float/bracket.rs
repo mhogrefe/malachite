@@ -11,7 +11,7 @@
 
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
-use core::cmp::Ordering;
+use core::cmp::Ordering::{self, *};
 use malachite_base::fail_on_untested_path;
 use malachite_base::num::arithmetic::traits::Abs;
 use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
@@ -19,6 +19,7 @@ use malachite_base::num::comparison::traits::PartialOrdAbs;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
+use malachite_nz::natural::Natural;
 use malachite_q::Rational;
 
 // The guard bits of the first working precision of the Ziv loops.
@@ -94,6 +95,16 @@ pub(crate) fn greater(x: BigExponentFloat, y: BigExponentFloat) -> BigExponentFl
 
 pub(crate) fn encl_exact(x: BigExponentFloat) -> Bracket {
     (x.clone(), x)
+}
+
+// A natural number, rounded outward at precision `prec`
+pub(crate) fn natural_encl(x: &Natural, prec: u64) -> Bracket {
+    let (lo, o) = BigExponentFloat::from_natural_prec_round_ref(x, prec, Floor);
+    if o == Equal {
+        encl_exact(lo)
+    } else {
+        floor_bracket(lo, prec)
+    }
 }
 
 pub(crate) fn encl_neg(x: &Bracket) -> Bracket {

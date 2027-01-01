@@ -19,11 +19,11 @@ use crate::num::arithmetic::traits::{
 use crate::num::basic::traits::{
     CatalansConstant, ChampernowneConstant, CopelandErdosConstant, DottieNumber, EulersConstant,
     GammaOneQuarter, GammaOneThird, GaussConstant, GelfondSchneiderConstant, GelfondsConstant,
-    Infinity, LemniscateConstant, LiouvillesConstant, Ln2, Ln10, Log2E, Log10E, Log102, Log210,
-    NaN, NegativeInfinity, NegativeOne, NegativeZero, One, OneHalf, OneOverPi, OneOverSqrtPi,
-    OneOverSqrtTau, Phi, Pi, PiOver2, PiOver3, PiOver4, PiOver6, PiOver8, PrimeConstant,
-    ProuhetThueMorseConstant, RamanujansConstant, Sqrt2, Sqrt2Over2, Sqrt3, Sqrt3Over3, Sqrt5,
-    Sqrt5Over5, SqrtPi, Tau, Two, TwoOverPi, TwoOverSqrtPi, Zero,
+    GlaisherKinkelinConstant, Infinity, LemniscateConstant, LiouvillesConstant, Ln2, Ln10, Log2E,
+    Log10E, Log102, Log210, NaN, NegativeInfinity, NegativeOne, NegativeZero, OmegaConstant, One,
+    OneHalf, OneOverPi, OneOverSqrtPi, OneOverSqrtTau, Phi, Pi, PiOver2, PiOver3, PiOver4, PiOver6,
+    PiOver8, PrimeConstant, ProuhetThueMorseConstant, RamanujansConstant, Sqrt2, Sqrt2Over2, Sqrt3,
+    Sqrt3Over3, Sqrt5, Sqrt5Over5, SqrtPi, Tau, Two, TwoOverPi, TwoOverSqrtPi, Zero,
 };
 use crate::num::comparison::traits::{EqAbs, PartialOrdAbs};
 use crate::num::conversion::traits::{
@@ -161,7 +161,9 @@ pub trait PrimitiveFloat:
     + IsPowerOf2
     + IsUnit
     + IsReal
+    + GlaisherKinkelinConstant
     + LemniscateConstant
+    + OmegaConstant
     + LiouvillesConstant
     + CatalansConstant
     + ChampernowneConstant
@@ -671,7 +673,9 @@ macro_rules! impl_basic_traits_primitive_float {
         $gamma_one_third: expr,
         $gelfonds_constant: expr,
         $gelfond_schneider_constant: expr,
+        $glaisher_kinkelin_constant: expr,
         $lemniscate_constant: expr,
+        $omega_constant: expr,
         $ramanujans_constant: expr,
         $catalans_constant: expr,
         $liouvilles_constant: expr,
@@ -970,6 +974,16 @@ macro_rules! impl_basic_traits_primitive_float {
             const LEMNISCATE_CONSTANT: $t = $lemniscate_constant;
         }
 
+        /// $A=\lim_{n\to\infty}\frac{1^1 2^2\cdots n^n}{n^{n^2/2+n/2+1/12}e^{-n^2/4}}$.
+        impl GlaisherKinkelinConstant for $t {
+            const GLAISHER_KINKELIN_CONSTANT: $t = $glaisher_kinkelin_constant;
+        }
+
+        /// $\Omega$, where $\Omega e^\Omega = 1$.
+        impl OmegaConstant for $t {
+            const OMEGA_CONSTANT: $t = $omega_constant;
+        }
+
         /// $e^{\pi\sqrt{163}}$.
         impl RamanujansConstant for $t {
             const RAMANUJANS_CONSTANT: $t = $ramanujans_constant;
@@ -1022,7 +1036,9 @@ impl_basic_traits_primitive_float!(
     2.6789386,
     23.140692,
     2.6651442,
+    1.2824271,
     2.6220574,
+    0.56714326,
     2.6253742e17,
     0.9159656,
     0.110001,
@@ -1050,7 +1066,9 @@ impl_basic_traits_primitive_float!(
     2.6789385347077475,
     23.14069263277927,
     2.665144142690225,
+    1.2824271291006226,
     2.6220575542921196,
+    0.5671432904097838,
     2.6253741264076874e17,
     0.915965594177219,
     0.110001,

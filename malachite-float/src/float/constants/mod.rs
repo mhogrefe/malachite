@@ -33,6 +33,9 @@ pub mod gauss_constant;
 pub mod gelfond_schneider_constant;
 /// Functions for approximating Gelfond's constant, $e^\pi$.
 pub mod gelfonds_constant;
+/// Functions for approximating the Glaisher–Kinkelin constant, $A=\lim_{n\to\infty}\frac{1^1
+/// 2^2\cdots n^n}{n^{n^2/2+n/2+1/12}e^{-n^2/4}}$.
+pub mod glaisher_kinkelin_constant;
 /// Functions for approximating the lemniscate constant $\varpi=\pi G$, where $G$ is Gauss's
 /// constant.
 pub mod lemniscate_constant;
@@ -50,6 +53,9 @@ pub mod log_10_e;
 pub mod log_2_10;
 /// Functions for approximating $\log_2 e$.
 pub mod log_2_e;
+/// Functions for approximating the omega constant $\Omega$, the real solution of $\Omega e^\Omega =
+/// 1$.
+pub mod omega_constant;
 /// Functions for approximating $1/\pi$.
 pub mod one_over_pi;
 /// Functions for approximating $1/\sqrt{\pi}$.
