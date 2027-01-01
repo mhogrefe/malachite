@@ -42,6 +42,19 @@ pub trait GammaAssign {
     fn gamma_assign(&mut self);
 }
 
+/// Computes the generalized Pochhammer symbol $(x)_y = \Gamma(x+y)/\Gamma(x)$ of two numbers.
+pub trait GeneralizedPochhammer<RHS = Self> {
+    type Output;
+
+    fn generalized_pochhammer(self, other: RHS) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $(x)_y = \Gamma(x+y)/\Gamma(x)$, the generalized Pochhammer symbol of
+/// it and another number.
+pub trait GeneralizedPochhammerAssign<RHS = Self> {
+    fn generalized_pochhammer_assign(&mut self, other: RHS);
+}
+
 /// Computes $\ln |\mathrm{B}(x,y)|$, the logarithm of the absolute value of the beta function of
 /// two numbers, along with the sign of $\mathrm{B}(x,y)$: `true` if it is positive.
 pub trait LnAbsBeta<RHS = Self> {

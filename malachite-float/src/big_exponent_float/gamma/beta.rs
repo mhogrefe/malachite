@@ -25,7 +25,7 @@ use core::cmp::Ordering::{self, *};
 use core::cmp::max;
 use core::mem::swap;
 use malachite_base::num::arithmetic::traits::{Parity, Pow, PowerOf2, Square};
-use malachite_base::num::basic::traits::{Infinity, NaN, One, OneHalf, Zero};
+use malachite_base::num::basic::traits::{Infinity, NaN, NegativeOne, One, OneHalf, Zero};
 use malachite_base::num::conversion::traits::{ExactFrom, IsInteger, RoundingFrom, SaturatingFrom};
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::num::number_theory::traits::{Factorial, Lcm};
@@ -75,8 +75,8 @@ pub(crate) struct BetaArguments {
     pub(crate) a: BigExponentFloat,
     pub(crate) b: BigExponentFloat,
     pub(crate) d: Option<BigExponentFloat>,
-    a_is_integer: bool,
-    b_is_integer: bool,
+    pub(crate) a_is_integer: bool,
+    pub(crate) b_is_integer: bool,
     // Whether a / d + b / d is a nonpositive integer
     pub(crate) is_zero: bool,
 }
@@ -193,7 +193,7 @@ impl BetaArguments {
     }
 
     // An e such that |x / d| < 2^e, where x is not 0. |x / d| is at least 2^(e - 2).
-    fn exponent(&self, x: &BigExponentFloat) -> Integer {
+    pub(crate) fn exponent(&self, x: &BigExponentFloat) -> Integer {
         let e = x.get_exponent().unwrap();
         if let Some(d) = &self.d {
             e - d.get_exponent().unwrap() + Integer::ONE
@@ -208,7 +208,12 @@ impl BetaArguments {
     }
 
     // If y / d is a positive integer that is at most `max`, that integer
-    fn small_integer(&self, y: &BigExponentFloat, is_integer: bool, max: u64) -> Option<u64> {
+    pub(crate) fn small_integer(
+        &self,
+        y: &BigExponentFloat,
+        is_integer: bool,
+        max: u64,
+    ) -> Option<u64> {
         if !is_integer || *y < 0u32 || self.exponent(y) > 64u32 {
             return None;
         }
@@ -528,7 +533,7 @@ impl BetaArguments {
 
     // |sin(pi * r / d)|, where |r / d| <= 3/4, and r is the sum of the terms and not 0. The error
     // is relative.
-    fn abs_sin_pi(&self, terms: &[&BigExponentFloat], prec: u64) -> Option<Bracket> {
+    pub(crate) fn abs_sin_pi(&self, terms: &[&BigExponentFloat], prec: u64) -> Option<Bracket> {
         let mut r = self.quotient(terms, prec);
         if r.1 <= 0u32 {
             r = encl_neg(&r);
@@ -549,6 +554,36 @@ impl BetaArguments {
             }
             let [c, _] = cos_sin_encl(prec, &encl_mul(prec, &r, &pi))?;
             Some(c)
+        }
+    }
+
+    // An integer k nearest to x / d, and x - kd
+    pub(crate) fn nearest_integer(&self, x: &BigExponentFloat) -> (Integer, BigExponentFloat) {
+        let k = if let Some(d) = &self.d {
+            // x and d are integers, except that a may be a `BigExponentFloat` times d.
+            let q = x.div_prec_round_ref_ref(d, self.integer_prec(x), Floor).0;
+            Integer::rounding_from(&q, Nearest).0
+        } else {
+            Integer::rounding_from(x, Nearest).0
+        };
+        let r = x - BigExponentFloat::from(&k) * self.d();
+        (k, r)
+    }
+
+    // If r and s are the remainders of `nearest_integer`, a k that is -1, 0, or 1, and -kd, such
+    // that |(r + s) / d - k| is not much greater than 1/2.
+    pub(crate) fn sum_correction(
+        &self,
+        r: &BigExponentFloat,
+        s: &BigExponentFloat,
+    ) -> (Integer, BigExponentFloat) {
+        let q = self.quotient(&[r, s], BOUND_PREC).0;
+        if q > 0.5f64 {
+            (Integer::ONE, -self.d())
+        } else if q < -0.5f64 {
+            (Integer::NEGATIVE_ONE, self.d())
+        } else {
+            (Integer::ZERO, BigExponentFloat::ZERO)
         }
     }
 
@@ -583,21 +618,9 @@ impl BetaArguments {
         // Now a is negative.
         let (minus_a, minus_b) = (-a, -b);
         let prec = w + 16;
-        // An integer k nearest to x / d, and x - kd
-        let reduce = |x: &BigExponentFloat| {
-            let k = if let Some(d) = &self.d {
-                // x and d are integers, except that a may be a `BigExponentFloat` times d.
-                let q = x.div_prec_round_ref_ref(d, self.integer_prec(x), Floor).0;
-                Integer::rounding_from(&q, Nearest).0
-            } else {
-                Integer::rounding_from(x, Nearest).0
-            };
-            let r = x - BigExponentFloat::from(&k) * &d;
-            (k, r)
-        };
         // The sign of sin(pi * x), given k and r
         let is_negative_sin = |k: &Integer, r: &BigExponentFloat| k.odd() != (*r < 0u32);
-        let (k_a, r_a) = reduce(a);
+        let (k_a, r_a) = self.nearest_integer(a);
         let mut is_negative = is_negative_sin(&k_a, &r_a);
         let sin_a = self.abs_sin_pi(&[&r_a], prec)?;
         if *a > minus_b {
@@ -619,17 +642,9 @@ impl BetaArguments {
         }
         // Now a + b is negative, and not an integer. The sum of the remainders is computed without
         // cancellation.
-        let (k_b, r_b) = reduce(b);
-        let r = self.quotient(&[&r_a, &r_b], BOUND_PREC).0;
-        let mut k_s = &k_a + &k_b;
-        let mut correction = BigExponentFloat::ZERO;
-        if r > 0.5f64 {
-            k_s += Integer::ONE;
-            correction = -&d;
-        } else if r < -0.5f64 {
-            k_s -= Integer::ONE;
-            correction.clone_from(&d);
-        }
+        let (k_b, r_b) = self.nearest_integer(b);
+        let (shift, correction) = self.sum_correction(&r_a, &r_b);
+        let k_s = &k_a + &k_b + shift;
         let r_s = [&r_a, &r_b, &correction];
         // The sign is correct because the sum is not 0.
         let sign = sum_helper(r_s.into_iter(), 1, Nearest).0;

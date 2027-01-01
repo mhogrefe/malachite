@@ -95,6 +95,84 @@ fn rising_product(a: &Integer, d: &Natural, lo: u64, hi: u64) -> Integer {
     }
 }
 
+// Enclosures of an S and a P such that Gamma(x) = e^S * sqrt(2 pi) / P, where x is positive and
+// less than 2^e, and is given by the sum of the terms, divided by d. There is no P if it is 1. The
+// error of S is about 2^-`w_ln`, and the relative one of P about 2^-w.
+pub(crate) fn stirling_quotient_encl(
+    d: Option<&BigExponentFloat>,
+    x: &[&BigExponentFloat],
+    e: &Integer,
+    w_ln: u64,
+    w: u64,
+    state: &LnGammaState,
+) -> Option<(Bracket, Option<Bracket>)> {
+    let prec = gamma_argument_prec(w_ln) + u64::saturating_from(e);
+    state.stirling_enclosures(&quotient_encl(x, d, prec), e, w_ln, w + 16)
+}
+
+// An e such that 0 < x < 2^e, where x is given by the sum of the terms, divided by d
+pub(crate) fn quotient_exponent(d: Option<&BigExponentFloat>, x: &[&BigExponentFloat]) -> Integer {
+    quotient_encl(x, d, BOUND_PREC)
+        .1
+        .get_exponent()
+        .unwrap()
+        .clone()
+}
+
+// Enclosures of a t and a q such that Gamma(y + m) / Gamma(y) = q * e^t, where y, m, and s = y + m
+// are given by the sums of the terms, divided by d, and y and m are positive. There is no q if it
+// is 1. The error of t is about 2^-w.
+//
+// If y is large, by Stirling's formula,
+//
+// ln Gamma(s) - ln Gamma(y) = m ln s + (y - 1/2) ln(1 + m / y) - m + mu(s) - mu(y).
+//
+// This is equivalent to `lnGammaDiff` from `AzBigExpFloat/Pochhammer.lean`, Azurite, if y is not
+// large.
+pub(crate) fn rising_encl(
+    d: Option<&BigExponentFloat>,
+    y: &[&BigExponentFloat],
+    s: &[&BigExponentFloat],
+    m: &[&BigExponentFloat],
+    w: u64,
+    state: &LnGammaState,
+) -> Option<(Bracket, Option<Bracket>)> {
+    let [e_y, e_s] = [y, s].map(|x| quotient_exponent(d, x));
+    if e_y <= LARGE_EXPONENT {
+        let bits = max(gamma_ln_bits(&e_y), gamma_ln_bits(&e_s));
+        let w_ln = w + bits + 4;
+        let (t_y, p_y) = stirling_quotient_encl(d, y, &e_y, w_ln, w, state)?;
+        let (t_s, p_s) = stirling_quotient_encl(d, s, &e_s, w_ln, w, state)?;
+        let one = encl_exact(BigExponentFloat::ONE);
+        return Some((
+            encl_sub(w_ln + bits, &t_s, &t_y),
+            match (p_y, p_s) {
+                (p_y, Some(p_s)) => Some(encl_div(w + 16, &p_y.unwrap_or(one), &p_s)),
+                (p_y, None) => p_y,
+            },
+        ));
+    }
+    // No term is much greater than m ln s.
+    let prec = w + 32 + u64::saturating_from(&quotient_exponent(d, m)) + e_s.significant_bits();
+    let [y, s, m] = [y, s, m].map(|x| quotient_encl(x, d, prec));
+    let half = encl_exact(BigExponentFloat::ONE_HALF);
+    let sum = encl_add(
+        prec,
+        &encl_add(
+            prec,
+            &encl_mul(prec, &m, &ln_of_encl(&s, prec)),
+            &encl_mul(
+                prec,
+                &encl_sub(prec, &y, &half),
+                &ln_1_plus_quotient_encl(prec, &m, &y),
+            ),
+        ),
+        &large_stirling_mu_encl(&s, &e_s, w, prec),
+    );
+    let minus_sum = encl_add(prec, &m, &large_stirling_mu_encl(&y, &e_y, w, prec));
+    Some((encl_sub(prec, &sum, &minus_sum), None))
+}
+
 // The arguments x / d and n of Pochhammer's symbol. x is finite and not 0, d is positive, and n is
 // not 0. `d` is `None` if it is 1, which it is whenever x / d is a `BigExponentFloat`, and
 // otherwise x and d are integers.
@@ -139,10 +217,6 @@ impl<'a> PochhammerArguments<'a> {
             n,
             k: Some(k),
         }
-    }
-
-    fn quotient(&self, terms: &[&BigExponentFloat], prec: u64) -> Bracket {
-        quotient_encl(terms, self.d.as_ref(), prec)
     }
 
     // (x)_n, if the exact product takes less time than the loop at the working precision `w`.
@@ -255,71 +329,6 @@ impl<'a> PochhammerArguments<'a> {
         nudged(y, is_negative, &g, prec)
     }
 
-    // Enclosures of a t and a q such that (y)_m = Gamma(s) / Gamma(y) = q * e^t, where y and s = y
-    // + m are given by the sums of the terms, divided by d, and y is positive. There is no q if it
-    // is 1. The error of t is about 2^-w.
-    //
-    // If y is large, by Stirling's formula,
-    //
-    // ln Gamma(s) - ln Gamma(y) = m ln s + (y - 1/2) ln(1 + m / y) - m + mu(s) - mu(y).
-    //
-    // This is equivalent to `lnGammaDiff` from `AzBigExpFloat/Pochhammer.lean`, Azurite, if y is
-    // not large.
-    fn rising_encl(
-        &self,
-        y: &[&BigExponentFloat],
-        s: &[&BigExponentFloat],
-        m: &Natural,
-        w: u64,
-        state: &LnGammaState,
-    ) -> Option<(Bracket, Option<Bracket>)> {
-        let [e_y, e_s] = [y, s].map(|x| {
-            self.quotient(x, BOUND_PREC)
-                .1
-                .get_exponent()
-                .unwrap()
-                .clone()
-        });
-        if e_y <= LARGE_EXPONENT {
-            let bits = max(gamma_ln_bits(&e_y), gamma_ln_bits(&e_s));
-            let w_ln = w + bits + 4;
-            let parts = |x: &[&BigExponentFloat], e: &Integer| {
-                let prec = gamma_argument_prec(w_ln) + u64::saturating_from(e);
-                state.stirling_enclosures(&self.quotient(x, prec), e, w_ln, w + 16)
-            };
-            let (t_y, p_y) = parts(y, &e_y)?;
-            let (t_s, p_s) = parts(s, &e_s)?;
-            let one = encl_exact(BigExponentFloat::ONE);
-            return Some((
-                encl_sub(w_ln + bits, &t_s, &t_y),
-                match (p_y, p_s) {
-                    (p_y, Some(p_s)) => Some(encl_div(w + 16, &p_y.unwrap_or(one), &p_s)),
-                    (p_y, None) => p_y,
-                },
-            ));
-        }
-        // No term is much greater than m ln s.
-        let prec = w + 32 + m.significant_bits() + e_s.significant_bits();
-        let [y, s] = [y, s].map(|x| self.quotient(x, prec));
-        let m = encl_exact(BigExponentFloat::from(m));
-        let half = encl_exact(BigExponentFloat::ONE_HALF);
-        let sum = encl_add(
-            prec,
-            &encl_add(
-                prec,
-                &encl_mul(prec, &m, &ln_of_encl(&s, prec)),
-                &encl_mul(
-                    prec,
-                    &encl_sub(prec, &y, &half),
-                    &ln_1_plus_quotient_encl(prec, &m, &y),
-                ),
-            ),
-            &large_stirling_mu_encl(&s, &e_s, w, prec),
-        );
-        let minus_sum = encl_add(prec, &m, &large_stirling_mu_encl(&y, &e_y, w, prec));
-        Some((encl_sub(prec, &sum, &minus_sum), None))
-    }
-
     // An enclosure of (x)_n at the Ziv level `w`, or `None` if the enclosures are too wide.
     //
     // This is equivalent to `pochCoreOf` from `AzBigExpFloat/Pochhammer.lean`, Azurite.
@@ -332,12 +341,28 @@ impl<'a> PochhammerArguments<'a> {
         let negative = if *k == 0u32 {
             None
         } else {
-            Some(self.rising_encl(&[d, &minus_x, &-&k_d], &[d, &minus_x], k, w, state)?)
+            let minus_k_d = -&k_d;
+            Some(rising_encl(
+                self.d.as_ref(),
+                &[d, &minus_x, &minus_k_d],
+                &[d, &minus_x],
+                &[&k_d],
+                w,
+                state,
+            )?)
         };
         let positive = if k == self.n {
             None
         } else {
-            Some(self.rising_encl(&[&self.x, &k_d], &[&self.x, &n_d], &(self.n - k), w, state)?)
+            let m_d = &n_d - &k_d;
+            Some(rising_encl(
+                self.d.as_ref(),
+                &[&self.x, &k_d],
+                &[&self.x, &n_d],
+                &[&m_d],
+                w,
+                state,
+            )?)
         };
         let (t, q) = match (negative, positive) {
             (Some((t_0, q_0)), Some((t_1, q_1))) => {

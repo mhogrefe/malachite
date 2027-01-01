@@ -14,6 +14,7 @@ pub(crate) fn register(runner: &mut Runner) {
     digamma_zero::register(runner);
     gamma::register(runner);
     gamma_extremum::register(runner);
+    generalized_pochhammer::register(runner);
     ln_abs_beta::register(runner);
     ln_abs_gamma::register(runner);
     ln_beta::register(runner);
@@ -28,6 +29,7 @@ mod digamma_zero;
 #[allow(clippy::module_inception)]
 mod gamma;
 mod gamma_extremum;
+mod generalized_pochhammer;
 mod ln_abs_beta;
 mod ln_abs_gamma;
 mod ln_beta;

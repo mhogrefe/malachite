@@ -23,6 +23,11 @@ pub mod digamma_zero;
 pub mod gamma;
 /// Functions for computing the local extrema of the gamma function as [`Float`](super::Float)s.
 pub mod gamma_extremum;
+/// Implementations of
+/// [`GeneralizedPochhammer`](malachite_base::num::gamma::traits::GeneralizedPochhammer) and
+/// [`GeneralizedPochhammerAssign`](malachite_base::num::gamma::traits::GeneralizedPochhammerAssign),
+/// traits for computing the generalized Pochhammer symbol of two [`Float`](super::Float)s.
+pub mod generalized_pochhammer;
 /// The logarithm of the absolute value of the beta function, along with the sign of the beta
 /// function, of two [`Float`](crate::Float)s, two [`Rational`](malachite_q::Rational)s, or one of
 /// each.

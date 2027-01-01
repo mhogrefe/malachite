@@ -241,6 +241,7 @@ pub mod big_exponent_float {
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod gamma_extremum;
+        pub mod generalized_pochhammer;
         pub mod ln_abs_beta;
         pub mod ln_abs_gamma;
         pub mod ln_beta;
@@ -1179,6 +1180,7 @@ pub mod float {
         #[allow(clippy::module_inception)]
         pub mod gamma;
         pub mod gamma_extremum;
+        pub mod generalized_pochhammer;
         pub mod ln_abs_beta;
         pub mod ln_abs_gamma;
         pub mod ln_beta;

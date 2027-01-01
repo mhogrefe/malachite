@@ -792,6 +792,12 @@ documented by git history.
   which is `u64` by default, and `Float` implements it, and the new trait `FallingFactorialAssign`,
   for `Natural`s. `primitive_float_falling_factorial` and
   `primitive_float_falling_factorial_rational` return primitive floats.
+- The generalized Pochhammer symbol $(x)_y = \Gamma(x+y)/\Gamma(x)$, correctly rounded, for `Float` and
+  `BigExponentFloat`: `generalized_pochhammer_prec_round` and the other members of its family,
+  including versions that take two `Rational`s. $y$ needn't be an integer. `Float` also implements the
+  new traits `GeneralizedPochhammer` and `GeneralizedPochhammerAssign`, and
+  `primitive_float_generalized_pochhammer` and `primitive_float_generalized_pochhammer_rational`
+  return primitive floats.
 - `BigExponentFloat::factorial_prec_round` and `factorial_prec`, for correctly rounded factorials. They
   and the `Float` versions compute the gamma function if $n$ is large, so the time that they take
   hardly depends on how large $n$ is.

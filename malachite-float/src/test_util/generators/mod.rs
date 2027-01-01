@@ -19844,3 +19844,288 @@ pub fn complex_big_exponent_float_gaussian_rational_ln_beta_part_precs_and_rms_g
         },
     )
 }
+
+// -- inputs of the generalized Pochhammer symbol --
+
+// All valid inputs to `Float::generalized_pochhammer_prec_round`, where the precision is small.
+pub fn float_float_generalized_pochhammer_prec_and_rm_gen()
+-> Generator<(Float, Float, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_float_float_unsigned_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_float_unsigned_triple_gen_var_1(
+                    config,
+                )))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_float_float_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// Like `float_float_generalized_pochhammer_prec_and_rm_gen`, but the `Float`s are extreme.
+pub fn float_float_generalized_pochhammer_prec_and_rm_gen_var_1()
+-> Generator<(Float, Float, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_float_float_unsigned_triple_gen_var_2(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_float_unsigned_triple_gen_var_2(
+                    config,
+                )))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_float_float_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::generalized_pochhammer_round`.
+pub fn float_float_generalized_pochhammer_rm_gen() -> Generator<(Float, Float, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(exhaustive_float_pair_gen()))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.generalized_pochhammer_round_ref_ref(y, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_pair_gen(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.generalized_pochhammer_round_ref_ref(y, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(special_random_float_pair_gen(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.generalized_pochhammer_round_ref_ref(y, Nearest).1 == Equal
+                    }),
+            )
+        },
+    )
+}
+
+// Like `float_float_generalized_pochhammer_rm_gen`, but the `Float`s are extreme.
+pub fn float_float_generalized_pochhammer_rm_gen_var_1() -> Generator<(Float, Float, RoundingMode)>
+{
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(exhaustive_float_pair_gen_var_10()))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.generalized_pochhammer_round_ref_ref(y, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(random_float_pair_gen_var_10(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.generalized_pochhammer_round_ref_ref(y, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(special_random_float_pair_gen_var_10(config)))
+                    .map(|((x, y), rm)| (x, y, rm))
+                    .filter(|(x, y, rm)| {
+                        *rm != Exact
+                            || x.generalized_pochhammer_round_ref_ref(y, Nearest).1 == Equal
+                    }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::generalized_pochhammer_rational_prec_round`, where the precision is
+// small.
+pub fn rational_rational_generalized_pochhammer_prec_and_rm_gen()
+-> Generator<(Rational, Rational, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_rational_rational_primitive_int_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact
+                        || Float::generalized_pochhammer_rational_prec_ref_ref(x, y, *prec).1
+                            == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    random_rational_rational_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact
+                        || Float::generalized_pochhammer_rational_prec_ref_ref(x, y, *prec).1
+                            == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_rational_rational_unsigned_triple_gen_var_2(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    *rm != Exact
+                        || Float::generalized_pochhammer_rational_prec_ref_ref(x, y, *prec).1
+                            == Equal
+                }),
+            )
+        },
+    )
+}
+
+// The generalized Pochhammer symbol (x)_y takes much time and memory if y has a very large
+// exponent.
+fn generalized_pochhammer_y_is_small(y: &BigExponentFloat) -> bool {
+    y.get_exponent().is_none_or(|e| *e <= 1000u32)
+}
+
+// All valid inputs to `BigExponentFloat::generalized_pochhammer_prec_round`, where the precision is
+// small, and the exponent of the second number is not very large.
+pub fn big_exponent_float_pair_generalized_pochhammer_prec_and_rm_gen()
+-> Generator<(BigExponentFloat, BigExponentFloat, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(Box::new(
+                    exhaustive_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    generalized_pochhammer_y_is_small(y)
+                        && (*rm != Exact
+                            || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal)
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    random_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(config),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    generalized_pochhammer_y_is_small(y)
+                        && (*rm != Exact
+                            || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal)
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(Box::new(
+                    special_random_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(
+                        config,
+                    ),
+                ))
+                .map(|((x, y, prec), rm)| (x, y, prec, rm))
+                .filter(|(x, y, prec, rm)| {
+                    generalized_pochhammer_y_is_small(y)
+                        && (*rm != Exact
+                            || x.generalized_pochhammer_prec_ref_ref(y, *prec).1 == Equal)
+                }),
+            )
+        },
+    )
+}
+
+// All `(BigExponentFloat, BigExponentFloat, u64)` where the `u64` is positive and small, and the
+// exponent of the second number is not very large.
+pub fn big_exponent_float_pair_generalized_pochhammer_prec_gen()
+-> Generator<(BigExponentFloat, BigExponentFloat, u64)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1()
+                    .filter(|(_, y, _)| generalized_pochhammer_y_is_small(y)),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(config)
+                    .filter(|(_, y, _)| generalized_pochhammer_y_is_small(y)),
+            )
+        },
+        &|config| {
+            Box::new(
+                special_random_big_exponent_float_big_exponent_float_unsigned_triple_gen_var_1(
+                    config,
+                )
+                .filter(|(_, y, _)| generalized_pochhammer_y_is_small(y)),
+            )
+        },
+    )
+}
