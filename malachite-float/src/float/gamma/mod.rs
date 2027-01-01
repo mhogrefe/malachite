@@ -48,7 +48,15 @@ pub mod ln_gamma;
 /// Pochhammer's symbol, also called the rising factorial, of a [`Float`](super::Float) and a
 /// [`Natural`](malachite_nz::natural::Natural).
 pub mod pochhammer;
+/// Implementations of [`Polygamma`](malachite_base::num::gamma::traits::Polygamma) and
+/// [`PolygammaAssign`](malachite_base::num::gamma::traits::PolygammaAssign), traits for computing
+/// the polygamma functions of [`Float`](super::Float)s.
+pub mod polygamma;
 /// Implementations of [`ReciprocalGamma`](malachite_base::num::gamma::traits::ReciprocalGamma) and
 /// [`ReciprocalGammaAssign`](malachite_base::num::gamma::traits::ReciprocalGammaAssign), traits for
 /// computing the reciprocal gamma function of [`Float`](super::Float)s.
 pub mod reciprocal_gamma;
+/// Implementations of [`Trigamma`](malachite_base::num::gamma::traits::Trigamma) and
+/// [`TrigammaAssign`](malachite_base::num::gamma::traits::TrigammaAssign), traits for computing the
+/// trigamma function of [`Float`](super::Float)s.
+pub mod trigamma;

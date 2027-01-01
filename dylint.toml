@@ -1503,4 +1503,13 @@ long_lines_exceptions = [
     { file = "malachite-float/src/float/gamma/mod.rs", line = 28 },
     { file = "malachite-float/tests/big_exponent_float/gamma/generalized_pochhammer.rs", line = 17 },
     { file = "malachite-float/tests/big_exponent_float/gamma/generalized_pochhammer.rs", line = 1185 },
+    { file = "malachite-base/src/num/gamma/traits.rs", line = 126 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/big_exponent_float/gamma/polygamma.rs", line = 393 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/big_exponent_float/gamma/polygamma.rs", line = 1103 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/big_exponent_float/gamma/polygamma.rs", line = 1111 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/big_exponent_float/gamma/polygamma.rs", line = 1119 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/big_exponent_float/gamma/polygamma.rs", line = 1127 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/float/gamma/polygamma.rs", line = 1429 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/float/gamma/polygamma.rs", line = 1437 },
+    { file = "malachite-float/src/bin_util/demo_and_bench/float/gamma/polygamma.rs", line = 1445 },
 ]

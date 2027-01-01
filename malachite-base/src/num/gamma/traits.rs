@@ -123,6 +123,20 @@ pub trait PochhammerAssign<RHS = Self> {
     fn pochhammer_assign(&mut self, n: RHS);
 }
 
+/// Computes the polygamma function $\psi^{(n)}(x)$, the $n$th derivative of the digamma function, of
+/// two numbers $x$ and $n$.
+pub trait Polygamma<N = Self> {
+    type Output;
+
+    fn polygamma(self, n: N) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $\psi^{(n)}(x)$, the $n$th derivative of the digamma function at $x$,
+/// where $n$ is another number.
+pub trait PolygammaAssign<N = Self> {
+    fn polygamma_assign(&mut self, n: N);
+}
+
 /// Computes the reciprocal gamma function $1/\Gamma(x)$ of a number.
 pub trait ReciprocalGamma {
     type Output;
@@ -133,4 +147,16 @@ pub trait ReciprocalGamma {
 /// Replaces a number $x$ with $1/\Gamma(x)$, its reciprocal gamma function.
 pub trait ReciprocalGammaAssign {
     fn reciprocal_gamma_assign(&mut self);
+}
+
+/// Computes the trigamma function $\psi'(x)$, the derivative of the digamma function, of a number.
+pub trait Trigamma {
+    type Output;
+
+    fn trigamma(self) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $\psi'(x)$, the derivative of the digamma function at $x$.
+pub trait TrigammaAssign {
+    fn trigamma_assign(&mut self);
 }

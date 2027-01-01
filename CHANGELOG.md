@@ -798,6 +798,12 @@ documented by git history.
   new traits `GeneralizedPochhammer` and `GeneralizedPochhammerAssign`, and
   `primitive_float_generalized_pochhammer` and `primitive_float_generalized_pochhammer_rational`
   return primitive floats.
+- The polygamma functions $\psi^{(n)}(x)$, the derivatives of the digamma function, correctly rounded, for
+  `Float` and `BigExponentFloat`: `polygamma_prec_round` and the other members of its family, including
+  versions that take a `Rational`. $n$ is a `Natural`, and may be very large. `trigamma_prec_round` and
+  its family are for $n = 1$. `Float` also implements the new traits `Polygamma`, `PolygammaAssign`,
+  `Trigamma`, and `TrigammaAssign`, and `primitive_float_polygamma`, `primitive_float_trigamma`, and
+  their `_rational` versions return primitive floats.
 - `BigExponentFloat::factorial_prec_round` and `factorial_prec`, for correctly rounded factorials. They
   and the `Float` versions compute the gamma function if $n$ is large, so the time that they take
   hardly depends on how large $n$ is.

@@ -247,7 +247,9 @@ pub mod big_exponent_float {
         pub mod ln_beta;
         pub mod ln_gamma;
         pub mod pochhammer;
+        pub mod polygamma;
         pub mod reciprocal_gamma;
+        pub mod trigamma;
     }
     pub mod hyperbolic {
         pub mod acosh;
@@ -1186,7 +1188,9 @@ pub mod float {
         pub mod ln_beta;
         pub mod ln_gamma;
         pub mod pochhammer;
+        pub mod polygamma;
         pub mod reciprocal_gamma;
+        pub mod trigamma;
     }
     pub mod hyperbolic {
         pub mod acosh;

@@ -12,10 +12,12 @@
     `arf_gamma` accepts lines of the forms
 
     - `X.op_prec_round(p, rm) = (Z, O)` and `X.op_prec(p) = (Z, O)`, for op one of gamma,
-      reciprocal_gamma, ln_gamma, and digamma;
+      reciprocal_gamma, ln_gamma, digamma, and trigamma;
     - `BigExponentFloat::op_prec_round(Q, p, rm) = (Z, O)` and
       `BigExponentFloat::op_prec(Q, p) = (Z, O)`, for op one of gamma_rational,
-      reciprocal_gamma_rational, ln_gamma_rational, and digamma_rational;
+      reciprocal_gamma_rational, ln_gamma_rational, digamma_rational, and trigamma_rational;
+    - the same forms with a nonnegative integer N before p, for the ops polygamma and
+      polygamma_rational;
     - the same forms with the result `(Z, S, O)`, for the ops ln_abs_gamma and
       ln_abs_gamma_rational;
     - `BigExponentFloat::digamma_zero_prec_round(N, p, rm) = (Z, O)` and
@@ -52,6 +54,11 @@
     It is NaN at 0, at the negative integers, and at -infinity, and infinity at infinity. It isn't
     known to be dyadic anywhere else, so every other value is rounded by bracketing.
 
+    The polygamma function of the order N, the Nth derivative of psi, is evaluated with
+    arb_poly_digamma_series; the trigamma function is that of the order 1, and psi that of the order 0. If N >
+    0, it is 0 at infinity, and NaN at -infinity. At 0 and at the negative integers it is infinity
+    if N is odd, and NaN if N is even.
+
     The zero of psi with the index N is the only one between 1 and 2 if N = 0, and between -N and
     1 - N otherwise. psi is increasing there, so the zero is enclosed by bisection, with the sign of
     arb_digamma at every midpoint. The extremum of Gamma with the index N is arb_gamma of a ball that
@@ -68,6 +75,7 @@
 
 #include <flint/arb.h>
 #include <flint/arb_hypgeom.h>
+#include <flint/arb_poly.h>
 #include <flint/arf.h>
 #include <flint/fmpq.h>
 #include <flint/fmpz.h>
@@ -160,7 +168,8 @@ parse_rational(fmpq_t q, const char * s)
 
 /* `ln` marks the logarithm of Gamma, and `abs` (with `ln`) the logarithm of |Gamma|, whose result
    comes with a sign. `digamma` marks the digamma function, and `zero` its zeros, whose index is
-   passed like a rational argument. With `zero` but not `digamma`, Gamma is evaluated there. */
+   passed like a rational argument. With `zero` but not `digamma`, Gamma is evaluated there.
+   `polygamma` marks the polygamma functions: it is 1 if the order is an argument, and 2 if it is 1. */
 typedef struct
 {
     const char * name;
@@ -170,21 +179,29 @@ typedef struct
     int abs;
     int digamma;
     int zero;
+    int polygamma;
 } op_t;
 
+/* The order of the polygamma function in the current line, if it is positive */
+static ulong order;
+
 static const op_t OPS[] = {
-    {"gamma", 0, 0, 0, 0, 0, 0},
-    {"reciprocal_gamma", 1, 0, 0, 0, 0, 0},
-    {"gamma_rational", 0, 1, 0, 0, 0, 0},
-    {"reciprocal_gamma_rational", 1, 1, 0, 0, 0, 0},
-    {"ln_gamma", 0, 0, 1, 0, 0, 0},
-    {"ln_abs_gamma", 0, 0, 1, 1, 0, 0},
-    {"ln_gamma_rational", 0, 1, 1, 0, 0, 0},
-    {"ln_abs_gamma_rational", 0, 1, 1, 1, 0, 0},
-    {"digamma", 0, 0, 0, 0, 1, 0},
-    {"digamma_rational", 0, 1, 0, 0, 1, 0},
-    {"digamma_zero", 0, 1, 0, 0, 1, 1},
-    {"gamma_extremum", 0, 1, 0, 0, 0, 1},
+    {"gamma", 0, 0, 0, 0, 0, 0, 0},
+    {"reciprocal_gamma", 1, 0, 0, 0, 0, 0, 0},
+    {"gamma_rational", 0, 1, 0, 0, 0, 0, 0},
+    {"reciprocal_gamma_rational", 1, 1, 0, 0, 0, 0, 0},
+    {"ln_gamma", 0, 0, 1, 0, 0, 0, 0},
+    {"ln_abs_gamma", 0, 0, 1, 1, 0, 0, 0},
+    {"ln_gamma_rational", 0, 1, 1, 0, 0, 0, 0},
+    {"ln_abs_gamma_rational", 0, 1, 1, 1, 0, 0, 0},
+    {"digamma", 0, 0, 0, 0, 1, 0, 0},
+    {"digamma_rational", 0, 1, 0, 0, 1, 0, 0},
+    {"digamma_zero", 0, 1, 0, 0, 1, 1, 0},
+    {"gamma_extremum", 0, 1, 0, 0, 0, 1, 0},
+    {"polygamma", 0, 0, 0, 0, 0, 0, 1},
+    {"polygamma_rational", 0, 1, 0, 0, 0, 0, 1},
+    {"trigamma", 0, 0, 0, 0, 0, 0, 2},
+    {"trigamma_rational", 0, 1, 0, 0, 0, 0, 2},
 };
 
 /* Rounds the exact rational v, which is an integer or 1/k for an integer k > 0, to `prec` bits,
@@ -243,7 +260,93 @@ exact_at_positive_integer(fmpq_t v, const op_t * op, const fmpz_t n)
 static int
 near_zero(const op_t * op, const arf_t xa, slong wp)
 {
-    return !op->ln && xa != NULL && !arf_is_zero(xa) && arf_cmpabs_2exp_si(xa, -wp - 64) < 0;
+    return !op->ln && !op->polygamma && xa != NULL && !arf_is_zero(xa)
+           && arf_cmpabs_2exp_si(xa, -wp - 64) < 0;
+}
+
+/* Whether |x| is so small or so large that the polygamma function at x is compared with the forms of
+   `polygamma_extreme_ball`. */
+static int
+polygamma_is_extreme(const op_t * op, const arf_t xa, slong wp)
+{
+    return op->polygamma && xa != NULL && order <= 1000 && arf_is_finite(xa) && !arf_is_zero(xa)
+           && (arf_cmpabs_2exp_si(xa, -wp - 64) < 0
+               || (arf_sgn(xa) > 0 && arf_cmpabs_2exp_si(xa, wp + 64) > 0));
+}
+
+/* For n > 0, sets d to a ball containing psi_n(x) - w, in forms that avoid cancellation between
+   psi_n(x) and a nearby w. Let s = (-1)^(n + 1).
+
+   If 0 < |x| <= 1/4, s psi_n(x) = n! / x^(n + 1) + t, where t = s psi_n(x + 1), and by the series
+   n! sum_j (x + 1 + j)^(-n - 1), t <= n! (3/4)^(-n - 1) (1 + 3/4 / n) < (n + 1)! 2^(n + 1), and t
+   is greater than its first term, which is greater than n! 2^(-n - 1).
+
+   If x >= n, s psi_n(x) = (n - 1)! / x^n (1 + t), where n / (2x) <= t <= n / x: the sum is at most
+   the integral of n! / (x + t)^(n + 1) over t >= 0, which is (n - 1)! / x^n, plus its first term, n!
+   / x^(n + 1), and at least the integral plus half of the first term, since the function is convex.
+
+   The positive lower bounds for t decide the sign if w is equal to the leading term.
+
+   The numerators n! - s w x^(n + 1) and (n - 1)! - s w x^n are exact. When w is null, psi_n(x)
+   itself is enclosed. */
+static void
+polygamma_extreme_ball(arb_t d, const arf_t x, const arf_t w, slong wp)
+{
+    int tiny = arf_cmpabs_2exp_si(x, 0) < 0;
+    ulong k = tiny ? order + 1 : order;
+    fmpz_t f;
+    arf_t u, power;
+    arb_t t, e;
+    fmpz_init(f);
+    arf_init(u);
+    arf_init(power);
+    arb_init(t);
+    arb_init(e);
+    fmpz_fac_ui(f, tiny ? order : order - 1);
+    arf_one(power);
+    for (ulong i = 0; i < k; i++)
+        arf_mul(power, power, x, ARF_PREC_EXACT, ARF_RND_DOWN);
+    if (w != NULL)
+        arf_mul(u, w, power, ARF_PREC_EXACT, ARF_RND_DOWN);
+    else
+        arf_zero(u);
+    if (order % 2 == 1)
+        arf_neg(u, u);
+    arf_add_fmpz(u, u, f, ARF_PREC_EXACT, ARF_RND_DOWN);
+    arb_set_arf(d, u);
+    arb_set_arf(t, power);
+    arb_div(d, d, t, wp);
+    /* the lower bound in t, and the upper bound in e */
+    if (tiny)
+    {
+        fmpz_mul_ui(f, f, order + 1);
+        arb_set_fmpz(e, f);
+        arb_mul_2exp_si(e, e, order + 1);
+    }
+    else
+    {
+        fmpz_mul_ui(f, f, order);
+        arb_set_arf(e, x);
+        arb_mul(t, t, e, wp);
+        arb_set_fmpz(e, f);
+        arb_div(e, e, t, wp);
+    }
+    if (tiny)
+    {
+        arb_div_ui(t, e, order + 1, wp);
+        arb_mul_2exp_si(t, t, -2 * (slong) order - 2);
+    }
+    else
+        arb_mul_2exp_si(t, e, -1);
+    arb_union(e, t, e, wp);
+    arb_add(d, d, e, wp);
+    if (order % 2 == 0)
+        arb_neg(d, d);
+    fmpz_clear(f);
+    arf_clear(u);
+    arf_clear(power);
+    arb_clear(t);
+    arb_clear(e);
 }
 
 /* Sets y to a ball containing ln Gamma(x) for x > 0, or ln |Gamma(x)| for an x < 0 that is not an
@@ -420,6 +523,25 @@ eval_zero(arb_t y, const fmpz_t n, slong wp)
     arb_clear(d);
 }
 
+/* Sets y to a ball containing the polygamma function of the order n > 0 at x, which is n! times a
+   coefficient of the power series of the digamma function at x. */
+static void
+eval_polygamma(arb_t y, const arb_t x, slong wp)
+{
+    arb_poly_t h;
+    fmpz_t f;
+    arb_poly_init(h);
+    fmpz_init(f);
+    arb_poly_set_coeff_arb(h, 0, x);
+    arb_poly_set_coeff_si(h, 1, 1);
+    arb_poly_digamma_series(h, h, order + 1, wp);
+    arb_poly_get_coeff_arb(y, h, order);
+    fmpz_fac_ui(f, order);
+    arb_mul_fmpz(y, y, f, wp);
+    arb_poly_clear(h);
+    fmpz_clear(f);
+}
+
 /* Sets y to a ball containing f(x), with working precision wp. */
 static void
 eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
@@ -434,7 +556,9 @@ eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
         eval_ln(y, xa, xq, wp);
     else if (near_zero(op, xa, wp))
         sign_near_zero_ball(y, op, xa, NULL, wp);
-    else if (op->digamma)
+    else if (polygamma_is_extreme(op, xa, wp))
+        polygamma_extreme_ball(y, xa, NULL, wp);
+    else if (op->digamma || op->polygamma)
     {
         arb_t x;
         arb_init(x);
@@ -442,7 +566,10 @@ eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
             arb_set_arf(x, xa);
         else
             arb_set_fmpq(x, xq, wp);
-        arb_digamma(y, x, wp);
+        if (op->digamma)
+            arb_digamma(y, x, wp);
+        else
+            eval_polygamma(y, x, wp);
         arb_clear(x);
     }
     else if (xa != NULL)
@@ -473,6 +600,8 @@ sign_of_difference(const arb_t y, const op_t * op, const arf_t xa, const arf_t w
     arb_init(d);
     if (near_zero(op, xa, wp))
         sign_near_zero_ball(d, op, xa, w, wp);
+    else if (polygamma_is_extreme(op, xa, wp))
+        polygamma_extreme_ball(d, xa, w, wp);
     else
     {
         arb_set_arf(d, w);
@@ -536,7 +665,7 @@ round_function(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong 
         e = fmpz_bits(t) + 1;
         fmpz_clear(t);
     }
-    if (e < 0 || op->ln || op->digamma || op->zero)
+    if (e < 0 || op->ln || op->digamma || op->zero || op->polygamma)
         e = 0;
     if (e > MAX_PREC)
         return 2;
@@ -675,7 +804,7 @@ expected(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong prec, 
         }
         if (arf_is_pos_inf(xa))
         {
-            if (op->reciprocal)
+            if (op->reciprocal || op->polygamma)
                 arf_zero(z);
             else
                 arf_pos_inf(z);
@@ -694,14 +823,16 @@ expected(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong prec, 
     int result = 2;
     if (integer && sign <= 0)
     {
-        /* a pole of Gamma and of psi */
+        /* a pole of Gamma, of psi, and of its derivatives */
         if (op->reciprocal)
             arf_zero(z);
+        else if (op->polygamma && order % 2 == 1)
+            arf_pos_inf(z);
         else
             arf_nan(z);
         result = 0;
     }
-    else if (integer && !op->digamma)
+    else if (integer && !op->digamma && !op->polygamma)
     {
         if (xa != NULL)
             arf_get_fmpz(n, xa, ARF_RND_DOWN);
@@ -781,12 +912,30 @@ check_line(char * line, int line_number)
             break;
         p = next;
     }
-    if (n_items != (op->rational ? 1 : 0) + 1 + with_rm)
+    int order_index = op->rational ? 1 : 0;
+    int prec_index = order_index + (op->polygamma == 1 ? 1 : 0);
+    if (n_items != prec_index + 1 + with_rm)
         return report(line_number, "wrong number of arguments");
     if (op->rational)
         xtext = items[0];
     char * end = NULL;
-    long long prec = strtoll(items[op->rational ? 1 : 0], &end, 10);
+    if (op->polygamma == 1)
+    {
+        order = strtoull(items[order_index], &end, 10);
+        if (*end != '\0' || order > 1000000)
+            return report(line_number, "unreadable order");
+        if (order == 0)
+        {
+            /* the digamma function */
+            const char * digamma = op->rational ? "digamma_rational" : "digamma";
+            for (size_t i = 0; i < sizeof(OPS) / sizeof(OPS[0]); i++)
+                if (strcmp(OPS[i].name, digamma) == 0)
+                    op = &OPS[i];
+        }
+    }
+    else
+        order = 1;
+    long long prec = strtoll(items[prec_index], &end, 10);
     arf_rnd_t rnd = ARF_RND_NEAR;
     int exact = 0;
     arf_t x, z, got;

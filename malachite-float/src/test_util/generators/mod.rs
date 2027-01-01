@@ -20129,3 +20129,255 @@ pub fn big_exponent_float_pair_generalized_pochhammer_prec_gen()
         },
     )
 }
+
+// -- inputs of the polygamma functions --
+
+// All valid inputs to `Float::polygamma_prec_round`, where the `Natural` is usually small
+pub fn float_natural_polygamma_prec_and_rm_gen() -> Generator<(Float, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_float_gen(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_float_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(special_random_float_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::polygamma_round`, where the `Natural` is usually small
+pub fn float_natural_polygamma_rm_gen() -> Generator<(Float, Natural, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_naturals(exhaustive_float_gen()))
+                    .map(|((x, n), rm)| (x, n, rm))
+                    .filter(|(x, n, rm)| {
+                        *rm != Exact || x.polygamma_round_ref_ref(n, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_naturals(random_float_gen(config), config))
+                    .map(|((x, n), rm)| (x, n, rm))
+                    .filter(|(x, n, rm)| {
+                        *rm != Exact || x.polygamma_round_ref_ref(n, Nearest).1 == Equal
+                    }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(special_random_with_naturals(
+                    special_random_float_gen(config),
+                    config,
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.polygamma_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::polygamma_prec_round`, where the `Natural` is usually small and the
+// `Float` is extreme
+pub fn float_natural_polygamma_prec_and_rm_gen_var_1()
+-> Generator<(Float, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_float_gen_var_12(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_float_gen_var_12(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(special_random_float_gen_var_12(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::polygamma_round`, where the `Natural` is usually small and the
+// `Float` is extreme
+pub fn float_natural_polygamma_rm_gen_var_1() -> Generator<(Float, Natural, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_naturals(
+                    exhaustive_float_gen_var_12(),
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.polygamma_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_naturals(
+                    random_float_gen_var_12(config),
+                    config,
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.polygamma_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(special_random_with_naturals(
+                    special_random_float_gen_var_12(config),
+                    config,
+                ))
+                .map(|((x, n), rm)| (x, n, rm))
+                .filter(|(x, n, rm)| {
+                    *rm != Exact || x.polygamma_round_ref_ref(n, Nearest).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `BigExponentFloat::polygamma_prec_round`, where the `Natural` is usually
+// small
+pub fn big_exponent_float_natural_polygamma_prec_and_rm_gen()
+-> Generator<(BigExponentFloat, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_big_exponent_float_gen(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_big_exponent_float_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(
+                        special_random_big_exponent_float_gen(config),
+                        config,
+                    ),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || x.polygamma_prec_ref_ref(n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}
+
+// All valid inputs to `Float::polygamma_rational_prec_round`, where the `Natural` is usually small
+pub fn rational_natural_polygamma_prec_and_rm_gen()
+-> Generator<(Rational, Natural, u64, RoundingMode)> {
+    Generator::new(
+        &|| {
+            Box::new(
+                exhaustive_with_rounding_modes(exhaustive_with_precs(exhaustive_with_naturals(
+                    exhaustive_rational_gen(),
+                )))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || Float::polygamma_rational_prec_ref_ref(x, n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    random_with_naturals(random_rational_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || Float::polygamma_rational_prec_ref_ref(x, n, *prec).1 == Equal
+                }),
+            )
+        },
+        &|config| {
+            Box::new(
+                random_with_rounding_modes(random_with_precs(
+                    special_random_with_naturals(special_random_rational_gen(config), config),
+                    config,
+                ))
+                .map(|((x, n, prec), rm)| (x, n, prec, rm))
+                .filter(|(x, n, prec, rm)| {
+                    *rm != Exact || Float::polygamma_rational_prec_ref_ref(x, n, *prec).1 == Equal
+                }),
+            )
+        },
+    )
+}

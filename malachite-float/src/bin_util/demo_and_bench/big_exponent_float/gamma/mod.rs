@@ -20,7 +20,9 @@ pub(crate) fn register(runner: &mut Runner) {
     ln_beta::register(runner);
     ln_gamma::register(runner);
     pochhammer::register(runner);
+    polygamma::register(runner);
     reciprocal_gamma::register(runner);
+    trigamma::register(runner);
 }
 
 mod beta;
@@ -35,4 +37,6 @@ mod ln_abs_gamma;
 mod ln_beta;
 mod ln_gamma;
 mod pochhammer;
+mod polygamma;
 mod reciprocal_gamma;
+mod trigamma;

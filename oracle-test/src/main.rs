@@ -12619,6 +12619,28 @@ const AZURITE_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_generalized_pochhammer_rational_prec_round_ref_ref_debug",
         "az_float_generalized_pochhammer_rational",
     ),
+    ("demo_float_trigamma_assign_debug", "az_float_trigamma"),
+    ("demo_float_trigamma_debug", "az_float_trigamma"),
+    ("demo_float_trigamma_prec_debug", "az_float_trigamma"),
+    ("demo_float_trigamma_prec_round_debug", "az_float_trigamma"),
+    (
+        "demo_float_trigamma_rational_prec_debug",
+        "az_float_trigamma_rational",
+    ),
+    (
+        "demo_float_trigamma_rational_prec_ref_debug",
+        "az_float_trigamma_rational",
+    ),
+    (
+        "demo_float_trigamma_rational_prec_round_debug",
+        "az_float_trigamma_rational",
+    ),
+    (
+        "demo_float_trigamma_rational_prec_round_ref_debug",
+        "az_float_trigamma_rational",
+    ),
+    ("demo_float_trigamma_ref_debug", "az_float_trigamma"),
+    ("demo_float_trigamma_round_debug", "az_float_trigamma"),
 ];
 
 // The line limit for the Natural APR-CL demo on primes, whose lines are slow for Azurite to check.
@@ -13061,6 +13083,113 @@ const AZURITE_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     (
         "demo_float_catalans_constant_prec_debug",
         "az_float_irrational_constant",
+    ),
+    ("demo_float_polygamma_debug", "az_float_polygamma"),
+    ("demo_float_polygamma_val_ref_debug", "az_float_polygamma"),
+    ("demo_float_polygamma_ref_val_debug", "az_float_polygamma"),
+    ("demo_float_polygamma_ref_ref_debug", "az_float_polygamma"),
+    ("demo_float_polygamma_assign_debug", "az_float_polygamma"),
+    (
+        "demo_float_polygamma_assign_ref_debug",
+        "az_float_polygamma",
+    ),
+    ("demo_float_polygamma_prec_debug", "az_float_polygamma"),
+    (
+        "demo_float_polygamma_prec_val_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_ref_val_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_ref_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_assign_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_assign_ref_debug",
+        "az_float_polygamma",
+    ),
+    ("demo_float_polygamma_round_debug", "az_float_polygamma"),
+    (
+        "demo_float_polygamma_round_val_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_round_ref_val_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_round_ref_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_round_assign_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_round_assign_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_round_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_round_val_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_round_ref_val_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_round_ref_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_round_assign_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_float_polygamma_prec_round_assign_ref_debug",
+        "az_float_polygamma",
+    ),
+    (
+        "demo_polygamma_rational_prec_debug",
+        "az_float_polygamma_rational",
+    ),
+    (
+        "demo_polygamma_rational_prec_val_ref_debug",
+        "az_float_polygamma_rational",
+    ),
+    (
+        "demo_polygamma_rational_prec_ref_val_debug",
+        "az_float_polygamma_rational",
+    ),
+    (
+        "demo_polygamma_rational_prec_ref_ref_debug",
+        "az_float_polygamma_rational",
+    ),
+    (
+        "demo_polygamma_rational_prec_round_debug",
+        "az_float_polygamma_rational",
+    ),
+    (
+        "demo_polygamma_rational_prec_round_val_ref_debug",
+        "az_float_polygamma_rational",
+    ),
+    (
+        "demo_polygamma_rational_prec_round_ref_val_debug",
+        "az_float_polygamma_rational",
+    ),
+    (
+        "demo_polygamma_rational_prec_round_ref_ref_debug",
+        "az_float_polygamma_rational",
     ),
 ];
 
@@ -30898,6 +31027,22 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
         "demo_big_exponent_float_generalized_pochhammer_rational_prec_debug",
         "az_big_exponent_float_generalized_pochhammer_rational",
     ),
+    (
+        "demo_big_exponent_float_trigamma_prec_debug",
+        "az_big_exponent_float_trigamma",
+    ),
+    (
+        "demo_big_exponent_float_trigamma_prec_round_debug",
+        "az_big_exponent_float_trigamma",
+    ),
+    (
+        "demo_big_exponent_float_trigamma_rational_prec_debug",
+        "az_big_exponent_float_trigamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_trigamma_rational_prec_round_debug",
+        "az_big_exponent_float_trigamma_rational",
+    ),
 ];
 
 // The BigExponentFloat demos whose generators have no `special_random` mode.
@@ -31205,6 +31350,86 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     (
         "demo_big_exponent_float_two_over_sqrt_pi_prec_round_debug",
         "az_big_exponent_float_irrational_constant",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_round_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_round_val_ref_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_round_ref_val_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_round_ref_ref_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_round_assign_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_round_assign_ref_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_val_ref_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_ref_val_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_ref_ref_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_assign_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_prec_assign_ref_debug",
+        "az_big_exponent_float_polygamma",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_debug",
+        "az_big_exponent_float_polygamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_val_ref_debug",
+        "az_big_exponent_float_polygamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_ref_val_debug",
+        "az_big_exponent_float_polygamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_ref_ref_debug",
+        "az_big_exponent_float_polygamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_round_debug",
+        "az_big_exponent_float_polygamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_round_val_ref_debug",
+        "az_big_exponent_float_polygamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_round_ref_val_debug",
+        "az_big_exponent_float_polygamma_rational",
+    ),
+    (
+        "demo_big_exponent_float_polygamma_rational_prec_round_ref_ref_debug",
+        "az_big_exponent_float_polygamma_rational",
     ),
 ];
 
@@ -33811,8 +34036,21 @@ fn test_against_flint(build: bool) {
         "demo_big_exponent_float_digamma_zero_prec_debug",
         "demo_big_exponent_float_gamma_extremum_prec_round_debug",
         "demo_big_exponent_float_gamma_extremum_prec_debug",
+        "demo_big_exponent_float_trigamma_prec_round_debug",
+        "demo_big_exponent_float_trigamma_prec_debug",
+        "demo_big_exponent_float_trigamma_rational_prec_round_debug",
+        "demo_big_exponent_float_trigamma_rational_prec_debug",
     ] {
         check_demo_against_flint(&oracle, "../malachite-float", demo_name, "arf_gamma");
+    }
+    // In the special random mode, the orders are too large for FLINT.
+    for demo_name in [
+        "demo_big_exponent_float_polygamma_prec_round_debug",
+        "demo_big_exponent_float_polygamma_prec_debug",
+        "demo_big_exponent_float_polygamma_rational_prec_round_debug",
+        "demo_big_exponent_float_polygamma_rational_prec_debug",
+    ] {
+        check_demo_against_flint_no_special(&oracle, "../malachite-float", demo_name, "arf_gamma");
     }
     // `BigExponentFloat`'s forward trigonometric functions, checked with FLINT's arb ball
     // arithmetic.
