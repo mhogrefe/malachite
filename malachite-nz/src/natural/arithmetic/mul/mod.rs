@@ -204,7 +204,8 @@ crate_test_const_fn! {toom44_ok(xs_len: usize, ys_len: usize) -> bool {
 // reduction loop — and the `4 * ys.len()` term pays for the block-product buffer that the chunks
 // are accumulated through. The basecase and FFT branches use no caller scratch (the FFT allocates
 // internally).
-crate_test_const_fn! { limbs_mul_greater_to_out_scratch_len(xs_len: usize, ys_len: usize) -> usize {
+#[doc(hidden)]
+pub const fn limbs_mul_greater_to_out_scratch_len(xs_len: usize, ys_len: usize) -> usize {
     assert!(xs_len >= ys_len);
     // `assert_ne!` is not usable in a `const fn`.
     assert!(ys_len != 0);
@@ -291,7 +292,7 @@ crate_test_const_fn! { limbs_mul_greater_to_out_scratch_len(xs_len: usize, ys_le
     } else {
         0
     }
-}}
+}
 
 // From this length on, a multiplication of two slices of equal length uses the FFT. On 64-bit this
 // is MUL_FFT_THRESHOLD, the measured crossover. It was once 1000, FLINT's value for
@@ -328,7 +329,8 @@ const MUL_BASECASE_ADD_MUL_LIMB_THRESHOLD: usize = 8;
 // short.
 //
 // This is _flint_mpn_mul from mpn_extras/mul.c, FLINT 3.3.0-dev.
-crate_test_fn! {limbs_mul_greater_to_out(
+#[doc(hidden)]
+pub fn limbs_mul_greater_to_out(
     out: &mut [Limb],
     xs: &[Limb],
     ys: &[Limb],
@@ -356,7 +358,7 @@ crate_test_fn! {limbs_mul_greater_to_out(
         mpn_mul_default_mpn_ctx(out, xs, ys, false);
     }
     out[xs_len + ys_len - 1]
-}}
+}
 
 crate_test_fn! {limbs_mul_greater_to_out_old(
     out: &mut [Limb],

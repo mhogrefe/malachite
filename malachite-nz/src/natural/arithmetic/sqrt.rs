@@ -411,11 +411,8 @@ private_test_fn! {limbs_sqrt_to_out(out: &mut [Limb], xs: &[Limb]) {
 //
 // This is equivalent to `mpn_sqrtrem` from `mpn/generic/sqrtrem.c`, GMP 6.2.1, where `rp` is not
 // `NULL`.
-private_test_fn! {limbs_sqrt_rem_to_out(
-    out_sqrt: &mut [Limb],
-    out_rem: &mut [Limb],
-    xs: &[Limb]
-) -> usize {
+#[doc(hidden)]
+pub fn limbs_sqrt_rem_to_out(out_sqrt: &mut [Limb], out_rem: &mut [Limb], xs: &[Limb]) -> usize {
     let xs_len = xs.len();
     let high = xs[xs_len - 1];
     assert_ne!(high, 0);
@@ -519,7 +516,7 @@ private_test_fn! {limbs_sqrt_rem_to_out(
             out_len
         }
     }
-}}
+}
 
 // This is equivalent to `mpn_sqrtrem` from `mpn/generic/sqrtrem.c`, GMP 6.2.1, where `rp` is not
 // `NULL`, only returning whether the remainder is nonzero, rather than computing it in full.

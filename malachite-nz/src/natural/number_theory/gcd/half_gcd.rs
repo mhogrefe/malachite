@@ -1567,7 +1567,8 @@ pub(crate) const GCD_DC_THRESHOLD: usize = 330;
 // where $T$ is time, $M$ is additional memory, and $n$ is `xs.len()`.
 //
 // This is equivalent to `mpn_gcd` from `mpn/generic/gcd.c`, GMP 6.2.1.
-crate_test_fn! {limbs_gcd_reduced(out: &mut [Limb], xs: &mut [Limb], ys: &mut [Limb]) -> usize {
+#[doc(hidden)]
+pub fn limbs_gcd_reduced(out: &mut [Limb], xs: &mut [Limb], ys: &mut [Limb]) -> usize {
     let mut xs = &mut *xs;
     let mut ys = &mut *ys;
     let xs_len = xs.len();
@@ -1685,9 +1686,5 @@ crate_test_fn! {limbs_gcd_reduced(out: &mut [Limb], xs: &mut [Limb], ys: &mut [L
     (out[1], out[0]) = DoubleLimb::join_halves(x_1, x_0)
         .gcd(DoubleLimb::join_halves(y_1, y_0))
         .split_in_half();
-    if out[1] == 0 {
-        1
-    } else {
-        2
-    }
-}}
+    if out[1] == 0 { 1 } else { 2 }
+}

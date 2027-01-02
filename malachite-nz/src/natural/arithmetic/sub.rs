@@ -66,7 +66,8 @@ crate_test_fn! {limbs_sub_limb(xs: &[Limb], mut y: Limb) -> (Vec<Limb>, bool) {
 // Panics if `out` is shorter than `xs`.
 //
 // This is equivalent to `mpn_sub_1` from `gmp.h`, GMP 6.2.1.
-crate_test_fn! {limbs_sub_limb_to_out(out: &mut [Limb], xs: &[Limb], mut y: Limb) -> bool {
+#[doc(hidden)]
+pub fn limbs_sub_limb_to_out(out: &mut [Limb], xs: &[Limb], mut y: Limb) -> bool {
     let len = xs.len();
     assert!(out.len() >= len);
     for i in 0..len {
@@ -82,7 +83,7 @@ crate_test_fn! {limbs_sub_limb_to_out(out: &mut [Limb], xs: &[Limb], mut y: Limb
         }
     }
     y != 0
-}}
+}
 
 // Interpreting a slice of `Limb`s as the limbs (in ascending order) of a `Natural`, subtracts the
 // `Limb` from the `Natural` and writes the limbs of the result to the input slice. Returns whether
@@ -191,7 +192,8 @@ crate_test_fn! {limbs_sub_same_length_to_out(out: &mut [Limb], xs: &[Limb], ys: 
 // Panics if `out` is shorter than `xs` or if `xs` is shorter than `ys`.
 //
 // This is equivalent to `mpn_sub` from `gmp.h`, GMP 6.2.1.
-crate_test_fn! {limbs_sub_greater_to_out(out: &mut [Limb], xs: &[Limb], ys: &[Limb]) -> bool {
+#[doc(hidden)]
+pub fn limbs_sub_greater_to_out(out: &mut [Limb], xs: &[Limb], ys: &[Limb]) -> bool {
     let xs_len = xs.len();
     let ys_len = ys.len();
     assert!(out.len() >= xs_len);
@@ -205,7 +207,7 @@ crate_test_fn! {limbs_sub_greater_to_out(out: &mut [Limb], xs: &[Limb], ys: &[Li
         out[ys_len..xs_len].copy_from_slice(xs_hi);
         false
     }
-}}
+}
 
 // Interpreting two equal-length slices of `Limb`s as the limbs (in ascending order) of two
 // `Natural`s, subtracts the second from the first, writing the `xs.len()` limbs of the result to

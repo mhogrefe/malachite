@@ -68,7 +68,8 @@ crate_test_fn! {limbs_add_limb(xs: &[Limb], mut y: Limb) -> Vec<Limb> {
 // Panics if `out` is shorter than `xs`.
 //
 // This is equivalent to `mpn_add_1` from `gmp.h`, GMP 6.2.1.
-crate_test_fn! {limbs_add_limb_to_out(out: &mut [Limb], xs: &[Limb], mut y: Limb) -> bool {
+#[doc(hidden)]
+pub fn limbs_add_limb_to_out(out: &mut [Limb], xs: &[Limb], mut y: Limb) -> bool {
     let len = xs.len();
     assert!(out.len() >= len);
     for i in 0..len {
@@ -84,7 +85,7 @@ crate_test_fn! {limbs_add_limb_to_out(out: &mut [Limb], xs: &[Limb], mut y: Limb
         }
     }
     y != 0
-}}
+}
 
 // Interpreting a slice of `Limb`s as the limbs (in ascending order) of a `Natural`, writes the
 // limbs of the sum of the `Natural` and a `Limb` to the input slice. Returns whether there is a
@@ -311,13 +312,14 @@ crate_test_fn! {limbs_add_greater_to_out(out: &mut [Limb], xs: &[Limb], ys: &[Li
 // Panics if `out` is too short.
 //
 // This is equivalent to `mpn_add` from `gmp.h`, GMP 6.2.1.
-crate_test_fn! {limbs_add_to_out(out: &mut [Limb], xs: &[Limb], ys: &[Limb]) -> bool {
+#[doc(hidden)]
+pub fn limbs_add_to_out(out: &mut [Limb], xs: &[Limb], ys: &[Limb]) -> bool {
     if xs.len() >= ys.len() {
         limbs_add_greater_to_out(out, xs, ys)
     } else {
         limbs_add_greater_to_out(out, ys, xs)
     }
-}}
+}
 
 // Given two slices of `Limb`s as the limbs `xs` and `ys`, where `xs` is at least as long as `ys`
 // and `xs_len` is no greater than `ys.len()`, writes the `ys.len()` lowest limbs of the sum of

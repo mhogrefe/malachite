@@ -51,13 +51,14 @@ crate_test_fn! {limbs_cmp_same_length(xs: &[Limb], ys: &[Limb]) -> Ordering {
 //
 // # Panics
 // Panics if the last element of `xs` or `ys` is zero.
-crate_test_fn! {limbs_cmp(xs: &[Limb], ys: &[Limb]) -> Ordering {
+#[doc(hidden)]
+pub fn limbs_cmp(xs: &[Limb], ys: &[Limb]) -> Ordering {
     assert_ne!(xs.last(), Some(&0));
     assert_ne!(ys.last(), Some(&0));
     xs.len()
         .cmp(&ys.len())
         .then_with(|| limbs_cmp_same_length(xs, ys))
-}}
+}
 
 // Interpreting two slices of `Limb`s as the limbs (in ascending order) of two `Natural`s, returns
 // their normalized comparison. See `Natural::cmp_normalized` for details.

@@ -1951,7 +1951,8 @@ private_test_fn! {limbs_div_exact_to_out_ref_val(qs: &mut [Limb], ns: &[Limb], d
 // limb of `ds` is zero.
 //
 // This is equivalent to `mpn_divexact` from `mpn/generic/divexact.c`, GMP 6.2.1.
-private_test_fn! {limbs_div_exact_to_out_ref_ref(qs: &mut [Limb], ns: &[Limb], ds: &[Limb]) {
+#[doc(hidden)]
+pub fn limbs_div_exact_to_out_ref_ref(qs: &mut [Limb], ns: &[Limb], ds: &[Limb]) {
     let n_len = ns.len();
     let d_len = ds.len();
     assert_ne!(d_len, 0);
@@ -1987,7 +1988,7 @@ private_test_fn! {limbs_div_exact_to_out_ref_ref(qs: &mut [Limb], ns: &[Limb], d
     let d_len = min(d_len, q_len);
     let mut scratch = vec![0; limbs_modular_div_ref_scratch_len(q_len, d_len)];
     limbs_modular_div_ref(qs, &ns[..q_len], &ds[..d_len], &mut scratch);
-}}
+}
 
 impl Natural {
     fn div_exact_limb_ref(&self, other: Limb) -> Self {

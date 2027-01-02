@@ -443,6 +443,12 @@ documented by git history.
 - `LowerExp` and `UpperExp` for `Integer`, which previously had neither, so `{:e}` and `{:E}` now
   work on an `Integer` as they do on the primitive signed types, and for `BaseFmtWrapper<&Integer>`,
   for scientific notation in bases 2 through 62.
+- `limbs_add_to_out`, `limbs_add_limb_to_out`, `limbs_sub_greater_to_out`, `limbs_sub_limb_to_out`,
+  `limbs_mul_greater_to_out`, `limbs_mul_greater_to_out_scratch_len`, `limbs_square_to_out`,
+  `limbs_square_to_out_scratch_len`, `limbs_div_mod_to_out`, `limbs_div_limb_to_out_mod`,
+  `limbs_div_exact_to_out_ref_ref`, `limbs_gcd_limb`, `limbs_gcd_reduced`, `limbs_sqrt_rem_to_out`,
+  and `limbs_cmp` are now `pub` (and doc-hidden), so that programs that keep limbs in their own
+  memory can do arithmetic on them, and compare them, without first copying them to a `Natural`.
 
 ### malachite-q
 
