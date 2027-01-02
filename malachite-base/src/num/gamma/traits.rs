@@ -6,6 +6,19 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Computes $G(x)$, the Barnes G-function, of a number. It satisfies $G(1) = 1$ and $G(x+1) =
+/// \Gamma(x) G(x)$, where $\Gamma$ is the gamma function.
+pub trait BarnesG {
+    type Output;
+
+    fn barnes_g(self) -> Self::Output;
+}
+
+/// Replaces a number $x$ with $G(x)$, its Barnes G-function.
+pub trait BarnesGAssign {
+    fn barnes_g_assign(&mut self);
+}
+
 /// Computes the beta function $\mathrm{B}(x,y) = \Gamma(x)\Gamma(y)/\Gamma(x+y)$ of two numbers.
 pub trait Beta<RHS = Self> {
     type Output;

@@ -6,6 +6,10 @@
 // Lesser General Public License (LGPL) as published by the Free Software Foundation; either version
 // 3 of the License, or (at your option) any later version. See <https://www.gnu.org/licenses/>.
 
+/// Implementations of [`BarnesG`](malachite_base::num::gamma::traits::BarnesG) and
+/// [`BarnesGAssign`](malachite_base::num::gamma::traits::BarnesGAssign), traits for computing the
+/// Barnes G-function of [`Float`](super::Float)s.
+pub mod barnes_g;
 /// Implementations of [`Beta`](malachite_base::num::gamma::traits::Beta) and
 /// [`BetaAssign`](malachite_base::num::gamma::traits::BetaAssign), traits for computing the beta
 /// function of two [`Float`](super::Float)s, or of a [`Float`](super::Float) and a

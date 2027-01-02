@@ -70,7 +70,7 @@ fn power_ceiling(prec: u64, y: &BigExponentFloat, n: &Natural) -> BigExponentFlo
 // y^n, where y and n are positive
 //
 // This is equivalent to `Encl.powBin` from `AzBigExpFloat/PolygammaBracket.lean`, Azurite.
-fn encl_power(prec: u64, y: &Bracket, n: &Natural) -> Bracket {
+pub(crate) fn encl_power(prec: u64, y: &Bracket, n: &Natural) -> Bracket {
     let mut power = y.clone();
     for bit in n.bits().rev().skip(1) {
         power = encl_mul(prec, &power, &power);

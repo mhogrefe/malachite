@@ -12,49 +12,185 @@ use crate::big_exponent_float::bracket::*;
 use crate::big_exponent_float::conversion::float_from_big_exponent_float::*;
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::gamma::LnGammaState;
-use core::cmp::{Ordering, max};
-use core::iter::Product;
-use malachite_base::num::arithmetic::traits::{Parity, PowerOf2};
+use alloc::vec::Vec;
+use core::cmp::{Ordering, max, min};
+use core::iter::{Product, once};
+use malachite_base::num::arithmetic::traits::{NextPowerOf2, Parity, PowerOf2, SubMul};
 use malachite_base::num::basic::traits::{One, Zero};
-use malachite_base::num::conversion::traits::SaturatingFrom;
+use malachite_base::num::conversion::traits::{ExactFrom, SaturatingFrom};
 use malachite_base::num::exponential::traits::CeilingLogBase2;
-use malachite_base::num::logic::traits::BitAccess;
+use malachite_base::num::logic::traits::{BitAccess, SignificantBits};
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
 use malachite_nz::natural::Natural;
 
-// The product of k^k for 1 <= k < 2^`m`. It is found by Horner's rule on the bits of the exponents:
-// the factor for the ith bit is the product of the numbers k whose ith bit is set.
-fn hyperfactorial_encl(m: u64, prec: u64) -> Bracket {
-    let mut product = encl_exact(BigExponentFloat::ONE);
-    for i in (0..m).rev() {
-        let factor = Natural::product((1..u64::power_of_2(m)).filter(|k| k.get_bit(i)));
-        product = encl_mul(prec, &product, &product);
-        product = encl_mul(prec, &product, &natural_encl(&factor, prec));
+// The product of two positive numbers: the exact one if it has at most `prec` bits, and otherwise
+// rounded down. Exact products keep the numbers short, so that later products are faster.
+fn mul_floor(x: &BigExponentFloat, y: &BigExponentFloat, prec: u64) -> BigExponentFloat {
+    let bits = x.get_prec().unwrap() + y.get_prec().unwrap();
+    x.mul_prec_round_ref_ref(y, min(bits, prec), Floor).0
+}
+
+// The product of one or more positive numbers, by a balanced tree with `mul_floor`
+fn product_floor(mut xs: Vec<BigExponentFloat>, prec: u64) -> BigExponentFloat {
+    while xs.len() > 1 {
+        xs = xs
+            .chunks(2)
+            .map(|pair| {
+                if let [x, y] = pair {
+                    mul_floor(x, y, prec)
+                } else {
+                    pair[0].clone()
+                }
+            })
+            .collect();
     }
-    product
+    xs.pop().unwrap()
+}
+
+// `product_floor` for `u64`s
+fn product_of_u64s_floor(xs: &[u64], prec: u64) -> BigExponentFloat {
+    let bits = xs.iter().max().unwrap().significant_bits();
+    // The product of a chunk has at most `prec` bits, or it is a single number.
+    let chunk_len = usize::saturating_from(max(prec / bits, 1));
+    let products = xs
+        .chunks(chunk_len)
+        .map(|chunk| BigExponentFloat::from(Natural::product(chunk.iter())))
+        .collect();
+    product_floor(products, prec)
+}
+
+// The product p of x_k^k for 0 <= k < 2^d is found by pairs: if y_k = x_(2k) * x_(2k + 1), then p
+// is the square of the product of the y_k^k, times the product of the x_(2k + 1). This step divides
+// the number of bases by 2. There are about 2^(d + 1) multiplications, and most of them are of
+// short numbers.
+//
+// Every operation is exact or rounded down. Let n = 2^d and u = 2^(1 - `prec`), and let each base
+// be the result of one rounding at most. Then there are at most n^2 / 2 roundings of the bases
+// behind the result (each counted as often as the power says) and at most n^2 / 2 + 2n other
+// roundings, together at most 2n^2, and each of them makes the result smaller by a factor of 1 - u
+// at most. So the upper bound is 1 + 4 * n^2 * u times as large as the lower one.
+//
+// This is equivalent to the product by pairs in `AzBigExpFloat/GlaisherKinkelin.lean`, Azurite.
+struct PowerProduct {
+    // for each step, the product of the bases with odd indices
+    factors: Vec<BigExponentFloat>,
+    prec: u64,
+}
+
+impl PowerProduct {
+    fn finish(self) -> Bracket {
+        let prec = self.prec;
+        let d = u64::exact_from(self.factors.len());
+        let mut product = BigExponentFloat::ONE;
+        for factor in self.factors.into_iter().rev() {
+            product = mul_floor(&mul_floor(&product, &product, prec), &factor, prec);
+        }
+        let excess = &product >> (prec - (d << 1) - 3);
+        let hi = product.add_prec_round_ref_val(excess, prec, Ceiling).0;
+        (product, hi)
+    }
+
+    // The remaining steps, with more than one base, whose number is a power of 2
+    fn floats(mut self, mut xs: Vec<BigExponentFloat>) -> Bracket {
+        let prec = self.prec;
+        while xs.len() > 1 {
+            let odd = xs.iter().skip(1).step_by(2).cloned().collect();
+            self.factors.push(product_floor(odd, prec));
+            xs = xs
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|[x, y]| mul_floor(x, y, prec))
+                .collect();
+        }
+        self.finish()
+    }
+}
+
+// The product of f(k)^k for 1 <= k <= `count`, where the f(k) are positive. See `PowerProduct`. If
+// `count` is small, Horner's rule on the bits of the exponents is faster: the factor for the ith
+// bit is the product of f(k) for the numbers k whose ith bit is set.
+pub(crate) fn power_product_encl<F: Fn(u64) -> u64>(f: F, count: u64, prec: u64) -> Bracket {
+    if count < 256 {
+        let mut product = encl_exact(BigExponentFloat::ONE);
+        for i in (0..count.significant_bits()).rev() {
+            let factor = Natural::product((1..=count).filter(|k| k.get_bit(i)).map(&f));
+            product = encl_mul(prec, &product, &product);
+            product = encl_mul(prec, &product, &natural_encl(&factor, prec));
+        }
+        return product;
+    }
+    let mut xs: Vec<u64> = once(1).chain((1..=count).map(f)).collect();
+    xs.resize(xs.len().next_power_of_2(), 1);
+    let mut product = PowerProduct {
+        factors: Vec::new(),
+        prec,
+    };
+    while xs.len() > 1 {
+        let odd: Vec<u64> = xs.iter().skip(1).step_by(2).copied().collect();
+        product.factors.push(product_of_u64s_floor(&odd, prec));
+        let pairs = xs
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|[x, y]| x.checked_mul(*y))
+            .collect::<Option<Vec<u64>>>();
+        if let Some(pairs) = pairs {
+            xs = pairs;
+        } else {
+            return product.floats(
+                xs.as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|pair| BigExponentFloat::from(Natural::product(pair.iter())))
+                    .collect(),
+            );
+        }
+    }
+    product.finish()
+}
+
+// The product of x_k^k for 1 <= k <= n, where the x_k are positive and exact. See `PowerProduct`.
+pub(crate) fn float_power_product_encl<I: Iterator<Item = BigExponentFloat>>(
+    xs: I,
+    prec: u64,
+) -> Bracket {
+    let mut xs: Vec<BigExponentFloat> = once(BigExponentFloat::ONE).chain(xs).collect();
+    xs.resize(xs.len().next_power_of_2(), BigExponentFloat::ONE);
+    PowerProduct {
+        factors: Vec::new(),
+        prec,
+    }
+    .floats(xs)
 }
 
 // The Glaisher-Kinkelin constant at the Ziv level `w`. By the Euler-Maclaurin formula,
 //
-// A = 1^1 * 2^2 * ... * n^n * n^(-n^2 / 2 - n / 2 - 1/12) * e^(n^2 / 4 - s),
+// A = h * n^(-n^2 / 2 + n / 2 - 1/12) * e^(n^2 / 4 - s),
 //
-// where s has the asymptotic expansion t_1 - t_2 + t_3 - ..., and t_k = |B_(2k + 2)| / (2k(2k +
-// 1)(2k + 2) * n^(2k)). The remainder of the expansion is between 0 and the first term that is left
-// out. Here n = 2^m, so that the powers of n are shifts, except for n^(1/12). No logarithm is
-// needed. And t_k = a_(k + 1) / (2k * n^(2k)), where the a_k are the coefficients of Stirling's
-// series.
+// where h is the product of k^k for 1 <= k < n, s has the asymptotic expansion t_1 - t_2 + t_3 -
+// ..., and t_k = |B_(2k + 2)| / (2k(2k + 1)(2k + 2) * n^(2k)). The remainder of the expansion is
+// between 0 and the first term that is left out. And t_k = a_(k + 1) / (2k * n^(2k)), where the a_k
+// are the coefficients of Stirling's series.
 //
-// n is about `w`, so the terms become less than 2^(-`w` - 16) long before they begin to increase,
-// which is at k = pi * n. The logarithms of the product and of n^(-n^2 / 2) are less than n^3, and
-// Horner's rule multiplies an error by n at most, so 2m + 32 additional bits are enough.
+// Here n = 2^m, so that the divisions by powers of n are shifts. Let 2^e <= h < 2^(e + 1) (it
+// doesn't matter if e is a little different). Then
+//
+// A = h / 2^e * exp(n^2 / 4 - c / 12 * ln(2) - s), where c = 6m(n^2 - n) + m - 12e.
+//
+// The argument of the exponential function is small, since A and h / 2^e are close to 1. About 2m +
+// lg(m) bits are lost in the subtraction.
+//
+// n is at least about `w`, so the terms become less than 2^(-`w` - 16) long before they begin to
+// increase, which is at k = pi * n. At a high precision a greater n is better, since then fewer
+// tangent numbers are needed. The choice of m is based on rough timings (2027-01-01).
 //
 // This is equivalent to `glaisherKinkelinCore` and the functions that it uses from
-// `AzBigExpFloat/GlaisherKinkelin.lean`, Azurite, which use an n that isn't a power of 2, and
-// logarithms.
-fn glaisher_kinkelin_constant_encl(w: u64, state: &LnGammaState) -> Option<Bracket> {
-    let m = w.ceiling_log_base_2();
-    let prec = w + (m << 1) + 32;
+// `AzBigExpFloat/GlaisherKinkelin.lean`, Azurite.
+pub(crate) fn glaisher_kinkelin_constant_encl(w: u64, state: &LnGammaState) -> Option<Bracket> {
+    let m = w.ceiling_log_base_2() + if w < 16384 { 0 } else { 2 };
+    let prec = w + (m << 1) + m.significant_bits() + 32;
     let tolerance = power_of_2_integer(-Integer::from(w + 16));
     let mut s = encl_exact(BigExponentFloat::ZERO);
     let mut term_prec = w + 32;
@@ -86,25 +222,27 @@ fn glaisher_kinkelin_constant_encl(w: u64, state: &LnGammaState) -> Option<Brack
         };
         k += 1;
     }
+    let n = u64::power_of_2(m);
+    let (lo, hi) = power_product_encl(|k| k, n - 1, prec);
+    let e = lo.get_exponent().unwrap() - Integer::ONE;
+    let c = Integer::from(6 * m * n * (n - 1) + m)
+        .sub_mul(const { Integer::const_from_unsigned(12) }, &e);
+    let ln_2 = floor_bracket(BigExponentFloat::ln_2_prec_round(prec, Floor).0, prec);
+    let c_ln_2 = encl_mul(prec, &encl_exact(BigExponentFloat::from(c)), &ln_2);
+    let twelve = encl_exact(const { BigExponentFloat::const_from_unsigned(12) });
     // n^2 / 4
     let quarter_square = encl_exact(BigExponentFloat::power_of_2((m << 1) - 2));
-    let exp = exp_encl(prec, &encl_sub(prec, &quarter_square, &s))?;
-    // n^(1/12)
-    let root = floor_bracket(
-        BigExponentFloat::power_of_2(m)
-            .root_u_prec_round(12, prec, Floor)
-            .0,
+    let exponent = encl_sub(
         prec,
+        &encl_sub(prec, &quarter_square, &encl_div(prec, &c_ln_2, &twelve)),
+        &s,
     );
-    let (lo, hi) = encl_div(
-        prec,
-        &encl_mul(prec, &hyperfactorial_encl(m, prec), &exp),
-        &root,
-    );
-    // The factor n^n of the product isn't in `hyperfactorial_encl`, so the remaining power of n is
-    // n^(-(n^2 - n) / 2).
-    let shift = m * ((u64::power_of_2(m << 1) - u64::power_of_2(m)) >> 1);
-    Some((lo >> shift, hi >> shift))
+    let scale = power_of_2_integer(-e);
+    Some(encl_mul(
+        w + 32,
+        &(lo * &scale, hi * scale),
+        &exp_encl(w + 32, &exponent)?,
+    ))
 }
 
 impl Float {

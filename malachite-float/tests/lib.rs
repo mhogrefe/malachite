@@ -239,6 +239,7 @@ pub mod big_exponent_float {
         pub mod agm;
     }
     pub mod gamma {
+        pub mod barnes_g;
         pub mod beta;
         pub mod digamma;
         pub mod digamma_zero;
@@ -1184,6 +1185,7 @@ pub mod float {
         pub mod wright_omega;
     }
     pub mod gamma {
+        pub mod barnes_g;
         pub mod beta;
         pub mod digamma;
         pub mod digamma_zero;

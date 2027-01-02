@@ -49,8 +49,8 @@ use malachite_q::Rational;
 // from 2560 bits on; and 14 and 20 for an argument much shorter than the working precision, whose
 // rising product is cheap, since its factors are short.
 //
-// This replaces `lnGammaShiftExp` from `AzFloat/LnGammaBracket.lean`, Azurite, where the threshold
-// is the power of 2 in (w / 4, w / 2].
+// This replaces `gammaShiftExp` and `lnGammaShiftExp` from `AzBigExpFloat/LnGammaBracket.lean`,
+// Azurite, where the threshold is a power of 2.
 pub(crate) const fn ln_gamma_shift_threshold(w: u64, x_bits: u64) -> u64 {
     let c = if w < 1280 {
         6
@@ -1217,7 +1217,7 @@ pub(crate) fn gamma_tiny(
 // the test fails.
 //
 // This is equivalent to `reciprocalGammaTiny?` from `AzFloat/GammaBracket.lean`, Azurite.
-fn reciprocal_gamma_tiny(
+pub(crate) fn reciprocal_gamma_tiny(
     x: &BigExponentFloat,
     e: &Integer,
     x_prec: u64,

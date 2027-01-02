@@ -31077,6 +31077,50 @@ const AZURITE_BIG_EXPONENT_FLOAT_STAGES: &[(&str, &str)] = &[
     ),
 ];
 
+// `Float` and `BigExponentFloat` demos that are checked against Azurite in the exhaustive mode only.
+// The time that Azurite's Barnes G-function takes is proportional to the absolute value of a negative
+// argument, and it is also slow very close to 0.
+const AZURITE_FLOAT_STAGES_EXHAUSTIVE: &[(&str, &str)] = &[
+    ("demo_float_barnes_g_assign_debug", "az_float_barnes_g"),
+    ("demo_float_barnes_g_debug", "az_float_barnes_g"),
+    ("demo_float_barnes_g_prec_debug", "az_float_barnes_g"),
+    ("demo_float_barnes_g_prec_round_debug", "az_float_barnes_g"),
+    (
+        "demo_float_barnes_g_rational_prec_debug",
+        "az_float_barnes_g_rational",
+    ),
+    (
+        "demo_float_barnes_g_rational_prec_ref_debug",
+        "az_float_barnes_g_rational",
+    ),
+    (
+        "demo_float_barnes_g_rational_prec_round_debug",
+        "az_float_barnes_g_rational",
+    ),
+    (
+        "demo_float_barnes_g_rational_prec_round_ref_debug",
+        "az_float_barnes_g_rational",
+    ),
+    ("demo_float_barnes_g_ref_debug", "az_float_barnes_g"),
+    ("demo_float_barnes_g_round_debug", "az_float_barnes_g"),
+    (
+        "demo_big_exponent_float_barnes_g_prec_debug",
+        "az_big_exponent_float_barnes_g",
+    ),
+    (
+        "demo_big_exponent_float_barnes_g_prec_round_debug",
+        "az_big_exponent_float_barnes_g",
+    ),
+    (
+        "demo_big_exponent_float_barnes_g_rational_prec_debug",
+        "az_big_exponent_float_barnes_g_rational",
+    ),
+    (
+        "demo_big_exponent_float_barnes_g_rational_prec_round_debug",
+        "az_big_exponent_float_barnes_g_rational",
+    ),
+];
+
 // The BigExponentFloat demos whose generators have no `special_random` mode.
 const AZURITE_BIG_EXPONENT_FLOAT_STAGES_NO_SPECIAL: &[(&str, &str)] = &[
     (
@@ -31878,6 +31922,9 @@ fn test_against_azurite(build: bool) {
     }
     for (demo, mode) in AZURITE_BIG_EXPONENT_FLOAT_STAGES {
         check_demo_against_azurite(&oracle, "../malachite-float", demo, mode);
+    }
+    for (demo, mode) in AZURITE_FLOAT_STAGES_EXHAUSTIVE {
+        check_demo_against_azurite_in_modes(&oracle, "../malachite-float", demo, mode, &MODES[..1]);
     }
     for (demo, mode) in AZURITE_BIG_EXPONENT_FLOAT_STAGES_NO_SPECIAL {
         check_demo_against_azurite_in_modes(&oracle, "../malachite-float", demo, mode, &MODES[..2]);
@@ -34106,6 +34153,23 @@ fn test_against_flint(build: bool) {
         "demo_big_exponent_float_trigamma_rational_prec_debug",
     ] {
         check_demo_against_flint(&oracle, "../malachite-float", demo_name, "arf_gamma");
+    }
+    // In the random modes, FLINT is too slow for the large negative arguments.
+    for demo_name in [
+        "demo_big_exponent_float_barnes_g_prec_round_debug",
+        "demo_big_exponent_float_barnes_g_prec_debug",
+        "demo_big_exponent_float_barnes_g_rational_prec_round_debug",
+        "demo_big_exponent_float_barnes_g_rational_prec_debug",
+    ] {
+        plan_demo(
+            "FLINT",
+            &oracle,
+            "../malachite-float",
+            demo_name,
+            "arf_gamma",
+            &MODES[..1],
+            LIMIT,
+        );
     }
     // In the special random mode, the orders are too large for FLINT.
     for demo_name in [

@@ -12,10 +12,11 @@
     `arf_gamma` accepts lines of the forms
 
     - `X.op_prec_round(p, rm) = (Z, O)` and `X.op_prec(p) = (Z, O)`, for op one of gamma,
-      reciprocal_gamma, ln_gamma, digamma, and trigamma;
+      reciprocal_gamma, ln_gamma, digamma, trigamma, and barnes_g;
     - `BigExponentFloat::op_prec_round(Q, p, rm) = (Z, O)` and
       `BigExponentFloat::op_prec(Q, p) = (Z, O)`, for op one of gamma_rational,
-      reciprocal_gamma_rational, ln_gamma_rational, digamma_rational, and trigamma_rational;
+      reciprocal_gamma_rational, ln_gamma_rational, digamma_rational, trigamma_rational, and
+      barnes_g_rational;
     - the same forms with a nonnegative integer N before p, for the ops polygamma and
       polygamma_rational;
     - the same forms with the result `(Z, S, O)`, for the ops ln_abs_gamma and
@@ -59,6 +60,10 @@
     0, it is 0 at infinity, and NaN at -infinity. At 0 and at the negative integers it is infinity
     if N is odd, and NaN if N is even.
 
+    The Barnes G-function is evaluated with acb_barnes_g. It is 0 at 0 and at the negative integers,
+    infinity at infinity, and NaN at -infinity. At a small positive integer n, G(n) = 1! 2! ... (n - 2)!
+    is rounded exactly.
+
     The zero of psi with the index N is the only one between 1 and 2 if N = 0, and between -N and
     1 - N otherwise. psi is increasing there, so the zero is enclosed by bisection, with the sign of
     arb_digamma at every midpoint. The extremum of Gamma with the index N is arb_gamma of a ball that
@@ -73,6 +78,7 @@
 /* mpfr.h comes first, so that arf.h declares its MPFR conversions. */
 #include <mpfr.h>
 
+#include <flint/acb.h>
 #include <flint/arb.h>
 #include <flint/arb_hypgeom.h>
 #include <flint/arb_poly.h>
@@ -86,6 +92,8 @@
 #define MAX_PREC (1L << 26)
 /* The largest positive integer at which (n - 1)! is computed exactly. */
 #define MAX_FACTORIAL_ARG (1L << 20)
+/* The largest positive integer at which the Barnes G-function is computed exactly. */
+#define MAX_SUPERFACTORIAL_ARG 1000L
 
 static long checked;
 
@@ -169,7 +177,9 @@ parse_rational(fmpq_t q, const char * s)
 /* `ln` marks the logarithm of Gamma, and `abs` (with `ln`) the logarithm of |Gamma|, whose result
    comes with a sign. `digamma` marks the digamma function, and `zero` its zeros, whose index is
    passed like a rational argument. With `zero` but not `digamma`, Gamma is evaluated there.
-   `polygamma` marks the polygamma functions: it is 1 if the order is an argument, and 2 if it is 1. */
+   `polygamma` marks the polygamma functions: it is 1 if the order is an argument, and 2 if it is 1.
+   `barnes` marks the Barnes G-function, which is also marked as `reciprocal`, since it has the
+   zeros of 1/Gamma. */
 typedef struct
 {
     const char * name;
@@ -180,28 +190,31 @@ typedef struct
     int digamma;
     int zero;
     int polygamma;
+    int barnes;
 } op_t;
 
 /* The order of the polygamma function in the current line, if it is positive */
 static ulong order;
 
 static const op_t OPS[] = {
-    {"gamma", 0, 0, 0, 0, 0, 0, 0},
-    {"reciprocal_gamma", 1, 0, 0, 0, 0, 0, 0},
-    {"gamma_rational", 0, 1, 0, 0, 0, 0, 0},
-    {"reciprocal_gamma_rational", 1, 1, 0, 0, 0, 0, 0},
-    {"ln_gamma", 0, 0, 1, 0, 0, 0, 0},
-    {"ln_abs_gamma", 0, 0, 1, 1, 0, 0, 0},
-    {"ln_gamma_rational", 0, 1, 1, 0, 0, 0, 0},
-    {"ln_abs_gamma_rational", 0, 1, 1, 1, 0, 0, 0},
-    {"digamma", 0, 0, 0, 0, 1, 0, 0},
-    {"digamma_rational", 0, 1, 0, 0, 1, 0, 0},
-    {"digamma_zero", 0, 1, 0, 0, 1, 1, 0},
-    {"gamma_extremum", 0, 1, 0, 0, 0, 1, 0},
-    {"polygamma", 0, 0, 0, 0, 0, 0, 1},
-    {"polygamma_rational", 0, 1, 0, 0, 0, 0, 1},
-    {"trigamma", 0, 0, 0, 0, 0, 0, 2},
-    {"trigamma_rational", 0, 1, 0, 0, 0, 0, 2},
+    {"gamma", 0, 0, 0, 0, 0, 0, 0, 0},
+    {"reciprocal_gamma", 1, 0, 0, 0, 0, 0, 0, 0},
+    {"gamma_rational", 0, 1, 0, 0, 0, 0, 0, 0},
+    {"reciprocal_gamma_rational", 1, 1, 0, 0, 0, 0, 0, 0},
+    {"ln_gamma", 0, 0, 1, 0, 0, 0, 0, 0},
+    {"ln_abs_gamma", 0, 0, 1, 1, 0, 0, 0, 0},
+    {"ln_gamma_rational", 0, 1, 1, 0, 0, 0, 0, 0},
+    {"ln_abs_gamma_rational", 0, 1, 1, 1, 0, 0, 0, 0},
+    {"digamma", 0, 0, 0, 0, 1, 0, 0, 0},
+    {"digamma_rational", 0, 1, 0, 0, 1, 0, 0, 0},
+    {"digamma_zero", 0, 1, 0, 0, 1, 1, 0, 0},
+    {"gamma_extremum", 0, 1, 0, 0, 0, 1, 0, 0},
+    {"polygamma", 0, 0, 0, 0, 0, 0, 1, 0},
+    {"polygamma_rational", 0, 1, 0, 0, 0, 0, 1, 0},
+    {"trigamma", 0, 0, 0, 0, 0, 0, 2, 0},
+    {"trigamma_rational", 0, 1, 0, 0, 0, 0, 2, 0},
+    {"barnes_g", 1, 0, 0, 0, 0, 0, 0, 1},
+    {"barnes_g_rational", 1, 1, 0, 0, 0, 0, 0, 1},
 };
 
 /* Rounds the exact rational v, which is an integer or 1/k for an integer k > 0, to `prec` bits,
@@ -248,6 +261,21 @@ exact_at_positive_integer(fmpq_t v, const op_t * op, const fmpz_t n)
 {
     if (fmpz_cmp_si(n, MAX_FACTORIAL_ARG) > 0)
         return 0;
+    if (op->barnes)
+    {
+        if (fmpz_cmp_si(n, MAX_SUPERFACTORIAL_ARG) > 0)
+            return 0;
+        fmpz_t f;
+        fmpz_init_set_ui(f, 1);
+        fmpq_one(v);
+        for (ulong k = 2; k + 2 <= fmpz_get_ui(n); k++)
+        {
+            fmpz_mul_ui(f, f, k);
+            fmpz_mul(fmpq_numref(v), fmpq_numref(v), f);
+        }
+        fmpz_clear(f);
+        return 1;
+    }
     fmpz_fac_ui(fmpq_numref(v), fmpz_get_ui(n) - 1);
     fmpz_one(fmpq_denref(v));
     if (op->reciprocal)
@@ -416,7 +444,8 @@ add_error_power(arb_t y, const arf_t x, int k, int c)
    = x + gamma x^2 + ... is entire with later coefficients below 1, so 1/Gamma(x) - w = (x - w) +
    gamma x^2 + e with |e| <= 2|x|^3; x - w is exact. And psi(x) = -1/x - gamma + zeta(2) x - zeta(3)
    x^2 + ..., where zeta(k) <= zeta(2) < 1.65, so psi(x) - w = -(1 + wx)/x - gamma + e with |e| <=
-   1.65|x| / (1 - |x|) <= 3|x|; 1 + wx is exact. When w is null, f(x) itself is enclosed. arb_gamma
+   1.65|x| / (1 - |x|) <= 3|x|; 1 + wx is exact. And the Barnes G-function is x + c x^2 + e with c =
+   (ln(2 pi) - 1)/2 + gamma and |e| <= 2|x|^3 for a tiny x. When w is null, f(x) itself is enclosed. arb_gamma
    and arb_digamma would need a working precision of about the size of x's exponent to decide these
    comparisons. */
 static void
@@ -460,7 +489,16 @@ sign_near_zero_ball(arb_t d, const op_t * op, const arf_t x, const arf_t w, slon
     }
     else
     {
-        /* (x - w) + gamma x^2 */
+        /* (x - w) + gamma x^2, or (x - w) + c x^2 for the Barnes G-function */
+        if (op->barnes)
+        {
+            arb_const_pi(t, wp);
+            arb_mul_2exp_si(t, t, 1);
+            arb_log(t, t, wp);
+            arb_sub_ui(t, t, 1, wp);
+            arb_mul_2exp_si(t, t, -1);
+            arb_add(g, g, t, wp);
+        }
         if (w != NULL)
             arf_sub(u, x, w, ARF_PREC_EXACT, ARF_RND_DOWN);
         else
@@ -558,7 +596,7 @@ eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
         sign_near_zero_ball(y, op, xa, NULL, wp);
     else if (polygamma_is_extreme(op, xa, wp))
         polygamma_extreme_ball(y, xa, NULL, wp);
-    else if (op->digamma || op->polygamma)
+    else if (op->digamma || op->polygamma || op->barnes)
     {
         arb_t x;
         arb_init(x);
@@ -568,6 +606,15 @@ eval(arb_t y, const op_t * op, const arf_t xa, const fmpq_t xq, slong wp)
             arb_set_fmpq(x, xq, wp);
         if (op->digamma)
             arb_digamma(y, x, wp);
+        else if (op->barnes)
+        {
+            acb_t z;
+            acb_init(z);
+            acb_set_arb(z, x);
+            acb_barnes_g(z, z, wp);
+            arb_set(y, acb_realref(z));
+            acb_clear(z);
+        }
         else
             eval_polygamma(y, x, wp);
         arb_clear(x);
@@ -804,7 +851,7 @@ expected(arf_t z, const op_t * op, const arf_t xa, const fmpq_t xq, slong prec, 
         }
         if (arf_is_pos_inf(xa))
         {
-            if (op->reciprocal || op->polygamma)
+            if ((op->reciprocal && !op->barnes) || op->polygamma)
                 arf_zero(z);
             else
                 arf_pos_inf(z);

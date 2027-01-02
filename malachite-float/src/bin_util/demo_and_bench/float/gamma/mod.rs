@@ -9,6 +9,7 @@
 use malachite_base::test_util::runner::Runner;
 
 pub(crate) fn register(runner: &mut Runner) {
+    barnes_g::register(runner);
     beta::register(runner);
     digamma::register(runner);
     digamma_zero::register(runner);
@@ -25,6 +26,7 @@ pub(crate) fn register(runner: &mut Runner) {
     trigamma::register(runner);
 }
 
+mod barnes_g;
 mod beta;
 mod digamma;
 mod digamma_zero;

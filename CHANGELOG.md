@@ -798,6 +798,11 @@ documented by git history.
   new traits `GeneralizedPochhammer` and `GeneralizedPochhammerAssign`, and
   `primitive_float_generalized_pochhammer` and `primitive_float_generalized_pochhammer_rational`
   return primitive floats.
+- The Barnes G-function $G(x)$, with $G(1) = 1$ and $G(x+1) = \Gamma(x) G(x)$, correctly rounded, for
+  `Float` and `BigExponentFloat`: `barnes_g_prec_round` and the other members of its family,
+  including versions that take a `Rational`. `Float` also implements the new traits `BarnesG` and
+  `BarnesGAssign`, and `primitive_float_barnes_g` and `primitive_float_barnes_g_rational` return
+  primitive floats.
 - The Glaisher–Kinkelin constant $A \approx 1.282$ and the omega constant $\Omega \approx 0.567$,
   correctly rounded to any precision, for `Float` and `BigExponentFloat`:
   `glaisher_kinkelin_constant_prec_round`, `glaisher_kinkelin_constant_prec`,
