@@ -9,11 +9,12 @@
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::bracket::{
     BOUND_PREC, Bracket, atan_encl, encl_add, encl_div, encl_div_signed, encl_exact, encl_mul,
-    encl_mul_signed, encl_sub, encl_widen, lesser, one_minus_exp_neg_encl, pi_encl,
+    encl_mul_signed, encl_round, encl_sub, encl_widen, lesser, next_term_prec,
+    one_minus_exp_neg_encl, pi_encl,
 };
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::digamma::digamma_helper;
-use crate::big_exponent_float::gamma::gamma::{LnGammaState, ln_gamma_shift_threshold, ln_of_encl};
+use crate::big_exponent_float::gamma::gamma::{LnGammaState, digamma_shift_threshold, ln_of_encl};
 use crate::complex_big_exponent_float::ComplexBigExponentFloat;
 use crate::complex_big_exponent_float::arithmetic::sparse::{EXACT, SparseReal, common_value};
 use crate::complex_big_exponent_float::bracket::{
@@ -91,11 +92,12 @@ fn digamma_nu_encl(
     // 1 / x^(2k + 1)
     let mut x_power = mul_up(&x_inverse, &x_inverse_square);
     let mut sum = [const { (BigExponentFloat::ZERO, BigExponentFloat::ZERO) }; 2];
+    let mut term_prec = prec;
     let mut k = 1;
     loop {
         let odd = encl_exact(BigExponentFloat::from((k << 1) - 1));
-        let c = encl_mul(prec, &state.stirling_coefficient(k, prec), &odd);
-        let term = p.each_ref().map(|p| encl_mul_signed(prec, p, &c));
+        let c = encl_mul(term_prec, &state.stirling_coefficient(k, term_prec), &odd);
+        let term = p.each_ref().map(|p| encl_mul_signed(term_prec, p, &c));
         let remainder = mul_up(&u_power, &complex_abs_bound(&term));
         if k >= m || remainder <= tolerance {
             let imaginary_remainder = [&u_power, &x_power, &BigExponentFloat::from(k << 1)]
@@ -114,7 +116,9 @@ fn digamma_nu_encl(
                 encl_add(prec, s, t)
             };
         }
-        p = complex_encl_mul(prec, &p, &inverse_square);
+        term_prec = next_term_prec(prec, &remainder);
+        let factor = inverse_square.each_ref().map(|x| encl_round(term_prec, x));
+        p = complex_encl_mul(term_prec, &p, &factor);
         u_power = mul_up(&u_power, &u);
         x_power = mul_up(&x_power, &x_inverse_square);
         k += 1;
@@ -176,7 +180,7 @@ impl GammaArgument {
     // `AzComplexBigExpFloat/DigammaBracket.lean` and
     // `AzComplexBigExpFloat/DigammaGaussianRat.lean`, Azurite.
     pub(crate) fn digamma_enclosure(&self, w: u64, state: &LnGammaState) -> Option<ComplexBracket> {
-        let threshold = ln_gamma_shift_threshold(w, w);
+        let threshold = digamma_shift_threshold(w);
         let prec = w + (threshold.ceiling_log_base_2() << 1) + (u64::from(w.ilog2()) << 1) + 16;
         let x = self.stirling_argument(prec);
         let [re, im] = digamma_right_encl(prec, w, threshold, &x, state)?;

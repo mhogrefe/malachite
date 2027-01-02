@@ -10,22 +10,25 @@ use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::InnerBigExponentFloat::{Finite, Infinity, NaN, Zero};
 use crate::big_exponent_float::arithmetic::add::significand_prec;
 use crate::big_exponent_float::bracket::{
-    Bracket, ZIV_GUARD_BITS, encl_add, encl_div, encl_mul, encl_sub, floor_bracket,
-    rounding_possible, strict_bracket, ziv_loop_certified_from,
+    Bracket, ZIV_GUARD_BITS, encl_add, encl_div, encl_mul, encl_round, encl_sub, floor_bracket,
+    natural_encl, next_term_prec, rounding_possible, strict_bracket, ziv_loop_certified_from,
 };
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::gamma_special::{
     gamma_special_float, gamma_special_rational,
 };
+use alloc::vec;
 use alloc::vec::Vec;
 use core::cell::RefCell;
 use core::cmp::Ordering::{self, *};
 use core::cmp::{max, min};
+use core::iter::Product;
 use core::mem::swap;
 use malachite_base::fail_on_untested_path;
 use malachite_base::num::arithmetic::traits::{
     Abs, AddMulAssign, Parity, Pow, PowerOf2, SaturatingAddAssign, Sign,
 };
+use malachite_base::num::basic::integers::PrimitiveInt;
 use malachite_base::num::basic::traits::{
     Infinity as InfinityTrait, NaN as NaNTrait, NegativeOne, One, OneHalf, Two, Zero as ZeroTrait,
 };
@@ -58,6 +61,15 @@ pub(crate) const fn ln_gamma_shift_threshold(w: u64, x_bits: u64) -> u64 {
         let c = 6 + (((w / 640).ilog2() as u64) << 1);
         if x_bits <= w >> 2 { 3 * c - 10 } else { c }
     };
+    (w * c) >> 4
+}
+
+// The threshold for the digamma and polygamma functions. Their shifts take divisions, so they cost
+// more than a rising product. The factor 5/16 was chosen by timing (2027-01-02), from 53 to 8000
+// bits. It is better than that of `ln_gamma_shift_threshold` whether or not the tangent numbers are
+// in the cache. But between 43 and 51 bits it would be too small for `ln_gamma_terms`.
+pub(crate) const fn digamma_shift_threshold(w: u64) -> u64 {
+    let c = if w < 64 { 6 } else { 5 };
     (w * c) >> 4
 }
 
@@ -144,16 +156,17 @@ fn rising_encl(prec: u64, x: &Bracket, n: u64) -> Bracket {
 
 // The enclosure of a_k = T_k / ((2k - 1) * (4^(2k) - 2^(2k))), from the tangent number T_k.
 fn stirling_coefficient_encl(prec: u64, t: &Natural, k: u64) -> Bracket {
-    let numerator = BigExponentFloat::from(t);
-    let denominator = BigExponentFloat::from(
-        (Natural::power_of_2(k << 2) - Natural::power_of_2(k << 1)) * Natural::from((k << 1) - 1),
-    );
-    (
-        numerator
-            .div_prec_round_ref_ref(&denominator, prec, Floor)
-            .0,
-        numerator.div_prec_round(denominator, prec, Ceiling).0,
+    // Both numbers may have many more than `prec` bits.
+    encl_div(
+        prec,
+        &natural_encl(t, prec),
+        &natural_encl(&stirling_denominator(k), prec),
     )
+}
+
+// (2k - 1) * (4^(2k) - 2^(2k))
+fn stirling_denominator(k: u64) -> Natural {
+    (Natural::power_of_2(k << 2) - Natural::power_of_2(k << 1)) * Natural::from((k << 1) - 1)
 }
 
 // The enclosure of a_k / y^(2k - 1), where a_k is as in `stirling_coefficient_encl`, from the
@@ -177,8 +190,9 @@ pub(crate) fn stirling_mu_encl(prec: u64, m: u64, y: &Bracket, tol: &BigExponent
     let mut p = encl_div(prec, &one, y);
     let inverse_square = encl_mul(prec, &p, &p);
     let mut sum = (BigExponentFloat::ZERO, BigExponentFloat::ZERO);
+    let mut term_prec = prec;
     for (k, t) in (1..).zip(&ts) {
-        let term = stirling_term_encl(prec, t, k, &p);
+        let term = stirling_term_encl(term_prec, t, k, &p);
         if k == m || term.1 <= *tol {
             if k.odd() {
                 sum.1.add_prec_round_assign(term.1, prec, Ceiling);
@@ -192,7 +206,8 @@ pub(crate) fn stirling_mu_encl(prec: u64, m: u64, y: &Bracket, tol: &BigExponent
         } else {
             encl_sub(prec, &sum, &term)
         };
-        p = encl_mul(prec, &p, &inverse_square);
+        term_prec = next_term_prec(prec, &term.1);
+        p = encl_mul(term_prec, &p, &encl_round(term_prec, &inverse_square));
     }
     sum
 }
@@ -285,6 +300,7 @@ fn ln_gamma_bracket_enclosures(x: &Bracket, e: &Integer, w: u64) -> Bracket {
 // s, and at most 1 + s + s^2 for a product and 1 + s + 4s^2 for a quotient (using 1 / (1 - b) <= 1
 // + b + 2b^2 for b <= 1/2); and 4s^2 <= u as long as the counts stay below 2^(prec / 2 - 2), which
 // `rel_count` checks. So the count of the result is k_a + k_b + 2.
+#[derive(Clone)]
 struct Rel {
     x: BigExponentFloat,
     k: u64,
@@ -366,6 +382,38 @@ fn rel_from_bracket(x: &Bracket, prec: u64) -> Option<Rel> {
     Some(Rel {
         x: x.0.clone(),
         k: rel_count(k, prec)?,
+    })
+}
+
+// A natural number, rounded to `prec` bits
+fn rel_from_natural(n: &Natural, prec: u64) -> Rel {
+    let (x, o) = BigExponentFloat::from_natural_prec_ref(n, prec);
+    Rel {
+        x,
+        k: u64::from(o != Equal),
+    }
+}
+
+// a at precision `from`, rounded to the precision `to`, which isn't greater. The count refers to
+// the new precision.
+fn rel_reduce(a: &Rel, from: u64, to: u64) -> Option<Rel> {
+    if to == from {
+        return Some(Rel {
+            x: a.x.clone(),
+            k: a.k,
+        });
+    }
+    let (x, o) = a.x.round_to_prec_ref(to);
+    // k * 2^-`from` <= k' * 2^-`to`
+    let shift = from - to;
+    let k = if a.k == 0 {
+        0
+    } else {
+        (if shift < u64::WIDTH { a.k >> shift } else { 0 }) + 1
+    };
+    Some(Rel {
+        x,
+        k: rel_combine(k, 0, o, to)?,
     })
 }
 
@@ -529,22 +577,170 @@ crate_test_fn! {
     }
 }
 
-// The rising product x * (x + 1) * ... * (x + n - 1) of a positive x, at precision `prec`.
-//
-// (Multiplying the factors out in blocks, as polynomials in x that are evaluated from its powers,
-// was tried and timed on 2026-11-20: it was slower up to 2000 bits, and for an argument shorter
-// than the working precision at every precision, and 15 to 18% faster only from 3000 bits on.)
-//
-// This replaces `risingEncl` from `AzFloat/LnGammaBracket.lean`, Azurite.
-fn rising_rel(prec: u64, x: &Rel, n: u64) -> Option<Rel> {
-    let mut product = Rel {
-        x: BigExponentFloat::ONE,
-        k: 0,
+// The sum of two positive numbers. If a = x_a * (1 + t_a) and b = x_b * (1 + t_b), a + b = (x_a +
+// x_b)
+// * (1 + t) with |t| <= max(|t_a|, |t_b|), and x_a + x_b is rounded once.
+fn rel_add(a: &Rel, b: &Rel, prec: u64) -> Option<Rel> {
+    let (x, o) = a.x.add_prec_ref_ref(&b.x, prec);
+    Some(Rel {
+        x,
+        k: rel_combine(max(a.k, b.k), 0, o, prec)?,
+    })
+}
+
+// x * (x + 1) * ... * (x + n - 1) for a positive x with few bits, if the numerators of the factors
+// are `u64`s: then it is the product of some numbers with about `prec` bits, which are found with
+// integer arithmetic, and a power of 2. `None` if the numerators are greater.
+fn rising_numerators(prec: u64, x: &BigExponentFloat, n: u64) -> Option<Option<Rel>> {
+    // x = numerator / 2^shift
+    let shift = Integer::from(x.get_prec().unwrap()) - x.get_exponent().unwrap();
+    let shift = if shift < 0u32 {
+        0
+    } else {
+        u64::try_from(&shift).ok().filter(|&s| s < u64::WIDTH)?
     };
-    for i in 0..n {
-        product = rel_mul(&product, &rel_add_unsigned(x, i, prec)?, prec)?;
+    let numerator = u64::try_from(&Integer::rounding_from(x << shift, Exact).0).ok()?;
+    let last = n
+        .checked_mul(u64::power_of_2(shift))?
+        .checked_add(numerator)?;
+    // Every chunk has at most about `prec` bits.
+    let chunk_len = max(prec / last.significant_bits(), 1);
+    let mut product: Option<Rel> = None;
+    for start in (0..n).step_by(usize::saturating_from(chunk_len)) {
+        let chunk = Natural::product(
+            (start..min(start.saturating_add(chunk_len), n)).map(|j| numerator + (j << shift)),
+        );
+        let chunk = rel_from_natural(&chunk, prec);
+        product = Some(if let Some(p) = product {
+            let Some(p) = rel_mul(&p, &chunk, prec) else {
+                return Some(None);
+            };
+            p
+        } else {
+            chunk
+        });
     }
-    Some(product)
+    Some(product.map(|Rel { x, k }| Rel {
+        x: x * power_of_2_integer(-(Integer::from(shift) * Integer::from(n))),
+        k,
+    }))
+}
+
+// The number of pairs of factors in a block of `rising_rel`, for a product of n factors. The values
+// were chosen by timing (2027-01-02).
+fn rising_block_len(prec: u64, n: u64) -> u64 {
+    let len = if prec < 200 {
+        1
+    } else if prec < 3000 {
+        4
+    } else if prec < 6000 {
+        8
+    } else {
+        12
+    };
+    // The powers of z take `len` - 1 multiplications.
+    min(len, u64::power_of_2(u64::from(n.ilog2()) >> 1))
+}
+
+// The rising product x * (x + 1) * ... * (x + n - 1) of a positive x, at precision `prec`, where n
+// > 0.
+//
+// If x has few bits, see `rising_numerators`. Otherwise the factors are taken in pairs:
+//
+// (x + j)(x + n - 1 - j) = z + c_j, where z = x(x + n - 1) and c_j = j(n - 1 - j).
+//
+// Blocks of m pairs are multiplied out. Each block is a polynomial in z with short integer
+// coefficients, and it is evaluated from the powers z, z^2, ..., z^m. So it takes one
+// multiplication of two long numbers, and m - 1 of a long number by a short one. All the terms are
+// positive. If n is odd, the middle factor is left over.
+//
+// This is equivalent to `risingEncl` from `AzBigExpFloat/LnGammaBracket.lean`, Azurite, except that
+// it uses `Rel`s, and that it treats an x with few bits differently.
+fn rising_rel(prec: u64, x: &Rel, n: u64) -> Option<Rel> {
+    if x.k == 0
+        && let Some(product) = rising_numerators(prec, &x.x, n)
+    {
+        return product;
+    }
+    let pairs = n >> 1;
+    if pairs == 0 {
+        return Some(x.clone());
+    }
+    let z = rel_mul(x, &rel_add_unsigned(x, n - 1, prec)?, prec)?;
+    let block_len = rising_block_len(prec, n);
+    // z, z^2, ..., z^block_len
+    let mut powers = vec![z];
+    for _ in 1..block_len {
+        powers.push(rel_mul(powers.last().unwrap(), &powers[0], prec)?);
+    }
+    let mut product: Option<Rel> = None;
+    let mut start = 0;
+    while start < pairs {
+        let end = min(start + block_len, pairs);
+        // The coefficients of the product of the z + c_j, without the leading one, which is 1. The
+        // first one is that of the greatest power.
+        let mut coefficients: Vec<Natural> = Vec::new();
+        for j in start..end {
+            let c = Natural::from(j) * Natural::from(n - 1 - j);
+            coefficients.push(Natural::ZERO);
+            for i in (1..coefficients.len()).rev() {
+                let t = &coefficients[i - 1] * &c;
+                coefficients[i] += t;
+            }
+            coefficients[0] += c;
+        }
+        let len = coefficients.len();
+        let mut block = powers[len - 1].clone();
+        for (i, c) in coefficients.iter().enumerate() {
+            if *c == 0u32 {
+                continue;
+            }
+            let c = rel_from_natural(c, prec);
+            let term = if i + 1 == len {
+                c
+            } else {
+                rel_mul(&powers[len - 2 - i], &c, prec)?
+            };
+            block = rel_add(&block, &term, prec)?;
+        }
+        product = Some(if let Some(p) = product {
+            rel_mul(&p, &block, prec)?
+        } else {
+            block
+        });
+        start = end;
+    }
+    let product = product.unwrap();
+    if n.odd() {
+        rel_mul(&product, &rel_add_unsigned(x, pairs, prec)?, prec)
+    } else {
+        Some(product)
+    }
+}
+
+crate_test_fn! {
+    // An enclosure of the product q * (q + 1) * ... * (q + n - 1) from `rising_rel`, for a positive
+    // q and a positive n
+    rising_product_bracket(
+        q: &Rational,
+        n: u64,
+        prec: u64
+    ) -> (BigExponentFloat, BigExponentFloat) {
+        let q = (
+            BigExponentFloat::from_rational_prec_round_ref(q, prec, Floor).0,
+            BigExponentFloat::from_rational_prec_round_ref(q, prec, Ceiling).0,
+        );
+        let Rel { x, k } = rising_rel(prec, &rel_from_bracket(&q, prec).unwrap(), n).unwrap();
+        // k * u * x, rounded up
+        let margin = x
+            .mul_prec_round_ref_val(BigExponentFloat::from(k), 64, Ceiling)
+            .0
+            >> prec;
+        (
+            x.sub_prec_round_ref_ref(&margin, prec + 64, Floor).0,
+            x.add_prec_round(margin, prec + 64, Ceiling).0,
+        )
+    }
 }
 
 // An approximation of mu(y) = ln Gamma(y) - (y - 1/2) ln y + y - ln(2 pi) / 2 for y >= 1, by
@@ -570,35 +766,37 @@ fn stirling_mu_approx(
     // y^(-(2k - 1))
     let mut p = rel_div(&one, y, prec)?;
     let inverse_square = rel_mul(&p, &p, prec)?;
-    let prec_integer = Integer::from(prec);
     let mut sum = BigExponentFloat::ZERO;
+    // The precision of the term and of p
+    let mut term_prec = prec;
     for k in 1..=m {
-        let numerator = Rel {
-            x: BigExponentFloat::from(tangents.borrow_mut().get(k)),
-            k: 0,
-        };
-        let denominator = Rel {
-            x: BigExponentFloat::from(
-                (Natural::power_of_2(k << 2) - Natural::power_of_2(k << 1))
-                    * Natural::from((k << 1) - 1),
-            ),
-            k: 0,
-        };
-        let term = rel_div(&rel_mul(&p, &numerator, prec)?, &denominator, prec)?;
+        let numerator = rel_from_natural(tangents.borrow_mut().get(k), term_prec);
+        let denominator = rel_from_natural(&stirling_denominator(k), term_prec);
+        let term = rel_div(
+            &rel_mul(&p, &numerator, term_prec)?,
+            &denominator,
+            term_prec,
+        )?;
         let e = term.x.get_exponent().unwrap();
         if k == m || term.x <= *tol {
             // The term is less than 2^e, so its true value is less than 2^(e + 1).
             errors.push(1, e + Integer::ONE);
             break;
         }
-        errors.push(term.k, e - &prec_integer);
+        errors.push(term.k, e - Integer::from(term_prec));
+        let next_prec = min(term_prec, next_term_prec(prec, &term.x));
         let o = if k.odd() {
             sum.add_prec_assign(term.x, prec)
         } else {
             sum.sub_prec_assign(term.x, prec)
         };
         errors.push_rounding(&sum, o, prec);
-        p = rel_mul(&p, &inverse_square, prec)?;
+        p = rel_mul(
+            &rel_reduce(&p, term_prec, next_prec)?,
+            &rel_reduce(&inverse_square, prec, next_prec)?,
+            next_prec,
+        )?;
+        term_prec = next_prec;
     }
     Some(sum)
 }

@@ -809,6 +809,10 @@ documented by git history.
   `omega_constant_prec_round`, and `omega_constant_prec`. The new traits `GlaisherKinkelinConstant`
   and `OmegaConstant` in `malachite_base::num::basic::traits` provide them for `f32` and `f64`, and
   are supertraits of `PrimitiveFloat`.
+- The gamma function, its reciprocal, and its logarithm, the beta function and its logarithm, and the
+  generalized Pochhammer symbol are faster from a few hundred bits on, and the digamma and polygamma
+  functions and the complex versions are somewhat faster. The series are evaluated with fewer bits for
+  the smaller terms, and the rising product is multiplied out in blocks.
 - The gamma function and its reciprocal use $\sqrt\pi$, $\Gamma(1/4)$, and $\Gamma(1/3)$ when the
   argument is a multiple of $1/4$, or a `Rational` whose denominator is 3 or 6, and isn't too large.
   The results are the same.

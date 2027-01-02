@@ -9,13 +9,13 @@
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::InnerBigExponentFloat::{Finite, Infinity, NaN, Zero};
 use crate::big_exponent_float::bracket::{
-    Bracket, encl_add, encl_div, encl_exact, encl_mul, encl_neg, encl_sub, floor_bracket,
-    natural_encl, strict_bracket, ziv_loop_certified_from,
+    Bracket, encl_add, encl_div, encl_exact, encl_mul, encl_neg, encl_round, encl_sub,
+    floor_bracket, natural_encl, next_term_prec, strict_bracket, ziv_loop_certified_from,
 };
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::digamma::{digamma_helper, digamma_rational_helper};
 use crate::big_exponent_float::gamma::gamma::{
-    GammaTarget, LnGammaState, ln_gamma_shift_threshold, ln_gamma_terms,
+    GammaTarget, LnGammaState, digamma_shift_threshold, ln_gamma_terms,
 };
 use crate::big_exponent_float::number_theory::factorial::factorial_helper;
 use crate::complex_big_exponent_float::rounding::nudged;
@@ -170,12 +170,13 @@ fn asymptotic_encl(
     );
     // n(n + 1)...(n + 2k - 1) / ((2k - 1)! * y^(2k))
     let mut factor = encl_mul(prec, &inverse_square, &encl(n * (n + Natural::ONE)));
+    let mut term_prec = prec;
     let mut k = 1u64;
     loop {
         let odd = encl_exact(BigExponentFloat::from((k << 1) - 1));
         let term = encl_mul(
-            prec,
-            &encl_mul(prec, &state.stirling_coefficient(k, prec), &odd),
+            term_prec,
+            &encl_mul(term_prec, &state.stirling_coefficient(k, term_prec), &odd),
             &factor,
         );
         if k >= terms || term.1 <= tolerance {
@@ -193,11 +194,17 @@ fn asymptotic_encl(
         };
         let two_k = Natural::from(k) << 1u32;
         let n_2_k = n + &two_k;
+        term_prec = next_term_prec(prec, &term.1);
+        let encl = |x: Natural| natural_encl(&x, term_prec);
         let numerator = encl(&n_2_k * (&n_2_k + Natural::ONE));
         let denominator = encl(&two_k * (&two_k + Natural::ONE));
         factor = encl_div(
-            prec,
-            &encl_mul(prec, &encl_mul(prec, &factor, &inverse_square), &numerator),
+            term_prec,
+            &encl_mul(
+                term_prec,
+                &encl_mul(term_prec, &factor, &encl_round(term_prec, &inverse_square)),
+                &numerator,
+            ),
             &denominator,
         );
         k += 1;
@@ -217,7 +224,7 @@ fn asymptotic_encl(
 //
 // This is equivalent to `polyWork` from `AzBigExpFloat/PolygammaBracket.lean`, Azurite.
 fn threshold_and_precision(n: &Natural, w: u64) -> (u64, u64) {
-    let threshold = ln_gamma_shift_threshold(w, w);
+    let threshold = digamma_shift_threshold(w);
     (
         threshold,
         w + 16

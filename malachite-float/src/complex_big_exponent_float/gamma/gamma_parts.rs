@@ -10,8 +10,8 @@ use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::arithmetic::sum::sum_helper;
 use crate::big_exponent_float::bracket::{
     BOUND_PREC, Bracket, atan_encl, cos_sin_encl, encl_add, encl_div, encl_div_signed, encl_exact,
-    encl_mul, encl_mul_signed, encl_neg, encl_sub, encl_widen, exp_encl, floor_bracket, lesser,
-    one_minus_exp_neg_encl, pi_encl,
+    encl_mul, encl_mul_signed, encl_neg, encl_round, encl_sub, encl_widen, exp_encl, floor_bracket,
+    lesser, next_term_prec, one_minus_exp_neg_encl, pi_encl,
 };
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::gamma::{
@@ -140,10 +140,11 @@ pub(crate) fn stirling_mu_encl(
     let mut u_power = u.clone();
     let mut x_power = x_inverse_square.clone();
     let mut sum = [const { (BigExponentFloat::ZERO, BigExponentFloat::ZERO) }; 2];
+    let mut term_prec = prec;
     let mut k = 1;
     loop {
-        let a = state.stirling_coefficient(k, prec);
-        let term = p.each_ref().map(|p| encl_mul_signed(prec, p, &a));
+        let a = state.stirling_coefficient(k, term_prec);
+        let term = p.each_ref().map(|p| encl_mul_signed(term_prec, p, &a));
         let remainder = mul_up(&u_power, &complex_abs_bound(&term));
         if k >= m || remainder <= tolerance {
             let imaginary_remainder =
@@ -163,7 +164,9 @@ pub(crate) fn stirling_mu_encl(
                 encl_sub(prec, s, t)
             };
         }
-        p = complex_encl_mul(prec, &p, &inverse_square);
+        term_prec = next_term_prec(prec, &remainder);
+        let factor = inverse_square.each_ref().map(|x| encl_round(term_prec, x));
+        p = complex_encl_mul(term_prec, &p, &factor);
         u_power = mul_up(&u_power, &u);
         x_power = mul_up(&x_power, &x_inverse_square);
         k += 1;

@@ -10,13 +10,13 @@ use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::InnerBigExponentFloat::{Finite, Infinity, NaN, Zero};
 use crate::big_exponent_float::arithmetic::add::significand_prec;
 use crate::big_exponent_float::bracket::{
-    Bracket, ZIV_GUARD_BITS, cos_sin_encl, encl_add, encl_div, encl_exact, encl_mul, encl_sub,
-    greater, pi_encl, strict_bracket, ziv_loop_certified_from,
+    Bracket, ZIV_GUARD_BITS, cos_sin_encl, encl_add, encl_div, encl_exact, encl_mul, encl_round,
+    encl_sub, greater, next_term_prec, pi_encl, strict_bracket, ziv_loop_certified_from,
 };
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use crate::big_exponent_float::gamma::gamma::{
-    GammaTarget, LnGammaState, gamma_rational_is_tiny, gamma_rational_tiny, gamma_tiny,
-    ln_gamma_shift_threshold, ln_gamma_terms, ln_of_encl,
+    GammaTarget, LnGammaState, digamma_shift_threshold, gamma_rational_is_tiny,
+    gamma_rational_tiny, gamma_tiny, ln_gamma_terms, ln_of_encl,
 };
 use core::cmp::Ordering::{self, *};
 use core::cmp::max;
@@ -94,11 +94,12 @@ fn digamma_stirling_encl(
     // The sum of the series, without the first two terms and with the opposite signs
     let mut sum = (BigExponentFloat::ZERO, BigExponentFloat::ZERO);
     let mut power = inverse_square.clone();
+    let mut term_prec = prec;
     let mut k = 1u64;
     loop {
         let odd = encl_exact(BigExponentFloat::from((k << 1) - 1));
-        let c = encl_mul(prec, &state.stirling_coefficient(k, prec), &odd);
-        let term = encl_mul(prec, &c, &power);
+        let c = encl_mul(term_prec, &state.stirling_coefficient(k, term_prec), &odd);
+        let term = encl_mul(term_prec, &c, &power);
         if k >= terms || term.1 <= tolerance {
             if k.odd() {
                 sum.1.add_prec_round_assign(term.1, prec, Ceiling);
@@ -112,7 +113,8 @@ fn digamma_stirling_encl(
         } else {
             encl_sub(prec, &sum, &term)
         };
-        power = encl_mul(prec, &power, &inverse_square);
+        term_prec = next_term_prec(prec, &term.1);
+        power = encl_mul(term_prec, &power, &encl_round(term_prec, &inverse_square));
         k += 1;
     }
     let half_inverse = (inverse.0 >> 1u32, inverse.1 >> 1u32);
@@ -177,7 +179,7 @@ fn harmonic_encl(prec: u64, (a, b): &Bracket, n: u64) -> Bracket {
 // This is equivalent to `digammaPosEncl` from `AzBigExpFloat/DigammaBracket.lean`, Azurite, except
 // that the threshold need not be a power of 2.
 fn digamma_positive_encl(x: &Bracket, w: u64, state: &LnGammaState) -> Bracket {
-    let threshold = ln_gamma_shift_threshold(w, w);
+    let threshold = digamma_shift_threshold(w);
     let prec = w + (threshold.ceiling_log_base_2() << 1) + (u64::from(w.ilog2()) << 1) + 8;
     // x < 2^e
     let e = u64::saturating_from(x.1.get_exponent().unwrap());

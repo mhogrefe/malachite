@@ -12,10 +12,12 @@
 use crate::big_exponent_float::BigExponentFloat;
 use crate::big_exponent_float::exponential::exp::power_of_2_integer;
 use core::cmp::Ordering::{self, *};
+use core::cmp::{max, min};
 use malachite_base::fail_on_untested_path;
 use malachite_base::num::arithmetic::traits::Abs;
 use malachite_base::num::basic::traits::{NegativeOne, One, Zero};
 use malachite_base::num::comparison::traits::PartialOrdAbs;
+use malachite_base::num::conversion::traits::SaturatingFrom;
 use malachite_base::num::logic::traits::SignificantBits;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_nz::integer::Integer;
@@ -105,6 +107,28 @@ pub(crate) fn natural_encl(x: &Natural, prec: u64) -> Bracket {
     } else {
         floor_bracket(lo, prec)
     }
+}
+
+// The enclosure x, rounded outward at precision `prec`
+pub(crate) fn encl_round(prec: u64, x: &Bracket) -> Bracket {
+    (
+        x.0.round_to_prec_round_ref(prec, Floor).0,
+        x.1.round_to_prec_round_ref(prec, Ceiling).0,
+    )
+}
+
+// The precision for the next term of a series, where the sum needs an absolute error of about
+// 2^-`prec`, and `term` is an upper bound for the absolute value of the last term. The terms
+// decrease, so if the last one is less than 2^-e, the next one needs e fewer bits than the sum. The
+// power that the next term contains is found at the same precision: it loses more and more relative
+// accuracy, but the errors are small after the multiplication by the other factors of the term.
+//
+// The result is only a matter of efficiency. An enclosure is valid at any precision.
+//
+// This is equivalent to `seriesPrec` from `AzBigExpFloat/LnGammaBracket.lean`, Azurite.
+pub(crate) fn next_term_prec(prec: u64, term: &BigExponentFloat) -> u64 {
+    let e = term.get_exponent().map_or(0, |e| u64::saturating_from(&-e));
+    min(prec, max(BOUND_PREC, (prec + 8).saturating_sub(e)))
 }
 
 pub(crate) fn encl_neg(x: &Bracket) -> Bracket {

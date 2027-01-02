@@ -11,6 +11,7 @@ use malachite_base::num::basic::traits::{
     Infinity, NaN, NegativeInfinity, NegativeOne, One, Two, Zero,
 };
 use malachite_base::num::conversion::traits::{ExactFrom, FromStringBase, IsInteger};
+use malachite_base::num::exponential::traits::CeilingLogBase2;
 use malachite_base::oracle_row;
 use malachite_base::rounding_modes::RoundingMode::{self, *};
 use malachite_base::rounding_modes::exhaustive::exhaustive_rounding_modes;
@@ -18,7 +19,8 @@ use malachite_base::test_util::generators::common::GenConfig;
 use malachite_float::big_exponent_float::ComparableBigExponentFloatRef;
 use malachite_float::big_exponent_float::gamma::gamma::{
     cached_tangent_number_count, gamma_positive_bracket, gamma_prec_round_enclosures,
-    gamma_rational_prec_round_enclosures, ln_gamma_bracket, tangent_numbers_one_at_a_time,
+    gamma_rational_prec_round_enclosures, ln_gamma_bracket, rising_product_bracket,
+    tangent_numbers_one_at_a_time,
 };
 use malachite_float::test_util::big_exponent_float::float_to_big_exponent_float;
 use malachite_float::test_util::generators::{
@@ -2979,10 +2981,40 @@ fn test_tangent_numbers_one_at_a_time() {
     }
 }
 
-// The gamma function encloses the gamma function of a positive number with single values and error
-// bounds. Computing with enclosures throughout, as in Azurite, gives the same results. The values
-// that are computed by means of pi, Gamma(1/4), and Gamma(1/3) are compared with the general
-// method.
+// The enclosure of the rising product contains the exact product, and it is narrow.
+#[test]
+fn test_rising_product_bracket() {
+    let test = |q: Rational, n: u64, prec: u64| {
+        let (lo, hi) = rising_product_bracket(&q, n, prec);
+        let product = (0..n).fold(Rational::ONE, |p, j| p * (&q + Rational::from(j)));
+        assert!(lo <= product, "{q} {n} {prec}");
+        assert!(hi >= product, "{q} {n} {prec}");
+        let width = (&hi - &lo) >> (prec.ceiling_log_base_2() + n.ceiling_log_base_2());
+        assert!(width <= hi >> (prec - 10), "{q} {n} {prec}");
+    };
+    for s in [
+        "1/2",
+        "3",
+        "7/8",
+        "1/3",
+        "22/7",
+        "1/1000000000000000000000",
+        "314159265358979323846/100000000000000000000",
+        "1000000000000000000001/1000",
+        "18446744073709551615/18446744073709551616",
+    ] {
+        let q = Rational::from_str(s).unwrap();
+        // - pairs == 0, n.odd(), and the last block is shorter, in rising_rel
+        for n in (1..=40).chain([63, 64, 65, 100, 255, 300]) {
+            for prec in [64, 100, 650, 3100] {
+                test(q.clone(), n, prec);
+            }
+        }
+    }
+}
+
+// The values that are computed by means of pi, Gamma(1/4), and Gamma(1/3) are compared with the
+// general method.
 #[test]
 fn test_gamma_special() {
     let test = |q: Rational, prec, rm| {
@@ -3022,6 +3054,8 @@ fn test_gamma_special() {
     }
 }
 
+// The gamma function encloses the gamma function of a positive number with single values and error
+// bounds. Computing with enclosures throughout gives the same results.
 #[test]
 fn gamma_prec_round_enclosures_properties() {
     big_exponent_float_unsigned_rounding_mode_triple_gen_var_9().test_properties(
